@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>R3 · 행동 청킹이 깨지는 지점 (청크·지연 한계) · VLA Reproducibility Research</title>
-<meta name="description" content="추론 지연이 있는 VLA 제어에서 정체·노후·경계 저크의 닫힌 형태 한계와 1,053셀 CPU 실험, 비선형 2링크 로봇팔 검증. H ≥ 2d 정체 절벽, RTC 저크 3배 감소, 적분기 착시 정정. R3 preprint PDF.">
+<title>R3 · Where action chunking breaks (chunk and latency limits) · VLA Reproducibility Research</title>
+<meta name="description" content="Closed-form limits on starvation, staleness and boundary jerk in latency-limited VLA control, checked on a 1,053-cell CPU study and a nonlinear two-link arm. The H ≥ 2d starvation cliff, the three-fold RTC jerk reduction, and a corrected integrator artefact. R3 preprint PDF.">
 <meta name="author" content="TechforHuman (@NewtechforLife)">
 <meta name="robots" content="index, follow">
 
@@ -27,12 +27,14 @@
 <meta property="og:description" content="Closed-form starvation, staleness and boundary-jerk limits for latency-limited VLA control, checked on 1,053 CPU cells and a nonlinear two-link arm.">
 <meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html">
 <meta property="og:image" content="https://newtechforlife.github.io/TH-Lab/assets/figures/r3-fig1-phase-diagram.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/site.js" defer></script>
 </head>
-<body>
+<body class="lang-en">
 <a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
 
 <header class="site-header">
@@ -46,8 +48,8 @@
       <a href="r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
       <a href="r3-chunk-latency.html" aria-current="page">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
       <a href="../kit/repro-kit.html">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
-      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="false">
-        <span class="toggle-ko">EN</span><span class="toggle-en" hidden>한국어</span>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
       </button>
     </nav>
   </div>

@@ -67,7 +67,7 @@ docs/
 ## 3. 배포 후 3분 점검
 
 - [ ] `/`, `/papers/r1-libero-audit.html`, `/papers/r3-chunk-latency.html`, `/kit/repro-kit.html` 네 페이지가 열린다
-- [ ] 상단 `EN` 버튼을 누르면 영문으로, 새로 고침해도 유지된다
+- [ ] 처음 열면 영문이 기본으로 보이고, 상단 `한국어` 버튼을 누르면 국문으로 바뀌며 새로 고침해도 유지된다(`?lang=ko`로도 진입된다)
 - [ ] PDF 두 개와 zip이 내려받아진다
 - [ ] `/sitemap.xml`, `/robots.txt`가 보이고 주소가 실제 도메인이다
 - [ ] 논문 페이지 소스에서 `citation_pdf_url`이 **절대 주소**이고 그 주소로 PDF가 실제 열린다

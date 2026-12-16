@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>페이지를 찾을 수 없습니다 · Page not found</title>
+<title>Page not found · 페이지를 찾을 수 없습니다</title>
 <meta name="robots" content="noindex">
 <!-- Self-contained on purpose: a 404 is served at an unknown path depth, so this
      page loads no external asset. The script below derives the site root from the
@@ -28,7 +28,7 @@
   body:not(.en) .en { display: none; }
 </style>
 </head>
-<body>
+<body class="en">
 <main>
   <p class="eyebrow">404</p>
   <h1><span class="ko">이 주소에는 문서가 없습니다</span><span class="en">There is no document at this address</span></h1>
@@ -42,7 +42,7 @@
     <a class="btn secondary" href="papers/r3-chunk-latency.html" data-path="papers/r3-chunk-latency.html">R3</a>
     <a class="btn secondary" href="kit/repro-kit.html" data-path="kit/repro-kit.html">Kit</a>
   </p>
-  <p class="lang"><a href="#" id="lang-toggle">Switch to English / 한국어</a></p>
+  <p class="lang"><a href="#" id="lang-toggle">한국어 / Switch to Korean</a></p>
 </main>
 <script>
   (function () {
@@ -53,10 +53,28 @@
       a.setAttribute("href", root + a.getAttribute("data-path"));
     });
     var toggle = document.getElementById("lang-toggle");
+    var KEY = "vla-site-lang";
+    function apply(lang) {
+      var english = lang !== "ko";
+      document.body.classList.toggle("en", english);
+      document.documentElement.lang = english ? "en" : "ko";
+      toggle.textContent = english ? "한국어 / Switch to Korean" : "Switch to English";
+      try { window.localStorage.setItem(KEY, english ? "en" : "ko"); } catch (err) {}
+    }
+    var fromQuery = null;
+    try { fromQuery = new URLSearchParams(window.location.search).get("lang"); } catch (err) {}
+    var saved = null;
+    try { saved = window.localStorage.getItem(KEY); } catch (err) {}
+    if (fromQuery === "ko" || fromQuery === "en") {
+      apply(fromQuery);
+    } else if (saved === "ko" || saved === "en") {
+      apply(saved);
+    } else {
+      apply("en");
+    }
     toggle.addEventListener("click", function (e) {
       e.preventDefault();
-      document.body.classList.toggle("en");
-      document.documentElement.lang = document.body.classList.contains("en") ? "en" : "ko";
+      apply(document.body.classList.contains("en") ? "ko" : "en");
     });
   })();
 </script>

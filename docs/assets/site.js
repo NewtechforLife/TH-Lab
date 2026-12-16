@@ -1,6 +1,9 @@
 /* ==========================================================================
    VLA reproducibility research — site behaviour
    - Korean/English toggle (single class on <body>; no text lives in JS)
+     English is the default; `<html lang="en">` and <body class="lang-en"> already
+     hold it before this script runs, so there is no Korean flash on first paint.
+     Precedence: ?lang=ko|en in the URL, then localStorage, then English.
    - copy-to-clipboard for citation blocks
    - footer year
    No network requests, no cookies, no analytics.
@@ -48,11 +51,43 @@
     }
   }
 
+  function queryLang() {
+    try {
+      var value = new URLSearchParams(window.location.search).get("lang");
+      return value === "en" || value === "ko" ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* keep ?lang= in step with the toggle so a copied or shared URL opens in the
+     language the reader is actually looking at */
+  function syncQuery(lang) {
+    if (!window.history || !window.history.replaceState) {
+      return;
+    }
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has("lang")) {
+        return;
+      }
+      url.searchParams.set("lang", lang);
+      window.history.replaceState(null, "", url.toString());
+    } catch (e) {
+      /* older browsers: the toggle still works, the URL just keeps the old value */
+    }
+  }
+
+  var fromQuery = queryLang();
   var saved = readLang();
-  if (saved === "en" || saved === "ko") {
+
+  if (fromQuery) {
+    applyLang(fromQuery);
+    storeLang(fromQuery);
+  } else if (saved === "en" || saved === "ko") {
     applyLang(saved);
   } else {
-    applyLang("ko");
+    applyLang("en"); /* English is the default for first and returning visitors */
   }
 
   if (toggle) {
@@ -60,6 +95,7 @@
       var next = body.classList.contains("lang-en") ? "ko" : "en";
       applyLang(next);
       storeLang(next);
+      syncQuery(next);
     });
   }
 
