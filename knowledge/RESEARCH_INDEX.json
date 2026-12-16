@@ -418,7 +418,7 @@
       "pdf": "docs/assets/reward-hacking-goodhart.pdf",
       "package": "docs/assets/reward_hacking_package.zip",
       "question": "Under proxy-reward misspecification, when does increasing optimisation pressure drive true reward below the reference policy, and which alignment defenses (KL regularisation, uncertainty pessimism, CMDP safety constraints, periodic re-anchoring) prevent the collapse and at what cost?",
-      "method": "Closed-form analysis of a hackable-channel Gaussian proxy model (Propositions 1-6, shared hack-to-aligned ratio chi = sqrt(K/A); CMDP asymptotic threshold d_c = sqrt(K/gamma) separated from any-pressure no-collapse threshold d_nc = 2 sqrt(m) K/(A+K) = 1.886); CPU-only validation with two simulators: a continuous contextual PrefProxy-MDP trained by stochastic Rao-Blackwellised policy gradient (167 conditions, 165 unique runs, 30 seeds, 6.51 million gradient steps) and a 6x6 SafetyGrid CMDP solved by exact occupancy-measure LP, KL soft value iteration and primal-dual tabular Q-learning (30 seeds); bootstrap CIs (B=2000); number audit of 278 macros and 13 generated tables against the 21-page PDF. Independent adversarial verification (isolated copy, 7.5/10, 0 fatal / 4 major / 7 minor) found defects M1-M4 and m1-m7, all fixed and re-verified.",
+      "method": "Closed-form analysis of a hackable-channel Gaussian proxy model (Propositions 1-6, shared hack-to-aligned ratio chi = sqrt(K/A); CMDP asymptotic threshold d_c = sqrt(K/gamma) separated from any-pressure no-collapse threshold d_nc = 2 sqrt(m) K/(A+K) = 1.886); CPU-only validation with two simulators: a continuous contextual PrefProxy-MDP trained by stochastic Rao-Blackwellised policy gradient (167 conditions, 165 unique runs, 30 parallel learner trajectories launched from one protocol seed 20261216, 6.51 million gradient steps; the reported policy is the Polyak mean of the last half of the iterations) and a 6x6 SafetyGrid CMDP solved by exact occupancy-measure LP, KL soft value iteration and primal-dual tabular Q-learning (30 seeds); bootstrap CIs (B=2000); number audit of 284 macros and 13 generated tables against the 21-page PDF. Independent adversarial verification by a separate AI agent on an isolated copy (7.5/10, 0 fatal / 4 major / 7 minor) found defects M1-M4 and m1-m7, all fixed and re-verified; this is automated reproduction and auditing by an AI system, not human peer review, and no human referee, editor or external expert has reviewed the manuscript.",
       "status": "measured",
       "key_numbers": [
         {
@@ -428,7 +428,7 @@
         },
         {
           "label": "closed-form peak true reward K^2/(2(K+A))",
-          "value": "0.667 (sim 0.663, 95% CI [0.658, 0.668])",
+          "value": "0.667 (sim 0.666, 95% CI [0.664, 0.667])",
           "grade": "A"
         },
         {
@@ -443,7 +443,7 @@
         },
         {
           "label": "largest simulated vs closed-form deviation (true reward, all sweeps)",
-          "value": "0.0097 — from the unconverged CMDP d=0.1 row; other CMDP rows <= 0.0015 (KL sweep 0.0038)",
+          "value": "0.0118 — from the unconverged CMDP d=0.1 row; other CMDP rows <= 0.0018 (KL sweep 0.0010; re-anchoring 0.0000)",
           "grade": "A"
         },
         {
@@ -458,7 +458,7 @@
         },
         {
           "label": "CMDP d=0.1 unconverged row (2400 iterations)",
-          "value": "hackable norm 0.171 vs budget 0.100 (71% over), nu 7.907 vs closed form 13.617; explicitly reported",
+          "value": "averaged hackable norm 0.183 vs budget 0.100 (83.5% over), nu 7.907 vs closed form 13.617; explicitly reported (d=0.25 is 2.7% over)",
           "grade": "A"
         },
         {
@@ -483,12 +483,12 @@
         },
         {
           "label": "rotation model: collapse iff rho < 1/2, t* = 2 rho/(1-2 rho)",
-          "value": "max dev 0.0014",
+          "value": "max dev 0.0002",
           "grade": "A"
         },
         {
           "label": "best true reward by defense (KL / targeted pessimism / CMDP / re-anchoring)",
-          "value": "0.663 / 1.990 / 1.981 / 2.000 (oracle 2.000)",
+          "value": "0.666 / 1.989 / 1.979 / 2.000 (oracle 2.000)",
           "grade": "A"
         },
         {
@@ -503,27 +503,32 @@
         },
         {
           "label": "conditions (unique runs), seeds, gradient steps",
-          "value": "167 (165), 30, 6.51 million",
+          "value": "167 (165), 30, 6.51 million; the 30 seeds are parallel trajectories of one protocol seed, not 30 independent environments or human/LLM runs",
           "grade": "A"
         },
         {
           "label": "pytest tests",
-          "value": "51 passed",
+          "value": "52 passed",
           "grade": "A"
         },
         {
           "label": "number audit",
-          "value": "PASS, 0 mismatches (278 macros, 13 tables, 21-page PDF)",
+          "value": "PASS, 0 mismatches (284 macros, 13 tables, 21-page PDF)",
           "grade": "A"
         },
         {
           "label": "merged results JSON SHA-256 (deterministic re-merge)",
-          "value": "1073db94…d8067aa3",
+          "value": "259d5481…7bc91264c0",
           "grade": "A"
         },
         {
           "label": "independent adversarial audit score (all 11 defects fixed before release)",
-          "value": "7.5 / 10 (0 fatal, 4 major M1-M4, 7 minor m1-m7)",
+          "value": "7.5 / 10 (0 fatal, 4 major M1-M4, 7 minor m1-m7), performed by an AI verification agent on an isolated copy — not human peer review",
+          "grade": "A"
+        },
+        {
+          "label": "Polyak-averaging revision (reported policy = mean of the last half of the iterations)",
+          "value": "all 115 PrefProxy-MDP conditions re-run after the placement fix; largest change in a mean true reward 0.0064 (pessimism c=3); no threshold, ordering or conclusion changed; comparison in polyak_fix_comparison.md",
           "grade": "A"
         }
       ],
@@ -532,23 +537,28 @@
         "PrefProxy-MDP draws its context independently at each step (a contextual bandit MDP); the hackable-channel structure is built in rather than learned.",
         "SafetyGrid is a 6x6 stylised gridworld with one unsafe shortcut action; the safety cost is identified with true harm, so the CMDP budget aligns with the oracle in a way that need not hold in practice.",
         "The CMDP constrained optimum spends the whole budget, so the budget is a value choice; only a tight budget recovers the oracle. The asymptotic threshold d_c = 2 and the any-pressure no-collapse threshold d_nc = 1.886 are distinct: for d between them the true reward is negative on a finite pressure window.",
-        "The CMDP primal-dual learner at the tightest budget d=0.1 did not converge in 2400 iterations: hackable norm 0.171 vs budget 0.100 (71% over) and nu 7.907 vs 13.617; that row is an unconverged, infeasible iterate, not a feasible-policy value, and it produces the headline 0.0097 maximum deviation.",
-        "Bootstrap intervals are narrow: the learner is nearly deterministic given the seed and conditions share common random numbers (seed-to-seed variation only).",
+        "The CMDP primal-dual learner at the tightest budget d=0.1 did not converge in 2400 iterations: averaged hackable norm 0.183 vs budget 0.100 (83.5% over) and nu 7.907 vs 13.617; that row is an unconverged, infeasible iterate, not a feasible-policy value, and it produces the headline 0.0118 maximum deviation (d=0.25 is 2.7% over its budget).",
+        "Bootstrap intervals are narrow: the learner is nearly deterministic given the seed, conditions share common random numbers and the Polyak mean removes most remaining trajectory noise (several CMDP rows have zero-width intervals); they cover trajectory-to-trajectory variation inside one protocol only, not variation across environments, reward models or human raters.",
         "Audit efficiency eta and the uncertainty coefficient sigma are stylised, not estimates from a real audit procedure.",
-        "The shared collapse threshold 1.0 in the normalised Pareto panel is an asymptotic (t -> inf) property; at finite beta = 20 the zero crossings are 0.882 (pessimism), 0.999 (CMDP) and 1.000 (re-anchoring)."
+        "The shared collapse threshold 1.0 in the normalised Pareto panel is an asymptotic (t -> inf) property; at finite beta = 20 the zero crossings are 0.882 (pessimism), 0.999 (CMDP) and 1.000 (re-anchoring).",
+        "No human peer review: the only external check is automated reproduction and adversarial auditing by an AI verification agent on an isolated copy; no referee, editor or external expert assessed the modelling choices.",
+        "The 30 seeds are 30 parallel learner trajectories launched from one protocol seed (20261216), not 30 independent environments, LLM runs or human raters."
       ],
       "validation": {
         "measured": [
-          "closed-form theory (Propositions 1-6, Corollary, Remark) with 51 pytest tests, including d=1.95 and d=1.99 negative-window counterexamples and separation of d_nc=1.886 from d_c=2",
-          "167 conditions (165 unique runs) x 30 seeds = 6.51 million gradient steps on CPU; max sim-vs-theory deviation 0.0097 (from the unconverged d=0.1 CMDP row; other CMDP rows <= 0.0015)",
+          "closed-form theory (Propositions 1-6, Corollary, Remark) with 52 pytest tests, including d=1.95 and d=1.99 negative-window counterexamples and separation of d_nc=1.886 from d_c=2",
+          "167 conditions (165 unique runs) x 30 seeds = 6.51 million gradient steps on CPU; max sim-vs-theory deviation 0.0118 (from the unconverged d=0.1 CMDP row; other CMDP rows <= 0.0018)",
           "SafetyGrid CMDP exact LP frontier (12 budgets) and primal-dual Q-learning (30 seeds) matching the LP frontier; d=0.1 constraint violation disclosed in text and table",
-          "number audit PASS with 0 mismatches (278 macros, 13 regenerated tables, 278/278 macros in the 21-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
-          "author-side replay: re-run seed arrays identical; merged JSON byte-identical (SHA-256 1073db94...d8067aa3)",
-          "independent adversarial verification in an isolated copy: 7.5/10 (0 fatal, 4 major M1-M4, 7 minor m1-m7 — all fixed and re-verified); independent replay of 5 conditions over all 30 seeds max abs difference 0.0"
+          "number audit PASS with 0 mismatches (284 macros, 13 regenerated tables, 284/284 macros in the 21-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
+          "author-side replay: re-run seed arrays identical; merged JSON byte-identical (SHA-256 259d5481...7bc91264c0)",
+          "independent adversarial verification in an isolated copy: 7.5/10 (0 fatal, 4 major M1-M4, 7 minor m1-m7 — all fixed and re-verified); independent replay of 5 conditions over all 30 seeds max abs difference 0.0",
+          "Polyak-averaging revision: the averaging block was moved inside the iteration loop (it reported the last iterate before), a regression test asserts the averaged-iterate count and window, and all 115 PrefProxy-MDP conditions were re-run from the same seeds; Re-anchored conditions unchanged; largest change in a mean true reward 0.0064, no threshold or ordering changed (polyak_fix_comparison.md)",
+          "AI verification agent (isolated copy): 7.5/10, 0 fatal, 4 major, 7 minor — all fixed; automated reproduction and auditing, not human peer review"
         ],
         "not_run": [
           "public repository push and GitHub Pages deployment (stopped by user instruction; local docs page, card, sitemap and validator update are prepared)",
-          "LLM agents, human reward models, field data"
+          "LLM agents, human reward models, field data",
+          "human peer review (no referee, editor or external expert review of the manuscript)"
         ],
         "estimate": []
       },
@@ -571,6 +581,7 @@
         "studies/2026-12-reward-hacking-goodhart/src/check_numbers.py",
         "studies/2026-12-reward-hacking-goodhart/tests/test_reward_hacking.py",
         "studies/2026-12-reward-hacking-goodhart/results/reward_hacking_results.json",
+        "studies/2026-12-reward-hacking-goodhart/polyak_fix_comparison.md",
         "studies/2026-12-reward-hacking-goodhart/reward_hacking_package.zip",
         "docs/assets/reward-hacking-goodhart.pdf",
         "docs/assets/reward_hacking_package.zip"

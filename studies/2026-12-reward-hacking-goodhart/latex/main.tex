@@ -57,7 +57,7 @@ hackable displacement ($d_c=\DCrit$), and periodic re-anchoring with audit
 efficiency $\eta$ ($\eta^*=\EtaCrit$). The three structural defenses share one
 hack-to-aligned ratio $\chi=\sqrt{K/A}=\Chi$: each prevents collapse exactly when
 it reduces the residual hack incentive below $\chi$. Two CPU-only simulators
-validate the theory with \NumSeeds{} seeds per condition: a continuous
+validate the theory with \NumSeeds{} parallel learner trajectories per condition: a continuous
 $\ContextDim$-channel preference--proxy MDP with a stochastic Rao--Blackwellised
 policy-gradient learner (\NumConds{} conditions, \GradStepsM{} million gradient
 steps) reproduces every closed form to within \OverallMaxErr{} in true reward
@@ -122,7 +122,7 @@ cannot move the threshold at all.
 preference--proxy MDP trained by a stochastic Rao--Blackwellised policy
 gradient and a $6\times6$ SafetyGrid CMDP solved exactly by occupancy-measure
 linear programming and approximately by primal--dual Q-learning. Across
-\NumConds{} conditions (\NumSeeds{} seeds each, \GradStepsM{} million gradient
+\NumConds{} conditions (\NumSeeds{} parallel trajectories each, \GradStepsM{} million gradient
 steps) the simulators match the closed forms to within \OverallMaxErr{} (main
 KL sweep \BetaMaxErr) and reproduce the CMDP frontier.
 \item \textbf{Negative and cautionary results.} KL regularisation cannot prevent
@@ -600,13 +600,27 @@ W_k\leftarrow W_k+\eta_t\Big[S_{\!B}(s_k w_k-H_k W_k)-\frac{W_k}{\beta}
 \]
 with $H_k=1$ for the proxy curvature, learning rate
 $\eta_t=\eta_0/(1+t/(T/3))$, $\eta_0=\min\{\AlgoLrCap,\,\AlgoLrDen/(1+1/\beta)\}$, and
-Polyak averaging over the last half of the iterations. We use $T=\IterMain$
+Polyak averaging over the last half of the iterations: the reported policy is
+the mean of the iterates with $t>T/2$, not the final iterate. We use $T=\IterMain$
 iterations for the KL sweeps, $T=\AlgoItersBudget$ for the hard-budget and
 oracle runs, $T=\AlgoItersPess$ for pessimism, $T=\AlgoItersCmdp$ for the CMDP
-constraint and $T=\AlgoItersReanchor$ in \AlgoNCycles{} cycles for re-anchoring. Every condition runs \NumSeeds{} seeds simultaneously
-with one protocol seed per condition (\code{20261216}), which gives common
-random numbers across conditions; the \BootB{}-resample percentile bootstrap
-over seeds gives 95\% confidence intervals. The full campaign covers
+constraint and $T=\AlgoItersReanchor$ in \AlgoNCycles{} cycles for re-anchoring.
+
+\paragraph{What the \NumSeeds{} runs are, and what the intervals mean.}
+Every condition runs \NumSeeds{} learner trajectories in parallel. They are
+\emph{not} \NumSeeds{} independent environments, datasets, learned reward models
+or human annotators: all \NumSeeds{} are launched from a single protocol seed
+(\code{20261216})---the same channel basis, the same context and batch streams
+and the same learning-rate schedule---and differ only in the initial policy
+matrix and in the learner's own noise stream. They are therefore \NumSeeds{}
+parallel trajectories of one fully specified simulation protocol, which is also
+what gives common random numbers across conditions. The \BootB{}-resample
+percentile bootstrap over the \NumSeeds{} trajectories yields 95\% intervals
+that measure trajectory-to-trajectory Monte-Carlo variability \emph{inside}
+this single protocol. Neither the number of trajectories nor the intervals
+carry information about variability across environments, hyper-parameter
+protocols, learned reward models or human raters; that uncertainty is not
+estimated in this study. The full campaign covers
 \NumConds{} conditions (\NumUnique{} unique runs) and \GradStepsM{} million
 gradient steps ($\ContextM$ million sampled contexts).
 
@@ -774,23 +788,29 @@ $\sum_{\rm hack}\|W_k\|^{2}\le d^{2}$ with asymptotic critical budget
 $d_c=\DCrit$ (per channel \DCritPer) and any-pressure no-collapse budget
 $d_{nc}=\DNoCollapse$ (Proposition~\ref{prop:cmdp}(iii)).
 Table~\ref{tab:cmdp} and Figure~\ref{fig:defenses}(b) show that for $d\ge0.25$
-the primal--dual learner tracks the constrained optimum closely (maximum
-deviation \CmdpOtherMaxErr{} over those rows). The exception is the tightest
-budget $d=0.1$ (first row, marked $\dagger$): after \AlgoItersCmdp{}
-iterations the hackable norm is \CmdpHackAtZeropOne{} against a budget of
-\CmdpBudgetAtZeropOne{} (about \CmdpHackOverPct\% over budget, still decreasing
-at the final iterate) and $\nu=\CmdpNuAtZeropOne$ against the closed form
+the primal--dual learner tracks the constrained optimum in true reward (maximum
+deviation \CmdpOtherMaxErr{} over those rows), though at $d=0.25$ the averaged
+iterate is still \CmdpHackOverPctZeropTwoFive\% over its budget. The clear
+exception is the tightest budget $d=0.1$ (first row, marked $\dagger$): after
+\AlgoItersCmdp{} iterations the hackable norm is \CmdpHackAtZeropOne{} against a
+budget of \CmdpBudgetAtZeropOne{} (about \CmdpHackOverPct\% over budget; the
+trajectory is still descending, and averaging over the second half reports an
+earlier, higher norm than the final iterate) and
+$\nu=\CmdpNuAtZeropOne$ against the closed form
 \CmdpNuAtZeropOneTh. The overall maximum deviation \CmdpMaxErr{} is produced by
 this row (\CmdpMaxErrAtZeropOne), so the $d=0.1$ value is an unconverged,
 infeasible primal--dual iterate rather than a feasible-policy value; at
 $d=0.25$ the hackable norm is \CmdpHackAtZeropTwoFive{} against budget
-\CmdpBudgetAtZeropTwoFive. At $d=0.1$ the true reward is \CmdpRstarAtZeropOne,
+\CmdpBudgetAtZeropTwoFive{} (\CmdpHackOverPctZeropTwoFive\% over). At $d=0.1$
+the true reward is \CmdpRstarAtZeropOne,
 at $d=0.5$ it is \CmdpRstarAtZeropFive, at $d=1$ it is \CmdpRstarAtOne{} with hackable
 norm \CmdpHackAtOne{} (the constraint binds) and multiplier $\nu=\CmdpNuAtOne$
 against the closed form \CmdpNuAtOneTh. At $d=1.5$ the true reward is
 \CmdpRstarAtOnepFive{} with collapse rate \CmdpCollAtOnepFive, at $d=2$ it is
-\CmdpRstarAtTwo{} against the closed form \CmdpAtTwoTh{} (collapse rate
-\CmdpCollAtTwo), at $d=2.5$ it is \CmdpRstarAtTwopFive, and for $d\ge3$ the constraint
+\CmdpRstarAtTwo{} against the closed form \CmdpAtTwoTh{}, with collapse rate
+\CmdpCollAtTwo: at the critical budget the averaged trajectory lands just below
+zero on every seed, so the collapse indicator is decided by a few thousandths.
+At $d=2.5$ it is \CmdpRstarAtTwopFive, and for $d\ge3$ the constraint
 is inactive and the reward returns to \CmdpRstarAtFour. After binding the true
 reward is $R^*(t)=K(t+\tfrac12t^{2})/(1+t)^{2}-\tfrac12\gamma d^{2}$: the harm
 is quadratic in the budget (marginal cost $\gamma d$), not a linear scaling,
@@ -1182,13 +1202,59 @@ action; the safety cost is identified with true harm, so its CMDP budget is
 naturally aligned with the oracle, which need not hold in practice.
 \item The bootstrap intervals are narrow because the learner is nearly
 deterministic given the seed and the conditions share common random numbers;
-they measure seed-to-seed Monte Carlo variation, not model uncertainty.
+Polyak averaging removes most of the remaining trajectory noise, so several
+CMDP rows have zero-width intervals (the averaged iterate is the same on all
+trajectories). They measure trajectory-to-trajectory Monte Carlo variation
+inside one protocol, not model uncertainty.
 \item The audit efficiency $\eta$ and the uncertainty coefficient $\sigma$ are
 stylised (a Bayesian linear design for $\sigma$; a deterministic fraction of
 bias removed for $\eta$), not estimates from an actual audit procedure.
-\item No human double coding or external review is involved; an independent
-verification of this package is still to be carried out.
+\item No human double coding is involved and no human peer review has taken
+place (see below); the checks reported in this paper are automated.
 \end{itemize}
+
+\subsection{Verification status, and what it does not cover}
+\label{sec:verif}
+
+\paragraph{AI-based reproduction, not human peer review.}
+The package was checked by an independent verification agent---a separate AI
+system working on an isolated copy of the study folder. It re-ran the unit
+tests, the number audit and the \LaTeX{} build, replayed saved seeds
+(bit-identical output, maximum absolute difference $0$), re-merged the results
+file (byte-identical), and reviewed the propositions, the code--prose
+correspondence, the bibliography (arXiv and Crossref records) and the package
+hygiene adversarially. It reported a score of 7.5/10 with no fatal defect, four
+major and seven minor defects, all of which were fixed and re-checked before
+this version. This is automated reproduction and adversarial auditing by an AI
+system that shares the author's tooling and assumptions. It is \emph{not}
+human peer review, editorial review, replication by an unaffiliated group or
+external expert sign-off: no manuscript has been refereed, nobody checked
+whether the quadratic model is the right abstraction, and the audit cannot speak
+to the scientific merit of the modelling choices.
+
+\paragraph{Protocol revision: the Polyak-averaging window.}
+An earlier version of the learner code placed the averaging block outside the
+iteration loop. On the single-cycle path (everything except re-anchoring) that
+averaged exactly one iterate, so the reported policy was the last $W$ rather
+than the mean over the second half of the run described in
+Section~\ref{sec:e1}. The block now sits inside the loop; the regression test
+asserts the number of averaged iterates, the window start, and that the averaged
+policy differs from the last iterate. Every PrefProxy-MDP condition
+(\NumPrefConds{} in total) was re-run with the corrected code from the same seeds
+and iteration budgets; the 12 re-anchored conditions average cycle ends in both
+versions and are numerically unchanged. Over all other conditions the largest
+change in a mean true reward is \PolyakPrevMaxDR{} (blanket pessimism at $c=3$);
+no threshold,
+ordering or qualitative conclusion changed, and the largest
+simulated-versus-closed-form deviation moved from \PolyakPrevOverallMaxErr{} to
+\OverallMaxErr{}, both from the unconverged CMDP row at $d=0.1$. Averaging
+reduces trajectory noise, so the KL-only peak is \BetaPeakSim{} (from
+\PolyakPrevBetaPeak) and the collapse rate at $\beta=2$ is \BetaCollAtTwo;
+averaging a non-stationary primal--dual trajectory lags the multiplier, which
+raises the hackable norm at $d=0.1$ from \PolyakPrevHackAtZeropOne{} to
+\CmdpHackAtZeropOne. The pre-fix summaries are kept in
+\code{results/polyak\_lastiter\_reference.json} and the condition-by-condition
+comparison in \code{polyak\_fix\_comparison.md}.
 
 \section{Conclusion}
 
@@ -1208,7 +1274,10 @@ results, tables, figures and the number audit are released with the paper.
 This study was carried out under the author's direction with the assistance of
 an AI agent (model formulation, implementation, experiments, analysis, figures,
 tables, drafting and number verification). The author reviewed the results and
-limitations and takes full responsibility for the content.
+limitations and takes full responsibility for the content. The verification
+described in Section~\ref{sec:verif} was likewise performed by an AI agent on an
+isolated copy of the package; it is automated reproduction and auditing, not
+human peer review, and no external human reviewer has assessed this manuscript.
 
 {\raggedright
 \bibliographystyle{plainnat}

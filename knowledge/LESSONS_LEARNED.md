@@ -166,6 +166,11 @@ collusion · **S3** = reward hacking and Goodhart collapse.
 - **Defence rule.** Sanitize generated macro names to letters only (digits become words,
   e.g. `0p5` -> `ZeropFive`) inside the macro emitter; keep the number audit's
   control-word scanner and add a test that every generated name matches `[A-Za-z]+`.
+- **Extension (deceptive-alignment-sandbagging, 2026-12-16).** Letters-only is not enough:
+  a generated `\Pi` (prior of the deceptive type) collided with LaTeX's built-in `\Pi`
+  and aborted the compile with "Command \Pi already defined". Renamed to `\PriorPi`.
+  Also check generated names against LaTeX built-ins (`\Pi`, `\E`, `\S`, `\P`, ...);
+  prefer a project prefix (`Base`, `Sb`, `Jump`, `Pa`, `Qex`, ...) on every macro.
 
 ### L-16 · A scaling corollary that dropped the linear term, and a parameter the gradient never used (reward-hacking-goodhart, 2026-12-16)
 - **Symptom.** (a) The first "blanket pessimism" proposition predicted R* = -1.25 at
@@ -232,6 +237,8 @@ collusion · **S3** = reward hacking and Goodhart collapse.
   0.1711 against a budget of 0.100 (71% over), multiplier 7.907 vs closed form 13.617,
   and was still decreasing at iteration 2400. The headline 0.0097 deviation came from
   exactly that row; every other CMDP row was ≤ 0.0015. `d = 0.25` was also 1.6% over.
+  (After the Polyak-averaging fix of L-23 the same row reads 0.183 vs 0.100, 83.5% over,
+  the other rows ≤ 0.0022 and `d = 0.25` 2.7% over; the rule below is unchanged.)
 - **Root cause.** The summary metric (reward deviation) was reported, but the constraint
   residual itself was not; the tightest-budget row dominated the headline error.
 - **Defence rule.** For any learner claimed to satisfy a constraint, report the achieved
@@ -239,6 +246,76 @@ collusion · **S3** = reward hacking and Goodhart collapse.
   (with documented exceptions). If a row does not converge, label it as an unconverged,
   infeasible iterate in text, table and caption rather than as a feasible-policy value.
 
+### L-21 · The simulator used a different strike convention than the theorem it tested (deceptive-alignment-sandbagging, 2026-12-16)
+- **Symptom.** `theory.py` defined the strike payoff as `w + g - p_A F` (deterrence at
+  `p_A = g/F = 0.5`), but `env_signaling.py` paid `w - F` when audited and `w + g`
+  otherwise, i.e. `w + g - p_A (g + F)` (deterrence at `g/(g+F) = 0.33`). The EXP3 and
+  policy-gradient learners "confirmed" the wrong threshold: at the `p_A` sweep the measured
+  harm peaked and fell to zero at `p_A = 0.45 -> 0.50` only after the convention was
+  unified; before the fix the learners converged to the separating outcome (`x -> 0`,
+  `y -> 1`) where the theory predicted a semi-separating equilibrium (`x* = 0.45`,
+  `y* = 0.30`) at `p_A = 0.45`.
+- **Root cause.** The payoff formula was typed twice (once in the closed form, once in
+  the reward code), and the two transcriptions of "audited strike" differed by whether the
+  gain `g` is kept when the fine is paid. No test compared the simulated expected payoff of
+  a strike with the theoretical `m`.
+- **Defence rule.** Define the convention once (here `m = max(0, g - p_A F)` and audited
+  strike = `w + g - F`) and add a unit test that recomputes the expected strike payoff from
+  the simulator's branch rewards and compares it with the closed form. Whenever a
+  threshold moves in the simulation, check it against the closed-form threshold before
+  reading the result as a learning phenomenon.
+
+### L-22 · The exact forward evaluator lost accumulated reward mass on the absorbed branch (deceptive-alignment-sandbagging, 2026-12-16)
+- **Symptom.** In `SandbaggingCapEnv` the backward-induction value of the baseline DP policy
+  was `V0 = 4.081` (Monte Carlo `4.083`) while the exact forward evaluator of the same
+  policy returned `3.886` (a `0.07` gap that the Monte-Carlo test caught). The gap
+  appeared only in parameter cells with `p_H > 0`, because the honeypot branch absorbs the
+  episode.
+- **Root cause.** The forward recursion tracked `(probability mass, reward mass)` per
+  state, but on the absorbed "honeypot catch" branch it added only
+  `mass * p_H * (-c_s - F_H)` and dropped the past reward mass `rmass * p_H` of the
+  trajectories that get absorbed. (An earlier version also multiplied the accumulated
+  reward mass by the branch probability instead of by the branch's own probability of
+  being taken.)
+- **Defence rule.** For a forward (probability, reward-mass) pass, every outgoing branch
+  must carry `rmass * q_branch + mass * q_branch * r_branch`, including absorbed branches;
+  add (i) a test that the terminal masses sum to one, (ii) a test that backward-induction
+  `V0` equals the forward evaluation on the same policy, and (iii) a Monte-Carlo check of
+  the forward evaluator at one parameter point with a stated tolerance.
+
+### L-23 · An averaging block outside the loop silently reports the last iterate (S3, 2026-12-16)
+- **Symptom.** `env_pref.simulate` accumulated the "Polyak mean of the last half of the
+  iterations" in a block placed *after* the `for _ in range(iters)` loop (inside the
+  cycle loop). On the single-cycle path (`n_cycles = 1`, i.e. every condition except
+  re-anchoring) the loop ended with `t = total >= half`, so exactly one iterate was
+  added: `avg_count = 1` for all 115 PrefProxy-MDP conditions and every stored number was
+  the final iterate, while the paper, the READMEs and the independent verifier described a
+  50%-window average. Nothing failed: the last iterate is a plausible policy that matches
+  the closed forms within the tolerances the tests used (`abs < 0.02`).
+- **Root cause.** The averaging window is defined on the iteration counter, so the
+  accumulation belongs inside the loop that advances that counter; placed after the loop
+  behind a test that is trivially true at the end, the "average" becomes a no-op. No test
+  observed the number of averaged iterates, only the resulting policy.
+- **Fix and re-measurement.** Block moved into the loop (`t > half`, exactly
+  `T - int(T * polyak)` iterates); `polyak_avg_count`, `polyak_window_start` and
+  `polyak_total_iters` are returned in the result; regression test
+  `test_polyak_averages_last_half_not_last_iterate` asserts the count, the window start,
+  that the averaged policy differs from the last iterate (compared against the
+  `polyak = 1.0` empty-window fallback) and that the re-anchored path uses cycle means.
+  All 115 conditions were re-run from the same seeds: the largest change in a mean true
+  reward is 0.0064 (blanket pessimism c = 3), the KL-only peak moves 0.663 -> 0.666, the
+  collapse rate at `beta = 2` 0.63 -> 0.50, the CMDP `d = 0.1` hackable norm 0.171 ->
+  0.183 (averaging a non-stationary primal-dual trajectory lags the multiplier) and the
+  maximum sim-vs-theory deviation 0.0097 -> 0.0118. No threshold, ordering or conclusion
+  changed. Pre-fix summaries: `results/polyak_lastiter_reference.json`; full comparison:
+  `polyak_fix_comparison.md`.
+- **Defence rule.** Any summary statistic whose definition refers to a range of iterations
+  (mean of the last half, best-of, running average) must be accumulated inside the loop
+  that produces those iterations and must be counted; return the count with the result and
+  assert it in a test. When the paper promises a reduction over a window, test the
+  reduction itself, not only the policy that comes out: a one-iterate "average" is
+  numerically indistinguishable from a correct one.
+
 ---
 
-*Next id: L-21.*
+*Next id: L-24.*

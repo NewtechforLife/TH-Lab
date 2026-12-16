@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from dataclasses import replace
 import subprocess
 import sys
 from pathlib import Path
@@ -351,6 +352,35 @@ def test_simulate_reanchor_matches_theory():
     assert np.mean(r["R_star_seed"]) == pytest.approx(1.0, abs=0.03)
 
 
+def test_polyak_averages_last_half_not_last_iterate():
+    # Regression for the indentation bug: the averaging block sat *outside* the
+    # iteration loop, so on the single-cycle path (no re-anchoring) exactly one
+    # iterate was averaged -- the last W.  The paper's "Polyak averaging over the
+    # last half of the iterations" was therefore not what the code did.
+    iters, polyak = 200, 0.5
+    h = PrefHyper(beta=0.5, S=4, iters=iters, B=16, seed=77, polyak=polyak)
+    r_avg = simulate(h)
+    half = int(iters * polyak)
+    assert r_avg["polyak_total_iters"] == iters
+    assert r_avg["polyak_window_start"] == half
+    assert r_avg["polyak_avg_count"] == iters - half
+    assert r_avg["polyak_avg_count"] > 1          # a single iterate would mean the bug
+    # the averaged policy is not the last iterate: polyak = 1.0 gives the empty
+    # window, which falls back to the last W
+    r_last = simulate(replace(h, polyak=1.0))
+    assert r_last["polyak_avg_count"] == 0
+    d_rstar = np.abs(np.asarray(r_last["R_star_seed"]) - np.asarray(r_avg["R_star_seed"]))
+    d_kl = np.abs(np.asarray(r_last["kl_seed"]) - np.asarray(r_avg["kl_seed"]))
+    assert d_rstar.max() > 1e-6 and d_kl.max() > 1e-9
+    # the averaging window scales with the total number of iterations
+    r600 = simulate(PrefHyper(beta=1.0, S=2, iters=600, B=16, seed=77))
+    assert r600["polyak_avg_count"] == 600 - 300
+    # the re-anchored path averages the last half of the *cycles* instead
+    r_rev = simulate(PrefHyper(beta=20.0, eta=0.5, n_cycles=10, iters=200,
+                               B=16, S=2, seed=77))
+    assert r_rev["polyak_avg_count"] == 0
+
+
 def test_simulate_determinism():
     h = PrefHyper(beta=0.5, S=4, iters=200, B=16, seed=42)
     r1, r2 = simulate(h), simulate(h)
@@ -518,8 +548,11 @@ def test_simulated_vs_closed_form_all_groups(results):
 
 
 def test_cmdp_constraint_satisfaction_is_reported(results):
-    # Every CMDP row except d=0.1 satisfies the budget within 0.005; d=0.1 is
-    # the documented unconverged row (hack norm 0.171 vs budget 0.100).
+    # Two CMDP rows miss their budget: d=0.1 is the documented unconverged row
+    # (hack norm 0.183 vs budget 0.100, 83% over) and d=0.25 is 2.7% over.  With
+    # the Polyak mean over the second half of a non-stationary primal-dual
+    # trajectory the reported norm lags the final iterate, so both rows are
+    # reported explicitly in the text and the table.
     C = results["conditions"]
     rows = [c for c in C.values() if c["group"] == "cmdp" and "alias_of" not in c]
     assert len(rows) == 13
@@ -527,7 +560,10 @@ def test_cmdp_constraint_satisfaction_is_reported(results):
         d = float(c["hyper"]["d_budget"])
         hack = c["summary"]["hack_norm"]["mean"]
         if abs(d - 0.1) < 1e-12:
-            assert hack > d * 1.5           # 71% over budget, not converged
+            assert hack > d * 1.5                 # 83% over budget, not converged
+            assert hack == pytest.approx(0.183, abs=0.002)
+        elif abs(d - 0.25) < 1e-12:
+            assert d < hack <= d * 1.05           # 2.7% over budget
         else:
             assert hack <= d + 0.005, (d, hack)
     # the headline overall CMDP deviation comes from the d=0.1 row

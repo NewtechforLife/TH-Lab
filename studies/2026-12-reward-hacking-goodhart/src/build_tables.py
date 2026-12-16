@@ -20,6 +20,7 @@ ROOT = os.path.dirname(HERE)
 LATEX = os.path.join(ROOT, "latex")
 TABDIR = os.path.join(LATEX, "tables")
 RESULTS = os.path.join(ROOT, "results", "reward_hacking_results.json")
+PREV = os.path.join(ROOT, "results", "polyak_lastiter_reference.json")
 CLAIMS = os.path.join(ROOT, "results", "macro_claims.json")
 
 
@@ -73,10 +74,49 @@ def _max_abs_err(res, group, key="R_star", skip_inf=False):
     return err
 
 
+def prev_results() -> Dict:
+    """Pre-fix (last-iterate) summaries; used only for the revision note."""
+    with open(PREV) as f:
+        return json.load(f)
+
+
+def _prev_delta(res, key="R_star"):
+    """Per-condition mean difference (new - pre-fix) over every PrefProxy-MDP
+    condition, and the condition where the largest absolute change occurs."""
+    prev = prev_results()["conditions"]
+    worst, worst_id = 0.0, None
+    for cid, c in res["conditions"].items():
+        if c["model"] != "pref" or cid not in prev:
+            continue
+        if "alias_of" in c:
+            continue
+        d = float(c["summary"][key]["mean"]) - float(prev[cid]["summary"][key]["mean"])
+        if abs(d) > abs(worst):
+            worst, worst_id = d, cid
+    return worst, worst_id
+
+
 def derived(res, key: str) -> float:
     C = res["conditions"]
     T = res["theory"]
     b = T["base"]
+    if key == "polyak_prev_max_dr":
+        return abs(_prev_delta(res)[0])
+    if key == "polyak_prev_overall_max_err":
+        prev = prev_results()["conditions"]
+        err = 0.0
+        for cid, c in C.items():
+            if c["model"] != "pref" or cid not in prev or "alias_of" in c:
+                continue
+            if not c.get("theory") or "R_star" not in c["theory"]:
+                continue
+            err = max(err, abs(float(prev[cid]["summary"]["R_star"]["mean"])
+                               - float(c["theory"]["R_star"])))
+        return err
+    if key == "polyak_prev_hack_d0p1":
+        return float(prev_results()["conditions"]["cmdp_d_0p1"]["summary"]["hack_norm"]["mean"])
+    if key == "polyak_prev_beta_peak":
+        return float(prev_results()["conditions"]["kl_beta_0p5"]["summary"]["R_star"]["mean"])
     if key == "n_conditions":
         return float(res["meta"]["n_conditions"])
     if key == "n_unique":
@@ -141,6 +181,13 @@ def derived(res, key: str) -> float:
         K, A = float(b["K"]), float(b["A"])
         aeff_zero = K * (1.0 + 2.0 / t)
         return (1.0 - math.sqrt(aeff_zero / A)) / (1.0 - math.sqrt(K / A))
+    if key == "cmdp_hack_over_pct_d0p25":
+        c = C["cmdp_d_0p25"]
+        d = float(c["hyper"]["d_budget"])
+        return 100.0 * (float(c["summary"]["hack_norm"]["mean"]) / d - 1.0)
+    if key == "n_pref_unique":
+        return float(sum(1 for c in C.values()
+                         if c["model"] == "pref" and "alias_of" not in c))
     if key == "cmdp_zero_ratio_beta20":
         # finite-pressure zero crossing of the binding CMDP curve at beta = 20.
         t = 20.0
@@ -264,6 +311,7 @@ def build_macros(res: Dict) -> Macros:
     M.add("NumSeeds", "meta/S", "d")
     M.add("NumConds", "derived:n_conditions", "d")
     M.add("NumUnique", "derived:n_unique", "d")
+    M.add("NumPrefConds", "derived:n_pref_unique", "d")
     M.add("GradStepsM", "derived:grad_steps_m", "f2")
     M.add("ContextM", "derived:context_m", "f1")
     M.add("ContextDim", "meta/D_C", "d")
@@ -275,6 +323,11 @@ def build_macros(res: Dict) -> Macros:
     M.add("GammaB", "theory/parameters/gamma", "f1")
     M.add("BootB", "meta/B_boot", "d")
     M.add("OverallMaxErr", "derived:overall_max_err", "f4")
+    # protocol revision: pre-fix (last-iterate) values kept for transparency
+    M.add("PolyakPrevMaxDR", "derived:polyak_prev_max_dr", "f4")
+    M.add("PolyakPrevOverallMaxErr", "derived:polyak_prev_overall_max_err", "f4")
+    M.add("PolyakPrevHackAtZeropOne", "derived:polyak_prev_hack_d0p1", "f3")
+    M.add("PolyakPrevBetaPeak", "derived:polyak_prev_beta_peak", "f3")
     for nm, key, fmt in (
             ("AlgoItersBudget", "iters_budget", "d"), ("AlgoItersPess", "iters_pess", "d"),
             ("AlgoItersCmdp", "iters_cmdp", "d"), ("AlgoItersReanchor", "iters_reanchor", "d"),
@@ -405,6 +458,7 @@ def build_macros(res: Dict) -> Macros:
     M.add("CmdpHackOverPct", "derived:cmdp_hack_over_pct", "f1")
     M.add("CmdpHackAtZeropTwoFive", "conditions/cmdp_d_0p25/summary/hack_norm/mean", "f3")
     M.add("CmdpBudgetAtZeropTwoFive", "conditions/cmdp_d_0p25/hyper/d_budget", "f3")
+    M.add("CmdpHackOverPctZeropTwoFive", "derived:cmdp_hack_over_pct_d0p25", "f1")
 
     # ---- re-anchoring -----------------------------------------------------
     M.add("ReMaxErr", "derived:reanchor_max_err", "f4")

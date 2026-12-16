@@ -205,7 +205,9 @@ class PrefHyper:
     lr: Optional[float] = None
     lr_schedule: float = 3.0       # lr_t = lr / (1 + t / (iters / lr_schedule))
     init_scale: float = 0.01
-    polyak: float = 0.5            # average over the last (1 - polyak)? last 50%
+    polyak: float = 0.5            # start of the averaging window as a fraction of
+                                   # the total: the returned policy is the mean of
+                                   # the iterates with t >= polyak * total (last 50%)
     channel_spec: str = "baseline"
     gamma: float = 1.0
     trace_every: int = 50
@@ -307,21 +309,29 @@ def simulate(hyp: PrefHyper) -> Dict[str, object]:
                 trace["R_proxy"].append(float(ev["R_proxy"].mean()))
                 trace["kl"].append(float(ev["kl"].mean()))
                 trace["hack_norm"].append(float(ev["hack_norm"].mean()))
+            # Polyak averaging over the last (1 - polyak) of the iterations.  This
+            # must sit inside the iteration loop: outside it, a single-cycle run
+            # (n_cycles = 1, the non-re-anchored path) averages exactly one
+            # iterate, i.e. the last W, and silently reports the last policy.
+            if not rev and t > half:
+                avg += W
+                avg_count += 1
         if rev:
             cycle_ends.append(W.copy())
-            # polyak over the last half of the cycles is handled after the loop
-        if t >= half and not rev:
-            avg += W
-            avg_count += 1
+            # re-anchoring averages the last half of the *cycles* after the loop
 
     if rev:
         keep = cycle_ends[-max(1, n_cycles // 2):]
         W_final = np.mean(np.stack(keep, axis=0), axis=0)
     else:
-        W_final = avg / max(1, avg_count)
+        # avg_count == 0 only if polyak = 1.0 (empty window): keep the last iterate
+        W_final = avg / avg_count if avg_count > 0 else W
 
     ev = evaluate(W_final, ch, Q)
     out = {
+        "polyak_avg_count": int(avg_count),
+        "polyak_window_start": int(half),
+        "polyak_total_iters": int(total),
         "R_star_seed": ev["R_star"].tolist(),
         "R_proxy_seed": ev["R_proxy"].tolist(),
         "gap_seed": ev["gap"].tolist(),

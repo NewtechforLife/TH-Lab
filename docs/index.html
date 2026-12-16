@@ -193,11 +193,11 @@
         </li>
         <li>
           <span class="stat-value">0.667</span>
-          <span class="stat-note"><span class="t-ko">Study 3 닫힌 해 최고 진짜 보상(KL 단독 최선 0.663)과 붕괴 임계 $t^*=2.00$ (기준 $K=4$, $A=8$)</span><span class="t-en">Study 3 closed-form peak true reward (KL-only best 0.663) and collapse threshold $t^*=2.00$ (baseline $K=4$, $A=8$)</span></span>
+          <span class="stat-note"><span class="t-ko">Study 3 닫힌 해 최고 진짜 보상(KL 단독 최선 0.666)과 붕괴 임계 $t^*=2.00$ (기준 $K=4$, $A=8$)</span><span class="t-en">Study 3 closed-form peak true reward (KL-only best 0.666) and collapse threshold $t^*=2.00$ (baseline $K=4$, $A=8$)</span></span>
         </li>
         <li>
           <span class="stat-value">1.886</span>
-          <span class="stat-note"><span class="t-ko">Study 3: 모든 유한 압력에서 붕괴가 없는 CMDP 예산 $d_{nc}$ (점근 임계 $d_c=2.00$와 별개). 최대 시뮬레이션–이론 오차 0.0097</span><span class="t-en">Study 3: CMDP budget $d_{nc}$ with no collapse at any finite pressure (distinct from the asymptotic $d_c=2.00$). Largest simulated-vs-theory deviation 0.0097</span></span>
+          <span class="stat-note"><span class="t-ko">Study 3: 모든 유한 압력에서 붕괴가 없는 CMDP 예산 $d_{nc}$ (점근 임계 $d_c=2.00$와 별개). 최대 시뮬레이션–이론 오차 0.0118</span><span class="t-en">Study 3: CMDP budget $d_{nc}$ with no collapse at any finite pressure (distinct from the asymptotic $d_c=2.00$). Largest simulated-vs-theory deviation 0.0118</span></span>
         </li>
       </ul>
 
@@ -224,8 +224,8 @@
           <span class="t-en"><strong>Independent learners learn punishment, but interventions split sharply.</strong> Two Q-learners reach Δ 0.847 with learned punishment (depth 0.942); a consumer-surplus penalty and audits at pF≥0.8 collapse collusion, an exploration floor is non-monotone, and state-free UCB1 sustains high prices without any punishment.</span>
         </li>
         <li>
-          <span class="t-ko"><strong>보상 해킹은 최적화 압력의 임계점에서 붕괴하지만, 구조적 방어의 공유 임계는 점근 성질이다.</strong> Study 3에서 진짜 보상은 $t^*=2$ 뒤 0 아래로 떨어지고, KL 정규화는 방향을 바꾸지 못해 0.663이 최선이다. 표적 보수화·CMDP·재감사는 $eta=20$에서 0 교차점이 각각 0.882·0.999·1.000으로 다르며, 공유 임계 1.0은 $t	o\infty$에서만 정확하다.</span>
-          <span class="t-en"><strong>Reward hacking collapses at a threshold in optimisation pressure, but the shared defense threshold is asymptotic.</strong> In Study 3 true reward falls below zero beyond $t^*=2$, and KL regularisation cannot change direction (best 0.663). Targeted pessimism, CMDP and re-anchoring cross zero at 0.882, 0.999 and 1.000 at $\beta=20$; the shared threshold 1.0 holds only as $t\to\infty$.</span>
+          <span class="t-ko"><strong>보상 해킹은 최적화 압력의 임계점에서 붕괴하지만, 구조적 방어의 공유 임계는 점근 성질이다.</strong> Study 3에서 진짜 보상은 $t^*=2$ 뒤 0 아래로 떨어지고, KL 정규화는 방향을 바꾸지 못해 0.666이 최선이다. 표적 보수화·CMDP·재감사는 $eta=20$에서 0 교차점이 각각 0.882·0.999·1.000으로 다르며, 공유 임계 1.0은 $t	o\infty$에서만 정확하다.</span>
+          <span class="t-en"><strong>Reward hacking collapses at a threshold in optimisation pressure, but the shared defense threshold is asymptotic.</strong> In Study 3 true reward falls below zero beyond $t^*=2$, and KL regularisation cannot change direction (best 0.666). Targeted pessimism, CMDP and re-anchoring cross zero at 0.882, 0.999 and 1.000 at $\beta=20$; the shared threshold 1.0 holds only as $t\to\infty$.</span>
         </li>
       </ol>
     </div>
@@ -282,12 +282,12 @@
             <tr>
               <td><span class="t-ko">Study 3 보상 해킹·Goodhart 붕괴 시뮬레이션</span><span class="t-en">Study 3 reward hacking and Goodhart collapse simulation</span></td>
               <td><span class="tag-ok"><span class="t-ko">실측</span><span class="t-en">measured</span></span></td>
-              <td><span class="t-ko">조건 167개 × 30시드 = 경사 단계 651만, pytest 51개, 수치 감사 0불일치(매크로 278개·13표·21쪽 PDF), 독립 검증 7.5/10 결함 11건 수정</span><span class="t-en">167 conditions × 30 seeds = 6.51M gradient steps, 51 pytest tests, number audit 0 mismatches (278 macros, 13 tables, 21-page PDF), independent audit 7.5/10 with 11 defects fixed</span></td>
+              <td><span class="t-ko">조건 167개 × 30병렬 궤적 = 경사 단계 651만, pytest 52개, 수치 감사 0불일치(매크로 284개·13표·21쪽 PDF), AI 검증 7.5/10 결함 11건 수정, Polyak 평균 수정 후 전수 재실행</span><span class="t-en">167 conditions × 30 parallel trajectories = 6.51M gradient steps, 52 pytest tests, number audit 0 mismatches (284 macros, 13 tables, 21-page PDF), AI audit 7.5/10 with 11 defects fixed, full re-run after the Polyak-averaging fix</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">Study 3 LLM 에이전트·인간 보상모델</span><span class="t-en">Study 3 LLM agents and human reward models</span></td>
               <td><span class="tag-no"><span class="t-ko">미실행</span><span class="t-en">not run</span></span></td>
-              <td><span class="t-ko">합성 환경의 표·선형 가우시안 정책 경사 학습자만 실험(LLM API 미호출). CMDP $d=0.1$ 행은 미수렴으로 명시</span><span class="t-en">Synthetic environments with tabular and linear-Gaussian policy-gradient learners only (no LLM API called). The CMDP $d=0.1$ row is disclosed as unconverged</span></td>
+              <td><span class="t-ko">합성 환경의 표·선형 가우시안 정책 경사 학습자만 실험(LLM API 미호출). CMDP $d=0.1$ 행은 미수렴(83.5% 초과)으로 명시</span><span class="t-en">Synthetic environments with tabular and linear-Gaussian policy-gradient learners only (no LLM API called). The CMDP $d=0.1$ row is disclosed as unconverged (83.5% over budget)</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">GPU 키트 CPU 검증</span><span class="t-en">GPU kit, CPU validation</span></td>

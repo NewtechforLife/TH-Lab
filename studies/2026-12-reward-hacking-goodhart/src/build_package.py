@@ -21,7 +21,7 @@ ZIP_PATH = ROOT / "reward_hacking_package.zip"
 
 INCLUDE_DIRS = ["figures", "latex", "src", "tests", "results"]
 INCLUDE_TOP = ["README.md", "README.ko.md", "AUDIT_CHECKLIST.md", "manuscript_kr.md",
-               "references.bib"]
+               "references.bib", "polyak_fix_comparison.md"]
 EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", "_scratch", "writeback"}
 EXCLUDE_SUFFIX = {".pyc", ".log", ".aux", ".out", ".blg", ".bbl", ".toc", ".fls",
                   ".fdb_latexmk", ".synctex.gz"}

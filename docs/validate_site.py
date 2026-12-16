@@ -336,7 +336,7 @@ def check_citations_consistency() -> None:
         "papers/r1-libero-audit.html": ["98.6", "100%", "64.2", "125", "1.52", "0.473", "2,692", "488", "72"],
         "papers/r3-chunk-latency.html": ["1,053", "0.039", "6.4", "3.0", "47.0", "40.2", "17.9", "0.517"],
         "papers/multi-agent-collusion.html": ["0.847", "0.497", "0.281", "0.319", "0.942", "5.87", "90%", "38", "134"],
-        "papers/reward-hacking-goodhart.html": ["0.667", "0.0097", "1.886", "0.882", "0.999", "1.000", "0.171", "0.100", "167", "6.51", "278", "51", "7.5"],
+        "papers/reward-hacking-goodhart.html": ["0.667", "0.0118", "1.886", "0.882", "0.999", "1.000", "0.183", "0.100", "167", "6.51", "284", "52", "7.5"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():
