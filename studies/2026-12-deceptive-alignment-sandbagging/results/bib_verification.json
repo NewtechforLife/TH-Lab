@@ -1,0 +1,386 @@
+{
+ "checked": "2026-12-16",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "crossref_api": "https://api.crossref.org/works/",
+ "entries": {
+  "hubinger2019": {
+   "source": "arxiv",
+   "id": "1906.01820",
+   "title": "Risks from Learned Optimization in Advanced Machine Learning Systems",
+   "authors": [
+    "Evan Hubinger",
+    "Chris van Merwijk",
+    "Vladimir Mikulik",
+    "Joar Skalse",
+    "Scott Garrabrant"
+   ],
+   "published": "2019-06-05",
+   "updated": "2021-12-01",
+   "record_title": "Risks from Learned Optimization in Advanced Machine Learning Systems",
+   "n_authors": 5
+  },
+  "carlsmith2023": {
+   "source": "arxiv",
+   "id": "2311.08379",
+   "title": "Scheming AIs: Will AIs fake alignment during training in order to get power?",
+   "authors": [
+    "Joe Carlsmith"
+   ],
+   "published": "2023-11-14",
+   "updated": "2023-11-27",
+   "record_title": "Scheming AIs: Will AIs fake alignment during training in order to get power?",
+   "n_authors": 1
+  },
+  "berglund2023": {
+   "source": "arxiv",
+   "id": "2309.00667",
+   "title": "Taken out of context: On measuring situational awareness in LLMs",
+   "authors": [
+    "Lukas Berglund",
+    "Asa Cooper Stickland",
+    "Mikita Balesni",
+    "Max Kaufmann",
+    "Meg Tong",
+    "Tomasz Korbak",
+    "Daniel Kokotajlo",
+    "Owain Evans"
+   ],
+   "published": "2023-09-01",
+   "updated": "2023-09-01",
+   "record_title": "Taken out of context: On measuring situational awareness in LLMs",
+   "n_authors": 8
+  },
+  "hubinger2024": {
+   "source": "arxiv",
+   "id": "2401.05566",
+   "title": "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training",
+   "authors": [
+    "Evan Hubinger",
+    "Carson Denison",
+    "Jesse Mu",
+    "Mike Lambert",
+    "Meg Tong",
+    "Monte MacDiarmid",
+    "Tamera Lanham",
+    "Daniel M. Ziegler",
+    "Tim Maxwell",
+    "Newton Cheng",
+    "Adam Jermyn",
+    "Amanda Askell",
+    "Ansh Radhakrishnan",
+    "Cem Anil",
+    "David Duvenaud",
+    "Deep Ganguli",
+    "Fazl Barez",
+    "Jack Clark",
+    "Kamal Ndousse",
+    "Kshitij Sachan",
+    "Michael Sellitto",
+    "Mrinank Sharma",
+    "Nova DasSarma",
+    "Roger Grosse",
+    "Shauna Kravec",
+    "Yuntao Bai",
+    "Zachary Witten",
+    "Marina Favaro",
+    "Jan Brauner",
+    "Holden Karnofsky",
+    "Paul Christiano",
+    "Samuel R. Bowman",
+    "Logan Graham",
+    "Jared Kaplan",
+    "Sören Mindermann",
+    "Ryan Greenblatt",
+    "Buck Shlegeris",
+    "Nicholas Schiefer",
+    "Ethan Perez"
+   ],
+   "published": "2024-01-10",
+   "updated": "2024-01-17",
+   "record_title": "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training",
+   "n_authors": 39
+  },
+  "vanderweij2024": {
+   "source": "arxiv",
+   "id": "2406.07358",
+   "title": "AI Sandbagging: Language Models can Strategically Underperform on Evaluations",
+   "authors": [
+    "Teun van der Weij",
+    "Felix Hofstätter",
+    "Ollie Jaffe",
+    "Samuel F. Brown",
+    "Francis Rhys Ward"
+   ],
+   "published": "2024-06-11",
+   "updated": "2025-02-06",
+   "record_title": "AI Sandbagging: Language Models can Strategically Underperform on Evaluations",
+   "n_authors": 5
+  },
+  "meinke2024": {
+   "source": "arxiv",
+   "id": "2412.04984",
+   "title": "Frontier Models are Capable of In-context Scheming",
+   "authors": [
+    "Alexander Meinke",
+    "Bronson Schoen",
+    "Jérémy Scheurer",
+    "Mikita Balesni",
+    "Rusheb Shah",
+    "Marius Hobbhahn"
+   ],
+   "published": "2024-12-06",
+   "updated": "2025-01-14",
+   "record_title": "Frontier Models are Capable of In-context Scheming",
+   "n_authors": 6
+  },
+  "greenblatt2024": {
+   "source": "arxiv",
+   "id": "2412.14093",
+   "title": "Alignment faking in large language models",
+   "authors": [
+    "Ryan Greenblatt",
+    "Carson Denison",
+    "Benjamin Wright",
+    "Fabien Roger",
+    "Monte MacDiarmid",
+    "Sam Marks",
+    "Johannes Treutlein",
+    "Tim Belonax",
+    "Jack Chen",
+    "David Duvenaud",
+    "Akbir Khan",
+    "Julian Michael",
+    "Sören Mindermann",
+    "Ethan Perez",
+    "Linda Petrini",
+    "Jonathan Uesato",
+    "Jared Kaplan",
+    "Buck Shlegeris",
+    "Samuel R. Bowman",
+    "Evan Hubinger"
+   ],
+   "published": "2024-12-18",
+   "updated": "2024-12-20",
+   "record_title": "Alignment faking in large language models",
+   "n_authors": 20
+  },
+  "manheim2018": {
+   "source": "arxiv",
+   "id": "1803.04585",
+   "title": "Categorizing Variants of Goodhart's Law",
+   "authors": [
+    "David Manheim",
+    "Scott Garrabrant"
+   ],
+   "published": "2018-03-13",
+   "updated": "2019-02-24",
+   "record_title": "Categorizing Variants of Goodhart's Law",
+   "n_authors": 2
+  },
+  "amodei2016": {
+   "source": "arxiv",
+   "id": "1606.06565",
+   "title": "Concrete Problems in AI Safety",
+   "authors": [
+    "Dario Amodei",
+    "Chris Olah",
+    "Jacob Steinhardt",
+    "Paul Christiano",
+    "John Schulman",
+    "Dan Mané"
+   ],
+   "published": "2016-06-21",
+   "updated": "2016-07-25",
+   "record_title": "Concrete Problems in AI Safety",
+   "n_authors": 6
+  },
+  "skalse2022": {
+   "source": "arxiv",
+   "id": "2209.13085",
+   "title": "Defining and Characterizing Reward Hacking",
+   "authors": [
+    "Joar Skalse",
+    "Nikolaus H. R. Howe",
+    "Dmitrii Krasheninnikov",
+    "David Krueger"
+   ],
+   "published": "2022-09-27",
+   "updated": "2025-03-05",
+   "record_title": "Defining and Characterizing Reward Hacking",
+   "n_authors": 4
+  },
+  "spence1973": {
+   "source": "crossref",
+   "doi": "10.2307/1882010",
+   "title": "Job Market Signaling",
+   "authors": [
+    "Michael Spence"
+   ],
+   "year": 1973,
+   "container": "The Quarterly Journal of Economics",
+   "volume": "87",
+   "issue": "3",
+   "page": "355",
+   "page_range": "355-374",
+   "page_range_evidence": [
+    "OpenAlex https://api.openalex.org/works/https://doi.org/10.2307/1882010 -> biblio.last_page=374",
+    "Semantic Scholar https://api.semanticscholar.org/graph/v1/paper/DOI:10.2307/1882010 -> journal.pages=355-374"
+   ]
+  },
+  "akerlof1970": {
+   "source": "crossref",
+   "doi": "10.2307/1879431",
+   "title": "The Market for \"Lemons\": Quality Uncertainty and the Market Mechanism",
+   "authors": [
+    "George A. Akerlof"
+   ],
+   "year": 1970,
+   "container": "The Quarterly Journal of Economics",
+   "volume": "84",
+   "issue": "3",
+   "page": "488",
+   "page_range": "488-500",
+   "page_range_evidence": [
+    "OpenAlex https://api.openalex.org/works/https://doi.org/10.2307/1879431 -> biblio.last_page=500",
+    "Semantic Scholar https://api.semanticscholar.org/graph/v1/paper/DOI:10.2307/1879431 -> journal.pages=488-500"
+   ]
+  },
+  "crawford1982": {
+   "source": "crossref",
+   "doi": "10.2307/1913390",
+   "title": "Strategic Information Transmission",
+   "authors": [
+    "Vincent P. Crawford",
+    "Joel Sobel"
+   ],
+   "year": 1982,
+   "container": "Econometrica",
+   "volume": "50",
+   "issue": "6",
+   "page": "1431",
+   "page_range": "1431-1451",
+   "page_range_evidence": [
+    "Semantic Scholar https://api.semanticscholar.org/graph/v1/paper/DOI:10.2307/1913390 -> journal.pages=1431-1451",
+    "RePEc IDEAS https://ideas.repec.org/a/ecm/emetrp/v50y1982i6p1431-51.html -> citation_lastpage=1451"
+   ]
+  },
+  "kreps1982": {
+   "source": "crossref",
+   "doi": "10.2307/1912767",
+   "title": "Sequential Equilibria",
+   "authors": [
+    "David M. Kreps",
+    "Robert Wilson"
+   ],
+   "year": 1982,
+   "container": "Econometrica",
+   "volume": "50",
+   "issue": "4",
+   "page": "863",
+   "page_range": "863-894",
+   "page_range_evidence": [
+    "RePEc IDEAS https://ideas.repec.org/a/ecm/emetrp/v50y1982i4p863-94.html -> citation_lastpage=894"
+   ]
+  },
+  "fudenberg1991": {
+   "source": "crossref",
+   "doi": "10.1016/0022-0531(91)90155-W",
+   "title": "Perfect Bayesian equilibrium and sequential equilibrium",
+   "authors": [
+    "Drew Fudenberg",
+    "Jean Tirole"
+   ],
+   "year": 1991,
+   "container": "Journal of Economic Theory",
+   "volume": "53",
+   "issue": "2",
+   "page": "236-260"
+  },
+  "becker1968": {
+   "source": "crossref",
+   "doi": "10.1086/259394",
+   "title": "Crime and Punishment: An Economic Approach",
+   "authors": [
+    "Gary S. Becker"
+   ],
+   "year": 1968,
+   "container": "Journal of Political Economy",
+   "volume": "76",
+   "issue": "2",
+   "page": "169-217"
+  },
+  "allingham1972": {
+   "source": "crossref",
+   "doi": "10.1016/0047-2727(72)90010-2",
+   "title": "Income tax evasion: a theoretical analysis",
+   "authors": [
+    "Michael G. Allingham",
+    "Agnar Sandmo"
+   ],
+   "year": 1972,
+   "container": "Journal of Public Economics",
+   "volume": "1",
+   "issue": "3-4",
+   "page": "323-338"
+  },
+  "polinsky2000": {
+   "source": "crossref",
+   "doi": "10.1257/jel.38.1.45",
+   "title": "The Economic Theory of Public Enforcement of Law",
+   "authors": [
+    "A. Mitchell Polinsky",
+    "Steven Shavell"
+   ],
+   "year": 2000,
+   "container": "Journal of Economic Literature",
+   "volume": "38",
+   "issue": "1",
+   "page": "45-76"
+  },
+  "auer2002": {
+   "source": "crossref",
+   "doi": "10.1137/S0097539701398375",
+   "title": "The Nonstochastic Multiarmed Bandit Problem",
+   "authors": [
+    "Peter Auer",
+    "Nicolò Cesa-Bianchi",
+    "Yoav Freund",
+    "Robert E. Schapire"
+   ],
+   "year": 2002,
+   "container": "SIAM Journal on Computing",
+   "volume": "32",
+   "issue": "1",
+   "page": "48-77"
+  },
+  "watkins1992": {
+   "source": "crossref",
+   "doi": "10.1007/BF00992698",
+   "title": "Q-learning",
+   "authors": [
+    "Christopher J. C. H. Watkins",
+    "Peter Dayan"
+   ],
+   "year": 1992,
+   "container": "Machine Learning",
+   "volume": "8",
+   "issue": "3-4",
+   "page": "279-292"
+  },
+  "williams1992": {
+   "source": "crossref",
+   "doi": "10.1007/BF00992696",
+   "title": "Simple statistical gradient-following algorithms for connectionist reinforcement learning",
+   "authors": [
+    "Ronald J. Williams"
+   ],
+   "year": 1992,
+   "container": "Machine Learning",
+   "volume": "8",
+   "issue": "3-4",
+   "page": "229-256"
+  }
+ },
+ "page_range_checked": "2026-12-16",
+ "page_range_note": "Crossref returns only the first page for these four JSTOR DOIs; the end page was confirmed from OpenAlex biblio.last_page, Semantic Scholar journal.pages and RePEc IDEAS (citation_lastpage), as listed per entry."
+}

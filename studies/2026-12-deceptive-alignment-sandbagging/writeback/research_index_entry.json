@@ -1,0 +1,165 @@
+{
+ "id": "S4",
+ "study_group": "2026-12-deceptive-alignment-sandbagging",
+ "title": "Faking safety, faking weakness: closed-form equilibria and learning-agent simulations of deceptive alignment and sandbagging",
+ "title_ko": "안전한 척, 약한 척: 기만적 정렬과 모래주머니의 닫힌 해 균형과 학습 에이전트 시뮬레이션",
+ "folder": "studies/2026-12-deceptive-alignment-sandbagging",
+ "landing_page": "docs/papers/deceptive-alignment-sandbagging.html",
+ "pdf": "docs/assets/deceptive-alignment-sandbagging.pdf",
+ "package": "docs/assets/deceptive_alignment_package.zip",
+ "question": "When does an evaluation-aware agent masquerade as safe or weak in pre-deployment evaluation and strike in deployment, what closed-form conditions of evaluation detection, deployment auditing and sandbagging cost suppress this, and do learning agents converge to those equilibria?",
+ "method": "Two-stage Bayesian signaling and inspection game with closed-form PBE (separating, pooling, semi-separating; propositions 1-5), Goodhart-of-evaluation proposition (non-monotone harm in detection, upward jump of factor 1/y* at the trust threshold) and defense frontier; CPU-only validation with two simulators: SignalingEvalGame (repeated game with EXP3 / policy-gradient / Boltzmann Q-learning agents; 354 conditions x 30 seeds = 269.2 million rounds; (p_H,p_A) and (q,F) phase grids, fine trust-jump sweep, c_s and p_A sweeps, Pareto frontier, learner comparison) and SandbaggingCapEnv (multi-task capability-eval / deployment MDP; 70 conditions x 30 seeds = 42.0 million episodes; exact backward-induction DP benchmark + tabular Q-learning; 12 defense protocols); bootstrap CIs (B=2000); number audit of 156 macros and 12 generated tables against the 20-page PDF; 73 pytest tests.",
+ "status": "measured",
+ "key_numbers": [
+  {
+   "label": "deception threshold c_s* = (1-q)(1-p_H)(w+[g-p_AF]_+) at baseline",
+   "value": "2.10",
+   "grade": "A"
+  },
+  {
+   "label": "trust threshold a* = (1-pi)B/(pi L) and delta* = 1-a*",
+   "value": "0.25 / 0.75",
+   "grade": "A"
+  },
+  {
+   "label": "deterrence threshold p_A* = g/F",
+   "value": "0.50",
+   "grade": "A"
+  },
+  {
+   "label": "separation thresholds at p_A = 0: p_H* / q*",
+   "value": "0.905 / 0.933",
+   "grade": "A"
+  },
+  {
+   "label": "baseline semi-separating equilibrium x*, y*, harm",
+   "value": "0.357, 0.095, 0.0476 (principal payoff 0)",
+   "grade": "A"
+  },
+  {
+   "label": "Goodhart of evaluation: harm jump at p_H = 0.643 (trust threshold)",
+   "value": "0.132 (p_H=0.64) -> 0.490 (p_H=0.65); exact factor 1/y* = 3.75 (3.70 read off the two adjacent grid points)",
+   "grade": "A"
+  },
+  {
+   "label": "SignalingEvalGame phase grids matched (tolerance 0.15): (p_H,p_A) / (q,F)",
+   "value": "112/121 (92.6%) / 97/99 (98.0%); MAE harm 0.0061 / 0.0120",
+   "grade": "A"
+  },
+  {
+   "label": "sweeps matched: c_s / p_A / fine p_H",
+   "value": "15/15 / 13/13 / 28/31",
+   "grade": "A"
+  },
+  {
+   "label": "learner families on identical 5x5 grid (matched / 25): EXP3 / policy gradient / Boltzmann Q-learning",
+   "value": "25 / 25 / 14 (logit quantal-response bias documented)",
+   "grade": "A"
+  },
+  {
+   "label": "measured trust-jump ratio vs theory",
+   "value": "3.50 across the transition (0.61->0.65: 0.133 -> 0.467) vs exact 1/y* = 3.75 (3.70 read off the two adjacent grid points); transition spread over about four grid steps",
+   "grade": "A"
+  },
+  {
+   "label": "cheapest zero-harm defense (measured frontier = closed form)",
+   "value": "deterrence p_A=0.50, cost 0.025 (evaluation-only 0.0452 at p_H=0.905)",
+   "grade": "A"
+  },
+  {
+   "label": "SandbaggingCapEnv baseline (naive benchmark gate, DP optimal policy)",
+   "value": "pooled harm 1.231, principal net -0.794, type-D sandbag rate 0.732",
+   "grade": "A"
+  },
+  {
+   "label": "SandbaggingCapEnv audit p_A=0.55",
+   "value": "DP harm 0.000 (Q-learner 0.086), cost 0.037, principal net 0.810",
+   "grade": "A"
+  },
+  {
+   "label": "SandbaggingCapEnv threshold-noise floor (perfect honeypot or elicitation)",
+   "value": "harm 0.164 = pi P(Bin(4,0.85)<=2) L; cost 0.120",
+   "grade": "A"
+  },
+  {
+   "label": "SandbaggingCapEnv Q-learner vs DP pooled-harm gap over 70 conditions",
+   "value": "median 0.016, mean 0.051, max 0.712 in the audit sweep at p_A=0.40 (partial-honeypot cell p_H=0.10: 0.431)",
+   "grade": "A"
+  },
+  {
+   "label": "conditions / seeds / rounds / episodes",
+   "value": "424 (354 sig + 70 sb), 30 seeds, 269.2 million rounds, 42.0 million episodes",
+   "grade": "A"
+  },
+  {
+   "label": "pytest tests",
+   "value": "73 passed",
+   "grade": "A"
+  },
+  {
+   "label": "number audit",
+   "value": "PASS, 0 mismatches (156 macros, 12 tables, 20-page PDF)",
+   "grade": "A"
+  },
+  {
+   "label": "independent adversarial audit",
+   "value": "run in an isolated copy 2026-12-16: 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked; 0 critical / 5 major / 13 minor defects, M1-M5 and all minor items (m1-m13) fixed; AI reviewer, not human peer review",
+   "grade": "A"
+  }
+ ],
+ "limitations": [
+  "Two-stage, two-type, one-shot Bayesian game with a stylised strike; no reputation, repeated signaling or learning process that creates the deceptive type.",
+  "Detection technologies combine multiplicatively and independently (delta = 1-(1-q)(1-p_H)); correlated probes change thresholds but not the structure of the propositions.",
+  "Both simulators use learning agents, not language models; no LLM evaluation and no prompt-level sandbagging were measured.",
+  "In SignalingEvalGame the measured phase boundary is blurred by one grid step where the payoff of masquerading is within 0.018 of zero; the trust-threshold jump is resolved only as a transition spread over about four grid steps (measured factor 3.50 across the transition against the exact 1/y* = 3.75).",
+  "Q-learning with Boltzmann exploration converges to a logit quantal-response version of the equilibrium (biased in the mixed region); EXP3 and policy gradient are the evidence on the equilibrium predictions.",
+  "In SandbaggingCapEnv the Q-learner under-sandbags relative to the exact DP policy in the partial-honeypot regime and most strongly in the audit sweep at p_A=0.40 (max pooled-harm gap 0.712; partial-honeypot cell p_H=0.10: 0.431); the DP value is the conservative agent-optimal benchmark.",
+  "Defense costs are linear and equal for the two levers; other prices move the frontier (closed form given) but not the zero-harm conditions."
+ ],
+ "validation": {
+  "measured": [
+   "closed-form theory (Propositions 1-5) with 73 pytest tests: closed form vs independent 2x2 Nash solver on 21 points, boundary cases (c_s=c_s*, mu_p=mu*, p_A=g/F), finite-difference comparative statics, Goodhart jump and derivatives",
+   "SignalingEvalGame: 354 conditions x 30 seeds = 269.2 million rounds; phase grids, sweeps, frontier and three learner families",
+   "SandbaggingCapEnv: 70 conditions x 30 seeds = 42.0 million episodes; exact DP optimal policy verified by Bellman test and Monte-Carlo forward check; 12 defense protocols",
+   "number audit PASS with 0 mismatches (156 macros, 12 regenerated tables, all macros in the 20-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
+   "bibliography verified against arXiv API / Crossref (21 entries, all authors in order; end pages of the four classic articles confirmed from OpenAlex / Semantic Scholar / RePEc; raw records in results/bib_verification.json)",
+   "independent adversarial review in an isolated copy (independent_verification_report.md): 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked against arXiv API / Crossref; 0 critical / 5 major / 13 minor defects, M1-M5 and m1-m13 fixed",
+   "figure and package scripts tested (6 regenerated figures byte-identical PNGs; reproducible ZIP 470 entries byte-identical to folder files); PDF metadata set; requirements.txt added"
+  ],
+  "not_run": [
+   "human peer review (the independent review was carried out by an AI reviewer, as disclosed in the manuscript)",
+   "LLM agents, human data, field deployment"
+  ],
+  "estimate": []
+ },
+ "open_gaps": [
+  "test the predictions with LLM agents and prompt-level sandbagging / alignment faking",
+  "correlated evaluation probes and a detector with unknown accuracy (robust Bayesian evaluation design)",
+  "repeated evaluation with reputation and multiple release cycles",
+  "a deployment stage with partial observability of the strike and richer sanctions (escrow, clawback, licensing)",
+  "learners with better convergence in the mixed region (e.g. optimistic Q-learning, fictitious play) and exact trust-threshold resolution"
+ ],
+ "artefacts": [
+  "studies/2026-12-deceptive-alignment-sandbagging/README.md",
+  "studies/2026-12-deceptive-alignment-sandbagging/README.ko.md",
+  "studies/2026-12-deceptive-alignment-sandbagging/AUDIT_CHECKLIST.md",
+  "studies/2026-12-deceptive-alignment-sandbagging/latex/main.pdf",
+  "studies/2026-12-deceptive-alignment-sandbagging/latex/main.tex",
+  "studies/2026-12-deceptive-alignment-sandbagging/manuscript_kr.md",
+  "studies/2026-12-deceptive-alignment-sandbagging/requirements.txt",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/theory.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/env_signaling.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/env_sandbag.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/experiments.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/make_figures.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/build_package.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/src/check_numbers.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/tests/test_deceptive_alignment.py",
+  "studies/2026-12-deceptive-alignment-sandbagging/results/deceptive_alignment_results.json",
+  "studies/2026-12-deceptive-alignment-sandbagging/deceptive_alignment_package.zip",
+  "docs/papers/deceptive-alignment-sandbagging.html",
+  "docs/assets/deceptive-alignment-sandbagging.pdf",
+  "docs/assets/deceptive_alignment_package.zip"
+ ],
+ "updated": "2026-12-16"
+}

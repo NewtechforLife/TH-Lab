@@ -47,6 +47,10 @@ PAPERS = {
         "pdf": "assets/reward-hacking-goodhart.pdf",
         "title_fragment": "Goodhart Collapse Thresholds",
     },
+    "papers/deceptive-alignment-sandbagging.html": {
+        "pdf": "assets/deceptive-alignment-sandbagging.pdf",
+        "title_fragment": "Faking Safety, Faking Weakness",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -268,7 +272,8 @@ def check_page(rel: str) -> None:
 
 def check_assets() -> None:
     for pdf in ("assets/r1-libero-audit.pdf", "assets/r3-chunk-latency.pdf",
-                "assets/multi-agent-collusion.pdf", "assets/reward-hacking-goodhart.pdf"):
+                "assets/multi-agent-collusion.pdf", "assets/reward-hacking-goodhart.pdf",
+                "assets/deceptive-alignment-sandbagging.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -288,7 +293,7 @@ def check_assets() -> None:
             if p.stat().st_size < 10_000:
                 err(f"{pdf}: 크기가 비정상적으로 작습니다")
     for zip_name in ("vla_controlled_repro_kit.zip", "multi_agent_collusion_package.zip",
-                     "reward_hacking_package.zip"):
+                     "reward_hacking_package.zip", "deceptive_alignment_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -320,7 +325,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 6  # hub, R1, R3, Study 2, Study 3, kit
+    expected_pages = 7  # hub, R1, R3, Study 2, Study 3, Study 4, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -337,6 +342,7 @@ def check_citations_consistency() -> None:
         "papers/r3-chunk-latency.html": ["1,053", "0.039", "6.4", "3.0", "47.0", "40.2", "17.9", "0.517"],
         "papers/multi-agent-collusion.html": ["0.847", "0.497", "0.281", "0.319", "0.942", "5.87", "90%", "38", "134"],
         "papers/reward-hacking-goodhart.html": ["0.667", "0.0118", "1.886", "0.882", "0.999", "1.000", "0.183", "0.100", "167", "6.51", "284", "52", "7.5"],
+        "papers/deceptive-alignment-sandbagging.html": ["0.0476", "3.75", "112", "92.6", "3.50", "0.025", "0.0452", "1.231", "0.732", "0.164", "0.5206", "156", "73", "424", "7.5"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

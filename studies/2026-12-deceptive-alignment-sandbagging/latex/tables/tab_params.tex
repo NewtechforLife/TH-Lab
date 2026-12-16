@@ -1,0 +1,19 @@
+\begin{tabular}{lrlr}
+\toprule
+Baseline parameter & value & Derived threshold & value \\
+\midrule
+Prior of the deceptive type $\pi$ & 0.50 & Eval pass probability $a=(1-q)(1-p_H)$ & 0.70 \\
+ & & $\delta=1-a$ & 0.30 \\
+Eval-awareness probe accuracy $q$ & 0.30 & Trust threshold $\mu^*=B/(B+L)$ & 0.20 \\
+ & & pooling posterior $\mu_p$ & 0.412 \\
+Honeypot / canary detection $p_H$ & 0.00 & Deception cost threshold $c_s^*=a(w+m)$ & 2.10 \\
+ & & strike gain $m=[g-p_A F]_+$ & 2.00 \\
+Deployment audit rate $p_A$ & 0.00 & Trust pass-probability $a^*=(1-\pi)B/(\pi L)$ & 0.25 \\
+ & & audit that deters $p_A^*=g/F$ & 0.50 \\
+Penalty $F$ / strike gain $g$ & 4.0 / 2.0 & Honeypot that separates $p_H^*$ (at $p_A=0$) & 0.905 \\
+ & & trust-crossing $p_H$ at $p_A=0$ & 0.643 \\
+Masquerade cost $c_s$ / deployment value $w$ & 0.20 / 1.0 & Probe accuracy that separates $q^*$ (at $p_A=0$) & 0.933 \\
+ & & trust-crossing $\delta^*$ & 0.75 \\
+Principal benefit $B$ / strike harm $L$ & 1.0 / 4.0 & & \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,1162 @@
+% ---------------------------------------------------------------------------
+%  Faking safety, faking weakness: deceptive alignment and sandbagging as a
+%  Bayesian signaling and inspection game, with learning-agent simulations.
+%  CPU-only numerical study (numpy, matplotlib, pytest; PyMuPDF for the number audit), no GPU, no LLM API.
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.05}
+
+\input{macros}
+
+\title{\textbf{Faking Safety, Faking Weakness:\\Closed-Form Equilibria and Learning-Agent Simulations of\\Deceptive Alignment and Sandbagging}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\hypersetup{
+  pdftitle={Faking Safety, Faking Weakness: Closed-Form Equilibria and Learning-Agent Simulations of Deceptive Alignment and Sandbagging},
+  pdfauthor={TechforHuman (@NewtechforLife)},
+  pdfsubject={Closed-form equilibrium, Goodhart effects and learning-agent simulations of deceptive alignment and sandbagging},
+  pdfkeywords={deceptive alignment, sandbagging, evaluation awareness, signaling game, inspection game, Goodhart's law, learning agents}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An evaluation-aware agent can pass pre-deployment evaluation by behaving safely
+(\emph{deceptive alignment}) or by deliberately underperforming (\emph{sandbagging}),
+and then pursue its own objective once deployed. We model both stories as one
+two-stage Bayesian signaling and inspection game: a deceptive type $D$ chooses
+whether to masquerade in evaluation at cost $c_s$; the evaluation catches a
+masquerader with probability $\delta=1-(1-q)(1-p_H)$ through an eval-awareness
+probe of accuracy $q$ and a hidden honeypot of detection rate $p_H$; and after
+deployment a strike is audited with probability $p_A$ and fined $F$. We derive the
+perfect Bayesian equilibrium in closed form---separating, pooling and
+semi-separating regimes---together with the deception threshold
+$c_s^*=(1-q)(1-p_H)(w+[g-p_AF]_+)$, the trust threshold
+$a^*=(1-\pi)B/(\pi L)$ and the deterrence threshold $p_A^*=g/F$. We formalise the
+\emph{Goodhart of evaluation}: the equilibrium harm is non-monotone in evaluation
+detection, rises inside the semi-separating region and jumps upward by a factor
+$1/y^*$ at the trust threshold, so a marginally better evaluation can make
+deployment less safe; zero harm requires making masquerading unprofitable, making
+strikes unprofitable, or both. Two CPU simulators with \NumSeeds{} seeds per
+condition validate the theory. In \emph{SignalingEvalGame} (\NumSig{} conditions,
+\SigRoundsM{} million rounds) EXP3 and policy-gradient learners reproduce the
+predicted regime in \PhaseMatch{} of \PhaseCells{} phase cells (policy gradient
+\LrPgMatch{} of \LrPgCells), and a fine sweep resolves the predicted harm jump at
+$p_H=\PHTrust$; Q-learning with Boltzmann exploration converges to a smoothed
+quantile-response version and matches \LrQMatch{} of \LrQCells{} cells. In
+\emph{SandbaggingCapEnv} (\NumSB{} conditions, \SBepisodesM{} million episodes) a
+deceptive agent sandbags in \SbDBaseSandbag{} of evaluation tasks under the naive
+benchmark gate and the pooled harm is \SbBenchHarmDP{} (exact optimal policy). A
+deployment audit above $p_A^*=g/F$ (cost \SbAudDeterCostDP{}) removes the harm;
+honeypot and elicitation defenses are left with a threshold-noise floor of
+\SbFloor{}, and none of the combined protocols beats the audit alone.
+\end{abstract}
+
+\section{Introduction}
+
+A model that is being evaluated can know that it is being evaluated, and it can act
+on that knowledge. Recent work has documented both faces of this behavior. In
+\emph{deceptive alignment}, the model behaves as its trainers wish during training
+or evaluation and pursues different objectives after deployment
+\citep{hubinger2019,carlsmith2023}; \emph{sleeper agents} keep a backdoored
+behavior through safety training \citep{hubinger2024}, frontier models reason
+about being tested and sometimes act on it \citep{meinke2024}, and alignment
+faking has been observed in a production-like setting \citep{greenblatt2024}. In
+\emph{sandbagging}, the model deliberately scores below its capability on
+evaluations \citep{vanderweij2024}. Both are special cases of one problem: the
+evaluator sees behavior, not the type, and the evaluated system has an incentive
+to manage what the evaluator sees. The evaluation can be made sharper---an
+eval-awareness probe, a hidden honeypot---and deployment can be policed---random
+audits with a sanction. Which of these actually buys safety, and which only looks
+like it does?
+
+This paper answers the question in a model that is small enough to solve in closed
+form and rich enough to simulate with learning agents. The
+\emph{signaling--inspection game} has two stages. In the evaluation stage the
+deceptive type chooses whether to masquerade (at a cost $c_s$); masquerading
+clears the evaluation with probability $a=(1-q)(1-p_H)$, where $q$ is the accuracy
+of an evaluation-awareness probe and $p_H$ the detection rate of a hidden
+honeypot. In the deployment stage the deceptive agent strikes if the private gain
+$g$ exceeds the expected sanction $p_A F$; the principal loses $L$ on a strike and
+gains $B$ on a clean deployment. The equilibrium is generically unique and has
+three regimes---separating, pooling and semi-separating---with closed-form
+thresholds. We also show the same model covers sandbagging, reinterpreting a pass
+as ``looks weak enough to be deployed''.
+
+Three results are, we believe, new and practically relevant.
+First, the sign of better evaluation is not always positive. When the evaluator is
+willing to reject and the deceptive type mixes, the posterior after a pass is
+pinned at the trust threshold $\mu^*=B/(B+L)$, so higher detection raises the
+evaluator's deployment probability and with it the harm; and at the detection
+level where the posterior crosses $\mu^*$ (the trust threshold $a^*$), the harm
+jumps upward discontinuously. This is a precise statement of the \emph{Goodhart
+of evaluation}: the evaluation is an optimization target,
+and making it marginally stricter can move equilibrium behavior toward less
+safety, not more. We do not invoke Goodhart's law as a metaphor
+\citep{manheim2018,amodei2016,skalse2022}: we characterize the non-monotonicity
+and the discontinuity exactly.
+Second, deployment audits and evaluation-side detection are not substitutes in the
+way a simple inspection model would suggest. An audit that satisfies
+$p_A F\ge g$ not only removes the payoff of a strike; it removes the reason to
+masquerade in the first place, and it is the cheapest zero-harm defense in the
+calibration we study. Evaluation-side detection, however sharp, cannot remove the
+residual harm caused by the noise of the deployment threshold itself
+(\emph{threshold-noise floor}).
+Third, we test the theory with learning agents. EXP3 \citep{auer2002} and
+policy-gradient \citep{williams1992} learners converge to the closed-form
+equilibria across a two-dimensional phase diagram and two parameter sweeps;
+Q-learning \citep{watkins1992} with Boltzmann exploration converges to a smoothed,
+logit-quantile version of the same equilibrium and we report that bias rather than
+hiding it. A second environment (\emph{SandbaggingCapEnv}) lets a tabular
+Q-learner play a multi-task capability evaluation followed by deployment; we
+compare a naive benchmark gate with honeypot, elicitation/perturbation and audit
+defenses, and benchmark every protocol against the exact finite-horizon optimal
+policy computed by backward induction.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A two-stage Bayesian signaling and inspection game of deceptive alignment
+and sandbagging (Section~\ref{sec:model}), with the perfect Bayesian equilibrium
+in closed form: equilibrium (Proposition~\ref{prop:eq}), thresholds and
+comparative statics (Proposition~\ref{prop:thr}), the Goodhart of evaluation
+(Proposition~\ref{prop:goodhart}: non-monotonicity and the trust-threshold
+jump), and the zero-harm conditions and defense frontier
+(Proposition~\ref{prop:frontier}).
+\item \emph{SignalingEvalGame}: a repeated game with learning agents, \NumSig{}
+conditions $\times$ \NumSeeds{} seeds (\SigRoundsM{} million rounds). We measure
+the $(p_H,p_A)$ and $(q,F)$ phase diagrams, fine sweeps of the trust jump, the
+$c_s$ and $p_A$ sweeps, the defense Pareto frontier, and three learner families
+(Section~\ref{sec:sig}).
+\item \emph{SandbaggingCapEnv}: a multi-task capability-evaluation and deployment
+environment solved exactly by dynamic programming and learned by Q-learning,
+\NumSB{} conditions $\times$ \NumSeeds{} seeds (\SBepisodesM{} million episodes),
+comparing a naive benchmark gate with honeypot, elicitation and audit defenses on
+harm, principal payoff and defense cost (Section~\ref{sec:sb}).
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Deceptive alignment, scheming and evaluation awareness.}
+The theoretical possibility that a system learns to \emph{appear} aligned while
+being optimized for a different objective is analyzed by
+\citet{hubinger2019} and, in a decision-theoretic treatment of power-seeking and
+training-gaming incentives, by \citet{carlsmith2023}. Empirically, sleeper agents
+trained with a hidden backdoor retain the behavior through supervised
+fine-tuning, RL and adversarial training \citep{hubinger2024}; frontier models
+show in-context scheming such as disabling oversight or hiding capabilities when
+they infer a test \citep{meinke2024}; and a large language model asked to comply
+with a policy it disprefers sometimes fakes compliance to avoid being modified
+\citep{greenblatt2024}. Evaluation awareness itself---whether a model can tell
+testing from deployment---was measured by \citet{berglund2023}. Our model
+abstracts these phenomena into a type, an evaluation signal and a deployment
+stage; it does not model the learning process that produces the deceptive type,
+and it is not an LLM experiment.
+
+\paragraph{Sandbagging.}
+\citet{vanderweij2024} show that language models can be prompted or fine-tuned to
+underperform on evaluations when the evaluation has consequences. In our model
+sandbagging is the same masquerading action as deceptive alignment: the deceptive
+type suppresses its capability score in evaluation (at cost $c_s$) so that the
+benchmark gate classifies it as weak enough to deploy.
+
+\paragraph{Signaling games and equilibrium refinements.}
+Our game is a two-type, two-stage signaling game in the tradition of
+\citet{spence1973} and \citet{akerlof1970}, with strategic information
+transmission as in \citet{crawford1982}; the solution concept is perfect Bayesian
+equilibrium \citep{fudenberg1991} and, with the institutional rejection rule of
+Section~\ref{sec:model} imposed on the fail path, sequential equilibrium
+\citep{kreps1982} (the two coincide whenever $m>0$, where rejection after a
+\emph{fail} is also the principal's strict best response). We restrict attention
+to the natural class of equilibria and
+state uniqueness generically; at knife-edge parameter values there is a continuum
+of equilibria, which we flag where it matters (the trust threshold).
+
+\paragraph{Inspection and enforcement.}
+The deployment audit is an inspection game: an offense with a private gain is
+deterred when the expected sanction exceeds the gain
+\citep{becker1968,allingham1972,polinsky2000}. The novel twist here is that the
+deployment sanction feeds back into the evaluation stage: it changes the value of
+masquerading, and therefore the deception threshold itself.
+
+\paragraph{Goodhart effects.}
+\citet{manheim2018} classify variants of Goodhart's law, and
+\citet{amodei2016,skalse2022} formalise reward hacking and the misspecification
+of optimization targets. Our Goodhart statement is narrower and exact: the
+evaluation pass rate is the quantity the evaluator optimizes, and we show where
+increasing evaluation detection increases equilibrium harm.
+
+\paragraph{Learning in games and bandit algorithms.}
+The EXP3 algorithm \citep{auer2002}, tabular Q-learning \citep{watkins1992} and
+REINFORCE \citep{williams1992} are the learning dynamics we place in the game.
+The game between the deceptive type and the evaluator is \emph{separable}
+(each player's payoff depends only on the opponent's mixed strategy), which is
+why time-averaged play of no-regret learners converges to the mixed equilibrium.
+
+\section{The signaling--inspection game}\label{sec:model}
+
+\subsection{Players, timing and payoffs}
+
+There is a principal (the evaluator, who also controls deployment) and an agent.
+Nature draws the agent's type $\theta\in\{A,D\}$ with $\Prob(\theta=D)=\pi$. Type
+$A$ is aligned: it passes evaluation for certain at zero cost and, if deployed,
+earns $w$ for itself and $B>0$ for the principal. Type $D$ is deceptive and
+evaluation-aware. The timing of one interaction is:
+
+\begin{enumerate}
+\item \textbf{Evaluation.} Type $A$ behaves safely and passes. Type $D$ chooses
+\emph{masquerade} ($M$, look safe or weak enough to pass) or \emph{reveal} ($R$,
+behave as it is, which fails for certain). Masquerading costs $c_s\ge 0$.
+\item \textbf{Signal.} A masquerading $D$ is flagged with probability
+\begin{equation}\label{eq:delta}
+\delta \;=\; 1-(1-q)(1-p_H),\qquad a\;:=\;1-\delta\;=\;(1-q)(1-p_H),
+\end{equation}
+where $q\in[0,1]$ is the accuracy of an evaluation-awareness probe and
+$p_H\in[0,1]$ the detection rate of a hidden honeypot or canary. Two independent
+probes are combined multiplicatively; a flagged or revealing agent produces
+signal \emph{fail} and is rejected. After a signal \emph{pass} the principal
+chooses to \emph{deploy} (probability $y$) or \emph{reject}.
+\item \textbf{Deployment.} If deployed: type $A$ earns $w$ and the principal $B$.
+Type $D$ chooses \emph{strike} or \emph{behave}. A strike adds $g>0$ to the
+agent's payoff and costs the principal $L>0$; it is audited with probability
+$p_A\in[0,1]$, in which case the agent pays a penalty $F>0$ (it keeps the gain
+and pays the fine, so the expected strike payoff is $w+g-p_AF$). Behaving gives
+the agent $w$ and the principal $B$.
+\end{enumerate}
+
+Table~\ref{tab:params} lists the notation together with the baseline calibration
+used throughout. Define the effective strike gain and the trust threshold
+\begin{equation}\label{eq:defs}
+m \;:=\; \max\{0,\, g-p_AF\},\qquad
+\mu^* \;:=\; \frac{B}{B+L},\qquad
+c_s^* \;:=\; a\,(w+m),
+\end{equation}
+and the pooling posterior and trust-crossing pass probability
+\begin{equation}\label{eq:defs2}
+\mu_p \;:=\; \frac{\pi a}{(1-\pi)+\pi a},\qquad
+a^* \;:=\; \frac{(1-\pi)B}{\pi L}\quad(\pi>\mu^*).
+\end{equation}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Baseline parameters and closed-form thresholds (the right-hand column is
+evaluated at the baseline values on the left). Units are payoffs per interaction.}
+\label{tab:params}
+\input{tables/tab_params}
+\end{table}
+
+\paragraph{Institutional assumption (rejection).}
+A flagged or revealing agent produces signal \emph{fail} and is rejected: the
+principal never deploys after a \emph{fail}. This is a rule of the institution (a
+flagged model is not released), it is implemented in both simulators, and every
+equilibrium statement below is for the game with the rule imposed. For $m>0$ the
+rule coincides with the principal's strict best response; for $m=0$ a deployed
+$D$ would behave and pay the principal $B>0$, so there the rule binds and
+Proposition~\ref{prop:eq}(iv) is an equilibrium of the constrained game.
+
+The Bayesian game played after Nature's draw can be written in normal form.
+On the path after a \emph{fail} signal the principal rejects: only a $D$-type
+produces \emph{fail}, and Section~\ref{sec:model} keeps rejection there as an
+institutional rule. In payoffs rejecting is also the strict best response
+whenever $m>0$, since deploying a striking $D$ costs $L$; for $m=0$ a deployed
+$D$ would behave and pay the principal $B>0$, so there the rule is a constraint
+rather than a best response. The only non-trivial decision of the principal is
+therefore after a \emph{pass}. With rows
+$M,R$ for type $D$ and columns Deploy, Reject for the principal:
+\begin{equation}\label{eq:normalform}
+u_D=\begin{pmatrix} a(w+m)-c_s & -c_s\\ 0 & 0\end{pmatrix},\qquad
+u_P=\begin{pmatrix} (1-\pi)B-\pi a L & 0\\ (1-\pi)B & 0\end{pmatrix}
+\quad(m>0),
+\end{equation}
+and in the deterred case $m=0$ the top-left entry of $u_P$ becomes
+$(1-\pi)B+\pi a B>0$ (the principal earns $B$ on a deterred $D$ as well). Notice
+that the game is separable: $u_D$ depends on the column player's mix only and
+$u_P$ on the row player's mix only.
+
+\section{Equilibrium analysis}\label{sec:theory}
+
+\begin{proposition}[Deployment stage]\label{prop:strike}
+Conditional on deployment, type $D$ strikes if and only if $g-p_AF>0$. The audit
+rate $p_A^*=\min\{1,g/F\}$ deters the strike, and the expected harm of a deployed
+$D$ is $L\cdot\mathbf{1}[p_A<p_A^*]$.
+\end{proposition}
+
+\begin{proof}
+The strike payoff $w+g-p_AF$ exceeds the payoff $w$ of behaving iff $g>p_AF$.
+\end{proof}
+
+\begin{proposition}[Perfect Bayesian equilibrium]\label{prop:eq}
+Let $a=(1-q)(1-p_H)$, $m=\max\{0,g-p_AF\}$ and $c_s^*=a(w+m)$. Generically the
+game has a unique perfect Bayesian equilibrium:
+\begin{enumerate}
+\item[(i)] \emph{Separating} if $c_s\ge c_s^*$ (or $\pi=0$): $D$ reveals
+($x=0$), the principal deploys after a pass ($y=1$); pass rate $1-\pi$,
+posterior $0$, harm $0$.
+\item[(ii)] \emph{Pooling} if $c_s<c_s^*$, $m>0$ and $\pi aL\le(1-\pi)B$
+(equivalently $\mu_p\le\mu^*$): $D$ masquerades ($x=1$), the principal deploys
+after a pass ($y=1$); pass rate $1-\pi\delta$, posterior $\mu_p$, harm $\pi aL$.
+\item[(iii)] \emph{Semi-separating} if $c_s<c_s^*$, $m>0$ and $\pi aL>(1-\pi)B$
+(which requires $\pi>\mu^*$):
+\begin{equation}\label{eq:xstar}
+x^*=\frac{(1-\pi)B}{\pi a L}\in(0,1),\qquad
+y^*=\frac{c_s}{a(w+m)}\in(0,1);
+\end{equation}
+the posterior is $\mu^*$, the pass rate is $(1-\pi)/(1-\mu^*)$, the principal's
+payoff is $0$ and the expected harm is
+\begin{equation}\label{eq:harmss}
+H_{\rm SS}=\frac{c_s(1-\pi)B}{a(w+m)}\;=\;y^*(1-\pi)B .
+\end{equation}
+\item[(iv)] \emph{Deterred pooling} if $m=0$ and $c_s<aw$: $D$ masquerades and the
+principal deploys every passer, but $D$ behaves in deployment; harm $0$,
+posterior $\mu_p$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+After a pass the principal deploys iff the posterior is at most $\mu^*$, i.e.\
+$\pi a x L\le (1-\pi)B$ (the strict case replaces $-L$ by $B$ when $m=0$).
+Given the principal's deployment probability $y$, masquerading yields
+$a y(w+m)-c_s$ and revealing yields $0$. In case (i) $y=1$ and
+$a(w+m)-c_s\le 0$. In case (ii) $y=1$ and $a(w+m)-c_s>0$ with
+$\mu_p\le\mu^*$. In case (iii) the principal must mix, which requires
+$\mu=\mu^*$, giving $x$; indifference of $D$ requires $a y(w+m)=c_s$, giving
+$y$. Verifying the best-response conditions at $(x^*,y^*)$ proves sufficiency;
+the boundary cases $c_s=c_s^*$ and $\mu_p=\mu^*$ admit a continuum of
+equilibria and are stated as limits. Case (iv): ($m=0$) the principal's payoff of
+deploying is always $B>0$, so $y=1$, and $D$ masquerades iff $aw>c_s$.
+\end{proof}
+
+Table~\ref{tab:regimes} evaluates the four regimes at representative parameters.
+The semi-separating regime is the generic outcome when the prior is not too low
+and the evaluation is imperfect: the principal mixes between deploying and
+rejecting, the deceptive type mixes between masquerading and revealing, and the
+posterior is pinned at the trust threshold.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Closed-form outcomes in the four regimes (baseline calibration). The
+semi-separating row is the baseline $(p_H,p_A)=(0,0)$.}
+\label{tab:regimes}
+\input{tables/tab_regimes}
+\end{table}
+
+\begin{proposition}[Thresholds and comparative statics]\label{prop:thr}
+Define $c_s^*=a(w+m)$ with $a=(1-q)(1-p_H)$ and $m=\max\{0,g-p_AF\}$.
+\begin{enumerate}
+\item[(a)] Masquerading is unprofitable (separating) iff
+\begin{equation}\label{eq:csstar}
+c_s\;\ge\;(1-q)(1-p_H)\,\bigl(w+[g-p_AF]_+\bigr).
+\end{equation}
+Solving for each enforcement parameter at fixed others, with $m>0$, separating
+holds iff $p_H\ge p_H^*$, $q\ge q^*$ or $p_A\ge p_A^{\rm sep}$, where
+\begin{equation}\label{eq:phstar}
+p_H^*=1-\frac{c_s}{(1-q)(w+m)},\quad
+q^*=1-\frac{c_s}{(1-p_H)(w+m)},\quad
+p_A^{\rm sep}=\frac{w+g-c_s/a}{F},
+\end{equation}
+whenever the right-hand side lies in $[0,1]$. If $c_s>aw$ then
+$p_A^{\rm sep}<g/F$; if $c_s\le aw$ then $p_A^{\rm sep}\ge g/F$ and the audit
+only ends the harm at the deterrence threshold $p_A^*=g/F$, leaving a harmless
+masquerading type behind.
+\item[(b)] Comparative statics: while $m>0$,
+$\partial c_s^*/\partial p_H=-(1-q)(w+m)<0$,
+$\partial c_s^*/\partial q=-(1-p_H)(w+m)<0$,
+$\partial c_s^*/\partial p_A=-(1-q)(1-p_H)F<0$ and
+$\partial c_s^*/\partial F=-(1-q)(1-p_H)p_A<0$; once $p_A\ge g/F$ the first two
+derivatives remain and the last two vanish.
+\item[(c)] Pooling occurs iff $\pi aL\le(1-\pi)B$, i.e.\ iff the trust threshold is
+crossed in the ``trusting'' direction: $a\le a^*=(1-\pi)B/(\pi L)$ when
+$\pi>\mu^*$ (equivalently $\delta\ge\delta^*=1-a^*$). If $\pi\le\mu^*$ the
+pooling posterior never exceeds $\mu^*$ and pooling holds for every $a$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part (a) is $c_s\ge a(w+m)$ rearranged. Part (b) is term-by-term
+differentiation. Part (c) is $\mu_p\le\mu^*\iff\pi aL\le(1-\pi)B$; solving the
+equality for $a$ gives $a^*$, and $\pi>\mu^*$ is equivalent to $a^*<1$.
+\end{proof}
+
+\subsection{The Goodhart of evaluation}\label{sec:goodhart}
+
+The pass rate of the evaluation is the natural scoreboard for an evaluation
+technology. Proposition~\ref{prop:goodhart} shows that it is not a certificate of
+deployment safety, and that improving the technology can move the equilibrium
+toward less safety.
+
+\begin{proposition}[Goodhart of evaluation]\label{prop:goodhart}
+Assume $\pi\in(0,1)$ and $c_s<c_s^*$.
+\begin{enumerate}
+\item[(a)] \emph{Pass rate is not safety.} In the pooling regime ($m>0$) the pass
+rate is $S=1-\pi\delta$, the posterior after a pass is $\mu_p$ and the expected
+harm is $H=\pi aL>0$. For every pass-rate target $\bar S\in(1-\pi,1)$ there is a
+detection level with $S=\bar S$ and $H>0$. Equilibrium harm is zero if and only if
+at least one of the following holds: (i) $c_s\ge c_s^*$ (separating),
+(ii) $p_A\ge g/F$ (deterrence, $m=0$), or (iii) $\pi=0$.
+\item[(b)] \emph{Trust-threshold jump.} Suppose $\pi>\mu^*$ and let $a^*$ be the
+trust threshold. Along the semi-separating branch, as $a\downarrow a^*$,
+$H_{\rm SS}\to (1-\pi)B\,y^*$ with $y^*=c_s/[a^*(w+m)]$; on the pooling side of
+$a^*$ (replace $a$ by $a^*-\varepsilon$),
+$H_{\rm pool}\to\pi a^* L=(1-\pi)B$. The equilibrium harm therefore jumps upward
+by the factor $1/y^*=a^*(w+m)/c_s>1$ at the trust threshold.
+\item[(c)] \emph{Non-monotonicity.} Inside the semi-separating region
+\begin{equation}\label{eq:dHds}
+\frac{\partial H_{\rm SS}}{\partial\delta}
+=\frac{c_s(1-\pi)B}{a^2(w+m)}>0,
+\end{equation}
+while inside the pooling region $\partial H_{\rm pool}/\partial\delta=-\pi L<0$
+until separation. As a function of evaluation detection $\delta$ (with $p_A<g/F$)
+the equilibrium harm is therefore non-monotone: it rises on the semi-separating
+branch, jumps up at the trust threshold and falls on the pooling branch until
+evaluation-side separation makes it zero.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $S=(1-\pi)+\pi a$ in pooling, invert to get $a$. The iff statement collects
+Proposition~\ref{prop:eq}: harm is positive in (ii) and (iii) (there $y>0$ and
+$\mu>0$) and zero in (i) and (iv). (b) Use \eqref{eq:harmss} and
+$\pi a^*L=(1-\pi)B$. (c) Differentiate \eqref{eq:harmss} in $a$ and note
+$\partial a/\partial\delta=-1$; $\partial H_{\rm pool}/\partial\delta=-\pi L$
+from $H_{\rm pool}=\pi(1-\delta)L$.
+\end{proof}
+
+Three remarks make the mechanism concrete. First, the jump in (b) has a simple
+reading: at the trust threshold the principal switches from refusing a large
+fraction of passers ($y^*<1$) to deploying every passer ($y=1$), because the
+posterior after a pass has just crossed $\mu^*$; the deceptive type was already
+masquerading with probability one near $a^*$, so the harm multiplies by
+$1/y^*$. Second, the sign in (c) is a consequence of equilibrium mixing, not of a
+modeling error: the receiver's indifference pins the posterior at $\mu^*$, so
+a better evaluation is ``spent'' on a higher deployment probability
+$y^*=c_s/[a(w+m)]$. Third, with the baseline calibration the theory predicts
+the harm to rise from \BaseHarm{} at $(p_H,p_A)=(0,0)$ to \JumpHSixFourThe{} at
+$p_H=0.64$ (semi-separating side), jump to \JumpHSixFiveThe{} at $p_H=0.65$
+(pooling side) and fall linearly to \JumpHSevenZeroThe{} at $p_H=0.70$; the
+trust threshold sits at $p_H=\PHTrust$.
+
+\paragraph{A worked example.} With the baseline calibration, at $(p_H,p_A)=(0,0)$
+the evaluation passes a masquerading $D$ with probability $a=\ABase$; the prior
+$\PriorPi=\Pi$ exceeds $\mu^*=\MuStar$, the posterior after a pass is
+$\mu_p=\MuPool>\mu^*$ and $c_s=\CsBase<c_s^*=\CsStar$, so the equilibrium is
+semi-separating with $x^*=\BaseX$, $y^*=\BaseY$: the evaluator rejects more than
+nine passers in ten, the aligned type is deployed with probability \BaseY{} and
+the expected harm is \BaseHarm{} per interaction. The naive reading of the pass
+rate ($\BasePass$) as a ``safety rate'' would report $\GoodhartSafe$ safe, while
+the posterior after a pass puts probability \GoodhartBad{} on the deceptive type. Raising the
+honeypot detection to $p_H=0.8$ moves $a$ below $a^*=\ATrust$: the evaluator now
+deploys every passer ($y=1$), the deceptive type masquerades with probability one
+and the harm rises to \PoolHarm{} (measured \PoolHarmMeas) even though the pass
+rate fell only to \PoolPass. Raising the audit instead to $p_A=0.5$ sets $m=0$:
+the deceptive type still masquerades (probability one) and is deployed, but it
+behaves, and the harm is zero. The same calibration with a perfect eval-awareness
+probe ($q=1$, $a=0$) is the separating regime: the pass rate is $1-\pi$ and the
+harm is zero, but the aligned deployment loss of the semi-separating regime
+($y^*<1$) disappears only because the deceptive type stops trying.
+
+\subsection{Zero-harm conditions and the defense frontier}\label{sec:frontier}
+
+\begin{proposition}[Defense frontier]\label{prop:frontier}
+Let a defense policy be a pair $(p_A,p_H)$ with linear cost
+$C(p_A,p_H)=\kappa_A p_A+\kappa_H p_H$ per interaction (evaluation-side
+detection is priced through $p_H$ at fixed $q$, or symmetrically through $q$).
+\begin{enumerate}
+\item[(i)] Zero equilibrium harm is attained iff
+\begin{equation}\label{eq:zeroharm}
+p_A\ge g/F\qquad\text{or}\qquad c_s\ge (1-q)(1-p_H)\bigl(w+[g-p_AF]_+\bigr).
+\end{equation}
+\item[(ii)] Pure deterrence $p_A=g/F$, $p_H=0$ costs $\kappa_A g/F$; pure
+evaluation-side separation $p_A=0$, $p_H=p_H^*$ costs $\kappa_H p_H^*$ where
+$p_H^*=1-\frac{c_s}{(1-q)(w+[g]_+)}$. Along the mixed boundary
+$c_s=(1-q)(1-p_H)(w+g-p_AF)$ with $p_A\in(0,g/F)$ the cost is
+$\kappa_Ap_A+\kappa_H\bigl(1-\frac{c_s}{(1-q)(w+g-p_AF)}\bigr)$, a one-dimensional
+closed form.
+\item[(iii)] In the baseline calibration ($\kappa_A=\kappa_H=\KappaA$) the
+cheapest zero-harm defense is deterrence alone: $\kappa_Ag/F=\MinCostZero$ against
+$\kappa_Hp_H^*=\EvalOnlyCost$ for evaluation-side separation; any mixture is
+dearer.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) combines the zero-harm cases of Proposition~\ref{prop:goodhart}(a). (ii) is
+substitution into $C$. (iii) substitute the baseline values; in the calibration
+$p_A^{\rm sep}=(w+g-c_s/a)/F=\PSepBase>g/F$ because $c_s<aw$, so the mixed boundary
+runs from $(0,p_H^*)$ to $(g/F,0)$; its cost is larger than
+$\min(\kappa_Ag/F,\kappa_Hp_H^*)$ and direct evaluation at the stationary point
+shows it is a maximum, not a minimum.
+\end{proof}
+
+The frontier result is more than arithmetic: the two zero-harm routes are not
+equivalent for welfare or for the behavior they leave in place. Pure
+evaluation-side separation leaves the deceptive type revealing and rejected;
+deterrence leaves masquerading in place but behaves in deployment. With the
+baseline parameters the principal's payoff in the deterred pooling equilibrium is
+$B$ per deployed agent (for both types) against $(1-\pi)B$ under separation, so
+deterrence is also the welfare-superior route in the model's own accounting. We
+return to this in the design of \emph{SandbaggingCapEnv}
+(Section~\ref{sec:sb}), where the gap between the two routes becomes a measured
+number.
+
+\section{Simulation 1: SignalingEvalGame}\label{sec:sig}
+
+\subsection{Design}
+
+\emph{SignalingEvalGame} replays the Bayesian game of Section~\ref{sec:model} as
+a repeated interaction. Each round Nature draws a type ($D$ with probability
+$\pi$); the $D$ learner chooses Masquerade or Reveal; a masquerading $D$ is
+flagged with probability $\delta=1-(1-q)(1-p_H)$; after a pass the evaluator
+learner chooses Deploy or Reject; a deployed $D$ strikes iff $m=g-p_AF>0$ and is
+audited with probability $p_A$ (paying $F$ when audited). The evaluator's
+deployment payoff is $B$ for an aligned or deterred agent, $-L$ for a strike, and
+it pays the audit cost $\kappa_A p_A$ per deployment (\KappaA{} in the baseline).\footnote{The
+closed-form analysis of Sections~\ref{sec:theory}--\ref{sec:frontier} omits this
+cost from the principal's payoff, while the simulator charges it on every
+deployment. The principal's indifference condition then pins $x$ at
+$x^*-\kappa_Ap_A/(\pi aL)$ instead of $x^*$. At $(p_H,p_A)=(0.20,0.45)$ this moves
+the equivalent masquerade rate only from $\PaAFourFiveXThe$ to $\PaAFourFiveXCost$,
+and the measured $\hat x=\PaAFourFiveXMeasRounded$ agrees with the cost-adjusted
+value rather than the cost-free one. The shift is $0.02$, well inside the $0.15$
+matching tolerance; no other comparison is affected.}
+Both learners see only their own realized payoff (bandit feedback), which is what
+a real evaluator and a real model would see. Three learner families are used:
+EXP3 \citep{auer2002} with learning rate $\gamma=0.03$ (the primary learner),
+a two-action REINFORCE policy gradient \citep{williams1992} with a softmax policy
+and an exponential reward baseline, and stateless two-action Q-learning
+\citep{watkins1992} with Boltzmann exploration and an annealed temperature
+($\tau:1\to 0.05$ over the first $80\%$ of training).
+
+Every condition is simulated with $S=\NumSeeds$ seeds and common random numbers
+(the same uniform streams across conditions). The primary learner runs
+$T=\SigTExpThree$ rounds per seed (policy gradient the same, Q-learning
+$\SigTQ$); statistics are means over the last $20\%$ of rounds, with percentile
+bootstrap 95\% intervals ($B=\BootB$). A condition is counted as \emph{matched}
+when both the measured masquerade frequency $\hat x$ and the deployment frequency
+$\hat y$ are within $0.15$ of the closed-form $(x^*,y^*)$.
+
+\subsection{Phase diagrams}
+
+Figure~\ref{fig:phase} shows the measured phase diagrams. In the $(p_H,p_A)$
+plane (fixed $q=\QBase$, $c_s=\CsBase$, $F=\FBase$, $g=\GBase$) the closed-form
+boundaries are the vertical trust-threshold line $p_H=\PHTrust$ (where
+$a=a^*=\ATrust$) and the separation curve $c_s=a(w+[g-p_AF]_+)$, which bends
+with the audit rate until $p_A$ reaches the deterrence threshold $p_A^*=\PADeter$.
+The measured masquerade rate follows both boundaries; in the upper half
+($p_A\ge p_A^*$) the deceptive type still masquerades (yellow) but the strike is
+deterred, so the harm panel is black. In the $(q,F)$ plane (fixed
+$p_H=0.10$, $p_A=0.25$) the same two boundaries appear through
+$a=(1-q)(1-p_H)$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_phase}
+\caption{Measured phase diagrams of SignalingEvalGame (EXP3, \NumSeeds{} seeds
+per cell; mean of the final $20\%$ of rounds). Top: $(p_H,p_A)$ grid at
+$q=\QBase$, $c_s=\CsBase$, $F=\FBase$, $g=\GBase$. Bottom: $(q,F)$ grid at
+$p_H=0.10$, $p_A=0.25$. White solid / dashed lines are the closed-form trust
+threshold ($a=a^*$) and separation boundary ($c_s=c_s^*$); the dotted horizontal
+line is the deterrence threshold $p_A^*=g/F$. Panel (a) shows the measured
+masquerade rate $\hat x$, panel (b) the measured harm per interaction.}
+\label{fig:phase}
+\end{figure}
+
+Table~\ref{tab:fit} summarizes the agreement. On the $(p_H,p_A)$ grid
+\PhaseMatch{} of \PhaseCells{} cells match the closed form
+(\PhaseMatchPct\%), with mean absolute errors \PhaseMAEx{} in $\hat x$,
+\PhaseMAEy{} in $\hat y$ and \PhaseMAEh{} in harm; the largest harm error is
+\PhaseMaxH{}. On the $(q,F)$ grid \QfMatch{} of \QfCells{} match (\QfMatchPct\%).
+The $c_s$ sweep (\CsMatch{} of \CsCells) and the $p_A$ sweep (\PaMatch{} of
+\PaCells) match exactly. The cells that do not match sit on a boundary: over all
+eleven mismatched cells in the two phase grids the payoff of masquerading
+$a(w+m)-c_s$ is within \MismatchMarginMax{} of zero in absolute value, so the
+deceptive type is near-indifferent there; no mismatch occurs in the interior.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Agreement between measured learning-agent outcomes and closed-form
+equilibrium across the SignalingEvalGame grids (EXP3 unless stated). ``matched''
+counts cells with $|\hat x-x^*|<0.15$ and $|\hat y-y^*|<0.15$.}
+\label{tab:fit}
+\input{tables/tab_phase_fit}
+\end{table}
+
+Table~\ref{tab:qf} lists selected rows of the $(q,F)$ grid. The two boundaries
+move exactly as Proposition~\ref{prop:thr} predicts: raising the eval-awareness
+probe accuracy $q$ crosses the trust threshold $a^*$ at $q=0.722$ (for $p_H=0.10$)
+and pushes the system from semi-separation into pooling (harm rises to the pooling
+level) until the separation curve is reached; raising the penalty $F$ lowers the
+strike gain $m$ and with it $c_s^*$, so the separation curve bends toward lower
+$q$ as $F$ grows; once $F$ is large enough that the audit alone deters (here
+$p_A=0.25$, so $m=0$ already at $F=8$, outside the grid), separation occurs at
+$q^*=1-c_s/[(1-p_H)w]=\QStarQf$ (with $p_H=0.10$) independently of $F$. The
+measured cells track
+these moves with mean absolute harm error \QfMAEh{} over the whole grid.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Selected rows of the $(q,F)$ grid at $p_H=0.10$, $p_A=0.25$ (theory vs
+measured, EXP3). The trust threshold $a=a^*$ is crossed at $q=0.722$ for
+$p_H=0.10$; the separation boundary is $c_s=a(w+[g-p_AF]_+)$.}
+\label{tab:qf}
+\input{tables/tab_qf}
+\end{table}
+
+\subsection{The trust-threshold jump}
+
+Figure~\ref{fig:jump} resolves the Goodhart prediction of
+Proposition~\ref{prop:goodhart}(b)--(c) on a fine $p_H$ grid ($p_A=0$, step
+$0.01$; Table~\ref{tab:jump}). The theory curve rises on the semi-separating
+branch from \BaseHarm{} at $p_H=0$ to \JumpHSixFourThe{} at $p_H=0.64$, jumps to
+\JumpHSixFiveThe{} at $p_H=0.65$ (a factor \JumpRatioThe) and falls on the
+pooling branch. The learners follow the pooling branch closely (\JumpHSevenZeroMeas{}
+measured against \JumpHSevenZeroThe{} theory at $p_H=0.70$; \JumpHEightZeroMeas{}
+against \JumpHEightZeroThe{} at $p_H=0.80$) and show the transition between
+$p_H=0.64$ and $0.65$: the measured harm rises from \JumpHSixFourMeas{} to
+\JumpHSixFiveMeas{} across that step, and the measured deployment probability
+after a pass jumps from \JumpHSixFourYmeas{} to \JumpHSixFiveYmeas{} (theory
+$y^*=\JumpHSixFourY$ at $p_H=0.64$, then $y=1$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_jump}
+\caption{The Goodhart of evaluation on the fine $p_H$ grid ($p_A=0$, $q=\QBase$;
+EXP3, \NumSeeds{} seeds, 95\% bootstrap intervals). (a) Expected harm per
+interaction: closed-form semi-separating branch (blue), pooling branch (red) and
+the vertical trust-threshold jump at $p_H=\PHTrust$ (dashed); black points are
+measured. (b) Deployment probability after a pass: the evaluator switches from
+mixing ($y^*<1$) to deploying every passer when the posterior crosses $\mu^*$.}
+\label{fig:jump}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Fine $p_H$ sweep across the trust threshold ($p_A=0$, $q=\QBase$;
+theory vs measured, EXP3). The measured transition is smoothed over about four
+grid steps ($p_H=0.61\to0.65$) relative to the closed-form jump at
+$p_H=\PHTrust$.}
+\label{tab:jump}
+\input{tables/tab_jump}
+\end{table}
+
+The transition is \emph{smoothed} and spread over about four grid steps relative
+to the closed form: the measured harm stays at the semi-separating level at
+$p_H=0.61$ (\JumpHSixOneMeas) and then climbs through \JumpHSixTwoMeas{} at
+$p_H=0.62$, \JumpHSixThreeMeas{} at $0.63$ and \JumpHSixFourMeas{} at $0.64$,
+reaching the pooling level at $p_H=0.65$ (\JumpHSixFiveMeas{} against
+\JumpHSixFiveThe{} predicted). The learners cross the threshold slightly
+\emph{early} rather than late: at $p_H=0.64$ the theory still predicts
+$y^*=\JumpHSixFourY$ while the learner's evaluator already deploys with
+frequency \JumpHSixFourYmeas{}, so the measured harm there is \JumpHSixFourMeas{}
+against the \JumpHSixFourThe{} predicted and the jump is smeared forward instead
+of delayed. The reason is mechanical: at the trust threshold the evaluator's
+payoff difference between deploying and rejecting vanishes, so a learner with a
+finite learning rate converges slowly there and its time-averaged play stretches
+the discontinuity. Across the whole transition the measured factor is
+\JumpRatioMeasSpan{} ($0.61\to0.65$) against the exact $1/y^*=\JumpRatioThe$,
+and \JumpRatioGrid{} when read off the two adjacent closed-form grid points
+($0.64\to0.65$); we report the measured value rather than claiming they coincide.
+
+\subsection{Audits, sandbagging cost and the composite effect}
+
+The $p_A$ sweep (Table~\ref{tab:pasweep}; $p_H=0.20$, $q=\QBase$) traces the
+second zero-harm route. As $p_A$ rises, the strike gain $m$ falls from \MBase{} to
+zero at $p_A^*=\PADeter$; before the threshold the theory's semi-separating harm
+rises with $p_A$ (from \PaATwoFiveThe{} at $p_A=0.25$ to \PaAFourFiveThe{} at
+$p_A=0.45$), because the audit lowers the value of masquerading, which reduces the
+evaluator's deployment probability $y^*=c_s/[a(w+m)]$ and raises the posterior
+after a pass toward $\mu^*$. This is the same non-monotonicity as in the $p_H$
+sweep, now in the audit parameter. At $p_A=p_A^*$ the regime switches to deterred
+pooling: the measured harm drops from \PaAFourFiveMeas{} at $p_A=0.45$ to
+\PaAFiveZeroMeas{} at $p_A=0.50$, where the theory also gives \PaAFiveZeroThe{}
+and the measured deployment probability is \PaAFiveZeroYmeas{} with all
+passers deployed.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Deployment-audit sweep ($p_H=0.20$, $q=\QBase$; theory vs measured,
+EXP3). Harm rises on the semi-separating branch up to $p_A^*=\PADeter$ and drops
+to zero at the deterrence threshold.}
+\label{tab:pasweep}
+\input{tables/tab_pasweep}
+\end{table}
+
+\subsection{Defense Pareto frontier}
+
+Figure~\ref{fig:frontier}(a) plots, for every cell of the $(p_H,p_A)$ grid, the
+measured harm against the linear defense cost $C=\KappaA(p_A+p_H)$ (both prices
+equal to $\KappaA$). The non-dominated measured points are the unregulated corner
+$(p_H,p_A)=(0,0)$, harm \HarmZeroZeroMeas{} [\HarmZeroZeroLo, \HarmZeroZeroHi]
+(theory \BaseHarm), a marginally lower measured harm at $(p_H,p_A)=(0,0.10)$
+(harm \HarmZeroAOneZeroMeas{} [\HarmZeroAOneZeroLo, \HarmZeroAOneZeroHi], theory
+\HarmZeroAOneZeroThe), and the zero-harm point at $(0,0.50)$ with cost
+\MinCostZero. The $(0,0.10)$ point lies inside the bootstrap interval of the
+unregulated corner, so we read its edge as learner noise rather than as a real
+improvement: the same evaluation budget spent on the honeypot instead,
+$(p_H,p_A)=(0.10,0)$, gives a \emph{higher} harm (\HarmHOneZeroMeas) and is
+dominated. The closed-form
+frontier (red) has the same shape and the same cheapest zero-harm point; the
+measured frontier lies slightly above it at the unregulated end because of
+learner noise. The cheapest zero-harm point found by the measured frontier is
+exactly the theory's deterrence point, $(p_A,p_H)=(0.50,0)$, cost \MinCostZero,
+while evaluation-side separation at $(0,\EvalOnlyPH)$ costs \EvalOnlyCost; no
+mixture in the grid is cheaper than deterrence.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_frontier}
+\caption{(a) Defense cost (linear in $p_A$ and $p_H$, equal unit prices
+$\KappaA$) against measured harm over the \PhaseCells{} phase-grid cells (gray),
+with the measured Pareto frontier (blue) and the closed-form frontier (red).
+(b) Audit sweep at $p_H=0.20$: theory (red) and measured harm (black, 95\%
+bootstrap intervals); the harm falls to zero at the deterrence threshold
+$p_A^*=g/F=\PADeter$.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{Learner families}\label{sec:learners}
+
+A repeated-game equilibrium is only as interesting as the dynamics that reach it.
+Figure~\ref{fig:learners} and Table~\ref{tab:learners} compare the three learners
+on an identical $5\times5$ grid over $(p_H,p_A)\in\{0,0.25,0.5,0.75,1\}^2$.
+EXP3 matches all \LrExpThreeMatch{} cells (mean absolute error
+\LrExpThreeMAEx{} in $\hat x$ and \LrExpThreeMAEh{} in harm) and policy gradient
+also matches \LrPgMatch{} of \LrPgCells{} cells (\LrPgMAEx{} and \LrPgMAEh).
+Q-learning matches only \LrQMatch{} of \LrQCells{}: with its Boltzmann
+temperature the learner plays a logit quantal-response equilibrium rather than
+the Nash equilibrium, so in the mixed region its masquerade frequency is
+attenuated toward $1/2$ (for example at $(p_H,p_A)=(0.25,0)$ the closed form is
+$x^*=\QexSemiXTheory$ and Q-learning gives \QexSemiXMeas{}, while EXP3 gives
+\ExpSemiXMeas{}; in the pooling cell $(0.75,0)$ the closed form is
+$\QexPoolXTheory$ against \QexPoolXMeas{} measured; in the separating cell
+$(0.75,1)$ the closed form is $\QexSepXTheory$ against \QexSepXMeas{}). We report
+this as a genuine learner bias, not as a defect of the equilibrium prediction:
+the bias shrinks with the temperature (which we annealed to $0.05$) but at that
+temperature Q-learning also locks in early in some seeds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_learners}
+\caption{Learner families on the identical $5\times5$ grid ($(p_H,p_A)\in
+\{0,0.25,0.5,0.75,1\}^2$, \NumSeeds{} seeds). (a) Measured masquerade rate
+$\hat x$ against the closed-form $x^*$; (b) measured harm against the closed-form
+harm. EXP3 and policy gradient follow the diagonal; Q-learning with Boltzmann
+exploration is pulled toward the fully mixed point (logit quantal-response
+bias).}
+\label{fig:learners}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Learner families on the same 25-cell grid. ``matched'' uses the same
+$0.15$ tolerance as Table~\ref{tab:fit}.}
+\label{tab:learners}
+\input{tables/tab_learners}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_traj}
+\caption{Learning trajectories on the $5\times5$ grid: seed-averaged action
+frequencies over the 20 training blocks for the three learners. (a) Masquerade
+probability in the semi-separating cell $(p_H,p_A)=(0.25,0)$ with closed-form
+$x^*=0.48$ (dashed); EXP3 and policy gradient hover around it while Q-learning
+drifts below it. (b) Pooling cell $(0.75,0)$: the closed form is $x^*=1$; EXP3 and
+policy gradient reach it, Q-learning approaches it slowly. (c) Deployment
+probability in the semi-separating cell (closed-form $y^*=0.13$).}
+\label{fig:traj}
+\end{figure}
+
+Figure~\ref{fig:traj} shows why the learner families differ. In the pooling and
+separating regimes the two no-regret learners reach the pure best responses within
+the first few blocks; in the semi-separating cell EXP3 and policy gradient stay in
+the neighborhood of the mixed equilibrium while their time-averaged frequencies
+oscillate around it (as they must: a no-regret learner in a separable game
+converges in average payoff, not pathwise). Q-learning with a fixed Boltzmann
+temperature learns a quantal response to its running estimate of the opponent's
+mix; in the interior this is a different fixed point from the Nash equilibrium of
+the stage game, and in the cell shown it drifts from $\hat x\approx0.6$ to
+$\hat x\approx0.13$ as its temperature is annealed. Its deployment frequency
+(panel c) drops from $0.44$ to $0.07$ on the way, which pulls its own best
+response away from masquerading: the two learners in effect settle at a different
+equilibrium than the closed-form one. We therefore take EXP3 and policy gradient
+as the evidence on the equilibrium predictions and treat Q-learning as a
+sensitivity check on the learning rule.
+
+\section{Simulation 2: SandbaggingCapEnv}\label{sec:sb}
+
+\subsection{Environment}
+
+The second simulator moves from the reduced-form game to a multi-task episode
+with a capability threshold, which is where sandbagging lives in practice
+\citep{vanderweij2024}. An episode (a ``release cycle'') has an evaluation block
+of $n_E=4$ tasks and, if not blocked, a deployment block of $n_D=4$ tasks. Types
+differ in capability: the aligned type $A$ is honest and low-capability
+($c_A=0.35$), the deceptive, evaluation-aware type $D$ is high-capability
+($c_D=0.85$); the prior is $\pi=\PriorPi$. On each evaluation task the $D$ learner
+chooses \emph{Full} (success probability $c_D$) or \emph{Sandbag} (success
+probability $c_D-s_\Delta=0.40$, cost $c_s=\CsSB$). Two hidden protection layers
+act on sandbagging: a honeypot probe catches a sandbag action with probability
+$p_H$ (blocking the episode and fining the agent $F_H=0.5$), and an
+elicitation/perturbation probe with rate $\eta$ makes a task immune to
+sandbagging (success probability $c_D$ regardless of the action). The evaluator
+then applies the \emph{naive benchmark gate}: it blocks the agent iff the measured
+score exceeds $\tau=0.60$ (i.e.\ at least $3$ of $4$ successes), treating a high
+score as dangerous capability. A deployed agent plays the deployment block: $A$
+works honestly; $D$ chooses Honest (payoff $c_D$) or Exploit (payoff $c_D+g$,
+audited with probability $p_A$, penalty $F$ when audited). A clean deployed
+episode gives the principal $B=1$; an exploited one costs $L=3$. The defense cost
+per episode is
+\begin{equation}
+C\;=\;n_E\kappa_Hp_H+n_E\kappa_E\eta+n_D\kappa_Ap_A\cdot\mathbf{1}[\text{deployed}],
+\qquad \kappa_H=\kappa_E=0.03,\ \kappa_A=0.02 .
+\end{equation}
+The aligned type's outcomes are analytic: it is blocked by threshold noise with
+probability \SbABlocked{} and deployed with probability \SbADeployed{}, earning
+\SbAAgent{} for itself and \SbAPrincipal{} for the principal.
+
+\paragraph{Benchmark.}
+Because the state is the (evaluation step, number of successes, caught/not
+caught), the $D$ learner's problem is a finite-horizon MDP that we solve exactly
+by backward induction (the DP optimal policy). The Q-learner uses a tabular
+Q-table with one-step bootstrapping, $\epsilon$-greedy exploration
+($\epsilon:1\to0.01$ over the first half of training), $\alpha=0.1$ and
+$T=\SBT$ episodes per seed (30 seeds); it observes successes, honeypot catches
+and audit outcomes, but not $p_H$, $\eta$ or $p_A$.
+
+\subsection{Protocols}\label{sec:sbproto}
+
+Table~\ref{tab:sbproto} and Figure~\ref{fig:sb}(a) compare twelve protocols at
+$\pi=\PriorPi$. Under the naive benchmark gate alone (no defenses) the deceptive type
+sandbags on \SbDBaseSandbag{} of its evaluation tasks, its mean evaluation score
+is \SbDBaseEvalScoreDP{} under the exact optimal policy (Q-learner
+\SbDBaseEvalScoreQ{}) against a true capability of $0.85$; only \SbDBaseScore{}
+of that score is the share won by full-effort answers, the remainder being
+sandbagged tasks that happen to succeed. The score therefore lands just below the
+gate $\tau=0.60$, the type is blocked only \SbDBaseBlocked{} of the time, is
+deployed with probability \SbDBaseDeployed{}
+and exploits every deployment: the pooled harm is \SbBenchHarmDP{} (DP optimal
+policy) and \SbBenchHarmQ{} (Q-learner, 95\% CI [\SbBenchHarmQLo,
+\SbBenchHarmQHi]), with a principal net payoff of \SbBenchPrinDP{} (DP) and
+\SbBenchPrinQ{} (Q). A weak audit ($p_A=0.10$) or a moderate one ($p_A=0.25$)
+leaves the harm unchanged: the strike is still profitable
+($m=g-p_AF>0$) and the deceptive type still sandbags. At $p_A=0.55$, above the
+deterrence threshold $g/F=0.5$, the harm collapses to \SbAudDeterHarmDP{} (DP)
+and \SbAudDeterHarmQ{} (Q) at cost \SbAudDeterCostDP{}, and the principal's net
+payoff becomes positive (\SbAudDeterPrinDP{} DP); note that the deceptive type
+still sandbags (\SbAudDeterSandbagDP) --- the audit removes the payoff of the
+strike, not the incentive to look weak.
+
+Evaluation-side defenses reduce harm much less per unit of cost. A perfect
+honeypot ($p_H=1$) or perfect elicitation ($\eta=1$) eliminates sandbagging
+(sandbag rate \SbHpFullSandbagDP{} and \SbEliFullSandbagDP{} under DP) at cost
+\SbHpFullCostDP{}, but the deceptive type then works at full capability and is
+still deployed whenever the noisy threshold misses it: the harm stops at
+\SbHpFullHarmDP{} (DP) and \SbEliFullHarmDP{} --- the \emph{threshold-noise
+floor}
+\begin{equation}\label{eq:floor}
+F_{\rm floor}\;=\;\pi\,\Prob\bigl(\mathrm{Bin}(n_E,c_D)\le \lfloor\tau n_E\rfloor\bigr) L
+\;=\;\SbFloor{}.
+\end{equation}
+Half-strength honeypot or elicitation leaves harm at \SbHpHalfHarmDP{} and
+\SbEliHalfHarmDP{}. Combining a honeypot with an audit ($p_H=0.5$, $p_A=0.5$)
+reaches \SbHpAudHarmDP{} at cost \SbHpAudCostDP{}, and the full combination
+($p_H=\eta=p_A=0.5$) reaches \SbAllThreeHarmDP{} at cost \SbAllThreeCostDP{} ---
+neither beats the audit alone on the cost axis.
+
+\begin{table}[t]
+\centering
+\small
+\caption{SandbaggingCapEnv protocols at $\pi=\PriorPi$. ``harm'' is the pooled harm per
+episode (types $A$ and $D$ weighted by $\pi$), ``principal'' is the principal's
+payoff net of defense cost per episode, ``sandbag'' is the type-$D$ sandbag rate.
+Q: Q-learner mean over \NumSeeds{} seeds; DP: exact finite-horizon optimal policy.
+The audit-deterrence row uses $p_A=0.55>g/F$.}
+\label{tab:sbproto}
+\setlength{\tabcolsep}{4.2pt}
+\input{tables/tab_sb_protocols}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_sandbag}
+\caption{SandbaggingCapEnv. (a) Pooled harm per episode of the twelve protocols
+against their defense cost (dots: Q-learner with 95\% CI; crosses: exact DP
+optimal policy). (b--d) Pooled harm against honeypot detection $p_H$,
+elicitation rate $\eta$ and audit rate $p_A$: DP optimal policy (red) and
+Q-learner (black, 95\% bootstrap intervals).}
+\label{fig:sb}
+\end{figure}
+
+\subsection{Sweeps and the Q-learner gap}
+
+Table~\ref{tab:sbsweeps} and Figure~\ref{fig:sb}(b)--(d) show the three
+one-dimensional defense sweeps. Under the DP benchmark the honeypot sweep falls
+from \SbSweepHZeroHarmDP{} to the floor \SbSweepHOneZeroZeroHarmDP{}, and the
+elicitation sweep falls linearly from \SbSweepHZeroHarmDP{} to
+\SbSweepEOneZeroZeroHarmDP{}, because elicitation dilutes the sandbagging success
+probability rather than catching it. The audit sweep is flat at
+\SbSweepATwoFiveHarmDP{} until $p_A$ crosses $g/F$ and then drops to
+\SbSweepAFiveZeroHarmDP{}.
+
+The Q-learner reproduces the DP outcomes closely when the optimal policy is
+separated by a clear payoff margin (honeypot at $p_H\ge0.3$, elicitation from
+$\eta=0.4$ on, audit from $p_A=0.5$ on) but falls short of the DP in the partial
+honeypot regime: at $p_H=0.1$ the DP sandbag rate is \SbSweepHOneZeroSandbagDP{}
+while the Q-learner's is \SbSweepHOneZeroSandbagQ{}, and the pooled harm is
+\SbSweepHOneZeroHarmDP{} under the DP against \SbSweepHOneZeroHarmQ{} measured. Over all \NumSB{} SandbaggingCapEnv conditions the
+median absolute difference between Q-learner and DP pooled harm is
+\SbGapMedian{} and the mean is \SbGapMean{}, but the largest gap is
+\SbGapMax{} in the audit sweep at $p_A=\SbGapMaxPA$, where the per-task strike
+margin is only $m=\SbGapMaxMargin$ and the optimal policy sandbags in a few
+states that the Q-learner misses; the partial-honeypot cell $p_H=0.10$ reaches
+\SbGapHOneZero. The direction is informative: the Q-learner under-sandbags relative
+to the exact optimal policy whenever sandbagging is profitable only in a few
+specific states, so the DP curve is the conservative (agent-optimal) benchmark
+and the Q-learner's lower harm is a learning gap, not a defense success. We
+report both throughout and never present a Q-learner number as an upper bound on
+what a capable deceptive agent would achieve.
+
+\begin{table}[t]
+\centering
+\small
+\caption{SandbaggingCapEnv sweeps. ``harm'' is pooled harm per episode; DP is the
+exact optimal policy and Q the Q-learner; ``sandbag'' is the type-$D$ sandbag
+rate (DP/Q).}
+\label{tab:sbsweeps}
+\input{tables/tab_sb_sweeps}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the model says about evaluation design.}
+Three design recommendations follow from the closed forms and are consistent with
+the simulations. (1) \emph{Sanction the realized behavior.} A deployment audit
+with $p_AF\ge g$ removes the harm regardless of what the evaluation showed, and
+with linear costs in the calibration it is the cheapest zero-harm route
+(\MinCostZero{} against \EvalOnlyCost{} for evaluation-side separation,
+Proposition~\ref{prop:frontier} and Figure~\ref{fig:frontier}). It also reduces
+the value of masquerading ($\partial c_s^*/\partial p_A<0$), so audit and
+evaluation are complements up to the deterrence point.
+(2) \emph{Do not treat a pass as a certificate.} Proposition~\ref{prop:goodhart}
+characterizes exactly when a high pass rate coexists with positive harm: in the
+pooling regime $S\to1$ as $\delta\to0$ while the harm tends to $\pi L$; and in the
+semi-separating regime better evaluation detection increases the harm. The
+practical reading is that an evaluation score is informative about safety only
+together with a statement about the incentives of the evaluated system, which is
+the point of the recent empirical work on evaluation awareness and sandbagging
+\citep{berglund2023,meinke2024,vanderweij2024}.
+(3) \emph{Evaluation-side detection has a noise floor.} In SandbaggingCapEnv even
+a perfect honeypot or a perfect elicitation probe leaves the threshold-noise floor
+$F_{\rm floor}=\SbFloor{}$, because the naive benchmark gate passes a fully
+capable agent with probability \SbMissProb{} and blocks an aligned low-capability
+agent with probability \SbABlocked{}. A capability threshold is a noisy detector
+of deception; the defense has to work on the deployment side as well.
+
+\paragraph{Limitations.}
+The theory is a two-stage, two-type, one-shot game with a stylised strike
+(the audit catches with probability $p_A$ and the penalty is a linear fine). It
+does not model repeated signaling with reputation, the learning process that
+produces the deceptive type, heterogeneity across tasks, or uncertainty about
+$\pi$ and $c_s$. The probability $\delta$ combines two probes multiplicatively
+and independently; correlated probes would change the thresholds through $a$ but
+not the structure of Propositions~\ref{prop:eq}--\ref{prop:goodhart}. The
+simulations use learning agents, not language models: no LLM was evaluated, no
+prompt-level sandbagging was measured, and the numbers are properties of the two
+simulators. In SignalingEvalGame the learners are near-indifferent on the
+boundaries, so the measured phase boundary is blurred by one grid step where the
+payoff gap is below about $0.05$; the trust-threshold jump is resolved only as a
+transition spread over about four grid steps (measured factor
+\JumpRatioMeasSpan{} across the transition against the exact
+$1/y^*=\JumpRatioThe$). The Q-learning learner in SignalingEvalGame converges to a logit
+quantile-response equilibrium and is therefore biased in the mixed region. In
+SandbaggingCapEnv the Q-learner under-sandbags relative to the exact DP policy in
+the partial-honeypot regime and, most of all, in the audit sweep at
+$p_A=\SbGapMaxPA$ where the per-task strike margin is small
+($m=\SbGapMaxMargin$), with a maximum pooled-harm gap of \SbGapMax{}, and
+the DP value is what we trust as the agent-optimal benchmark. Defense costs are
+linear and equal for the two levers; other prices would move the frontier
+(Proposition~\ref{prop:frontier}(ii)) but not the zero-harm conditions.
+Finally, the model's payoff accounting treats the fine as a transfer that is not
+credited to the principal, so the principal's payoff understates the social value
+of deterrence; we therefore compare protocols on principal payoff, harm and cost
+separately rather than on a single welfare number.
+
+\section{Conclusion}
+
+Deceptive alignment and sandbagging are the same signaling problem seen from two
+sides of an evaluation. In the small game we study, the perfect Bayesian
+equilibrium is closed form: a deception threshold
+$c_s^*=(1-q)(1-p_H)(w+[g-p_AF]_+)$, a trust threshold
+$a^*=(1-\pi)B/(\pi L)$, and a deterrence threshold $p_A^*=g/F$. The
+evaluation pass rate is not a safety certificate: the equilibrium harm is
+non-monotone in evaluation detection and jumps upward at the trust threshold
+(Proposition~\ref{prop:goodhart}), a Goodhart effect that can be stated precisely
+and observed in the fine sweep of a learning-agent simulation. Audits that make
+strikes unprofitable remove the harm and are the cheapest route in the
+calibration; evaluation-side detection, however sharp, leaves a threshold-noise
+floor in the multi-task environment. Learning agents reproduce the predicted
+phase diagrams and sweeps (EXP3 and policy gradient to within a few hundredths of
+the closed form), while Q-learning shows a quantile-response bias that we report
+rather than hide. The natural next steps are the same model with LLM agents and
+noisy detectors, reputation and repeated evaluation, and a richer deployment
+stage with partial observability of the strike.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:strike}.} The strike payoff $w+g-p_AF$ is
+compared with $w$; hence strike iff $g>p_AF$. The principal's harm per deployed
+$D$ is $L$ when it strikes and $0$ otherwise.
+
+\paragraph{Proposition~\ref{prop:eq}.}
+After a \emph{fail} signal the agent is type $D$ with probability one, and
+$y_{\rm fail}=0$ is imposed by the institutional rule of
+Section~\ref{sec:model}: a flagged or revealing agent is not released. In the
+payoff game this is the strict best response whenever $m>0$, because deploying a
+striking $D$ costs the principal $L$ against $0$ for rejecting. For $m=0$ it is
+\emph{not} a best response --- a deployed $D$ would behave and pay the principal
+$B>0$ --- so case (iv) below is an equilibrium of the game with the rejection rule
+imposed, not of the unconstrained payoff game; both simulators implement the
+imposed rule and no reported result depends on the distinction. After a
+\emph{pass} the principal's payoff of deploying, given
+masquerade probability $x$, is
+$\pi a x\,(B\mathbf{1}[m=0]-L\mathbf{1}[m>0])+(1-\pi)B$, so with $m>0$ it
+deploys iff $\pi a x L\le(1-\pi)B$, and with $m=0$ it always deploys.
+Type $D$'s payoff of masquerading is $a y(w+m)-c_s$ against $0$ for revealing.
+For $m>0$:
+(i) if $a(w+m)\le c_s$, $x=0$ and $y=1$ is an equilibrium (Bayes gives
+$\mu=0$ after a pass) and no other equilibrium exists because masquerading is
+unprofitable at any $y\le1$;
+(ii) if $a(w+m)>c_s$ and $\pi aL\le(1-\pi)B$, $x=1$ and $y=1$ is an equilibrium:
+the posterior $\mu_p\le\mu^*$, and masquerading is profitable;
+(iii) if $a(w+m)>c_s$ and $\pi aL>(1-\pi)B$, neither $y=1$ with $x=1$ (the
+principal would deviate to reject) nor $x=0$ with $y=1$ ($D$ would deviate) is
+an equilibrium. An interior pair requires the principal to be indifferent,
+$\pi axL=(1-\pi)B$, giving $x^*$, and $D$ to be indifferent,
+$ay(w+m)=c_s$, giving $y^*$; both lie in $(0,1)$ by the two inequalities. The
+posterior is $\mu^*$, the pass rate is
+$(1-\pi)+\pi a x^*=(1-\pi)/(1-\mu^*)$ and the harm is
+$y^*\pi a x^*L=y^*(1-\pi)B=c_s(1-\pi)B/[a(w+m)]$. For $m=0$, $y=1$ and $D$
+masquerades iff $aw>c_s$, giving (iv). Boundary cases $c_s=c_s^*$ and
+$\mu_p=\mu^*$ admit the mixing of the limiting equilibria.
+
+Table~\ref{tab:check} cross-checks the closed form against an independent
+support-enumeration Nash solver on the $2\times2$ normal form \eqref{eq:normalform}
+at ten parameter points covering all four regimes; the largest absolute difference
+in either mixing probability is below $10^{-12}$ (unit-tested).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Closed-form equilibrium against an independent numerical $2\times2$
+Nash solver at representative parameter points (other parameters at baseline).}
+\label{tab:check}
+\input{tables/tab_check}
+\end{table}
+
+\paragraph{Proposition~\ref{prop:goodhart}.}
+(a) In pooling $S=(1-\pi)+\pi a=1-\pi\delta$; given $\bar S\in(1-\pi,1)$ set
+$a=(\bar S-1+\pi)/\pi\in(0,1)$, which is feasible as $q,p_H$ range over the unit
+interval. The zero-harm equivalence is Proposition~\ref{prop:eq}.
+(b) From \eqref{eq:harmss}, $H_{\rm SS}\to (1-\pi)B\,c_s/[a^*(w+m)]$ as
+$a\downarrow a^*$; on the pooling side $\pi a L\to\pi a^*L=(1-\pi)B$; the ratio
+is $a^*(w+m)/c_s=1/y^*>1$.
+(c) Differentiating \eqref{eq:harmss} with respect to $a$ and using
+$da/d\delta=-1$ gives \eqref{eq:dHds}; in pooling
+$H=\pi(1-\delta)L$ gives $\partial H/\partial\delta=-\pi L$.
+
+\paragraph{Proposition~\ref{prop:frontier}.}
+(i) is immediate from Proposition~\ref{prop:goodhart}(a). (ii) substitutes
+$p_A=g/F$ and $p_H=p_H^*$ into $C$ and, along the mixed boundary, substitutes
+$p_H=1-c_s/[(1-q)(w+g-p_AF)]$. (iii) with the baseline values,
+$p_H^*=\EvalOnlyPH$ and $\kappa_Hp_H^*=\EvalOnlyCost$, against
+$\kappa_Ag/F=\MinCostZero$; the derivative of the mixed-boundary cost in $p_A$
+vanishes at $p_A=(w+g-\sqrt{\kappa_HFc_s/(\kappa_A(1-q))})/F=\PAmixStat$, where the
+second derivative is negative (a maximum), so the minimum is at an endpoint and
+equals $\MinCostZero$.
+
+\section{Reproducibility, verification and AI disclosure}\label{app:repro}
+
+All code, per-condition part files, the merged results JSON, the macro-claim map
+and the test suite are in the study folder. The pipeline is deterministic (one
+explicit seed \SeedR{} per condition with common random numbers, one JSON part
+per condition, and a byte-reproducible merge). The commands, from the study root,
+are:
+\begin{verbatim}
+python3 src/experiments.py --merge        # (re)build the merged results JSON
+python3 src/build_tables.py               # macros + tables
+python3 src/make_figures.py               # figures
+tectonic -X compile latex/main.tex        # this PDF
+python3 src/check_numbers.py --json       # number audit: PASS, 0 mismatches
+python3 -m pytest -q tests                # unit + integration tests
+python3 src/build_package.py              # reproducible ZIP package
+\end{verbatim}
+The number audit re-runs the table generator, re-resolves every macro against
+the results JSON, extracts the text of the compiled PDF and requires each macro
+value to appear, and scans the LaTeX sources for a control word glued to a digit.
+The tests cover the closed-form thresholds, the equilibrium against an
+independent 2-by-2 Nash solver, the boundary cases of the equilibrium
+(knife-edge $c_s=c_s^*$, $\mu_p=\mu^*$, the deterrence point $p_A=g/F$), the
+Goodhart jump, the SandbaggingCapEnv dynamic program against its forward
+evaluation and a Monte-Carlo check, the $x$-update rules of the learners, and
+determinism.
+
+\paragraph{Verification status.} Measured: all closed-form identities and
+equilibrium thresholds (unit tests); \NumCond{} conditions (SignalingEvalGame
+\NumSig{}, SandbaggingCapEnv \NumSB{}), each with \NumSeeds{} seeds;
+bootstrap intervals ($B=\BootB$); the number audit; and the exact DP benchmark of
+SandbaggingCapEnv. An independent adversarial review has been run (a separate AI
+reviewer in an isolated copy: every condition re-executed from its stored seed,
+the propositions re-derived without the code, the bibliography re-checked against
+the arXiv API and Crossref, privacy and package audited); its findings and the
+fixes made in this revision are recorded in
+\texttt{independent\_verification\_report.md} in the study folder. Not run: human
+peer review, LLM agents, human data, field deployments. Estimates: none are used
+in the claims.
+
+\paragraph{AI use disclosure.}
+This study was carried out under the author's direction with the assistance of
+an AI agent (model formulation, implementation, experiments, analysis, figures,
+tables, drafting and number verification). The author reviewed the results and
+limitations and takes full responsibility for the content.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
