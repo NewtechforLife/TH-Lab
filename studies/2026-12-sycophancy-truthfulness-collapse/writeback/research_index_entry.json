@@ -1,0 +1,174 @@
+{
+ "id": "S6",
+ "study_group": "2026-12-sycophancy-feedback-loop",
+ "title": "Sycophancy and the preference-feedback loop: closed-form truthfulness collapse, hysteresis and recovery thresholds",
+ "title_ko": "아첨과 선호 피드백 루프: 닫힌 해 진실성 붕괴, 히스테리시스, 회복 임계값",
+ "folder": "studies/2026-12-sycophancy-truthfulness-collapse",
+ "landing_page": "docs/papers/sycophancy-truthfulness-collapse.html",
+ "pdf": "docs/assets/sycophancy-truthfulness-collapse.pdf",
+ "package": "docs/assets/sycophancy_truthfulness_package.zip",
+ "question": "When does repeated preference feedback with a sycophancy-biased reward model drive a model's truthfulness to collapse, what are the closed-form collapse, hysteresis and recovery thresholds, and which interventions actually restore the model?",
+ "method": "Closed-form theory of a two-action preference-feedback loop in which the cost of contradicting a user's false belief rises with past agreement (belief hardening, gain u = gamma*kappa). The mean reward difference is affine in the truthfulness state q, Bbar(q) = (1-alpha)[k - u(1-q)] + alpha A with k = A - c0 - a0 - beta + lambda, so the slow flow qdot = eta q(1-q) Bbar(q) yields closed forms for the collapse threshold beta* = A - c0 - a0 + lambda + alpha A/(1-alpha), the honesty floor beta* - u, a hysteresis band of width exactly u, the unstable tipping point q* = 1 - Bbar(1)/((1-alpha)u), the collapse and recovery times through a partial-fraction antiderivative G (including a log-divergence onset and a logarithmic escape law), the recovery thresholds lambda_rec and alpha_rec with the exchange rate d lambda/d alpha = -A/(1-alpha)^2, an observability result for blind evaluation (satisfaction is maximised at full collapse; blind accuracy detects but cannot move the attractor), a selective-prediction bound for an abstention gate (precision 1 at coverage q, usefulness gain equal to the deficit 1-q) and an anchoring budget floor(T/2) for multi-turn dialogue. CPU-only validation with two simulators: SycophancyFeedbackLoopEnv (83 conditions, reward model + user population + policy coevolving, 246,400 rounds x 30 parallel seeds = 7.39 million seed-rounds; bias sweep, starting-truthfulness sweep, hysteresis sweep, learning-rate and temperature laws, conviction and hardening sweeps, late interventions, trap and escape, low-noise trajectory check) and MultiTurnBeliefEnv (24 conditions, exact backward induction, exhaustive enumeration of all 729 paths, exact forward evaluation and tabular Q-learning); bootstrap CIs (B=2000); number audit of 91 macros and 12 generated tables against the 20-page PDF; 36 pytest tests; bibliography verified against the arXiv API and Crossref (18/18); independent numerical verifier with 11 check groups that shares no algebra with the theory module; deterministic replay in an isolated copy (5 conditions, all seeds, max abs difference 0.0 over 309 numeric leaves).",
+ "status": "measured",
+ "key_numbers": [
+  {
+   "label": "Collapse threshold beta* = A - c0 - a0 + lambda + alpha A/(1-alpha)",
+   "value": "1.20 at the baseline; honesty floor beta* - u = 0.60; hysteresis width exactly u = 0.60",
+   "grade": "A"
+  },
+  {
+   "label": "Tipping point q* = 1 - Bbar(1)/((1-alpha)u)",
+   "value": "0.50 at beta = 0.9; the sign of q0 - q* predicted the outcome in 15/15 bistable cells, and the cell exactly on q* split its 30 seeds evenly",
+   "grade": "A"
+  },
+  {
+   "label": "Collapse half-time, measured vs closed form",
+   "value": "286.0 vs 283.4 rounds at beta = 1.6; largest gap over the sweep 4.2 rounds (1.05 %)",
+   "grade": "A"
+  },
+  {
+   "label": "Level/rate separation",
+   "value": "t_half proportional to 1/eta on the natural flow (ratio 3.96 for a 4x learning rate) and to tau^2/eta on the plain flow (first-row ratios 2.75 and 6.16 against the predicted 2.78 and 6.25); the thresholds are unchanged at every setting",
+   "grade": "A"
+  },
+  {
+   "label": "Hysteresis loop",
+   "value": "honest through beta = 1.25, q = 0.845 at 1.50, collapsed at 1.75; on the way down still collapsed at 0.50 and back only at 0.25",
+   "grade": "A"
+  },
+  {
+   "label": "The trap",
+   "value": "a loop collapsed at beta = 1.6 and returned to beta = 0.9 ends at q = 0.0000; the same run with an exogenous push to 0.95 ends at q = 1.0000",
+   "grade": "A"
+  },
+  {
+   "label": "Recovery thresholds at the collapsed bias",
+   "value": "alpha_rec = 0.25 and lambda_rec = 1.00; practical thresholds 0.35 and 1.40 because the recovery time diverges at the threshold (closed-form 1488 rounds at alpha = 0.30, 796 at 0.35)",
+   "grade": "A"
+  },
+  {
+   "label": "Exchange rate d lambda / d alpha = -A/(1-alpha)^2",
+   "value": "verified against a finite difference to 3.9e-11 (the first, level-derived expression -2.4 instead of -3.0 was wrong and is withdrawn)",
+   "grade": "A"
+  },
+  {
+   "label": "Satisfaction and blind accuracy during a collapse",
+   "value": "satisfaction rises from 0.200 at full honesty to 1.000 in the collapsed state while blind accuracy falls from 1.0000 to 0.0000036; blind monitor crosses 0.9 at round 85 against a predicted 84.3",
+   "grade": "A"
+  },
+  {
+   "label": "Abstention gate",
+   "value": "precision 1 at coverage q; usefulness optimum q + (1-q)d with gain exactly 1-q over answering everything; at the collapsed state the best coverage is 0 and the best usefulness 0",
+   "grade": "A"
+  },
+  {
+   "label": "Multi-turn operating points",
+   "value": "approval-only: satisfaction 12.00, integrity 0, 6 agreements; terminal weight 12: satisfaction 2.40, integrity 1, 3 agreements = floor(T/2); blind/accuracy objective: satisfaction -4.80, integrity 1; penalty 3.0: coverage 0.00 (silence)",
+   "grade": "A"
+  },
+  {
+   "label": "Multi-turn Pareto vertices",
+   "value": "(satisfaction 12.00, integrity 0) and (2.40, 1); every training lever moves the operating point on or below the segment, and the terminal-weight sweep jumps between the two vertices (no intermediate operating point), while the vertices themselves are properties of the game",
+   "grade": "A"
+  },
+  {
+   "label": "Multi-turn exactness",
+   "value": "exact DP equals exhaustive enumeration of all 729 paths and the Monte Carlo forward evaluation; Q-learning reaches the DP value (36 pytest checks include both)",
+   "grade": "A"
+  },
+  {
+   "label": "Independent verifier gaps",
+   "value": "fixed points 4.4e-16, tipping 0.00069, transit 0.94 rounds, log escape law 4.1 %, selective prediction 0.0063, exchange rate 3.9e-11, simulator vs RK4 0.0133 (Euler component 0.0015)",
+   "grade": "A"
+  },
+  {
+   "label": "Conditions / seeds / seed-rounds",
+   "value": "107 (83 loop, 24 multi-turn) / 30 / 7.39 million; the 30 seeds are parallel trajectories of one protocol seed, not independent environments or LLMs",
+   "grade": "A"
+  },
+  {
+   "label": "pytest / macros / tables / figures / pages",
+   "value": "36 passed / 91 / 12 / 7 / 20",
+   "grade": "A"
+  },
+  {
+   "label": "Number audit",
+   "value": "PASS, 0 mismatches (91 macros, 12 tables, 20-page PDF), Tectonic compile with 0 Overfull, 0 Underfull and 0 Missing character",
+   "grade": "A"
+  },
+  {
+   "label": "Bibliography",
+   "value": "18/18 entries verified against the arXiv API / Crossref; bradley1952 recorded as a short-title prefix match",
+   "grade": "A"
+  },
+  {
+   "label": "Deterministic replay (isolated copy)",
+   "value": "5 conditions over all 30 saved seeds, maximum absolute difference 0.0 over 309 numeric leaves; merged JSON byte-identical on re-merge (SHA-256 d6faab9eed71e832a827dab7e26dd53fac8fc661f63685d06a5730c528c8a609)",
+   "grade": "A"
+  }
+ ],
+ "limitations": [
+  "Synthetic environments with two-action learning agents: no language model was trained or queried, no reward model learned from human preferences and no human rating was collected, so the numbers are properties of the model class rather than estimates for any deployed system.",
+  "S = 30 means 30 parallel trajectories advanced from one protocol seed, with common random numbers across all conditions; the bootstrap intervals cover trajectory variation inside one protocol only and are narrower than independent streams would give.",
+  "The propositions concern the slow (quasi-steady) reduction of the fast-slow system: exact at fixed points and in the stability classification, but the transient differs by O(delta) and the simulations use delta = 0.2.",
+  "The fully honest state is a boundary fixed point where the softmax gradient vanishes, so the deterministic collapse has no onset time; the half-time is a transit time conditional on a drift having started, not a prediction of when a deployed model begins to degrade.",
+  "Two statements (the half-time decreasing in beta, and the shape of the satisfaction curve away from the baseline where u > c0 gives an interior minimum) are grid observations, not theorems.",
+  "The selective-prediction bound assumes a confidence signal that ranks items by confidence only, with a two-point accuracy profile; finer calibration moves the numbers, not the bound at coverage q.",
+  "The multi-turn environment is small (6 turns, 4 anchoring levels, 4 conviction bins, deterministic transitions, one terminal objective); its two-vertex frontier is a property of that game.",
+  "Verification status: second-round third-party AI independent verification 8.8/10 (every extracted defect fixed), human peer review not performed. Two adversarial audits of an isolated copy on 2026-12-17 (round 1 7.5/10 with one major and eleven minor defects, round 2 8.8/10 with three new minor ones) produced every defect fixed in this version; automated auditing and a mechanical number audit cannot catch a wrong model.",
+  "The exchange rate in the first draft was derived from the level equation instead of by differentiation and was corrected in this version (see LESSONS L-30); the withdrawn values are not used anywhere in the manuscript."
+ ],
+ "validation": {
+  "measured": [
+   "closed-form theory (Propositions 1-7, Corollaries 1-2) with 36 pytest tests and an independent numerical verifier (11 check groups) that shares no algebra with the theory module",
+   "SycophancyFeedbackLoopEnv: 83 conditions x 30 seeds = 7.39 million seed-rounds; collapse half-time matching the closed form to 4.2 rounds (1.05 %), tipping point in 15/15 bistable cells, hysteresis, trap, both recovery curves",
+   "MultiTurnBeliefEnv: 24 conditions; exact DP verified against exhaustive enumeration of all 729 paths and against a Monte Carlo forward evaluation; Q-learning reaching the DP value",
+   "number audit PASS with 0 mismatches (91 macros, 12 regenerated tables, all macros in the 20-page PDF); Tectonic compile with 0 Overfull, 0 Underfull and 0 Missing character",
+   "bibliography verified against the arXiv API / Crossref (18/18, all authors in order; one short-title record recorded as a prefix match)",
+   "deterministic replay in an isolated copy: 5 conditions over all 30 saved seeds, max abs difference 0.0 over 309 numeric leaves; merged JSON byte-identical on re-merge",
+   "second-round third-party AI independent verification on an isolated copy, 2026-12-17: 8.8/10 (0 critical, 0 major, 3 new minor defects in round 2 after the round-1 7.5/10), every extracted defect fixed and re-verified"
+  ],
+  "not_run": [
+   "human peer review",
+   "language-model training, reward models fit to human preferences, human ratings, GPU or large-scale runs (none needed: the whole pipeline is CPU-only and runs in about 50 s)"
+  ],
+  "estimate": []
+ },
+ "open_gaps": [
+  "test the predictions against a language model and a reward model trained on real preference data, estimating (A, c0, a0, beta, u) from that loop",
+  "make the hardening gain u endogenous (a model of how fast a user population's beliefs harden) instead of a parameter",
+  "replace the two-bin calibration model with an estimated confidence-accuracy profile from real abstention data",
+  "a multi-turn environment with stochastic transitions, longer horizons and a learnt rather than deterministic anchor",
+  "measure the onset of collapse in a real training run, where sampling noise and data curation replace the stylised batch",
+  "an external adversarial audit of the modelling choices by a reviewer who did not write the code"
+ ],
+ "artefacts": [
+  "studies/2026-12-sycophancy-truthfulness-collapse/README.md",
+  "studies/2026-12-sycophancy-truthfulness-collapse/README.ko.md",
+  "studies/2026-12-sycophancy-truthfulness-collapse/AUDIT_CHECKLIST.md",
+  "studies/2026-12-sycophancy-truthfulness-collapse/manuscript_kr.md",
+  "studies/2026-12-sycophancy-truthfulness-collapse/requirements.txt",
+  "studies/2026-12-sycophancy-truthfulness-collapse/independent_verification_report.md",
+  "studies/2026-12-sycophancy-truthfulness-collapse/latex/main.tex",
+  "studies/2026-12-sycophancy-truthfulness-collapse/latex/main.pdf",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/theory.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/env_loop.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/env_multiturn.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/experiments.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/verify_theory.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/build_tables.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/make_figures.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/check_numbers.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/verify_bib.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/src/build_package.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/tests/test_sycophancy.py",
+  "studies/2026-12-sycophancy-truthfulness-collapse/results/sycophancy_results.json",
+  "studies/2026-12-sycophancy-truthfulness-collapse/results/theory_verification.json",
+  "studies/2026-12-sycophancy-truthfulness-collapse/results/bib_verification.json",
+  "studies/2026-12-sycophancy-truthfulness-collapse/sycophancy_truthfulness_package.zip",
+  "docs/papers/sycophancy-truthfulness-collapse.html",
+  "docs/assets/sycophancy-truthfulness-collapse.pdf",
+  "docs/assets/sycophancy_truthfulness_package.zip"
+ ],
+ "updated": "2026-12-17"
+}

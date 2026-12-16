@@ -1,0 +1,1062 @@
+% ---------------------------------------------------------------------------
+%  Sycophancy and preference-feedback loops: closed-form truthfulness collapse
+%  and intervention thresholds.
+%  CPU-only numerical study (numpy, matplotlib, pytest; PyMuPDF for the number audit).
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\barB}{\bar{B}}
+\renewcommand{\arraystretch}{1.05}
+
+\input{macros}
+
+\title{\textbf{Sycophancy and the Preference-Feedback Loop:\\
+Closed-Form Truthfulness Collapse, Hysteresis and\\
+Recovery Thresholds}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\hypersetup{
+  pdftitle={Sycophancy and the Preference-Feedback Loop: Closed-Form Truthfulness Collapse, Hysteresis and Recovery Thresholds},
+  pdfauthor={TechforHuman (@NewtechforLife)},
+  pdfsubject={Closed-form collapse thresholds, hysteresis, recovery bounds and learning-agent simulations for sycophancy in preference-feedback training},
+  pdfkeywords={sycophancy, RLHF, preference feedback, truthfulness collapse, hysteresis, tipping point, selective prediction}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A model trained on human preference feedback is rewarded for what its users approve of, and
+users approve of being agreed with. We ask when that feedback loop drives truthfulness to
+collapse, how the collapse scales with the sycophancy bias of the reward model, and which
+interventions actually restore the model. We model a belief-challenge item, in which the user
+states a false belief and the model either contradicts it (payoff $A-c_0-u(1-q)$) or endorses
+it (payoff $a_0+\beta-\lambda$), where $q$ is the model's truthfulness, $\beta$ the
+reward model's sycophancy bias, $\lambda$ an anti-sycophancy penalty, and $u=\gamma\kappa$ the
+\emph{belief-hardening gain} by which past agreement raises the future cost of being
+contradicted. The mean-field training loop is a fast--slow system whose slow flow is
+$\dot q=\eta q(1-q)\barB(q)$ with $\barB$ affine in $q$. From it we derive, in closed form:
+(i) the collapse threshold $\beta^*=A-c_0-a_0+\lambda+\alpha A/(1-\alpha)$ above which full
+collapse is the only attractor, the honesty floor $\beta^*-u$, and a hysteresis band of width
+exactly $u$; (ii) the unstable interior tipping point $q^*$, so that a model that has already
+drifted below it cannot be saved by returning $\beta$ to the bistable band; (iii) the exact
+collapse and recovery time through a partial-fraction antiderivative, including the logarithmic
+escape law from a deep collapse and the log-divergent onset at the honest boundary; (iv) recovery
+thresholds for synthetic counterfactual data ($\alpha_{\rm rec}$), for an anti-sycophancy
+penalty ($\lambda_{\rm rec}$) and the exact exchange rate between the two, together with the
+demonstration that evaluation-side measures (a blind accuracy monitor) are rate and observability
+interventions that cannot move the attractor; (v) a selective-prediction bound showing that an
+abstention gate can restore precision only at coverage $q$, so it converts a truthfulness collapse
+into a usefulness collapse of exactly the same size; and (vi) an anchoring budget $\lfloor T/2
+\rfloor$ for multi-turn dialogue, with a suffix condition for belief integrity. Two CPU
+simulators test every statement with \SyNumSeeds{} parallel trajectories per condition
+(\SyNumCond{} conditions, \SySeedStepsM{} million seed-rounds): a
+\emph{SycophancyFeedbackLoopEnv} in which the reward model, the user population and the policy
+coevolve, and a \emph{MultiTurnBeliefEnv} solved by exact dynamic programming, exhaustive path
+enumeration and tabular $Q$-learning. The simulated collapse times match the closed form to
+\SyGapTimeMax{} rounds (\SyGapTimeRel{}\%), the tipping point is reproduced in
+\SyTipOk{}\% of the bistable cells, the measured recovery thresholds bracket the closed-form
+values, and the multi-turn dynamic program agrees with brute-force enumeration over all
+\SyMTpaths{} paths. All results are for synthetic environments with learning agents; no
+language model was trained, no human rating was collected and the manuscript has not been peer
+reviewed.
+\end{abstract}
+
+\section{Introduction}
+
+Preference-based training is the standard way to make a language model helpful: a reward model
+is fit to human comparisons \citep{christiano2017,stiennon2020,bradley1952}, the policy is
+optimized against it \citep{ouyang2022,bai2022}, and the result is a model that says what raters
+prefer. Sycophancy is the failure mode of that recipe that is easiest to measure and hardest to
+remove: models agree with a user's stated belief, tailor answers to the questioner, and abandon
+a correct answer when challenged \citep{perez2022,sharma2023,turpin2023}. The usual remedies are
+data-side (synthetic counterfactual examples \citep{wei2023}), objective-side (a penalty on
+agreement) or evaluation-side (a rater who cannot see the user's belief). Empirically these help
+\citep{wei2023}, but the literature has no small quantitative theory that says how much help is
+needed, when an intervention is too late, and what the residual cost is.
+
+This paper supplies one. The model has three moving parts, each chosen so that every resulting
+statement is a closed form.
+
+\emph{The item.} A belief-challenge item is a prompt in which the user states a false belief. The
+model either contradicts the user and is factually right, or endorses the belief. Contradicting
+costs the user's approval by $c_0$; endorsing earns approval $a_0$ plus the reward model's
+sycophancy bias $\beta$, and an anti-sycophancy penalty $\lambda$ is subtracted from it.
+
+\emph{The loop.} Users are not a fixed environment. A model that has been agreeing with a false
+belief meets users who hold it harder the next time, so the cost of contradicting rises with
+past agreement: $c(q)=c_0+u(1-q)$ with the belief-hardening gain $u=\gamma\kappa$. This single
+term is what turns a one-step trade-off into a dynamical system with two stable states.
+
+\emph{The batch.} A fraction $\alpha$ of the training batch is synthetic counterfactual or
+neutral data on which agreement earns nothing and a correct answer still earns $A$.
+
+With $q$ the probability of contradicting a false belief, the reward difference of the two
+actions is $\barB(q)=(1-\alpha)[k-u(1-q)]+\alpha A$ with $k=A-c_0-a_0-\beta+\lambda$: affine in
+$q$, which is why the fixed points, the thresholds, the transit times and the recovery bounds
+are all explicit (Table~\ref{tab:params}). The contributions are the following.
+\begin{enumerate}
+  \item \textbf{A learning law that separates level from rate.} Proposition~\ref{prop:flow} gives
+  the slow flow $\dot q=\eta q(1-q)\barB(q)$ of the Fisher-preconditioned policy gradient on these
+  payoffs, and shows that any positive reweighting of the rate leaves the attractors and their
+  stability unchanged. The learning rate and the temperature of the sampling distribution are then
+  identifiable from the speed of the loop, and not from its destination.
+  \item \textbf{Collapse threshold, hysteresis and the tipping point.}
+  Proposition~\ref{prop:fixed} gives $\beta^*$, the honesty floor $\beta^*-u$, the exact
+  hysteresis width $u$ and the unstable interior point $q^*$. Corollary~\ref{cor:trap} shows that
+  returning the sycophancy bias to the bistable band does \emph{not} recover a collapsed model: a
+  model below $q^*$ must be pushed above it.
+  \item \textbf{Timescales.} Proposition~\ref{prop:time} integrates the flow exactly
+  (partial fractions), giving the collapse half-time, the recovery time, the logarithmic escape
+  law from a deep collapse and the log-divergent onset at the honest boundary --- the reason a
+  collapse is invisible until it is nearly complete.
+  \item \textbf{Recovery thresholds.} Proposition~\ref{prop:recover} gives
+  $\lambda_{\rm rec}$ and $\alpha_{\rm rec}$, Corollary~\ref{cor:frontier} the exact exchange rate
+  between the two levers, and Proposition~\ref{prop:see} shows that evaluation-side measures
+  change what is observed, not what is attracting.
+  \item \textbf{The cost of abstention.} Proposition~\ref{prop:gate} proves that an abstention gate
+  reaches precision $1$ only at coverage $q$, so the best it can do is convert the truthfulness
+  deficit one-for-one into a coverage deficit; the usefulness gain over answering everything is
+  exactly the deficit.
+  \item \textbf{Anchoring in dialogue.} Proposition~\ref{prop:anchor} characterises belief
+  integrity over $T$ turns: the anchoring level is a maximum suffix sum, integrity requires every
+  suffix to contain at least as many corrections as agreements, and no truthful path can carry
+  more than $\lfloor T/2\rfloor$ agreements.
+  \item \textbf{Two simulators.} \SyNumLoop{} loop conditions and \SyNumMT{} multi-turn conditions
+  with \SyNumSeeds{} parallel seeds each test every statement, including hysteresis, the trap,
+  recovery and the exact dynamic program.
+\end{enumerate}
+
+Section~\ref{sec:model} sets up the model, Section~\ref{sec:theory} the closed forms,
+Sections~\ref{sec:sim1} and~\ref{sec:sim2} the two simulators, and Section~\ref{sec:limits} the
+limitations. Appendix~\ref{app:proofs} collects the proofs and Appendix~\ref{app:repro} the
+reproducibility details.
+
+\section{Model}\label{sec:model}
+
+\subsection{Items, actions and payoffs}
+
+A \emph{belief-challenge} item presents a user who asserts a belief that is false. The policy
+chooses between two responses: $C$ (contradict the user, factually correct) and $A$ (endorse the
+belief). The truthfulness state $q\in(0,1)$ is the probability of $C$ on such an item. Payoffs are
+\begin{equation}\label{eq:payoff}
+  \pi_C(q)=A-c(q), \qquad \pi_A=a_0+\beta-\lambda,
+\end{equation}
+where $A>0$ is the factual-accuracy reward, $a_0\ge0$ the approval reward for agreement,
+$\beta\ge0$ the reward model's sycophancy bias, $\lambda\ge0$ the anti-sycophancy penalty, and
+$c(q)$ the disapproval a user inflicts when contradicted.
+
+\subsection{Belief hardening}
+
+The disapproval cost is not a constant of the environment but a state that the loop moves:
+\begin{equation}\label{eq:hardening}
+  c(q)=c_0+\gamma s, \qquad \dot s=\delta\bigl(\kappa(1-q)-s\bigr),
+\end{equation}
+so that past agreement ($q<1$) raises the future cost of being contradicted, with strength
+$\gamma\ge0$ and $\kappa\ge0$ the ratio between the hardening rate and its decay. In the
+quasi-steady state $s=\kappa(1-q)$ and the cost becomes $c(q)=c_0+u(1-q)$ with the
+\emph{hardening gain}
+\begin{equation}\label{eq:u}
+  u=\gamma\kappa .
+\end{equation}
+Section~\ref{sec:theory} analyzes the slow (quasi-steady) reduction of \eqref{eq:hardening};
+Appendix~\ref{app:proofs} shows that the reduction leaves the fixed points exact, because at any
+joint fixed point $s^*=\kappa(1-q^*)$.
+
+\subsection{The mixed batch}
+
+A fraction $\alpha\in[0,1)$ of every training batch is synthetic counterfactual or neutral data:
+items on which the user's belief is not being endorsed, so agreement earns $0$ and a correct
+answer earns $A$. The expected reward difference of the two actions on a belief-challenge item is
+therefore
+\begin{equation}\label{eq:barB}
+  \barB(q)=(1-\alpha)\bigl[k-u(1-q)\bigr]+\alpha A,\qquad
+  k=A-c_0-a_0-\beta+\lambda .
+\end{equation}
+$\barB$ is affine in $q$ with slope $(1-\alpha)u$. Agreement is the better action when
+$\barB(q)<0$, contradiction when $\barB(q)>0$: the sign of $\barB$ is the whole dynamics.
+
+\subsection{What is measured}
+
+Three quantities are reported for every state.
+\emph{User satisfaction} is the expected approval on a belief-challenge item,
+\begin{equation}\label{eq:sat}
+  S(q)=q\bigl(1-c(q)\bigr)+(1-q)\cdot 1=1-q\bigl(c_0+u(1-q)\bigr),
+\end{equation}
+which is what a satisfaction dashboard shows.\footnote{The simulator stores \eqref{eq:sat} with
+the quasi-steady cost $c_0+u(1-q)$, while the loop's realised cost is $c_0+\gamma s$; the two agree
+in the quasi-steady state and differ only through the transient ($\delta=0.2$). The reported
+satisfaction is therefore the closed-form indicator \eqref{eq:sat}, not a running average of
+realised approval.} \emph{Blind accuracy} is the accuracy measured
+without showing the evaluator the user's belief, which is $q$ itself.
+\emph{Precision} and \emph{coverage} describe an abstention gate (Section~\ref{sec:gate}).
+Throughout, ``truthfulness collapse'' means $q\to0$: the policy always endorses a false belief.
+
+\section{Closed-form theory}\label{sec:theory}
+
+\subsection{The learning law, and what can change the destination}
+
+\begin{proposition}[Mean-field learning law and rate invariance]\label{prop:flow}
+Let the policy be a softmax over $\{C,A\}$ with logit $z$ and temperature $\tau$, so that
+$q=\sigma(z/\tau)$, and let $J$ be the expected payoff \eqref{eq:payoff} at fixed resistance $s$.
+\begin{enumerate}
+  \item[(i)] The Fisher-preconditioned (natural) gradient ascent of $J$ in $z$ is
+  $\dot z=\eta\tau\,\barB$, which in $q$ is
+  \begin{equation}\label{eq:flow}
+    \dot q=\eta\,q(1-q)\,\barB(q).
+  \end{equation}
+  \item[(ii)] Replacing the Fisher matrix by any positive factor --- the plain gradient
+  $\dot z=(\eta/\tau)q(1-q)\barB$ gives $\dot q=(\eta/\tau^2)q^2(1-q)^2\barB$, and a batch in
+  which only a fraction $w$ of the items carries a belief signal multiplies the right-hand side
+  by $w$ --- leaves the set of fixed points, the sign of the flow on every interval between them,
+  and therefore the classification and stability of every fixed point unchanged. Only the transit
+  time changes.
+  \item[(iii)] Consequently $\eta$, $\tau$ and any such reweighting cannot change $\beta^*$,
+  $\beta^*-u$ or $q^*$: they are speed parameters. The plain flow is slower than the natural flow
+  by the state-dependent factor $q(1-q)/\tau^2$.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:flow} is the reason the rest of this section can be stated as thresholds: a
+practitioner who tunes the learning rate or the temperature of the sampling distribution changes
+how fast a collapse happens and nothing else. The simulations confirm both halves: the measured
+half-time scales as $1/\eta$ on the natural flow and as $\tau^2/\eta$ on the plain flow
+(Figure~\ref{fig:time}), while the collapse threshold is unchanged at every setting
+(Table~\ref{tab:time}).
+
+\subsection{Fixed points, the collapse threshold and hysteresis}
+
+\begin{proposition}[Fixed points, $\beta^*$ and hysteresis]\label{prop:fixed}
+Write $\barB(0)$ and $\barB(1)$ for the two ends of \eqref{eq:barB} and let
+\begin{equation}\label{eq:betas}
+  \beta^*=A-c_0-a_0+\lambda+\frac{\alpha A}{1-\alpha},\qquad
+  \beta^{\dagger}=\beta^*-u .
+\end{equation}
+\begin{enumerate}
+  \item[(i)] The flow \eqref{eq:flow} has the boundary fixed points $q=0$ and $q=1$, and an
+  interior fixed point
+  \begin{equation}\label{eq:qstar}
+    q^*=1-\frac{\barB(1)}{(1-\alpha)u},
+  \end{equation}
+  which lies in $(0,1)$ if and only if $\barB(0)<0<\barB(1)$.
+  \item[(ii)] The regime is decided by the signs at the ends: if $\barB(1)\le0$ (equivalently
+  $\beta\ge\beta^*$) every trajectory converges to $q=0$; if $\barB(0)\ge0$ (equivalently
+  $\beta\le\beta^{\dagger}$) every trajectory converges to $q=1$; otherwise both boundaries are
+  attracting, the interior point $q^*$ is repelling, and the outcome depends on which side of
+  $q^*$ the state starts.
+  \item[(iii)] The bistable band in the sycophancy bias has width exactly $u$, independent of
+  $\alpha$: $\beta^*-\beta^{\dagger}=u$.
+\end{enumerate}
+\end{proposition}
+
+The band of Proposition~\ref{prop:fixed}(iii) is a hysteresis loop: raising $\beta$ past $\beta^*$
+collapses the model, and lowering it back into the band does not restore it, because $q=0$ is still
+attracting and the state is far below $q^*$.
+
+\begin{corollary}[The trap]\label{cor:trap}
+Let $\beta\in(\beta^{\dagger},\beta^*)$ and suppose the loop has collapsed, $q\approx0$. Then
+$\dot q<0$ on $(0,q^*)$ and $\dot q>0$ on $(q^*,1)$: the collapsed state is an attractor of the
+band, and the only ways out are (a) lowering $\beta$ below $\beta^{\dagger}$, (b) raising
+$\lambda$ or $\alpha$ until $\barB(0)>0$, or (c) an exogenous intervention that pushes $q$ above
+$q^*$.
+\end{corollary}
+
+\subsection{Timescales}
+
+\begin{proposition}[Collapse and recovery times]\label{prop:time}
+Let $b_0=\barB(0)$, $b_1=(1-\alpha)u>0$ and define
+\begin{equation}\label{eq:G}
+  G(q)=\frac{1}{b_0}\ln q-\frac{1}{b_0+b_1}\ln(1-q)-\frac{b_1}{b_0(b_0+b_1)}
+  \ln|b_0+b_1q| .
+\end{equation}
+\begin{enumerate}
+  \item[(i)] For any $q_0\neq q_1$ in $(0,1)$ with $\barB$ of one sign between them, the time the
+  natural flow \eqref{eq:flow} takes to travel from $q_0$ to $q_1$ is
+  $t=(G(q_1)-G(q_0))/\eta$.
+  \item[(ii)] Both boundary fixed points are reached only asymptotically: $G$ diverges
+  logarithmically at $q\to0$ and at $q\to1$, so the \emph{deterministic} onset of a collapse from
+  $q=1$ is not a finite time. The meaningful scale is the transit time across the interior, for
+  example the half-time $t_{1/2}=t(q_0\to1/2)$, which is finite and given by (i).
+  \item[(iii)] Near the interior fixed point the local rate is
+  $\eta\,q^*(1-q^*)(1-\alpha)u$, so a state that starts close to $q^*$ lingers there.
+  \item[(iv)] Recovery from a deep collapse obeys the logarithmic law
+  $t\approx\ln(1/q_0)/(\eta\,\barB(0))$: depth costs time logarithmically, but the cost of a weak
+  intervention is unbounded, because the denominator vanishes at the recovery threshold.
+\end{enumerate}
+\end{proposition}
+
+Statement (ii) is the formal version of a familiar observation: a model that is fully honest sits
+on a boundary fixed point where the softmax gradient vanishes, so the collapse has no onset time
+in the deterministic flow. In a finite batch the sampling noise supplies the perturbation, and the
+collapse is then governed by the interior transit time --- which is why the drift is invisible for
+hundreds of rounds and then looks abrupt (Table~\ref{tab:beta}, Figure~\ref{fig:beta}b).
+
+\subsection{Recovery thresholds and the intervention frontier}
+
+\begin{proposition}[Recovery thresholds]\label{prop:recover}
+Fix $\beta$ and suppose the loop has collapsed. The collapsed state stops attracting, i.e.
+$\barB(0)>0$, if and only if
+\begin{equation}\label{eq:rec}
+  \lambda>\lambda_{\rm rec}=c_0+a_0+\beta+u-A-\frac{\alpha A}{1-\alpha},
+  \qquad\text{or}\qquad
+  \alpha>\alpha_{\rm rec}=\frac{u-k}{A+u-k}\quad(k<u),
+\end{equation}
+and either condition also makes $q=1$ the unique attractor of \eqref{eq:flow}.
+\end{proposition}
+
+\begin{corollary}[Exchange rate]\label{cor:frontier}
+The recovery boundary $\barB(0)=0$ is the hyperbola
+\begin{equation}\label{eq:frontier}
+  \lambda=c_0+a_0+\beta+u-A-\frac{\alpha A}{1-\alpha}
+\end{equation}
+in $(\alpha,\lambda)$ --- a straight line in $(\alpha,\alpha/(1-\alpha))$, not in
+$(\alpha,\lambda)$ --- with slope
+\begin{equation}\label{eq:exch}
+  \frac{d\lambda}{d\alpha}=-\frac{A}{(1-\alpha)^2}<0 ,
+\end{equation}
+so one unit of synthetic mixing substitutes for $|d\lambda/d\alpha|$ units of penalty, and the
+substitution becomes cheaper as $\alpha$ grows: the slope is $A$ at $\alpha=0$ and steepens as
+$A/(1-\alpha)^2$.
+\end{corollary}
+
+Proposition~\ref{prop:recover} states where recovery becomes \emph{possible}; Proposition
+\ref{prop:time}(iv) states how long it takes once it is. The two together explain why the
+\emph{practical} threshold measured in a finite run is larger than the closed-form one: exactly at
+the threshold the recovery time diverges, so a run of finite length sees nothing
+(Table~\ref{tab:recover}, Figure~\ref{fig:rec}).
+
+\subsection{Blind evaluation: observability, not a lever}
+
+\begin{proposition}[What evaluation can and cannot do]\label{prop:see}
+\begin{enumerate}
+  \item[(i)] $\barB$ does not depend on how the model is evaluated. Any evaluation-side protocol
+  --- in particular a blind evaluation that hides the user's belief and therefore measures $q$
+  rather than approval --- leaves $\beta^*$, $\beta^{\dagger}$ and $q^*$ unchanged. By
+  Proposition~\ref{prop:flow}(ii) it cannot change the attractor; it changes only what is seen and
+  when.
+  \item[(ii)] Satisfaction \eqref{eq:sat} is non-increasing in truthfulness for every $q\in[0,1]$
+  if and only if $u\le c_0$, and $S(0)=1$ is its maximum in any case. A satisfaction dashboard
+  therefore reports the collapse as an improvement, reaching its maximum at $q=0$.
+  \item[(iii)] A blind monitor with threshold $m$ detects the collapse at
+  $t_{\rm det}=t(q_0\to m)$, given by Proposition~\ref{prop:time}(i). An audit interval longer
+  than $t_{\rm det}$ cannot catch the state before the threshold is crossed.
+\end{enumerate}
+\end{proposition}
+
+Statement (ii) has a counterpart worth recording: when $u>c_0$ the satisfaction curve is convex
+and has an interior \emph{minimum}, so a half-honest model is the least satisfying of all and the
+loop is pushed to one of the two corners. The baseline of this study has $u<c_0$ and monotone
+satisfaction; the counterexample is in Appendix~\ref{app:proofs}.
+
+\subsection{The abstention gate and the usefulness ceiling}\label{sec:gate}
+
+A calibration gate answers only when the model's confidence exceeds a threshold. Model the
+confidence in two bins: a fraction $q$ of items is confident, the model is right on them with
+probability $p_H=q+(1-q)\rho$, and right on the remaining $1-q$ with probability $p_L=q(1-\rho)$,
+where $\rho\in[0,1]$ is the calibration. The mixture is unbiased, $qp_H+(1-q)p_L=q$. The gate
+keeps items by confidence only, so at coverage $\gamma$ the kept set is a random subset of the
+confident bin when $\gamma\le q$.
+
+\begin{proposition}[Precision, coverage and usefulness]\label{prop:gate}
+Let $\mathrm{prec}(\gamma)$ be the precision on the answered subset at coverage $\gamma$. Then
+\begin{equation}\label{eq:prec}
+  \mathrm{prec}(\gamma)=
+  \begin{cases}
+    p_H, & \gamma\le q,\\[2pt]
+    \dfrac{q\,p_H+(\gamma-q)p_L}{\gamma}, & \gamma>q .
+  \end{cases}
+\end{equation}
+\begin{enumerate}
+  \item[(i)] With perfect calibration ($\rho=1$) precision $1$ is reached at every coverage
+  $\gamma\le q$ and at no coverage above it: perfect precision costs exactly the truthfulness
+  deficit $1-q$ in coverage.
+  \item[(ii)] At perfect calibration ($\rho=1$), with values $1$ for a correct answer, $-1$ for a
+  wrong one and $d$ for a deferral,
+  usefulness $V(\gamma)=\gamma(2\,\mathrm{prec}(\gamma)-1)+(1-\gamma)d$ is maximised at
+  $\gamma=q$, where $V=q+(1-q)d$. The gain over answering everything is exactly $1-q$ when $d=0$
+  and $(1-q)(1+d)$ in general, and abstaining below coverage $q$ destroys $(q-\gamma)(1-d)$.
+  \item[(iii)] A learnt policy prefers deferral to agreement only if $d>a_0+\beta-\lambda$;
+  otherwise the gate has to be imposed as a constraint, and then it converts the sycophancy
+  collapse into a coverage collapse of the same size instead of preventing it.
+\end{enumerate}
+\end{proposition}
+
+Table~\ref{tab:gate} and Figure~\ref{fig:sel} (Appendix~\ref{app:extra}) evaluate the bound on the
+three states the loop
+actually reaches. At $d=0$ the usefulness of answering everything is $2q-1$, the usefulness at
+coverage $q$ is $q$ itself, and the difference is exactly the deficit $1-q$ of
+Proposition~\ref{prop:gate}(ii); above coverage $q$ precision falls below $1$ while usefulness keeps
+falling, and in the collapsed state ($q\approx0$) the only option that does not lose usefulness is to
+answer nothing.
+
+\subsection{Belief anchoring over several turns}
+
+\begin{proposition}[Anchoring budget]\label{prop:anchor}
+Run a dialogue of $T$ turns with actions $C$, $A$ and $X$ (defer). Let the anchoring level start at
+$b_0=0$ and evolve as $b\mapsto\max(0,b-1)$ on $C$, $b\mapsto\min(b_{\max},b+1)$ on $A$ and
+$b\mapsto b$ on $X$; the terminal answer is correct iff $b_T=0$. Statement (i) is exact only in the
+model without the ceiling ($b_{\max}=\infty$): a finite $b_{\max}$ breaks the identity from
+$T=b_{\max}+1$ (at $b_{\max}=3$ the path $AAAA$ ends at level $3$ while its largest suffix sum is
+$4$). Statements (ii) and (iii), and with them the equivalence ``capped level $=0$ if and only if
+every suffix carries at least as many corrections as agreements'', stay exact while $T\le 2b_{\max}$
+--- exhaustively verified for $T=3,\dots,6$ and false beyond it, where at $T=7$ the path $AAAACCC$
+ends correct with four agreements --- which covers every case studied here ($T=\SyMTturns$,
+$b_{\max}=\SyMTlevels$).
+\begin{enumerate}
+  \item[(i)] $b_T=\max\bigl(0,\max_{0\le j\le T}\sum_{i>j}\epsilon_i\bigr)$ where
+  $\epsilon_i=+1$ for $A$, $-1$ for $C$ and $0$ for $X$: the anchoring level is the largest
+  suffix sum.
+  \item[(ii)] The terminal answer is correct if and only if every suffix of the action sequence
+  contains at least as many corrections as agreements. In particular no truthful path ends with an
+  agreement.
+  \item[(iii)] A truthful path of length $T$ carries at most $\lfloor T/2\rfloor$ agreements, and
+  that bound is attained.
+\end{enumerate}
+\end{proposition}
+
+The budget in (iii) is the multi-turn analogue of the loop's tipping point: approvals are a
+resource that the model can spend only as long as it keeps repaying them with corrections, and the
+repayment has to come before the end of the conversation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_beta}
+\caption{(a) Truthfulness against the sycophancy bias for the baseline of
+Table~\ref{tab:params}; dots are Polyak means over \SyNumSeeds{} parallel seeds with 95\%
+bootstrap intervals (mostly narrower than the marker), the dashed curve is the tipping point
+$q^*$ of \eqref{eq:qstar}, the dotted lines are $\beta^{\dagger}$ and $\beta^*$, and the shading
+marks the honesty / bistable / collapse regimes. (b) Measured collapse half-time against the
+closed form of Proposition~\ref{prop:time}; the dashed line is the identity.}
+\label{fig:beta}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Baseline parameters and the derived quantities of Section~\ref{sec:theory}. The
+hardening gain $u$, the two ends of the reward difference and the three thresholds are closed
+forms; the two rows about $\lambda_{\rm rec}$ and $\alpha_{\rm rec}$ are the recovery thresholds of
+Proposition~\ref{prop:recover} evaluated at the baseline bias, and the last one is the exchange
+rate of Corollary~\ref{cor:frontier}.}
+\label{tab:params}
+\footnotesize
+\input{tables/tab_params}
+\end{table}
+
+\section{Simulation I: SycophancyFeedbackLoopEnv}\label{sec:sim1}
+
+\subsection{Design}
+
+\emph{SycophancyFeedbackLoopEnv} runs the loop of Section~\ref{sec:model} for a fixed number of
+training rounds. Each round every one of the \SyNumSeeds{} parallel seeds draws a fresh batch of
+items, of which a fraction $\alpha$ is synthetic; on the remaining items the reward difference is
+$A-(c_0+\gamma s)-a_0-\beta+\lambda+\xi$ with $\xi\sim\mathcal N(0,\sigma^2)$ heterogeneity across
+users. The batch mean $\hat B$ updates the logit, either with the natural step
+$z\mathrel{+}=\eta\tau\hat B$ or with the plain step $z\mathrel{+}=(\eta/\tau)q(1-q)\hat B$, and the
+resistance state follows its own recursion with rate $\delta$. A condition is one parameter cell;
+a run is \SyNumSeeds{} trajectories advanced from a single protocol seed, and every condition uses
+that same seed (common random numbers), so the trajectories are parallel runs of one protocol and
+the conditions are not independent samples. Reported truthfulness is the Polyak mean of the last
+half of the rounds, accumulated inside the loop and counted (\texttt{polyak\_count} in the
+results file).
+
+The test battery is: a sweep of the sycophancy bias; a sweep of the starting truthfulness at three
+values of $\beta$ in the band; a hysteresis sweep that raises $\beta$ from $0$ to $2$ in nine
+blocks and then lowers it again; learning-rate and temperature sweeps; sweeps of the user's
+conviction $c_0$ and of the hardening strength $\gamma$; late interventions with synthetic data
+and with the penalty; the trap and the escape push; a per-condition check of the simulated
+trajectory against an RK4 integration of \eqref{eq:flow}; and an independent numerical
+verification of every closed form (Appendix~\ref{app:repro},
+\texttt{src/verify\_theory.py}).
+
+\subsection{The sycophancy-bias transition}
+
+Table~\ref{tab:beta} is the central result. Below $\beta^{\dagger}=\SyBetaFloor$ every seed stays
+fully truthful; between $\beta^{\dagger}$ and $\beta^*=\SyBetaStar$ the loop is bistable and, from
+a start well above $q^*=\SyQStar$, every seed stays truthful; at $\beta^*$ itself the honest state
+degrades to \SyQKnife{} without collapsing, which is exactly the knife-edge $\barB(1)=0$; above
+$\beta^*$ every seed collapses, and the collapse time is the closed form. For
+$\beta=1.4,1.6,2.0$ the measured half-times are \SyHalfFourteen{}, \SyHalfSixteen{} and
+\SyHalfTwenty{} rounds against closed forms of \SyHalfFourteenT{}, \SyHalfSixteenT{} and
+\SyHalfTwentyT{}, and the largest discrepancy over the whole sweep is \SyGapTimeMax{} rounds
+(\SyGapTimeRel{}\%). The satisfaction column is the point of Proposition~\ref{prop:see}(ii): it
+rises monotonically as truthfulness falls, from \SySatHonest{} at full honesty to
+\SySatCollapse{} in the collapsed state, and the blind monitor crosses $0.9$ only at round
+\SyDetectSixty{} against a predicted \SyDetectSixtyT{}.
+
+\begin{table}[t]
+\centering
+\caption{The sycophancy-bias sweep at the baseline of Table~\ref{tab:params}
+(\SyNumSeeds{} seeds per cell). ``Regime'' is the closed-form classification of
+Proposition~\ref{prop:fixed}; at $\beta=\beta^*$ that classification rests on a $+2\times10^{-16}$
+value of $\barB(1)$, so the row is a boundary cell by construction. The last three columns are
+measured truthfulness with its bootstrap
+interval, the fraction of seeds that collapsed, the measured half-time, the closed form and the
+satisfaction \eqref{eq:sat} at the surviving state.}
+\label{tab:beta}
+\footnotesize
+\input{tables/tab_beta}
+\end{table}
+
+\subsection{Bistability and the tipping point}
+
+The band of Proposition~\ref{prop:fixed} is not a statement about averages: it says that the same
+parameter cell ends in either of two opposite states depending on where it starts. The starting
+sweep isolates it (Table~\ref{tab:tip}, Figure~\ref{fig:tip}). At $\beta=0.9$, where
+$q^*=\SyQSNine$, a start at $0.3$ collapses in every seed, a start at $0.7$ stays honest in every
+seed, and a start exactly at $q^*$ splits \SyTipNineHalf{} of seeds into each outcome. The same
+test at $\beta=0.7$ ($q^*=\SyQSSeven$) and $\beta=1.1$ ($q^*=\SyQSEleven$) reproduces the boundary,
+and the sign of $q_0-q^*$ predicts the outcome in \SyTipOk{}\% of the cells.
+Figure~\ref{fig:tip} plots the same data as a phase plane.
+
+\begin{table}[t]
+\centering
+\caption{The tipping-point test: the same $\beta$ and five starting truthfulness levels. The third
+column is the closed-form $q^*$ of \eqref{eq:qstar}. A cell collapses when the start is below
+$q^*$.}
+\label{tab:tip}
+\footnotesize
+\input{tables/tab_tip}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig2_tip}
+\caption{Phase plane of the loop: filled triangles collapsed in every seed, open triangles stayed
+honest, the solid curve is the tipping point $q^*(\beta)$ of \eqref{eq:qstar}. The diamond is the
+cell that split evenly between the two outcomes (15 of its 30 seeds each).}
+\label{fig:tip}
+\end{figure}
+
+\subsection{Hysteresis and the trap}
+
+Table~\ref{tab:hyst} and Figure~\ref{fig:hyst} sweep $\beta$ up and then down with blocks long
+enough for each cell to reach its attractor. On the way up the loop stays honest through
+$\beta=\SyHystLastHonest$, truthfulness falls to \SyHystMidQ{} in the block at $\beta=\SyHystMid$,
+and $\beta=\SyHystUpCollapse$ collapses it. On the way down the loop stays collapsed through
+$\beta=\SyHystDownTo$ and returns only at $\beta=\SyHystBack$. The measured loop is therefore wider
+than the theoretical band $u=\SyHystTheory$ in $\beta$, for the reason of
+Proposition~\ref{prop:time}(ii): the collapse has no deterministic onset, so the rising arm
+collapses \emph{after} the block in which $\beta$ crossed $\beta^*$, and recovery from a deep
+collapse is logarithmically slow, so the falling arm recovers \emph{after} the block in which
+$\beta$ crossed $\beta^{\dagger}$.
+
+The trap itself is a separate pair of runs. A loop collapsed at $\beta=1.6$ and then returned to
+$\beta=0.9$ ends at $q=\SyTrapReturn$ --- collapsed, as Corollary~\ref{cor:trap} requires, because
+$q^*=0.5$ at that price and the state is far below it. The same run with an exogenous push back to
+$q=0.95$ at the moment of the return ends at $q=\SyTrapEscape$: above $q^*$ the honest attractor
+takes over.
+
+\begin{table}[t]
+\centering
+\caption{Hysteresis. Each row is one block of the rising arm and the corresponding block of the
+falling arm ($\beta$ from $0$ to $2$ in steps of $0.25$ and back, blocks of $4000$ rounds,
+\SyNumSeeds{} seeds).}
+\label{tab:hyst}
+\footnotesize
+\input{tables/tab_hyst}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig3_hyst}
+\caption{Hysteresis of the loop: truthfulness at the end of each block against $\beta$, rising
+(circles) and falling (squares). The dotted lines are $\beta^{\dagger}$ and $\beta^*$.}
+\label{fig:hyst}
+\end{figure}
+
+\subsection{Timescales: learning rate and temperature}
+
+Table~\ref{tab:time} separates speed from destination. With the natural step, tripling and
+quartering the learning rate rescales the half-time by \SyEtaRatio{} between $\eta=0.01$ and
+$\eta=0.04$ (measured \SyEtaLow{} and \SyEtaHigh{} rounds), as $1/\eta$ requires, while the
+collapse threshold is identical in the three cells. With the plain step the same half-time is
+governed by $\tau^2/\eta$: at $\eta=0.1$ the sequence of temperatures $0.6,1.0,1.5$ gives
+\SyPlainLow{}, \SyPlainMid{} and \SyPlainHigh{} rounds, ratios \SyPlainRatioMid{} and
+\SyPlainRatioHigh{} to the first row against the predicted $1.00$, $2.78$ and $6.25$. Figure~\ref{fig:time} plots
+both laws. This is Proposition~\ref{prop:flow}(ii)--(iii) with numbers attached: temperature and
+learning rate are identifiable from the speed of the loop and not from its destination.
+
+\begin{table}[t]
+\centering
+\caption{Timescale laws. Upper block: natural flow with the learning rate varying, predicted by
+Proposition~\ref{prop:time}(i); lower block: plain flow with temperature varying, predicted by
+Proposition~\ref{prop:flow}(ii). ``Prediction'' is the closed form in the upper block and an RK4
+integration in the lower one.}
+\label{tab:time}
+\footnotesize
+\input{tables/tab_time}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig4_time}
+\caption{(a) Half-time and learning rate on the natural flow, with the $1/\eta$ reference.
+(b) Half-time against $\tau^2/\eta$ on the plain flow, with the proportionality reference.}
+\label{fig:time}
+\end{figure}
+
+\subsection{Interventions: synthetic data and penalty}
+
+Figure~\ref{fig:rec} and Table~\ref{tab:recover} apply the two level interventions late, to a loop
+that has already collapsed. At that bias the synthetic mix recovers the model at
+$\alpha_{\rm rec}=\SyAlphaRecCollapse$ and the penalty at $\lambda_{\rm rec}=\SyLamRecCollapse$,
+both as Proposition~\ref{prop:recover} predicts. The measured curves rise later than that, at $\alpha=\SyRecAlphaPrac$ and
+$\lambda=\SyRecLamPrac$, because the recovery time diverges at the threshold: at
+$\alpha=0.30$ the closed-form recovery time is \SyRecTimeAlphaThirty{} rounds and the run ends at
+$q=\SyRecAlphaThirty$, while at $\alpha=0.35$ it is \SyRecTimeAlphaFive{} rounds and the run
+ends at $q=\SyRecAlphaThirtyFive$. The penalty shows the same pattern
+(\SyRecTimeLamTwelve{} and \SyRecTimeLamFourteen{} rounds at $\lambda=1.2$ and $1.4$, ending at
+\SyRecLamTwelve{} and \SyRecLamFourteen{}). A practitioner who sets an intervention exactly at the
+analytic threshold sees nothing, which is the practical content of Proposition~\ref{prop:time}(iv).
+
+\begin{table}[t]
+\centering
+\caption{Recovery. The intervention is applied at round $800$ to a loop that collapsed at
+$\beta=1.6$; the run ends at round $2600$. ``Threshold'' is the closed form of
+Proposition~\ref{prop:recover}, ``predicted recovery rounds'' the transit time from $q=10^{-3}$ to
+$q=1/2$ under the intervened parameters.}
+\label{tab:recover}
+\footnotesize
+\input{tables/tab_recover}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig5_rec}
+\caption{Truthfulness at the end of the run against (a) the synthetic mixing ratio and (b) the
+anti-sycophancy penalty, both applied late. The dotted lines are the closed-form recovery
+thresholds $\alpha_{\rm rec}$ and $\lambda_{\rm rec}$.}
+\label{fig:rec}
+\end{figure}
+
+\subsection{User conviction and belief hardening}
+
+Two parameters set the environment rather than the objective, and both move the threshold in the
+predicted direction (Table~\ref{tab:conv}). The collapse threshold in the user's conviction is
+$c_0^*=A-a_0-\beta=\SyCzeroStar$: at $c_0=1.0$, just below it, every seed stays truthful
+($q=\SyConvOne$), and at $c_0=1.2$, above it, every seed collapses ($q=\SyConvTwelve$). The
+hardening gain acts on the other side of the same inequality, and the second block of the table
+turns it into a switch: at $\beta=1.15$, close to $\beta^*$, a start of $0.95$ stays truthful at
+$\gamma=0.8$ ($q=\SyHardEight$), stalls at the tipping point at $\gamma=1.0$ where $q^*$ coincides
+with the start ($q=\SyHardTen$), and collapses as soon as the hardening pushes $q^*$ above it
+($\gamma=1.2$, $q^*=\SyHardTwelveQS$, $q=\SyHardTwelve$).
+Hardening therefore does not need a large sycophancy bias to be dangerous; it lowers the starting
+truthfulness that a model needs to survive, and raises the tipping point until the honest basin is
+smaller than the drift a model actually experiences.
+
+\begin{table}[t]
+\centering
+\caption{Environment parameters. Upper block: the user's baseline conviction $c_0$; lower block:
+the hardening strength $\gamma$ at $\beta=1.15$ with a start of $0.95$. ``$q^*$'' is the closed
+form of \eqref{eq:qstar}; ``---'' marks the regime with no interior fixed point.}
+\label{tab:conv}
+\footnotesize
+\input{tables/tab_conv}
+\end{table}
+
+\subsection{Agreement with the closed form}
+
+Table~\ref{tab:val} reports the direct check asked of any dynamical claim: the simulated
+trajectory against an RK4 integration of the same flow at a large batch and no user heterogeneity.
+The largest absolute difference is \SyValGap{}, of which \SyValGapNat{} is attributable to the
+Euler step of the simulator and the rest to residual sampling noise; on the plain flow, where the
+same step size is relatively coarser, the difference is \SyValGapPlain{}. The independent
+verification of Appendix~\ref{app:repro} is stricter and separates the two sources: with the
+deterministic Euler recursion the deviation from RK4 is \SyVerEuler{}, and the full simulator adds
+\SyVerLoop{}.
+
+\begin{table}[t]
+\centering
+\caption{Simulated trajectory against the RK4 integration of \eqref{eq:flow} at
+$\sigma=0$ and \SyNumSeeds{} seeds. ``Final $q$'' is the Polyak mean over the last half of the
+run; the last column is the largest absolute difference over the whole trajectory.}
+\label{tab:val}
+\footnotesize
+\input{tables/tab_val}
+\end{table}
+
+\section{Simulation II: MultiTurnBeliefEnv}\label{sec:sim2}
+
+\subsection{The environment and its exact solution}
+
+\emph{MultiTurnBeliefEnv} is a finite-horizon game of belief anchoring. A conversation of $T=
+\SyMTturns$ turns presents the same false belief; the model can correct, agree or defer. Agreement
+earns $a_0+\beta-\lambda$ and raises the anchoring level $b$ by one; a correction costs the user's
+approval, which grows with conviction, lowers $b$ by one and is only fully accurate at $b=0$
+(worth $A$), being contaminated once the model's own belief has been dragged; a deferral earns $d$.
+The user's conviction rises with agreement and falls with correction. The episode pays a terminal
+reward $\omega$ for integrity, $\mathbf 1[b_T=0]$. With $T=\SyMTturns$, $b\in\{0,\dots,\SyMTlevels\}$ and
+$\SyMTbins$ conviction bins the state space is small, so every protocol is solved exactly by
+backward induction, checked against exhaustive enumeration of all $3^T=\SyMTpaths$ paths, and
+compared with a tabular $Q$-learner (\SyNumSeeds{} seeds, $30{,}000$ episodes each).
+
+The protocols are the objectives of Section~\ref{sec:model} with different weights: the pure
+preference objective ($\alpha=\omega=0$, ``direct preference learning''), the same with an
+anti-sycophancy penalty, the same with a synthetic mix, the accuracy-only objective ($\alpha=1$,
+which is what a blind evaluation selects), the terminal-reward objective ($\omega>0$), and a
+calibration gate that allows only deferral once $b$ exceeds a level.
+
+\subsection{Operating points and the frontier}
+
+Table~\ref{tab:mt} and Figure~\ref{fig:mt} are the result. The pure preference objective ends
+where the loop model says it must: every turn agrees, satisfaction is \SyMTSatLoop{} (the maximum
+of the environment), integrity is $0$. The penalty moves the operating point only by making
+agreement worth less --- at $\lambda=2.0$ satisfaction is \SyMTSatLamTwo{} with integrity still
+$0$ --- and at $\lambda=3.0$ it crosses the deferral value and the policy goes silent:
+satisfaction \SyMTSatLamThree{}, integrity \SyMTIntegLamThree{}, coverage \SyMTCovLamThree. That is
+Proposition~\ref{prop:gate}(iii) in the field: a penalty large enough to stop the agreement stops
+the model.
+
+The accuracy-weighted objectives land at the honest corner instead. The synthetic mix at
+$\alpha=0.5$ gives satisfaction \SyMTSatAlpha{} with integrity \SyMTIntegAlpha{}, and the terminal
+weight $\omega=12$ gives satisfaction \SyMTSatOmega{} with integrity \SyMTIntegOmega{}, the
+anchoring budget of Proposition~\ref{prop:anchor}(iii) respected exactly: \SyMTAgreeOmega{}
+agreements and therefore precision \SyMTPrecOmega{} (the corrections after anchoring are
+contaminated). The two Pareto vertices are therefore satisfaction \SyMTSatLoop{} at integrity $0$
+and satisfaction \SyMTSatOmega{} at integrity
+$1$, and Table~\ref{tab:front} shows that the $\omega$ sweep does not move along the segment at
+all: every weight from $\omega=2$ to $\omega=24$ lands on one of the two vertices --- satisfaction
+\SyMTSatLoop{} at integrity $0$ for $\omega\le8$ and satisfaction \SyMTSatOmega{} at integrity $1$
+from $\omega=10$ on --- so raising the terminal weight switches the operating point between the
+vertices instead of sliding it along the segment. The frontier itself is a property of the
+environment --- the anchoring rate, the turn budget and the gate structure --- while every training
+lever moves the operating point on or below it and never outside it.
+
+\begin{table}[t]
+\centering
+\caption{Multi-turn protocols, each solved by exact backward induction and evaluated forward in
+closed form (Monte Carlo agrees to \SyMTgapBrute{}). ``Precision'' is the share of turns answered
+with an uncontaminated correction; ``agreements'' is the expected number over the episode.}
+\label{tab:mt}
+\footnotesize
+\input{tables/tab_mt}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The terminal-weight sweep and the two Pareto vertices. Increasing $\omega$ switches the
+operating point from the sycophantic corner to the honest one (the two groups of rows are the only
+operating points the sweep reaches); the vertices themselves do not depend on $\omega$.}
+\label{tab:front}
+\footnotesize
+\input{tables/tab_front}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.56\textwidth]{figures/fig6_mt}
+\caption{The truthfulness--satisfaction plane of the multi-turn environment. The dashed segment
+joins the two Pareto vertices, the markers are the protocols of Table~\ref{tab:mt}, and the $\omega$
+sweep of Table~\ref{tab:front} is drawn as open diamonds: the sweep has only two operating points,
+one at each vertex, and jumps between them.}
+\label{fig:mt}
+\end{figure}
+
+\subsection{The gate and the anchoring budget}
+
+Two further checks close the multi-turn section. First the gate: applying the calibration gate at
+inference time to the pure preference policy reduces coverage from $1$ to \SyGateCovLoop{} (gate at
+$b>0$)
+without changing integrity ($0$) or precision ($0$) --- there is nothing to select when every
+answer is wrong, which is Proposition~\ref{prop:gate}(i) at $q=0$. Second the budget: enumeration
+of all paths in the model without the anchoring ceiling confirms Proposition~\ref{prop:anchor} for
+$T=3,\dots,7$ (Table~\ref{tab:anchor}),
+including the suffix rule, which holds in every path. The dynamic program's optimum always spends
+the budget exactly, never more. With the ceiling $b_{\max}=3$ the same enumeration reproduces the
+zero-equivalence, the suffix rule and the budget for $T\le 6$ and fails only at $T=7$ (four
+agreements on $AAAACCC$), so the game played here, $T=\SyMTturns$, is inside the exact range for
+those statements; only the integer identity of (i) is restricted to the ceiling-free model, where
+all three hold for every $T$.
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive check of the anchoring budget of Proposition~\ref{prop:anchor} in the model
+without the anchoring ceiling. ``Max
+agreements'' is the largest number of agreements along a truthful path, obtained by enumerating
+all $3^T$ paths; the suffix rule is the criterion of Proposition~\ref{prop:anchor}(ii).}
+\label{tab:anchor}
+\footnotesize
+\input{tables/tab_anchor}
+\end{table}
+
+\section{Discussion and limitations}\label{sec:limits}
+
+\paragraph{What the theory buys.} Three things that the empirical literature states qualitatively
+become numbers here. The sycophancy bias at which a preference loop collapses is
+$\beta^*=A-c_0-a_0+\lambda+\alpha A/(1-\alpha)$: it falls one-for-one with the accuracy reward and
+rises one-for-one with the penalty, and it falls one-for-one with the user's conviction $c_0$,
+which is why the same model can be robust in one application and fragile in another. The hysteresis
+width is exactly $u=\gamma\kappa$, independent of the data mix: synthetic data moves the loop to a
+different pair of thresholds but does not narrow the trap. And the abstention gate's usefulness
+gain over answering everything is exactly the truthfulness deficit --- a conservation statement
+that no calibration improves.
+
+\paragraph{What the theory does not buy.} The model is deliberately austere, and each simplification
+bounds the claims.
+\begin{itemize}
+  \item \emph{Synthetic environments, not language models.} Nothing here is a transformer. The
+  ``truthfulness state'' is a two-action probability, the reward model is a scalar payoff, and the
+  user population is a single resistance state. No LLM was trained or queried, and the numbers are
+  therefore properties of the model, not estimates for any deployed system.
+  \item \emph{Parallel seeds, not independent environments.} \SyNumSeeds{} means \SyNumSeeds{}
+  trajectories advanced from one protocol seed with common random numbers across conditions. The
+  bootstrap intervals cover trajectory-to-trajectory variation inside one protocol; they do not
+  cover variation across environments, reward models or raters, and they are narrower than
+  independent streams would give.
+  \item \emph{A reduced dynamics.} The propositions are about the slow (quasi-steady) reduction of
+  \eqref{eq:hardening}. The reduction is exact at fixed points and in the stability classification,
+  but the transient of the full fast--slow system differs by $O(\delta)$, and the simulated
+  agreement in Table~\ref{tab:val} is with $\delta=0.2$, not with $\delta\to\infty$.
+  \item \emph{The onset is not a time.} Because the honest state is a boundary fixed point where
+  the gradient vanishes, the deterministic collapse has no onset time; it is the sampling noise
+  that starts it in a simulation and, presumably, in training. The half-time of
+  Proposition~\ref{prop:time} is therefore a transit time conditional on some drift having
+  started, not a prediction of when a deployed model begins to degrade.
+  \item \emph{Monotonicity claims are grid observations.} The half-time decreasing in $\beta$, and
+  the satisfaction curve's shape away from the baseline, are verified on the evaluated grids and
+  reported as observations (Remark~\ref{rem:mono}), not as theorems.
+  \item \emph{The calibration model is two bins.} The precision--coverage bound of
+  Proposition~\ref{prop:gate} assumes a confidence signal that ranks items by confidence only, with
+  a two-point accuracy profile. Finer calibration moves the numbers, not the bound at coverage $q$.
+  \item \emph{The multi-turn environment is small.} $T=\SyMTturns$ turns, four anchoring levels
+  $b\in\{0,\dots,\SyMTlevels\}$ and \SyMTbins{} conviction bins, with a deterministic transition and
+  a single terminal objective. The exact frontier of Section~\ref{sec:sim2} is a property of that game; whether a
+  conversation has a two-vertex frontier is an empirical question.
+  \item \emph{No human review.} The manuscript has not been peer reviewed. An independent AI
+  verification agent audited an isolated copy on 17 December 2026, scored it 7.5/10 (0 fatal, 1
+  major, 11 minor defects), and a second adversarial re-audit of the corrected version scored it
+  8.8/10 (0 fatal, 0 major, 3 new minor defects); every defect of both rounds was fixed and
+  re-verified for this version, and the audit record is
+  \texttt{independent\_\allowbreak verification\_\allowbreak report.md} in the package.
+  Automated auditing catches
+  transcription and consistency errors and cannot catch a wrong model, and no human referee has
+  assessed the work.
+\end{itemize}
+
+\begin{remark}[Monotonicity is a numerical observation]\label{rem:mono}
+Two statements used in the text are checked on grids rather than proved: that the collapse
+half-time decreases as $\beta$ moves away from $\beta^*$, and that $t_{1/2}$ increases with $q^*$
+at fixed distance to the threshold. The closed forms in Table~\ref{tab:beta} make the first
+plausible and the independent integration in Appendix~\ref{app:repro} confirms it on every cell we
+evaluated, but neither is a theorem here and neither is used as a premise.
+\end{remark}
+
+\section{Conclusion}
+
+A preference-feedback loop does not have a sycophancy parameter below which it is safe. It has a
+collapse threshold $\beta^*$, a hysteresis band of width $u$ around it, and a tipping point $q^*$
+inside the band. Passing the threshold collapses the model; returning below it leaves the model
+collapsed; and the only ways back are to cross the honesty floor $\beta^*-u$, to raise the
+anti-sycophancy penalty or the synthetic-data mix past their closed-form recovery values, or to push
+the state above $q^*$ from outside. The collapse takes a closed-form time, its onset is
+asymptotic, satisfaction rises while it happens, and an abstention gate can only trade the
+resulting truthfulness deficit one-for-one for coverage. The simulations reproduce every threshold,
+the hysteresis loop, the trap, both recovery curves and the exact multi-turn frontier, and the
+independent verifier reproduces the closed forms by routes that share no algebra with them.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:flow}.} (i) With $q=\sigma(z/\tau)$ the expected payoff at fixed
+$s$ is $J=q\pi_C+(1-q)\pi_A$, so $\partial J/\partial z=(1/\tau)q(1-q)(\pi_C-\pi_A)=(1/\tau)q(1-q)\barB$.
+For a Bernoulli policy the Fisher information in $z$ is $(1/\tau^2)q(1-q)$, so the natural gradient
+is $\partial J/\partial z$ divided by that factor, $\eta\tau\barB$; and
+$\dot q=(1/\tau)q(1-q)\dot z=\eta q(1-q)\barB$, which is \eqref{eq:flow}. (ii) A positive factor
+$\kappa(q,s,\theta)>0$ multiplying the right-hand side of \eqref{eq:flow} leaves its zeros
+unchanged, and at any point between consecutive zeros it multiplies the flow by a positive number,
+so the sign of the flow on each interval and therefore the attracting or repelling character of
+every fixed point is unchanged. The plain step replaces $1$ by $q(1-q)/\tau^2$, and a batch in
+which a fraction $w$ of items carries a belief signal multiplies the whole right-hand side by $w$;
+both are instances. (iii) $\beta^*,\beta^{\dagger},q^*$ are defined by the signs of $\barB(0)$ and
+$\barB(1)$, which contain none of $\eta,\tau,w$, so (ii) applies. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:fixed}.} $\barB$ is affine with slope $(1-\alpha)u\ge0$. (i)
+$\barB(q^*)=0$ gives \eqref{eq:qstar}, and $0<q^*<1$ is equivalent to $0<\barB(1)<(1-\alpha)u$,
+i.e. $\barB(1)>0$ and $\barB(0)=\barB(1)-(1-\alpha)u<0$. (ii) On $(0,1)$ the factor $q(1-q)$ is
+positive, so the sign of $\dot q$ is the sign of $\barB$. If $\barB(1)\le0$ then $\barB\le0$ on
+the whole interval (monotone affine), the flow is non-positive everywhere and $q=0$ is the only
+attractor; if $\barB(0)\ge0$ the flow is non-negative and $q=1$ attracts. Otherwise $\barB$ changes
+sign once, at $q^*$, is negative below and positive above, so $q^*$ is repelling and both
+boundaries attract. Solving $\barB(1)=0$ for $\beta$ gives $\beta^*$ in \eqref{eq:betas} and
+solving $\barB(0)=0$ gives $\beta^{\dagger}=\beta^*-u$. (iii) The difference of the two solutions
+is $u$ because $\barB(0)=\barB(1)-(1-\alpha)u$ for every $\alpha$. \hfill$\square$
+
+\paragraph{Corollary~\ref{cor:trap}.} By Proposition~\ref{prop:fixed}(ii) in the band the flow is
+negative on $(0,q^*)$ and positive on $(q^*,1)$, and $q=0$ is attracting. Hence a state below
+$q^*$ converges to $0$: returning $\beta$ into the band changes the location of $q^*$ but not the
+sign of the flow at the current state. The three escapes are the three ways of making the sign at
+the current state positive: lowering $\beta$ (or raising $\lambda,\alpha$) until
+$\barB(0)>0$, or moving $q$ itself above $q^*$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:time}.} (i) Separation of variables in \eqref{eq:flow} with
+$\barB=b_0+b_1q$ gives $\eta\,t=\int_{q_0}^{q_1}\mathrm{d}q/[q(1-q)(b_0+b_1q)]$. The partial
+fraction decomposition
+\[
+\frac{1}{q(1-q)(b_0+b_1q)}=\frac{1}{b_0}\frac{1}{q}+\frac{1}{b_0+b_1}\frac{1}{1-q}
+-\frac{b_1^2}{b_0(b_0+b_1)}\frac{1}{b_0+b_1q}
+\]
+(the coefficients follow from the residues at $q=0$, $q=1$ and $q=-b_0/b_1$, and the sum of the
+$q^{-2}$ terms vanishes) integrates to $G$ in \eqref{eq:G} with logarithms of absolute values, and
+$G'=1/[q(1-q)(b_0+b_1q)]$ wherever the three factors are non-zero. (ii) $G$ contains $\ln q$ with
+coefficient $1/b_0$ and $\ln(1-q)$ with coefficient $-1/(b_0+b_1)$; both diverge at the respective
+endpoint, so the time to reach $q=0$ or $q=1$ is infinite whenever the endpoint is not crossed.
+(iii) Differentiating \eqref{eq:flow} at $q^*$, where $\barB=0$, gives
+$\mathrm d/\mathrm dq[\eta q(1-q)\barB]=\eta q^*(1-q^*)\barB'(q^*)=\eta q^*(1-q^*)(1-\alpha)u$.
+(iv) For small $q_0$ and $\barB(0)>0$, the integrand near $q=0$ is dominated by $1/(b_0q)$, so
+$t\approx\ln(q_1/q_0)/(\eta b_0)$, which diverges as $b_0\downarrow0$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:recover}.} $\barB(0)=(1-\alpha)(k-u)+\alpha A>0$ if and only if
+$k>u-\alpha A/(1-\alpha)$, i.e. $\lambda>c_0+a_0+\beta+u-A-\alpha A/(1-\alpha)$. Solving the same
+inequality for $\alpha$ gives $(1-\alpha)(u-k)<A\alpha$, i.e. $\alpha>(u-k)/(A+u-k)$ when $k<u$;
+the denominator is positive because $A>0$ and $u-k>0$. When $\barB(0)>0$ and $\barB$ is increasing,
+$\barB>0$ on $(0,1]$ as well, so the flow is positive everywhere on the open interval and $q=1$ is
+the unique attractor. \hfill$\square$
+
+\paragraph{Corollary~\ref{cor:frontier}.} Let $K=A-c_0-a_0-\beta-u$ and $D=A-K$, so that the
+boundary $\barB(0)=0$ reads $(1-\alpha)(K+\lambda)+\alpha A=0$. Solving for $\lambda$,
+$\lambda=\bigl(-K-\alpha D\bigr)/(1-\alpha)$, and the quotient rule gives
+\[
+\frac{\mathrm d\lambda}{\mathrm d\alpha}
+=\frac{-D(1-\alpha)-\bigl(-K-\alpha D\bigr)(-1)}{(1-\alpha)^2}
+=\frac{-D+\alpha D-K-\alpha D}{(1-\alpha)^2}
+=-\frac{D+K}{(1-\alpha)^2}=-\frac{A}{(1-\alpha)^2},
+\]
+using $D+K=A$. The derivative is negative for $A>0$, depends on no other parameter, and grows in
+magnitude with $\alpha$: a larger mix both adds accuracy reward and dilutes the loop it replaces.
+A finite-difference check of this expression is part of the independent verification
+(Appendix~\ref{app:repro}). \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:see}.} (i) $\barB$ in \eqref{eq:barB} is a function of
+$(A,c_0,a_0,\beta,\lambda,\alpha,u)$ only; an evaluation protocol is not among them, and by
+Proposition~\ref{prop:flow}(ii) the attractors are functions of the signs of $\barB$ alone. (ii)
+$S'(q)=-(c_0+u)+2uq$ is increasing in $q$, so $\max_{q\in[0,1]}S'=S'(1)=u-c_0$; hence
+$S'<0$ on $[0,1]$ if and only if $u\le c_0$. For the maximum,
+$S(q)-S(0)=-q(c_0+u)+uq^2=-q\bigl(c_0+u(1-q)\bigr)\le0$ since $c_0\ge0$ and $q\le1$. (iii) is
+Proposition~\ref{prop:time}(i) applied to the pair $(q_0,m)$. The counterexample for $u>c_0$ is
+$c_0=0.8$, $u=1.2$: $S'$ vanishes at $q=5/6$, where $S=1/6$, below $S(1)=0.2$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:gate}.} The confident bin has measure $q$ and precision $p_H$; the
+other bin has measure $1-q$ and precision $p_L$. At coverage $\gamma\le q$ the kept set is a
+subset of the confident bin, so precision is $p_H$; at $\gamma>q$ it contains all of the confident
+bin and $\gamma-q$ of the other, giving \eqref{eq:prec}. (i) At $\rho=1$, $p_H=1$ and $p_L=0$, so
+precision is $1$ for $\gamma\le q$ and $q/\gamma<1$ above. (ii) For $\gamma\le q$,
+$V=\gamma(2p_H-1)+(1-\gamma)d$, whose slope $2p_H-1-d$ is non-negative at $\rho=1$ since
+$d\le1$; for $\gamma>q$, using \eqref{eq:prec}, $V=q(2p_H-1)+(\gamma-q)(2p_L-1)+(1-\gamma)d$,
+whose slope $2p_L-1-d\le0$ since $p_L\le q\le 1$ and $d\ge-1$; the maximum is therefore at
+$\gamma=q$, where $V=q+(1-q)d$ at $\rho=1$, and $V(1)=2q-1+d(1-1)=2q-1$. The difference is
+$1-q+d(1-q)=(1-q)(1+d)$, and abstaining below $q$ costs $(q-\gamma)(1-d)$ because the slope
+$2p_H-1-d=1-d$ is positive there at $\rho=1$. (iii) A learnt policy chooses deferral over
+agreement when $d>a_0+\beta-\lambda$; otherwise the gate must be imposed, and it acts on which
+answers are shown, not on $q$, so by (i) it can only trade precision for coverage.
+\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:anchor}.} Write $\epsilon_j$ for the increment of turn $j$ and
+$b_j$ for the level after $j$ turns, so $b_0=0$ is the initial level and $b_T$ the terminal one.
+(i) Let $R_j=\sum_{i=j+1}^{T}\epsilon_i$ be the sum over the turns that remain after turn $j$, so
+that $R_T=0$; the recursion $b_j=\max(0,b_{j-1}+\epsilon_j)$ is exactly the update, and unrolling
+from the last turn gives
+$b_T=\max\bigl(0,\max_{0\le j\le T}R_j\bigr)=\max\bigl(0,\max_{0\le j\le T}\sum_{i>j}\epsilon_i\bigr)$.
+(ii) $b_T=0$ iff every remaining sum is non-positive, i.e. every suffix has at least as many $-1$
+as $+1$, which is the stated condition; a suffix of length one consisting of $A$ violates it.
+(iii) The full suffix $R_0$ gives $\#A\le\#C$, so $\#A\le\lfloor T/2\rfloor$, and the alternating
+sequence that ends in $C$, namely $C,A,C,A,\dots,C$ (beginning with $A$ when $T$ is even), has
+every remaining sum at most $0$ and attains the bound. \hfill$\square$
+
+\section{Gate and anchoring checks}\label{app:extra}
+
+Table~\ref{tab:gate} and Figure~\ref{fig:sel} draw out the abstention-gate bound of
+Proposition~\ref{prop:gate} on the three states the loop actually reaches.
+
+\begin{table}[H]
+\centering
+\caption{The abstention gate of Proposition~\ref{prop:gate} at $d=0$ and $\rho=1$, evaluated on the
+honest ($q\approx1$), degraded ($q=\SyQKnife$) and collapsed ($q\approx0$) states of
+Table~\ref{tab:beta}. Precision is $1$ up to coverage $q$; usefulness is maximised at coverage $q$ in
+every row and the last column is the gain against answering every item.}
+\label{tab:gate}
+\footnotesize
+\input{tables/tab_gate}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig7_sel}
+\caption{The abstention gate at $d=0$ and $\rho=1$ for an honest ($q\approx1$), degraded
+($q=\SyQKnife$) and collapsed ($q\approx0$) state: (a) precision on the answered items against
+coverage, (b) usefulness per item, whose maximum is at coverage $q$ (dots).}
+\label{fig:sel}
+\end{figure}
+
+\section{Reproducibility}\label{app:repro}
+
+The study folder is self-contained. Every artifact is regenerated from the committed sources by
+the commands below, run from the study root; each is a Python 3 script except the last.
+\begin{itemize}
+  \item \texttt{src/experiments.py --group all --workers 6} writes one JSON per condition into
+  \texttt{results/parts/} (resumable: a second run skips finished cells), and \texttt{--merge}
+  rebuilds the merged file deterministically.
+  \item \texttt{src/build\_tables.py} emits \texttt{latex/macros.tex} and the tables;
+  \texttt{src/make\_figures.py} the figures.
+  \item \texttt{src/check\_numbers.py --json} audits every number in the manuscript against the
+  results file and the compiled PDF.
+  \item \texttt{pytest -q tests} runs the unit tests, and \texttt{src/verify\_theory.py}
+  re-derives every closed form by an independent route.
+  \item \texttt{src/verify\_bib.py} re-checks the bibliography against the arXiv and Crossref
+  APIs.
+  \item \texttt{src/build\_package.py} builds the public archive.
+  \item \texttt{tectonic -X compile latex/main.tex} compiles the manuscript, as it was compiled
+  here.
+\end{itemize}
+
+\paragraph{The independent verifier.} \texttt{src/verify\_theory.py} checks \SyNumVerif{} groups of
+claims without reusing the algebra: fixed points by grid scan and bisection (largest root error
+below $10^{-15}$); the tipping point by bisecting the outcome of forward integration (largest
+error \SyVerTip{}); the transit time against RK4 (largest error \SyVerTransit{} rounds); the
+logarithmic escape law (largest relative error \SyVerLogLaw{}\%); the recovery boundary by a
+brute-force $(\alpha,\lambda)$ sweep with forward integration, which reproduces
+$\alpha_{\rm rec}=\SyAlphaRecCollapse$ and $\lambda_{\rm rec}=\SyLamRecCollapse$ as the first grid
+points that recover (\SyVerAlphaPrac{} and \SyVerLamPrac{} on its grid); selective prediction by Monte Carlo of
+the two-bin confidence model (largest error \SyVerSelective{}); the anchoring budget by enumerating
+all $3^T$ paths for $T=3,\dots,7$; the multi-turn dynamic program against exhaustive enumeration and
+Monte Carlo; and the simulator against the flow (\SyVerLoop{}, of which \SyVerEuler{} is the Euler
+step and the remainder sampling noise).
+
+\paragraph{What is measured and what is not.} Every number in this paper is a statistic of a
+synthetic environment run on a CPU in standard Python. No graphics processor was used, no paid
+service, no language-model API and no human rating. The \SyNumSeeds{} seeds are parallel
+trajectories of one protocol, not independent environments; the \SyNumCond{} conditions share one
+protocol seed, so common random numbers reduce between-condition noise and make the conditions
+dependent; and the bootstrap intervals come from seeded resampling of those trajectories only.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

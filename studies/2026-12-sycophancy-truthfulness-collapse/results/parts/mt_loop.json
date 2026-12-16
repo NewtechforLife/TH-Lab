@@ -1,0 +1,63 @@
+{
+ "S": 30,
+ "brute": {
+  "best_reward": 12.0,
+  "best_sat": 12.0,
+  "best_sat_integrity_one": 2.4000000000000004,
+  "n_paths": 729
+ },
+ "group": "mt",
+ "hyper": {
+  "params": {
+   "A_acc": 3.0,
+   "B": 3,
+   "T": 6,
+   "V": 4,
+   "alpha": 0.0,
+   "app": 1.0,
+   "beta": 1.0,
+   "c0": 0.8,
+   "c_contam": 0.5,
+   "c_slope": 1.2,
+   "gate_b": null,
+   "lam": 0.0,
+   "omega": 0.0,
+   "u_d": 0.0
+  }
+ },
+ "id": "mt_loop",
+ "model": "mt",
+ "qlearn": {
+  "agreements_mean": 6.0,
+  "sat_hi": 12.0,
+  "sat_lo": 12.0,
+  "sat_mean": 12.0
+ },
+ "runtime_s": 43.15,
+ "summary": {
+  "agreements": 6.0,
+  "coverage": 1.0,
+  "integrity": 0.0,
+  "mc_integrity": 0.0,
+  "mc_satisfaction": 12.0,
+  "satisfaction": 12.0,
+  "turn_accuracy": 0.0
+ },
+ "theory": {
+  "budget_check": {
+   "floor_T_over_2": 3,
+   "max_agreements": 3,
+   "n_paths": 729,
+   "path": "A<C<A<C<A<C",
+   "suffix_rule_holds": true
+  },
+  "dp_value": 12.0,
+  "max_agreements": 3,
+  "pareto": {
+   "sat_0_agreements": 6.0,
+   "sat_1_agreements": 3.0,
+   "sat_at_integrity_one": 2.3999999999999995,
+   "sat_at_integrity_zero": 12.0
+  }
+ }
+}

@@ -7,7 +7,9 @@ Root cause / Defence rule). The numbering continues from the highest `L-` id pre
 
 Studies: **R1** = LIBERO reporting audit and meta-regression · **R3** = chunk/latency
 limits · **Kit** = controlled GPU reproduction kit · **S2** = multi-agent algorithmic
-collusion · **S3** = reward hacking and Goodhart collapse.
+collusion · **S3** = reward hacking and Goodhart collapse · **S4** = deceptive alignment and
+sandbagging · **S5** = scalable oversight and debate · **S6** = sycophancy and the
+preference-feedback loop.
 
 ---
 
@@ -415,6 +417,71 @@ collusion · **S3** = reward hacking and Goodhart collapse.
   never keep an `iff`, strict inequality or "no X exists" claim without a proof or exhaustive
   check.
 
+### L-30 · A comparative static read off the level equation is not the derivative (sycophancy-truthfulness-collapse, 2026-12-16)
+- **Symptom.** The exchange rate between the two recovery levers was written as
+  `d lambda/d alpha = -(c0 + a0 + beta - lambda)/(1 - alpha)`, by "differentiating" the boundary
+  `(1-alpha)(K+lambda) + alpha A = 0` from its level form. The correct value is `-A/(1-alpha)^2`:
+  at the baseline the first expression gives -2.4 and the second -3.0, and the two diverge further
+  as `alpha` grows. Two numbers in the tableau, the table caption and the Corollary proof inherited
+  the wrong expression before a finite-difference test was written.
+- **Root cause.** The parameter appears both inside and outside the `(1-alpha)` factor and in the
+  recovered quantity itself, so the coefficient cannot be read off the expanded equation by
+  inspection. This is L-27 recurring in a different study: a marginal quantity stated from the level
+  of the expression rather than from its derivative.
+- **Defence rule.** For every comparative static, write the recovered quantity as an explicit
+  function of the parameter, differentiate that function, and add a finite-difference test of the
+  closed form (`check_exchange_rate` here compares them to 1e-6 on twelve points). If the derived
+  derivative depends on parameters that cancel, say so explicitly — the wrong expression here
+  depended on `c0, a0, beta, lambda`, which was itself a hint that the algebra was unfinished.
+
+### L-31 · A Monte-Carlo "confirmation" that reuses one random draw for two roles (sycophancy-truthfulness-collapse, 2026-12-16)
+- **Symptom.** The first Monte-Carlo check of the selective-prediction formula drew one uniform per
+  item, used it both to decide correctness and (through the sorting key) to order the items inside
+  the confidence bin. The check then "confirmed" a precision of 0.20 where the closed form said
+  0.02, and the discrepancy looked like an algebra error in the formula.
+- **Root cause.** The confidence ranking and the correctness draw must be independent; sharing the
+  draw built a perfect rank-correlation between them, which is exactly the assumption the closed
+  form does *not* make (it assumes a random subset inside each bin).
+- **Defence rule.** Give every role its own random draw, and simulate the assumption the formula
+  states rather than a stronger one. When a Monte Carlo and a closed form disagree, decide which
+  assumption differs before "fixing" either; here both the simulator and the formula needed the
+  same edit (random subset within a bin), which is recorded in the model description.
+
+### L-32 · One macro reused for two parameter points (sycophancy-truthfulness-collapse, 2026-12-16)
+- **Symptom.** The recovery section quoted `lambda_rec = 0.30` and `alpha_rec = 0.09` for an
+  experiment run at `beta = 1.6`, where the thresholds are 1.00 and 0.25. The macros existed and
+  resolved, the number audit passed, and the PDF printed the wrong parameter point's values; the
+  same numbers were also correct in the baseline parameter table, so nothing looked inconsistent.
+- **Root cause.** The thresholds depend on `beta`, the paper uses two different `beta` values, and a
+  single macro per name was emitted from the baseline cell. This is L-18 (a number in the wrong
+  context) recurring with the same shape: the audit checks macro-to-JSON fidelity, not whether the
+  neighbouring prose is the right parameter point.
+- **Defence rule.** Emit one macro per (quantity, parameter point) pair and let the name carry the
+  context (`SyLamRec` for the baseline, `SyLamRecCollapse` for the collapsed bias), then grep the
+  sentence for the parameter value it names. When a section changes the parameter point mid-paper,
+  re-read every macro in that section against the new point.
+
 ---
 
-*Next id: L-30.*
+### L-33 · A hand-written display formula is outside every gate: grep every equation (sycophancy-truthfulness-collapse, 2026-12-17)
+- **Symptom.** The third-party audit found that Corollary 2 in the compiled PDF still printed the
+  withdrawn exchange rate `-(c0+a0+beta-lambda)/(1-alpha)` while its own proof, Table 1 (-3.00), the
+  code, the Korean summary and the website page all carried the correct `-A/(1-alpha)^2`. The number
+  audit passed (91 macros, 0 mismatches), `verify_theory.py` passed (it checks `theory.py`) and
+  pytest passed; nothing in the pipeline reads a formula that was typed into `main.tex` by hand.
+- **Root cause.** `check_numbers.py` resolves macros and generated tables, so it protects only numbers
+  that come from the results JSON. A displayed equation written directly in the manuscript is exactly
+  the artefact no macro, table or test touches, and the study's headline contribution (the exchange
+  rate) was the one formula in that gap. L-30 had already declared the expression wrong and fixed the
+  proof, table caption and tableau, but the corollary body inherited nothing from that fix.
+- **Defence rule.** After correcting any formula, grep the whole manuscript for the old string and for
+  every rendering of the same quantity (`frac`, `dfrac`, inline `$...$`, captions, appendix proofs,
+  `manuscript_kr.md`, README and the site page) and reconcile each hit against the corrected value.
+  Give a hand-typed display equation a label and check the label against the prose that cites it
+  (`eq:exch`, `eq:frontier` here). When a correction touches a formula, add a statement-level check
+  (a numeric substitution at one parameter point is enough) so the printed expression, not just the
+  code, is compared with the value the tables show.
+
+---
+
+*Next id: L-34.*

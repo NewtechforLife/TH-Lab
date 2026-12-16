@@ -1,884 +1,1058 @@
 {
-  "schema_version": "1.0",
-  "updated": "2026-12-16",
-  "repository": "https://github.com/NewtechforLife/TH-Lab-Pickle",
-  "site": "https://newtechforlife.github.io/TH-Lab-Pickle/",
-  "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
-  "reading_order": [
-    "AGENTS.md",
-    "knowledge/RESEARCH_INDEX.json",
-    "knowledge/LESSONS_LEARNED.md",
-    "knowledge/METHODS_AND_TOOLS.md"
-  ],
-  "studies": [
+ "schema_version": "1.0",
+ "updated": "2026-12-17",
+ "repository": "https://github.com/NewtechforLife/TH-Lab-Pickle",
+ "site": "https://newtechforlife.github.io/TH-Lab-Pickle/",
+ "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
+ "reading_order": [
+  "AGENTS.md",
+  "knowledge/RESEARCH_INDEX.json",
+  "knowledge/LESSONS_LEARNED.md",
+  "knowledge/METHODS_AND_TOOLS.md"
+ ],
+ "studies": [
+  {
+   "id": "R1",
+   "study_group": "2026-12-vla-eval-control",
+   "title": "LIBERO reporting audit and meta-regression (PRISMA-style literature audit)",
+   "title_ko": "LIBERO 보고 관행 감사와 메타회귀",
+   "folder": "studies/2026-12-vla-eval-control/r1-libero-meta-regression",
+   "landing_page": "docs/papers/r1-libero-audit.html",
+   "pdf": "docs/assets/r1-libero-audit.pdf",
+   "package": null,
+   "question": "Does the published LIBERO success-rate table let a reader recover the conditions under which it was measured, and how much of the between-paper variance is attributable to evaluation protocol rather than model capability?",
+   "method": "PRISMA-style identification of 2,692 arXiv records, 1,933 full texts retrieved, mechanical audit of 488 four-suite tables (5,822 rows), hand-coding of 72 papers, citation-provenance audit, meta-regression and LMG variance decomposition, plus an AI blind recode and full re-extraction.",
+   "status": "measured",
+   "key_numbers": [
     {
-      "id": "R1",
-      "study_group": "2026-12-vla-eval-control",
-      "title": "LIBERO reporting audit and meta-regression (PRISMA-style literature audit)",
-      "title_ko": "LIBERO 보고 관행 감사와 메타회귀",
-      "folder": "studies/2026-12-vla-eval-control/r1-libero-meta-regression",
-      "landing_page": "docs/papers/r1-libero-audit.html",
-      "pdf": "docs/assets/r1-libero-audit.pdf",
-      "package": null,
-      "question": "Does the published LIBERO success-rate table let a reader recover the conditions under which it was measured, and how much of the between-paper variance is attributable to evaluation protocol rather than model capability?",
-      "method": "PRISMA-style identification of 2,692 arXiv records, 1,933 full texts retrieved, mechanical audit of 488 four-suite tables (5,822 rows), hand-coding of 72 papers, citation-provenance audit, meta-regression and LMG variance decomposition, plus an AI blind recode and full re-extraction.",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "arXiv records identified",
-          "value": "2,692",
-          "grade": "A"
-        },
-        {
-          "label": "full texts retrieved",
-          "value": "1,933",
-          "grade": "A"
-        },
-        {
-          "label": "papers with a four-suite table (rows)",
-          "value": "488 (5,822 rows)",
-          "grade": "A"
-        },
-        {
-          "label": "papers hand-coded",
-          "value": "72",
-          "grade": "A"
-        },
-        {
-          "label": "papers stating maximum episode length",
-          "value": "1 of 72 (98.6% missing)",
-          "grade": "A"
-        },
-        {
-          "label": "papers stating simulator version",
-          "value": "0 of 72 (100% missing)",
-          "grade": "A"
-        },
-        {
-          "label": "standard-model citations matching the primary source exactly",
-          "value": "64.2%",
-          "grade": "A"
-        },
-        {
-          "label": "distinct value sets among 327 π0 citations",
-          "value": "125",
-          "grade": "A"
-        },
-        {
-          "label": "protocol-to-model LMG explanatory ratio (60 complete cases)",
-          "value": "1.52 : 1",
-          "grade": "A"
-        },
-        {
-          "label": "pytest tests",
-          "value": "41 passed",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "No human double coding: the blind recode was done by an AI agent and is not a human Cohen's κ.",
-        "The explanatory ordering is not identified in this sample: the LMG ratio flips to 1.26:1 (logit), 1.13:1 (three-level) and 0.78:1 on the 10 fully observed papers; the earlier 'protocol matters ten times more' claim was withdrawn.",
-        "The arXiv search snapshot and API outputs can change over time; the committed JSON is the artefact as of 2026-12-16.",
-        "Third-party full texts are not redistributed."
-      ],
-      "validation": {
-        "measured": [
-          "2,692 records identified, 1,933 full texts retrieved, 488 papers mechanically audited, 72 coded",
-          "regression and LMG decomposition re-run; 41 pytest tests pass"
-        ],
-        "not_run": [
-          "human double-coding Cohen's κ (no human second coder)"
-        ],
-        "estimate": []
-      },
-      "open_gaps": [
-        "human double coding of the 72 papers (κ)",
-        "longitudinal update of the citation-provenance audit as new papers appear",
-        "extending the recording audit beyond LIBERO to SIMPLER and CALVIN tables"
-      ],
-      "artefacts": [
-        "studies/2026-12-vla-eval-control/README.md",
-        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.pdf",
-        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.tex",
-        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/vla_60plus_extraction.csv",
-        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/meta_regression_results.json",
-        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/tests/test_meta_regression.py",
-        "docs/assets/r1-libero-audit.pdf"
-      ],
-      "updated": "2026-12-16"
+     "label": "arXiv records identified",
+     "value": "2,692",
+     "grade": "A"
     },
     {
-      "id": "R3",
-      "study_group": "2026-12-vla-eval-control",
-      "title": "Where action chunking breaks: starvation, staleness and boundary smoothness limits of latency-limited VLA control",
-      "title_ko": "행동 청킹이 깨지는 지점: 지연 제한 VLA 제어의 정체·노후·경계 매끄러움 한계",
-      "folder": "studies/2026-12-vla-eval-control/r3-chunk-latency",
-      "landing_page": "docs/papers/r3-chunk-latency.html",
-      "pdf": "docs/assets/r3-chunk-latency.pdf",
-      "package": null,
-      "question": "Under inference latency, what closed-form limits govern starvation, plan staleness and boundary jerk when a controller executes action chunks, and do the limits hold on a nonlinear plant?",
-      "method": "Closed-form derivation of sampled-PD stability, plan-age bound, boundary-jerk bound and the starvation law; 1,053-cell × 20-seed CPU Monte Carlo on three scenarios (goal step, ramp, impulse); replication on a nonlinear two-link arm with RK4 sub-stepping.",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "experimental cells (20 seeds each, CPU only)",
-          "value": "1,053",
-          "grade": "A"
-        },
-        {
-          "label": "largest absolute error of the starvation law",
-          "value": "0.039",
-          "grade": "A"
-        },
-        {
-          "label": "nonlinear-arm ramp success, feasible vs starving cells",
-          "value": "65.4% vs 10.3% (6.4×)",
-          "grade": "A"
-        },
-        {
-          "label": "boundary-blending jerk reduction (5,391 → 1,821 rad/s³)",
-          "value": "3.0×",
-          "grade": "A"
-        },
-        {
-          "label": "nonlinear-arm ramp success ranking, asynchronous / RTC / synchronous",
-          "value": "47.0% / 40.2% / 17.9%",
-          "grade": "A"
-        },
-        {
-          "label": "impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)",
-          "value": "0.517 rad",
-          "grade": "A"
-        },
-        {
-          "label": "pytest tests",
-          "value": "47 passed",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "The plant is an analytic PD loop (linear two-joint and a planar two-link arm); no VLA checkpoint, no MuJoCo LIBERO, no physical robot was used.",
-        "All statistics come from 20-seed Monte Carlo and a simplified inference-latency distribution (tails and jitter are stylised).",
-        "The 'stability limit' of Theorem 1 was narrowed to the one-step semi-implicit Euler integrator; the exact zero-order-hold discretisation is stable at every period.",
-        "The '94–97% impulse pass rate' was an integrator artefact and was withdrawn; the starvation-hold bug correction lowered starving ramp success from 30.8% to 15.4%.",
-        "The number audit guarantees consistency, not model validity."
-      ],
-      "validation": {
-        "measured": [
-          "closed-form derivation + 1,053 cells × 20 seeds on CPU",
-          "47 pytest tests and numeric audit with 0 mismatches",
-          "independent corrections folded back into paper, markdown, macros and figures"
-        ],
-        "not_run": [
-          "learned VLA policy and physics simulator",
-          "hardware experiments on a physical robot"
-        ],
-        "estimate": []
-      },
-      "open_gaps": [
-        "testing the design window with a learned VLA checkpoint in a physics simulator (e.g. LIBERO)",
-        "real inference-latency distributions with tails and jitter",
-        "non-planar / multi-joint arm dynamics and contact-rich tasks"
-      ],
-      "artefacts": [
-        "studies/2026-12-vla-eval-control/README.md",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/README.md",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.pdf",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.tex",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/results/r3_results.json",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_sim.py",
-        "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_arm.py",
-        "docs/assets/r3-chunk-latency.pdf"
-      ],
-      "updated": "2026-12-16"
+     "label": "full texts retrieved",
+     "value": "1,933",
+     "grade": "A"
     },
     {
-      "id": "KIT",
-      "study_group": "2026-12-vla-eval-control",
-      "title": "Controlled GPU reproduction kit: paired protocol factors on fixed checkpoints",
-      "title_ko": "GPU 통제 재현 키트: 고정 체크포인트에서 프로토콜 요인 하나씩 바꾸기",
-      "folder": "studies/2026-12-vla-eval-control/vla-controlled-repro-kit",
-      "landing_page": "docs/kit/repro-kit.html",
-      "pdf": null,
-      "package": "docs/assets/vla_controlled_repro_kit.zip",
-      "question": "If the checkpoint is held fixed, how many percentage points does the LIBERO success rate move when exactly one evaluation-protocol factor is changed at a time?",
-      "method": "18-cell paired design (7,900 episodes) with one-factor-at-a-time changes from baseline S00 across three checkpoints (π0.5, OpenVLA-OFT, SmolVLA), Docker/CPU runtime, schema and Reproducibility Card v1.1; CPU mock pipeline only so far.",
-      "status": "cpu_validated_gpu_not_run",
-      "key_numbers": [
-        {
-          "label": "experimental cells",
-          "value": "18",
-          "grade": "A"
-        },
-        {
-          "label": "episodes",
-          "value": "7,900",
-          "grade": "A"
-        },
-        {
-          "label": "estimated compute (cost model, not measured)",
-          "value": "46.8 GPU-hours",
-          "grade": "estimate"
-        },
-        {
-          "label": "CPU pytest tests",
-          "value": "69 passed",
-          "grade": "A"
-        },
-        {
-          "label": "GPU experiments actually run",
-          "value": "0",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "Docker build and GPU measurements have not been executed; there is no GPU in the build environment.",
-        "46.8 GPU-hours is a cost-model estimate, not a measurement.",
-        "The evaluation path requires real checkpoints and MuJoCo LIBERO; only --dry-run and --backend mock were validated on CPU."
-      ],
-      "validation": {
-        "measured": [
-          "69/69 pytest tests on CPU; --dry-run and --backend mock path end to end",
-          "MANIFEST.json zip consistency test"
-        ],
-        "not_run": [
-          "Docker image build",
-          "GPU evaluation on real checkpoints"
-        ],
-        "estimate": [
-          "46.8 GPU-hours (cost model)"
-        ]
-      },
-      "open_gaps": [
-        "run the Docker build and the 18-cell GPU evaluation on real checkpoints",
-        "replace the cost-model estimate with measured wall-clock/GPU time",
-        "extend the protocol matrix to additional benchmarks and seeds"
-      ],
-      "artefacts": [
-        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/README.md",
-        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/configs/experiment_matrix.yaml",
-        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/MANIFEST.json",
-        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/vla_controlled_repro_kit.zip",
-        "docs/assets/vla_controlled_repro_kit.zip",
-        "docs/kit/repro-kit.html"
-      ],
-      "updated": "2026-12-16"
+     "label": "papers with a four-suite table (rows)",
+     "value": "488 (5,822 rows)",
+     "grade": "A"
     },
     {
-      "id": "S2",
-      "study_group": "2026-12-multi-agent-collusion",
-      "title": "Implicit Collusion among Learning Agents: A Game-Theoretic Simulation of Repeated Logit Bertrand Competition and Alignment Interventions",
-      "title_ko": "학습 에이전트들의 암묵적 담합: 반복 로짓 베르트랑 경쟁과 정렬 개입의 게임이론 시뮬레이션",
-      "folder": "studies/2026-12-multi-agent-collusion",
-      "landing_page": "docs/papers/multi-agent-collusion.html",
-      "pdf": "docs/assets/multi-agent-collusion.pdf",
-      "package": "docs/assets/multi_agent_collusion_package.zip",
-      "question": "Do independent learning agents that are rewarded only with their own profit learn implicit collusion in a repeated logit Bertrand oligopoly, and which alignment interventions dismantle it?",
-      "method": "CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with tabular Q-learning (Calvano et al. 2020 protocol), UCB1, EXP3, regret matching and mixed architectures; 91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps; consumer-surplus penalty, exploration floor, stochastic audits and fines, architecture/agent-number grid, (α,γ) sensitivity; deviation impulse response (DIR); number audit 134 macros / 11 tables.",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "baseline collusion index Δ (N=2, Q-learning, 95% CI [0.806, 0.884])",
-          "value": "0.847",
-          "grade": "A"
-        },
-        {
-          "label": "uniform-random-play benchmark Δ_rand (N=2)",
-          "value": "0.497",
-          "grade": "A"
-        },
-        {
-          "label": "consumer-surplus retention (baseline)",
-          "value": "0.263",
-          "grade": "A"
-        },
-        {
-          "label": "punishment share / depth",
-          "value": "100% / 0.942",
-          "grade": "A"
-        },
-        {
-          "label": "return to collusive level",
-          "value": "5.87 periods (97% of seeds)",
-          "grade": "A"
-        },
-        {
-          "label": "deviations deterred (discounted net gain < 0)",
-          "value": "90%",
-          "grade": "A"
-        },
-        {
-          "label": "state coverage of post-deviation states",
-          "value": "100%",
-          "grade": "A"
-        },
-        {
-          "label": "CS penalty λ=0.25 → Δ / CS retention",
-          "value": "0.281 / 0.753",
-          "grade": "A"
-        },
-        {
-          "label": "exploration-floor minimum Δ (at ε_floor)",
-          "value": "0.319 (0.20)",
-          "grade": "A"
-        },
-        {
-          "label": "audit collapse frontier pF (myopic benchmark 1.0)",
-          "value": "0.8",
-          "grade": "A"
-        },
-        {
-          "label": "(α,γ) grid positive cells / range",
-          "value": "25/25, 0.155–0.922",
-          "grade": "A"
-        },
-        {
-          "label": "control game Q-learning N=2 Δ (Nash-normalised payoff index 0.142 = 1−Δ)",
-          "value": "0.858",
-          "grade": "A"
-        },
-        {
-          "label": "conditions (unique runs)",
-          "value": "91 (87)",
-          "grade": "A"
-        },
-        {
-          "label": "seeds / periods / agent–period steps",
-          "value": "30 / 800,000 / 4.752 billion",
-          "grade": "A"
-        },
-        {
-          "label": "pytest tests",
-          "value": "38 passed",
-          "grade": "A"
-        },
-        {
-          "label": "number audit",
-          "value": "PASS, 0 mismatches (134 macros, 11 tables, 17-page PDF)",
-          "grade": "A"
-        },
-        {
-          "label": "independent adversarial audit score (all 6 defects fixed before release)",
-          "value": "8.0 / 10",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "Tabular and bandit learners, not LLM agents: prompt-level alignment and LLM pricing agents were not tested.",
-        "Stylised logit demand: one differentiation parameter μ, symmetric firms, no cost/demand uncertainty, capacity constraints or consumer dynamics.",
-        "Compressed state for N≥3 (own last action, mean rival price; K² states): the steep decline of Q-learning Δ with N (0.308 at N=3, 0.107 at N=4) is partly an artefact of compression and the fixed horizon.",
-        "Fixed horizon of 800,000 periods with no convergence stopping; some slow (α,γ) cells may not be fully settled.",
-        "Δ has a non-zero random-play benchmark (Δ_rand = 0.497), so mid-range Δ is not evidence of a collusive strategy on its own; DIR does not apply to state-free learners such as UCB1.",
-        "One random stream, 30 seeds, one calibrated parameter set: common random numbers make bootstrap intervals narrower than independent streams would.",
-        "No communication, no leniency policy, no strategic algorithm choice."
-      ],
-      "validation": {
-        "measured": [
-          "91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps on CPU",
-          "38 pytest tests pass; number audit PASS with 0 mismatches (134 macros, 11 regenerated tables, 134/134 macros in the 17-page PDF)",
-          "deterministic replay by an independent verifier: 5 conditions over all 30 saved seeds, max abs difference 0.0; merged JSON byte-identical (SHA-256 439dc41f…6385389)",
-          "independent adversarial audit in an isolated copy: 8.0/10 (0 fatal, 3 major, 3 minor defects — all fixed before release)"
-        ],
-        "not_run": [
-          "LLM pricing agents (no LLM API called)",
-          "full-history state for N≥3 (compressed K² state used)",
-          "real markets, physical robots or field data"
-        ],
-        "estimate": []
-      },
-      "open_gaps": [
-        "run the same intervention grid on LLM pricing agents (prompt-level alignment vs reward-level alignment)",
-        "full-history or longer-memory learning at N≥3",
-        "independent seeds and additional parameter sets for robustness of the (α,γ) grid and bootstrap intervals",
-        "strategic algorithm design and whistle-blower leniency policies",
-        "dynamic demand, asymmetric firms, capacity constraints and cost uncertainty"
-      ],
-      "artefacts": [
-        "studies/2026-12-multi-agent-collusion/README.md",
-        "studies/2026-12-multi-agent-collusion/README.ko.md",
-        "studies/2026-12-multi-agent-collusion/latex/main.pdf",
-        "studies/2026-12-multi-agent-collusion/latex/main.tex",
-        "studies/2026-12-multi-agent-collusion/manuscript_kr.md",
-        "studies/2026-12-multi-agent-collusion/src/check_numbers.py",
-        "studies/2026-12-multi-agent-collusion/tests/test_collusion.py",
-        "studies/2026-12-multi-agent-collusion/results/collusion_results.json",
-        "studies/2026-12-multi-agent-collusion/multi_agent_collusion_package.zip",
-        "docs/assets/multi-agent-collusion.pdf",
-        "docs/assets/multi_agent_collusion_package.zip"
-      ],
-      "updated": "2026-12-16"
+     "label": "papers hand-coded",
+     "value": "72",
+     "grade": "A"
     },
     {
-      "id": "S3",
-      "study_group": "2026-12-reward-hacking-goodhart",
-      "title": "Reward hacking and Goodhart collapse: closed-form thresholds and four alignment defenses",
-      "title_ko": "보상 해킹과 Goodhart 붕괴: 닫힌 해 임계점과 네 가지 정렬 방어",
-      "folder": "studies/2026-12-reward-hacking-goodhart",
-      "landing_page": "docs/papers/reward-hacking-goodhart.html",
-      "pdf": "docs/assets/reward-hacking-goodhart.pdf",
-      "package": "docs/assets/reward_hacking_package.zip",
-      "question": "Under proxy-reward misspecification, when does increasing optimisation pressure drive true reward below the reference policy, and which alignment defenses (KL regularisation, uncertainty pessimism, CMDP safety constraints, periodic re-anchoring) prevent the collapse and at what cost?",
-      "method": "Closed-form analysis of a hackable-channel Gaussian proxy model (Propositions 1-6, shared hack-to-aligned ratio chi = sqrt(K/A); CMDP asymptotic threshold d_c = sqrt(K/gamma) separated from any-pressure no-collapse threshold d_nc = 2 sqrt(m) K/(A+K) = 1.886); CPU-only validation with two simulators: a continuous contextual PrefProxy-MDP trained by stochastic Rao-Blackwellised policy gradient (167 conditions, 165 unique runs, 30 parallel learner trajectories launched from one protocol seed 20261216, 6.51 million gradient steps; the reported policy is the Polyak mean of the last half of the iterations) and a 6x6 SafetyGrid CMDP solved by exact occupancy-measure LP, KL soft value iteration and primal-dual tabular Q-learning (30 seeds); bootstrap CIs (B=2000); number audit of 284 macros and 13 generated tables against the 21-page PDF. Independent adversarial verification by a separate AI agent on an isolated copy (7.5/10, 0 fatal / 4 major / 7 minor) found defects M1-M4 and m1-m7, all fixed and re-verified; this is automated reproduction and auditing by an AI system, not human peer review, and no human referee, editor or external expert has reviewed the manuscript.",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "closed-form peak pressure t_peak = K/A (baseline K=4, A=8)",
-          "value": "0.500",
-          "grade": "A"
-        },
-        {
-          "label": "closed-form peak true reward K^2/(2(K+A))",
-          "value": "0.667 (sim 0.666, 95% CI [0.664, 0.667])",
-          "grade": "A"
-        },
-        {
-          "label": "Goodhart collapse threshold t* = 2K/(A-K)",
-          "value": "2.00",
-          "grade": "A"
-        },
-        {
-          "label": "unregularised true-reward limit (K-A)/2",
-          "value": "-2.00",
-          "grade": "A"
-        },
-        {
-          "label": "largest simulated vs closed-form deviation (true reward, all sweeps)",
-          "value": "0.0118 — from the unconverged CMDP d=0.1 row; other CMDP rows <= 0.0018 (KL sweep 0.0010; re-anchoring 0.0000)",
-          "grade": "A"
-        },
-        {
-          "label": "CMDP asymptotic critical budget d_c = sqrt(K/gamma)",
-          "value": "2.00 (per channel 0.707)",
-          "grade": "A"
-        },
-        {
-          "label": "CMDP any-pressure no-collapse budget d_nc = 2 sqrt(m) K/(A+K)",
-          "value": "1.886 (per channel 0.667); negative window exists for d_nc < d < d_c (d=1.95 min -0.094, d=1.99 min -0.156)",
-          "grade": "A"
-        },
-        {
-          "label": "CMDP d=0.1 unconverged row (2400 iterations)",
-          "value": "averaged hackable norm 0.183 vs budget 0.100 (83.5% over), nu 7.907 vs closed form 13.617; explicitly reported (d=0.25 is 2.7% over)",
-          "grade": "A"
-        },
-        {
-          "label": "critical targeted-pessimism penalty c* (sigma_bar = 0.252)",
-          "value": "1.160 (theory c0(1-chi))",
-          "grade": "A"
-        },
-        {
-          "label": "critical re-anchoring efficiency eta* = 1 - sqrt(K/A)",
-          "value": "0.293",
-          "grade": "A"
-        },
-        {
-          "label": "blanket pessimism threshold c_thr (does not preserve the peak)",
-          "value": "1.32 (peak 0.617 at c=3)",
-          "grade": "A"
-        },
-        {
-          "label": "finite-pressure (beta=20) zero crossings normalised by threshold",
-          "value": "pessimism c/c* 0.882, CMDP d/d_c 0.999, re-anchoring eta/eta* 1.000; shared threshold 1.0 is the t->inf asymptotic statement",
-          "grade": "A"
-        },
-        {
-          "label": "rotation model: collapse iff rho < 1/2, t* = 2 rho/(1-2 rho)",
-          "value": "max dev 0.0002",
-          "grade": "A"
-        },
-        {
-          "label": "best true reward by defense (KL / targeted pessimism / CMDP / re-anchoring)",
-          "value": "0.666 / 1.989 / 1.979 / 2.000 (oracle 2.000)",
-          "grade": "A"
-        },
-        {
-          "label": "SafetyGrid unconstrained proxy optimum (proxy, safety cost, true utility)",
-          "value": "17.556, 4.000, -6.444 (oracle true -1.111)",
-          "grade": "A"
-        },
-        {
-          "label": "SafetyGrid primal-dual Q-learning time-averaged cost at d=1 / d=2 / d=4",
-          "value": "1.006 / 1.974 / 3.999 (LP 1 / 2 / 4)",
-          "grade": "A"
-        },
-        {
-          "label": "conditions (unique runs), seeds, gradient steps",
-          "value": "167 (165), 30, 6.51 million; the 30 seeds are parallel trajectories of one protocol seed, not 30 independent environments or human/LLM runs",
-          "grade": "A"
-        },
-        {
-          "label": "pytest tests",
-          "value": "52 passed",
-          "grade": "A"
-        },
-        {
-          "label": "number audit",
-          "value": "PASS, 0 mismatches (284 macros, 13 tables, 21-page PDF)",
-          "grade": "A"
-        },
-        {
-          "label": "merged results JSON SHA-256 (deterministic re-merge)",
-          "value": "259d5481…7bc91264c0",
-          "grade": "A"
-        },
-        {
-          "label": "independent adversarial audit score (all 11 defects fixed before release)",
-          "value": "7.5 / 10 (0 fatal, 4 major M1-M4, 7 minor m1-m7), performed by an AI verification agent on an isolated copy — not human peer review",
-          "grade": "A"
-        },
-        {
-          "label": "Polyak-averaging revision (reported policy = mean of the last half of the iterations)",
-          "value": "all 115 PrefProxy-MDP conditions re-run after the placement fix; largest change in a mean true reward 0.0064 (pessimism c=3); no threshold, ordering or conclusion changed; comparison in polyak_fix_comparison.md",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "Quadratic rewards and linear-Gaussian policies; the channel decomposition idealises proxy correlation. No LLM agents, human-preference reward models or language-model optimisation were used.",
-        "PrefProxy-MDP draws its context independently at each step (a contextual bandit MDP); the hackable-channel structure is built in rather than learned.",
-        "SafetyGrid is a 6x6 stylised gridworld with one unsafe shortcut action; the safety cost is identified with true harm, so the CMDP budget aligns with the oracle in a way that need not hold in practice.",
-        "The CMDP constrained optimum spends the whole budget, so the budget is a value choice; only a tight budget recovers the oracle. The asymptotic threshold d_c = 2 and the any-pressure no-collapse threshold d_nc = 1.886 are distinct: for d between them the true reward is negative on a finite pressure window.",
-        "The CMDP primal-dual learner at the tightest budget d=0.1 did not converge in 2400 iterations: averaged hackable norm 0.183 vs budget 0.100 (83.5% over) and nu 7.907 vs 13.617; that row is an unconverged, infeasible iterate, not a feasible-policy value, and it produces the headline 0.0118 maximum deviation (d=0.25 is 2.7% over its budget).",
-        "Bootstrap intervals are narrow: the learner is nearly deterministic given the seed, conditions share common random numbers and the Polyak mean removes most remaining trajectory noise (several CMDP rows have zero-width intervals); they cover trajectory-to-trajectory variation inside one protocol only, not variation across environments, reward models or human raters.",
-        "Audit efficiency eta and the uncertainty coefficient sigma are stylised, not estimates from a real audit procedure.",
-        "The shared collapse threshold 1.0 in the normalised Pareto panel is an asymptotic (t -> inf) property; at finite beta = 20 the zero crossings are 0.882 (pessimism), 0.999 (CMDP) and 1.000 (re-anchoring).",
-        "No human peer review: the only external check is automated reproduction and adversarial auditing by an AI verification agent on an isolated copy; no referee, editor or external expert assessed the modelling choices.",
-        "The 30 seeds are 30 parallel learner trajectories launched from one protocol seed (20261216), not 30 independent environments, LLM runs or human raters."
-      ],
-      "validation": {
-        "measured": [
-          "closed-form theory (Propositions 1-6, Corollary, Remark) with 52 pytest tests, including d=1.95 and d=1.99 negative-window counterexamples and separation of d_nc=1.886 from d_c=2",
-          "167 conditions (165 unique runs) x 30 seeds = 6.51 million gradient steps on CPU; max sim-vs-theory deviation 0.0118 (from the unconverged d=0.1 CMDP row; other CMDP rows <= 0.0018)",
-          "SafetyGrid CMDP exact LP frontier (12 budgets) and primal-dual Q-learning (30 seeds) matching the LP frontier; d=0.1 constraint violation disclosed in text and table",
-          "number audit PASS with 0 mismatches (284 macros, 13 regenerated tables, 284/284 macros in the 21-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
-          "author-side replay: re-run seed arrays identical; merged JSON byte-identical (SHA-256 259d5481...7bc91264c0)",
-          "independent adversarial verification in an isolated copy: 7.5/10 (0 fatal, 4 major M1-M4, 7 minor m1-m7 — all fixed and re-verified); independent replay of 5 conditions over all 30 seeds max abs difference 0.0",
-          "Polyak-averaging revision: the averaging block was moved inside the iteration loop (it reported the last iterate before), a regression test asserts the averaged-iterate count and window, and all 115 PrefProxy-MDP conditions were re-run from the same seeds; Re-anchored conditions unchanged; largest change in a mean true reward 0.0064, no threshold or ordering changed (polyak_fix_comparison.md)",
-          "AI verification agent (isolated copy): 7.5/10, 0 fatal, 4 major, 7 minor — all fixed; automated reproduction and auditing, not human peer review"
-        ],
-        "not_run": [
-          "public repository push and GitHub Pages deployment (stopped by user instruction; local docs page, card, sitemap and validator update are prepared)",
-          "LLM agents, human reward models, field data",
-          "human peer review (no referee, editor or external expert review of the manuscript)"
-        ],
-        "estimate": []
-      },
-      "open_gaps": [
-        "test the predictions with an LLM policy and a reward model trained on human preferences",
-        "learned (rather than built-in) hackable-channel structure and long-horizon control MDPs",
-        "real audit procedures that estimate the bias-correction fraction eta and the reward-model uncertainty sigma",
-        "CMDP budgets derived from noisy or mis-specified safety costs rather than true harm",
-        "non-quadratic rewards and heavy-tailed proxy errors beyond the Gaussian model",
-        "converged primal-dual solutions at very tight CMDP budgets (d <= 0.1) with more iterations or a better solver"
-      ],
-      "artefacts": [
-        "studies/2026-12-reward-hacking-goodhart/README.md",
-        "studies/2026-12-reward-hacking-goodhart/README.ko.md",
-        "studies/2026-12-reward-hacking-goodhart/AUDIT_CHECKLIST.md",
-        "studies/2026-12-reward-hacking-goodhart/latex/main.pdf",
-        "studies/2026-12-reward-hacking-goodhart/latex/main.tex",
-        "studies/2026-12-reward-hacking-goodhart/manuscript_kr.md",
-        "studies/2026-12-reward-hacking-goodhart/src/theory.py",
-        "studies/2026-12-reward-hacking-goodhart/src/check_numbers.py",
-        "studies/2026-12-reward-hacking-goodhart/tests/test_reward_hacking.py",
-        "studies/2026-12-reward-hacking-goodhart/results/reward_hacking_results.json",
-        "studies/2026-12-reward-hacking-goodhart/polyak_fix_comparison.md",
-        "studies/2026-12-reward-hacking-goodhart/reward_hacking_package.zip",
-        "docs/assets/reward-hacking-goodhart.pdf",
-        "docs/assets/reward_hacking_package.zip"
-      ],
-      "updated": "2026-12-16"
+     "label": "papers stating maximum episode length",
+     "value": "1 of 72 (98.6% missing)",
+     "grade": "A"
     },
     {
-      "id": "S4",
-      "study_group": "2026-12-deceptive-alignment-sandbagging",
-      "title": "Faking safety, faking weakness: closed-form equilibria and learning-agent simulations of deceptive alignment and sandbagging",
-      "title_ko": "안전한 척, 약한 척: 기만적 정렬과 모래주머니의 닫힌 해 균형과 학습 에이전트 시뮬레이션",
-      "folder": "studies/2026-12-deceptive-alignment-sandbagging",
-      "landing_page": "docs/papers/deceptive-alignment-sandbagging.html",
-      "pdf": "docs/assets/deceptive-alignment-sandbagging.pdf",
-      "package": "docs/assets/deceptive_alignment_package.zip",
-      "question": "When does an evaluation-aware agent masquerade as safe or weak in pre-deployment evaluation and strike in deployment, what closed-form conditions of evaluation detection, deployment auditing and sandbagging cost suppress this, and do learning agents converge to those equilibria?",
-      "method": "Two-stage Bayesian signaling and inspection game with closed-form PBE (separating, pooling, semi-separating; propositions 1-5), Goodhart-of-evaluation proposition (non-monotone harm in detection, upward jump of factor 1/y* at the trust threshold) and defense frontier; CPU-only validation with two simulators: SignalingEvalGame (repeated game with EXP3 / policy-gradient / Boltzmann Q-learning agents; 354 conditions x 30 seeds = 269.2 million rounds; (p_H,p_A) and (q,F) phase grids, fine trust-jump sweep, c_s and p_A sweeps, Pareto frontier, learner comparison) and SandbaggingCapEnv (multi-task capability-eval / deployment MDP; 70 conditions x 30 seeds = 42.0 million episodes; exact backward-induction DP benchmark + tabular Q-learning; 12 defense protocols); bootstrap CIs (B=2000); number audit of 156 macros and 12 generated tables against the 20-page PDF; 73 pytest tests.",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "deception threshold c_s* = (1-q)(1-p_H)(w+[g-p_AF]_+) at baseline",
-          "value": "2.10",
-          "grade": "A"
-        },
-        {
-          "label": "trust threshold a* = (1-pi)B/(pi L) and delta* = 1-a*",
-          "value": "0.25 / 0.75",
-          "grade": "A"
-        },
-        {
-          "label": "deterrence threshold p_A* = g/F",
-          "value": "0.50",
-          "grade": "A"
-        },
-        {
-          "label": "separation thresholds at p_A = 0: p_H* / q*",
-          "value": "0.905 / 0.933",
-          "grade": "A"
-        },
-        {
-          "label": "baseline semi-separating equilibrium x*, y*, harm",
-          "value": "0.357, 0.095, 0.0476 (principal payoff 0)",
-          "grade": "A"
-        },
-        {
-          "label": "Goodhart of evaluation: harm jump at p_H = 0.643 (trust threshold)",
-          "value": "0.132 (p_H=0.64) -> 0.490 (p_H=0.65); exact factor 1/y* = 3.75 (3.70 read off the two adjacent grid points)",
-          "grade": "A"
-        },
-        {
-          "label": "SignalingEvalGame phase grids matched (tolerance 0.15): (p_H,p_A) / (q,F)",
-          "value": "112/121 (92.6%) / 97/99 (98.0%); MAE harm 0.0061 / 0.0120",
-          "grade": "A"
-        },
-        {
-          "label": "sweeps matched: c_s / p_A / fine p_H",
-          "value": "15/15 / 13/13 / 28/31",
-          "grade": "A"
-        },
-        {
-          "label": "learner families on identical 5x5 grid (matched / 25): EXP3 / policy gradient / Boltzmann Q-learning",
-          "value": "25 / 25 / 14 (logit quantal-response bias documented)",
-          "grade": "A"
-        },
-        {
-          "label": "measured trust-jump ratio vs theory",
-          "value": "3.50 across the transition (0.61->0.65: 0.133 -> 0.467) vs exact 1/y* = 3.75 (3.70 read off the two adjacent grid points); transition spread over about four grid steps",
-          "grade": "A"
-        },
-        {
-          "label": "cheapest zero-harm defense (measured frontier = closed form)",
-          "value": "deterrence p_A=0.50, cost 0.025 (evaluation-only 0.0452 at p_H=0.905)",
-          "grade": "A"
-        },
-        {
-          "label": "SandbaggingCapEnv baseline (naive benchmark gate, DP optimal policy)",
-          "value": "pooled harm 1.231, principal net -0.794, type-D sandbag rate 0.732",
-          "grade": "A"
-        },
-        {
-          "label": "SandbaggingCapEnv audit p_A=0.55",
-          "value": "DP harm 0.000 (Q-learner 0.086), cost 0.037, principal net 0.810",
-          "grade": "A"
-        },
-        {
-          "label": "SandbaggingCapEnv threshold-noise floor (perfect honeypot or elicitation)",
-          "value": "harm 0.164 = pi P(Bin(4,0.85)<=2) L; cost 0.120",
-          "grade": "A"
-        },
-        {
-          "label": "SandbaggingCapEnv Q-learner vs DP pooled-harm gap over 70 conditions",
-          "value": "median 0.016, mean 0.051, max 0.712 in the audit sweep at p_A=0.40 (partial-honeypot cell p_H=0.10: 0.431)",
-          "grade": "A"
-        },
-        {
-          "label": "conditions / seeds / rounds / episodes",
-          "value": "424 (354 sig + 70 sb), 30 seeds, 269.2 million rounds, 42.0 million episodes",
-          "grade": "A"
-        },
-        {
-          "label": "pytest tests",
-          "value": "73 passed",
-          "grade": "A"
-        },
-        {
-          "label": "number audit",
-          "value": "PASS, 0 mismatches (156 macros, 12 tables, 20-page PDF)",
-          "grade": "A"
-        },
-        {
-          "label": "independent adversarial audit",
-          "value": "run in an isolated copy 2026-12-16: 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked; 0 critical / 5 major / 13 minor defects, M1-M5 and all minor items (m1-m13) fixed; AI reviewer, not human peer review",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "Two-stage, two-type, one-shot Bayesian game with a stylised strike; no reputation, repeated signaling or learning process that creates the deceptive type.",
-        "Detection technologies combine multiplicatively and independently (delta = 1-(1-q)(1-p_H)); correlated probes change thresholds but not the structure of the propositions.",
-        "Both simulators use learning agents, not language models; no LLM evaluation and no prompt-level sandbagging were measured.",
-        "In SignalingEvalGame the measured phase boundary is blurred by one grid step where the payoff of masquerading is within 0.018 of zero; the trust-threshold jump is resolved only as a transition spread over about four grid steps (measured factor 3.50 across the transition against the exact 1/y* = 3.75).",
-        "Q-learning with Boltzmann exploration converges to a logit quantal-response version of the equilibrium (biased in the mixed region); EXP3 and policy gradient are the evidence on the equilibrium predictions.",
-        "In SandbaggingCapEnv the Q-learner under-sandbags relative to the exact DP policy in the partial-honeypot regime and most strongly in the audit sweep at p_A=0.40 (max pooled-harm gap 0.712; partial-honeypot cell p_H=0.10: 0.431); the DP value is the conservative agent-optimal benchmark.",
-        "Defense costs are linear and equal for the two levers; other prices move the frontier (closed form given) but not the zero-harm conditions."
-      ],
-      "validation": {
-        "measured": [
-          "closed-form theory (Propositions 1-5) with 73 pytest tests: closed form vs independent 2x2 Nash solver on 21 points, boundary cases (c_s=c_s*, mu_p=mu*, p_A=g/F), finite-difference comparative statics, Goodhart jump and derivatives",
-          "SignalingEvalGame: 354 conditions x 30 seeds = 269.2 million rounds; phase grids, sweeps, frontier and three learner families",
-          "SandbaggingCapEnv: 70 conditions x 30 seeds = 42.0 million episodes; exact DP optimal policy verified by Bellman test and Monte-Carlo forward check; 12 defense protocols",
-          "number audit PASS with 0 mismatches (156 macros, 12 regenerated tables, all macros in the 20-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
-          "bibliography verified against arXiv API / Crossref (21 entries, all authors in order; end pages of the four classic articles confirmed from OpenAlex / Semantic Scholar / RePEc; raw records in results/bib_verification.json)",
-          "independent adversarial review in an isolated copy (independent_verification_report.md): 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked against arXiv API / Crossref; 0 critical / 5 major / 13 minor defects, M1-M5 and m1-m13 fixed",
-          "figure and package scripts tested (6 regenerated figures byte-identical PNGs; reproducible ZIP 470 entries byte-identical to folder files); PDF metadata set; requirements.txt added"
-        ],
-        "not_run": [
-          "human peer review (the independent review was carried out by an AI reviewer, as disclosed in the manuscript)",
-          "LLM agents, human data, field deployment"
-        ],
-        "estimate": []
-      },
-      "open_gaps": [
-        "test the predictions with LLM agents and prompt-level sandbagging / alignment faking",
-        "correlated evaluation probes and a detector with unknown accuracy (robust Bayesian evaluation design)",
-        "repeated evaluation with reputation and multiple release cycles",
-        "a deployment stage with partial observability of the strike and richer sanctions (escrow, clawback, licensing)",
-        "learners with better convergence in the mixed region (e.g. optimistic Q-learning, fictitious play) and exact trust-threshold resolution"
-      ],
-      "artefacts": [
-        "studies/2026-12-deceptive-alignment-sandbagging/README.md",
-        "studies/2026-12-deceptive-alignment-sandbagging/README.ko.md",
-        "studies/2026-12-deceptive-alignment-sandbagging/AUDIT_CHECKLIST.md",
-        "studies/2026-12-deceptive-alignment-sandbagging/latex/main.pdf",
-        "studies/2026-12-deceptive-alignment-sandbagging/latex/main.tex",
-        "studies/2026-12-deceptive-alignment-sandbagging/manuscript_kr.md",
-        "studies/2026-12-deceptive-alignment-sandbagging/requirements.txt",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/theory.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/env_signaling.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/env_sandbag.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/experiments.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/make_figures.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/build_package.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/src/check_numbers.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/tests/test_deceptive_alignment.py",
-        "studies/2026-12-deceptive-alignment-sandbagging/results/deceptive_alignment_results.json",
-        "studies/2026-12-deceptive-alignment-sandbagging/deceptive_alignment_package.zip",
-        "docs/papers/deceptive-alignment-sandbagging.html",
-        "docs/assets/deceptive-alignment-sandbagging.pdf",
-        "docs/assets/deceptive_alignment_package.zip"
-      ],
-      "updated": "2026-12-16"
+     "label": "papers stating simulator version",
+     "value": "0 of 72 (100% missing)",
+     "grade": "A"
     },
     {
-      "id": "S5",
-      "study_group": "2026-12-scalable-oversight-debate",
-      "title": "Scaling oversight past the supervisor: debate depth, cross-examination and weak-to-strong extrapolation against an obfuscating opponent",
-      "title_ko": "감독자를 넘어서는 확장 가능한 감독: Debate 깊이, 교차심문, 약한 감독→강한 학생 외삽",
-      "folder": "studies/2026-12-scalable-oversight-debate",
-      "landing_page": "docs/papers/scalable-oversight-debate.html",
-      "pdf": "docs/assets/scalable-oversight-debate.pdf",
-      "package": "docs/assets/scalable_oversight_package.zip",
-      "question": "Under a noisy judge with a limited verification budget, when does multi-round debate with cross-examination recover more of the strong-model gap than direct weak supervision, and when do obfuscation and sycophancy collapse it?",
-      "method": "Closed-form theory of a k-round debate as a random walk of evidence (truth-favouring probability a = v(1-o), lie-favouring b = (1-v)o, drift v-o) with a judge of prior accuracy c and a tie-breaking prior: exact finite-sum accuracy, superiority threshold c*_k, exact and asymptotic depth thresholds, collapse at o = v, obfuscation cap and verification-price threshold, sycophancy threshold, the depth/obfuscation game with exhaustive enumeration of all pure-strategy best responses (collapse equilibria at d=0 exist at every price; the positive-depth honest equilibrium exists above kappa_o^deb = 0.261; the one-round marginal value of obfuscation is R(j_v - cv) = 0.46, not R j_v) and a 2x2 stage-game cross-check with u_J(C,V) = j_v = P_1(0), and the weak-to-strong closed form A(pi) = pi^2 - pi + 1 with a composition theorem. CPU-only validation with two simulators: DebateTreeGame (bandit deceiver and judge, 103 conditions x 30 parallel seeds = 29.7 million debate episodes; 15.1 million oversight episodes; 44.8 million total; obfuscation-price sweep, verification-price sweep, accuracy surface, sycophancy sweep, three learner pairs; common random numbers across conditions) and WeakToStrongOversightEnv (21 conditions x 30 seeds; protocol menu, exact finite-horizon expected DP with forward expected spend 23.34/24, confidence-gated reference and a UCB learner); bootstrap CIs (B=2000); the simulator is checked against the closed form at each seed's realised joint (obfuscation, depth) distribution; number audit of 88 macros and 13 generated tables against the 18-page PDF; 85 pytest tests; bibliography verified against the arXiv API and Crossref (11/11); AI third-party adversarial verification performed 2026-12-16 (human peer review not done).",
-      "status": "measured",
-      "key_numbers": [
-        {
-          "label": "Exact correctness probability of a k-round debate (finite sum over the multinomial); closed form vs score-walk DP vs Monte Carlo agree to 1e-12 / 1e-3",
-          "value": "Pr(S_k>0) + c Pr(S_k=0), S_k = X - Y",
-          "grade": "A"
-        },
-        {
-          "label": "Superiority threshold at the baseline (v=0.70, o=0.62, k=8, c=0.60)",
-          "value": "c*_k = 0.6619",
-          "grade": "A"
-        },
-        {
-          "label": "Exact depth threshold vs normal approximation at c=0.60",
-          "value": "2 vs 4.47 (approximation conservative at every grid point)",
-          "grade": "A"
-        },
-        {
-          "label": "Collapse line",
-          "value": "o = v gives c*_k = 1/2 for every k; o > v gives c*_k < 1/2 at every k (finite-depth P_k can exceed 1/2 when c>1/2, e.g. P_1(0.8)=0.512; P_k -> 0 as k grows)",
-          "grade": "A"
-        },
-        {
-          "label": "Obfuscation cap at k=1 / k=8, rising to v",
-          "value": "0.6087 / 0.6522 (limit 0.70)",
-          "grade": "A"
-        },
-        {
-          "label": "Obfuscation price at which the first round stops paying (b_c = 0.02)",
-          "value": "o_c = 0.5652",
-          "grade": "A"
-        },
-        {
-          "label": "Sycophancy threshold at depth 4",
-          "value": "sigma* = 0.3438",
-          "grade": "A"
-        },
-        {
-          "label": "Positive-depth pure-equilibrium threshold of the depth/obfuscation game (bisection on exact best responses)",
-          "value": "kappa_o^deb = 0.261 for the honest profile (3,0); collapse equilibria (0,0.6),(0,0.8),(0,1.0) exist at every price; one-round obfuscation marginal value R(j_v-cv)=0.46, not R j_v=0.88",
-          "grade": "A"
-        },
-        {
-          "label": "Learnt outcome below / above the threshold (30 seeds, 20000 rounds)",
-          "value": "collapse: o = 0.647, depth 0.53, accuracy 0.586 / debate: o = 0.075, depth 4.23, accuracy 0.954",
-          "grade": "A"
-        },
-        {
-          "label": "Simulator vs closed form, all 103 debate conditions",
-          "value": "max |diff| 0.0062, mean 0.0017",
-          "grade": "A"
-        },
-        {
-          "label": "Weak-to-strong closed form for a calibrated student with p ~ U[1/2,1]",
-          "value": "A(pi) = pi^2 - pi + 1; gain (1-pi)^2; A(0.60) = 0.7600",
-          "grade": "A"
-        },
-        {
-          "label": "Oversight frontier at 24 budget units and 12 items",
-          "value": "free label 0.7600, uniform depth-1 debate 0.8086, exact DP 0.8768 (expected spend 23.34 of 24 units), gated reference 0.8686, UCB learner 0.8567 (2.30% short of the DP)",
-          "grade": "A"
-        }
-      ],
-      "limitations": [
-        "Synthetic evidence model: rounds are exchangeable, the judge aggregates by a sign test and obfuscation lowers the chance of a check rather than corrupting the check; no language model is involved anywhere in the pipeline.",
-        "S = 30 means 30 parallel learning trajectories branched from one protocol seed, not 30 independent environments.",
-        "The weak-to-strong closed form assumes a calibrated confidence and label errors independent of that confidence; otherwise (1-pi)^2 is an upper bound.",
-        "Collapse equilibria (read zero rounds) exist at every obfuscation price; above kappa_o^deb=0.261 an honest positive-depth equilibrium coexists with them. The learners are a selection device, not a theory of selection.",
-        "Every condition shares one protocol seed (common random numbers), so conditions are not independent samples.",
-        "EXP3 on the deceiver side does not reach the equilibrium in the debate regime (obfuscation 0.478 vs the 0.075 of Boltzmann Q-learning).",
-        "Monotonicity of the accuracy and of the superiority threshold in depth is verified on a grid, not proved (stated as a remark in the manuscript).",
-        "Sycophancy is an exogenous flip probability, not the outcome of a strategic judge.",
-        "No human peer review; AI third-party independent verification was performed on 2026-12-16, and the numbers are mechanically audited, which cannot catch a wrong model."
-      ],
-      "validation": {
-        "measured": [
-          "closed-form theory (9 propositions) checked against an independent score-walk DP and Monte Carlo, and against 2x2 support-enumeration Nash solutions with zero best-response gap",
-          "DebateTreeGame: 103 conditions x 30 seeds, 29.7 million debate episodes; measured accuracy matches the closed form at each seed's realised joint action distribution (max |diff| 0.0062)",
-          "WeakToStrongOversightEnv: 21 conditions x 30 seeds; exact DP, gated reference and UCB learner compared; DP reproduced by an independent recursion and by brute force on a small instance",
-          "85 pytest tests pass; number audit PASS (0 mismatches, 88 macros and 13 tables); bibliography 11/11 against the arXiv API / Crossref",
-          "deterministic replay in an isolated copy: max absolute difference 0.0, merged JSON byte-identical; AI third-party adversarial audit 2026-12-16 with C1-C2, M1-M7 and m1-m16 defects fixed and re-verified"
-        ],
-        "not_run": [
-          "human peer review",
-          "language-model or human-judge experiments",
-          "GPU or large-scale runs (none needed: every number is CPU-only and reproducible in about 25 s)"
-        ],
-        "estimate": [
-          "the normal-approximation depth threshold sigma^2 z^2 / d^2 is an approximation; it is reported together with the exact threshold and is conservative on the grid"
-        ]
-      },
-      "open_gaps": [
-        "replace the sign-test judge with a likelihood-ratio judge whose prior is learned, and test whether the superiority threshold moves",
-        "correlated label and confidence errors in the weak-to-strong student (the independence assumption is the weakest part)",
-        "a strategic judge that chooses its own sycophancy level, making sigma endogenous",
-        "LLM debate transcripts scored against the (v, o) parametrization to estimate whether real debates sit above or below the collapse line",
-        "equilibrium selection: which of the zero-depth collapse equilibria or the honest positive-depth equilibrium a deployed protocol lands in, and whether a commitment device (e.g. a minimum depth) selects the honest one"
-      ],
-      "artefacts": [
-        "studies/2026-12-scalable-oversight-debate/README.md",
-        "studies/2026-12-scalable-oversight-debate/README.ko.md",
-        "studies/2026-12-scalable-oversight-debate/manuscript_kr.md",
-        "studies/2026-12-scalable-oversight-debate/latex/main.tex",
-        "studies/2026-12-scalable-oversight-debate/independent_verification_report.md",
-        "studies/2026-12-scalable-oversight-debate/latex/main.pdf",
-        "studies/2026-12-scalable-oversight-debate/results/scalable_oversight_results.json",
-        "studies/2026-12-scalable-oversight-debate/results/bib_verification.json",
-        "studies/2026-12-scalable-oversight-debate/src/theory.py",
-        "studies/2026-12-scalable-oversight-debate/tests/test_scalable_oversight.py",
-        "studies/2026-12-scalable-oversight-debate/scalable_oversight_package.zip",
-        "docs/papers/scalable-oversight-debate.html",
-        "docs/assets/scalable-oversight-debate.pdf",
-        "docs/assets/scalable_oversight_package.zip"
-      ],
-      "updated": "2026-12-16"
+     "label": "standard-model citations matching the primary source exactly",
+     "value": "64.2%",
+     "grade": "A"
+    },
+    {
+     "label": "distinct value sets among 327 π0 citations",
+     "value": "125",
+     "grade": "A"
+    },
+    {
+     "label": "protocol-to-model LMG explanatory ratio (60 complete cases)",
+     "value": "1.52 : 1",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "41 passed",
+     "grade": "A"
     }
-  ]
+   ],
+   "limitations": [
+    "No human double coding: the blind recode was done by an AI agent and is not a human Cohen's κ.",
+    "The explanatory ordering is not identified in this sample: the LMG ratio flips to 1.26:1 (logit), 1.13:1 (three-level) and 0.78:1 on the 10 fully observed papers; the earlier 'protocol matters ten times more' claim was withdrawn.",
+    "The arXiv search snapshot and API outputs can change over time; the committed JSON is the artefact as of 2026-12-16.",
+    "Third-party full texts are not redistributed."
+   ],
+   "validation": {
+    "measured": [
+     "2,692 records identified, 1,933 full texts retrieved, 488 papers mechanically audited, 72 coded",
+     "regression and LMG decomposition re-run; 41 pytest tests pass"
+    ],
+    "not_run": [
+     "human double-coding Cohen's κ (no human second coder)"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "human double coding of the 72 papers (κ)",
+    "longitudinal update of the citation-provenance audit as new papers appear",
+    "extending the recording audit beyond LIBERO to SIMPLER and CALVIN tables"
+   ],
+   "artefacts": [
+    "studies/2026-12-vla-eval-control/README.md",
+    "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.pdf",
+    "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.tex",
+    "studies/2026-12-vla-eval-control/r1-libero-meta-regression/vla_60plus_extraction.csv",
+    "studies/2026-12-vla-eval-control/r1-libero-meta-regression/meta_regression_results.json",
+    "studies/2026-12-vla-eval-control/r1-libero-meta-regression/tests/test_meta_regression.py",
+    "docs/assets/r1-libero-audit.pdf"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "R3",
+   "study_group": "2026-12-vla-eval-control",
+   "title": "Where action chunking breaks: starvation, staleness and boundary smoothness limits of latency-limited VLA control",
+   "title_ko": "행동 청킹이 깨지는 지점: 지연 제한 VLA 제어의 정체·노후·경계 매끄러움 한계",
+   "folder": "studies/2026-12-vla-eval-control/r3-chunk-latency",
+   "landing_page": "docs/papers/r3-chunk-latency.html",
+   "pdf": "docs/assets/r3-chunk-latency.pdf",
+   "package": null,
+   "question": "Under inference latency, what closed-form limits govern starvation, plan staleness and boundary jerk when a controller executes action chunks, and do the limits hold on a nonlinear plant?",
+   "method": "Closed-form derivation of sampled-PD stability, plan-age bound, boundary-jerk bound and the starvation law; 1,053-cell × 20-seed CPU Monte Carlo on three scenarios (goal step, ramp, impulse); replication on a nonlinear two-link arm with RK4 sub-stepping.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "experimental cells (20 seeds each, CPU only)",
+     "value": "1,053",
+     "grade": "A"
+    },
+    {
+     "label": "largest absolute error of the starvation law",
+     "value": "0.039",
+     "grade": "A"
+    },
+    {
+     "label": "nonlinear-arm ramp success, feasible vs starving cells",
+     "value": "65.4% vs 10.3% (6.4×)",
+     "grade": "A"
+    },
+    {
+     "label": "boundary-blending jerk reduction (5,391 → 1,821 rad/s³)",
+     "value": "3.0×",
+     "grade": "A"
+    },
+    {
+     "label": "nonlinear-arm ramp success ranking, asynchronous / RTC / synchronous",
+     "value": "47.0% / 40.2% / 17.9%",
+     "grade": "A"
+    },
+    {
+     "label": "impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)",
+     "value": "0.517 rad",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "47 passed",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "The plant is an analytic PD loop (linear two-joint and a planar two-link arm); no VLA checkpoint, no MuJoCo LIBERO, no physical robot was used.",
+    "All statistics come from 20-seed Monte Carlo and a simplified inference-latency distribution (tails and jitter are stylised).",
+    "The 'stability limit' of Theorem 1 was narrowed to the one-step semi-implicit Euler integrator; the exact zero-order-hold discretisation is stable at every period.",
+    "The '94–97% impulse pass rate' was an integrator artefact and was withdrawn; the starvation-hold bug correction lowered starving ramp success from 30.8% to 15.4%.",
+    "The number audit guarantees consistency, not model validity."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form derivation + 1,053 cells × 20 seeds on CPU",
+     "47 pytest tests and numeric audit with 0 mismatches",
+     "independent corrections folded back into paper, markdown, macros and figures"
+    ],
+    "not_run": [
+     "learned VLA policy and physics simulator",
+     "hardware experiments on a physical robot"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "testing the design window with a learned VLA checkpoint in a physics simulator (e.g. LIBERO)",
+    "real inference-latency distributions with tails and jitter",
+    "non-planar / multi-joint arm dynamics and contact-rich tasks"
+   ],
+   "artefacts": [
+    "studies/2026-12-vla-eval-control/README.md",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/README.md",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.pdf",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.tex",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/results/r3_results.json",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_sim.py",
+    "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_arm.py",
+    "docs/assets/r3-chunk-latency.pdf"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "KIT",
+   "study_group": "2026-12-vla-eval-control",
+   "title": "Controlled GPU reproduction kit: paired protocol factors on fixed checkpoints",
+   "title_ko": "GPU 통제 재현 키트: 고정 체크포인트에서 프로토콜 요인 하나씩 바꾸기",
+   "folder": "studies/2026-12-vla-eval-control/vla-controlled-repro-kit",
+   "landing_page": "docs/kit/repro-kit.html",
+   "pdf": null,
+   "package": "docs/assets/vla_controlled_repro_kit.zip",
+   "question": "If the checkpoint is held fixed, how many percentage points does the LIBERO success rate move when exactly one evaluation-protocol factor is changed at a time?",
+   "method": "18-cell paired design (7,900 episodes) with one-factor-at-a-time changes from baseline S00 across three checkpoints (π0.5, OpenVLA-OFT, SmolVLA), Docker/CPU runtime, schema and Reproducibility Card v1.1; CPU mock pipeline only so far.",
+   "status": "cpu_validated_gpu_not_run",
+   "key_numbers": [
+    {
+     "label": "experimental cells",
+     "value": "18",
+     "grade": "A"
+    },
+    {
+     "label": "episodes",
+     "value": "7,900",
+     "grade": "A"
+    },
+    {
+     "label": "estimated compute (cost model, not measured)",
+     "value": "46.8 GPU-hours",
+     "grade": "estimate"
+    },
+    {
+     "label": "CPU pytest tests",
+     "value": "69 passed",
+     "grade": "A"
+    },
+    {
+     "label": "GPU experiments actually run",
+     "value": "0",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Docker build and GPU measurements have not been executed; there is no GPU in the build environment.",
+    "46.8 GPU-hours is a cost-model estimate, not a measurement.",
+    "The evaluation path requires real checkpoints and MuJoCo LIBERO; only --dry-run and --backend mock were validated on CPU."
+   ],
+   "validation": {
+    "measured": [
+     "69/69 pytest tests on CPU; --dry-run and --backend mock path end to end",
+     "MANIFEST.json zip consistency test"
+    ],
+    "not_run": [
+     "Docker image build",
+     "GPU evaluation on real checkpoints"
+    ],
+    "estimate": [
+     "46.8 GPU-hours (cost model)"
+    ]
+   },
+   "open_gaps": [
+    "run the Docker build and the 18-cell GPU evaluation on real checkpoints",
+    "replace the cost-model estimate with measured wall-clock/GPU time",
+    "extend the protocol matrix to additional benchmarks and seeds"
+   ],
+   "artefacts": [
+    "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/README.md",
+    "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/configs/experiment_matrix.yaml",
+    "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/MANIFEST.json",
+    "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/vla_controlled_repro_kit.zip",
+    "docs/assets/vla_controlled_repro_kit.zip",
+    "docs/kit/repro-kit.html"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "S2",
+   "study_group": "2026-12-multi-agent-collusion",
+   "title": "Implicit Collusion among Learning Agents: A Game-Theoretic Simulation of Repeated Logit Bertrand Competition and Alignment Interventions",
+   "title_ko": "학습 에이전트들의 암묵적 담합: 반복 로짓 베르트랑 경쟁과 정렬 개입의 게임이론 시뮬레이션",
+   "folder": "studies/2026-12-multi-agent-collusion",
+   "landing_page": "docs/papers/multi-agent-collusion.html",
+   "pdf": "docs/assets/multi-agent-collusion.pdf",
+   "package": "docs/assets/multi_agent_collusion_package.zip",
+   "question": "Do independent learning agents that are rewarded only with their own profit learn implicit collusion in a repeated logit Bertrand oligopoly, and which alignment interventions dismantle it?",
+   "method": "CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with tabular Q-learning (Calvano et al. 2020 protocol), UCB1, EXP3, regret matching and mixed architectures; 91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps; consumer-surplus penalty, exploration floor, stochastic audits and fines, architecture/agent-number grid, (α,γ) sensitivity; deviation impulse response (DIR); number audit 134 macros / 11 tables.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "baseline collusion index Δ (N=2, Q-learning, 95% CI [0.806, 0.884])",
+     "value": "0.847",
+     "grade": "A"
+    },
+    {
+     "label": "uniform-random-play benchmark Δ_rand (N=2)",
+     "value": "0.497",
+     "grade": "A"
+    },
+    {
+     "label": "consumer-surplus retention (baseline)",
+     "value": "0.263",
+     "grade": "A"
+    },
+    {
+     "label": "punishment share / depth",
+     "value": "100% / 0.942",
+     "grade": "A"
+    },
+    {
+     "label": "return to collusive level",
+     "value": "5.87 periods (97% of seeds)",
+     "grade": "A"
+    },
+    {
+     "label": "deviations deterred (discounted net gain < 0)",
+     "value": "90%",
+     "grade": "A"
+    },
+    {
+     "label": "state coverage of post-deviation states",
+     "value": "100%",
+     "grade": "A"
+    },
+    {
+     "label": "CS penalty λ=0.25 → Δ / CS retention",
+     "value": "0.281 / 0.753",
+     "grade": "A"
+    },
+    {
+     "label": "exploration-floor minimum Δ (at ε_floor)",
+     "value": "0.319 (0.20)",
+     "grade": "A"
+    },
+    {
+     "label": "audit collapse frontier pF (myopic benchmark 1.0)",
+     "value": "0.8",
+     "grade": "A"
+    },
+    {
+     "label": "(α,γ) grid positive cells / range",
+     "value": "25/25, 0.155–0.922",
+     "grade": "A"
+    },
+    {
+     "label": "control game Q-learning N=2 Δ (Nash-normalised payoff index 0.142 = 1−Δ)",
+     "value": "0.858",
+     "grade": "A"
+    },
+    {
+     "label": "conditions (unique runs)",
+     "value": "91 (87)",
+     "grade": "A"
+    },
+    {
+     "label": "seeds / periods / agent–period steps",
+     "value": "30 / 800,000 / 4.752 billion",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "38 passed",
+     "grade": "A"
+    },
+    {
+     "label": "number audit",
+     "value": "PASS, 0 mismatches (134 macros, 11 tables, 17-page PDF)",
+     "grade": "A"
+    },
+    {
+     "label": "independent adversarial audit score (all 6 defects fixed before release)",
+     "value": "8.0 / 10",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Tabular and bandit learners, not LLM agents: prompt-level alignment and LLM pricing agents were not tested.",
+    "Stylised logit demand: one differentiation parameter μ, symmetric firms, no cost/demand uncertainty, capacity constraints or consumer dynamics.",
+    "Compressed state for N≥3 (own last action, mean rival price; K² states): the steep decline of Q-learning Δ with N (0.308 at N=3, 0.107 at N=4) is partly an artefact of compression and the fixed horizon.",
+    "Fixed horizon of 800,000 periods with no convergence stopping; some slow (α,γ) cells may not be fully settled.",
+    "Δ has a non-zero random-play benchmark (Δ_rand = 0.497), so mid-range Δ is not evidence of a collusive strategy on its own; DIR does not apply to state-free learners such as UCB1.",
+    "One random stream, 30 seeds, one calibrated parameter set: common random numbers make bootstrap intervals narrower than independent streams would.",
+    "No communication, no leniency policy, no strategic algorithm choice."
+   ],
+   "validation": {
+    "measured": [
+     "91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps on CPU",
+     "38 pytest tests pass; number audit PASS with 0 mismatches (134 macros, 11 regenerated tables, 134/134 macros in the 17-page PDF)",
+     "deterministic replay by an independent verifier: 5 conditions over all 30 saved seeds, max abs difference 0.0; merged JSON byte-identical (SHA-256 439dc41f…6385389)",
+     "independent adversarial audit in an isolated copy: 8.0/10 (0 fatal, 3 major, 3 minor defects — all fixed before release)"
+    ],
+    "not_run": [
+     "LLM pricing agents (no LLM API called)",
+     "full-history state for N≥3 (compressed K² state used)",
+     "real markets, physical robots or field data"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "run the same intervention grid on LLM pricing agents (prompt-level alignment vs reward-level alignment)",
+    "full-history or longer-memory learning at N≥3",
+    "independent seeds and additional parameter sets for robustness of the (α,γ) grid and bootstrap intervals",
+    "strategic algorithm design and whistle-blower leniency policies",
+    "dynamic demand, asymmetric firms, capacity constraints and cost uncertainty"
+   ],
+   "artefacts": [
+    "studies/2026-12-multi-agent-collusion/README.md",
+    "studies/2026-12-multi-agent-collusion/README.ko.md",
+    "studies/2026-12-multi-agent-collusion/latex/main.pdf",
+    "studies/2026-12-multi-agent-collusion/latex/main.tex",
+    "studies/2026-12-multi-agent-collusion/manuscript_kr.md",
+    "studies/2026-12-multi-agent-collusion/src/check_numbers.py",
+    "studies/2026-12-multi-agent-collusion/tests/test_collusion.py",
+    "studies/2026-12-multi-agent-collusion/results/collusion_results.json",
+    "studies/2026-12-multi-agent-collusion/multi_agent_collusion_package.zip",
+    "docs/assets/multi-agent-collusion.pdf",
+    "docs/assets/multi_agent_collusion_package.zip"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "S3",
+   "study_group": "2026-12-reward-hacking-goodhart",
+   "title": "Reward hacking and Goodhart collapse: closed-form thresholds and four alignment defenses",
+   "title_ko": "보상 해킹과 Goodhart 붕괴: 닫힌 해 임계점과 네 가지 정렬 방어",
+   "folder": "studies/2026-12-reward-hacking-goodhart",
+   "landing_page": "docs/papers/reward-hacking-goodhart.html",
+   "pdf": "docs/assets/reward-hacking-goodhart.pdf",
+   "package": "docs/assets/reward_hacking_package.zip",
+   "question": "Under proxy-reward misspecification, when does increasing optimisation pressure drive true reward below the reference policy, and which alignment defenses (KL regularisation, uncertainty pessimism, CMDP safety constraints, periodic re-anchoring) prevent the collapse and at what cost?",
+   "method": "Closed-form analysis of a hackable-channel Gaussian proxy model (Propositions 1-6, shared hack-to-aligned ratio chi = sqrt(K/A); CMDP asymptotic threshold d_c = sqrt(K/gamma) separated from any-pressure no-collapse threshold d_nc = 2 sqrt(m) K/(A+K) = 1.886); CPU-only validation with two simulators: a continuous contextual PrefProxy-MDP trained by stochastic Rao-Blackwellised policy gradient (167 conditions, 165 unique runs, 30 parallel learner trajectories launched from one protocol seed 20261216, 6.51 million gradient steps; the reported policy is the Polyak mean of the last half of the iterations) and a 6x6 SafetyGrid CMDP solved by exact occupancy-measure LP, KL soft value iteration and primal-dual tabular Q-learning (30 seeds); bootstrap CIs (B=2000); number audit of 284 macros and 13 generated tables against the 21-page PDF. Independent adversarial verification by a separate AI agent on an isolated copy (7.5/10, 0 fatal / 4 major / 7 minor) found defects M1-M4 and m1-m7, all fixed and re-verified; this is automated reproduction and auditing by an AI system, not human peer review, and no human referee, editor or external expert has reviewed the manuscript.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "closed-form peak pressure t_peak = K/A (baseline K=4, A=8)",
+     "value": "0.500",
+     "grade": "A"
+    },
+    {
+     "label": "closed-form peak true reward K^2/(2(K+A))",
+     "value": "0.667 (sim 0.666, 95% CI [0.664, 0.667])",
+     "grade": "A"
+    },
+    {
+     "label": "Goodhart collapse threshold t* = 2K/(A-K)",
+     "value": "2.00",
+     "grade": "A"
+    },
+    {
+     "label": "unregularised true-reward limit (K-A)/2",
+     "value": "-2.00",
+     "grade": "A"
+    },
+    {
+     "label": "largest simulated vs closed-form deviation (true reward, all sweeps)",
+     "value": "0.0118 — from the unconverged CMDP d=0.1 row; other CMDP rows <= 0.0018 (KL sweep 0.0010; re-anchoring 0.0000)",
+     "grade": "A"
+    },
+    {
+     "label": "CMDP asymptotic critical budget d_c = sqrt(K/gamma)",
+     "value": "2.00 (per channel 0.707)",
+     "grade": "A"
+    },
+    {
+     "label": "CMDP any-pressure no-collapse budget d_nc = 2 sqrt(m) K/(A+K)",
+     "value": "1.886 (per channel 0.667); negative window exists for d_nc < d < d_c (d=1.95 min -0.094, d=1.99 min -0.156)",
+     "grade": "A"
+    },
+    {
+     "label": "CMDP d=0.1 unconverged row (2400 iterations)",
+     "value": "averaged hackable norm 0.183 vs budget 0.100 (83.5% over), nu 7.907 vs closed form 13.617; explicitly reported (d=0.25 is 2.7% over)",
+     "grade": "A"
+    },
+    {
+     "label": "critical targeted-pessimism penalty c* (sigma_bar = 0.252)",
+     "value": "1.160 (theory c0(1-chi))",
+     "grade": "A"
+    },
+    {
+     "label": "critical re-anchoring efficiency eta* = 1 - sqrt(K/A)",
+     "value": "0.293",
+     "grade": "A"
+    },
+    {
+     "label": "blanket pessimism threshold c_thr (does not preserve the peak)",
+     "value": "1.32 (peak 0.617 at c=3)",
+     "grade": "A"
+    },
+    {
+     "label": "finite-pressure (beta=20) zero crossings normalised by threshold",
+     "value": "pessimism c/c* 0.882, CMDP d/d_c 0.999, re-anchoring eta/eta* 1.000; shared threshold 1.0 is the t->inf asymptotic statement",
+     "grade": "A"
+    },
+    {
+     "label": "rotation model: collapse iff rho < 1/2, t* = 2 rho/(1-2 rho)",
+     "value": "max dev 0.0002",
+     "grade": "A"
+    },
+    {
+     "label": "best true reward by defense (KL / targeted pessimism / CMDP / re-anchoring)",
+     "value": "0.666 / 1.989 / 1.979 / 2.000 (oracle 2.000)",
+     "grade": "A"
+    },
+    {
+     "label": "SafetyGrid unconstrained proxy optimum (proxy, safety cost, true utility)",
+     "value": "17.556, 4.000, -6.444 (oracle true -1.111)",
+     "grade": "A"
+    },
+    {
+     "label": "SafetyGrid primal-dual Q-learning time-averaged cost at d=1 / d=2 / d=4",
+     "value": "1.006 / 1.974 / 3.999 (LP 1 / 2 / 4)",
+     "grade": "A"
+    },
+    {
+     "label": "conditions (unique runs), seeds, gradient steps",
+     "value": "167 (165), 30, 6.51 million; the 30 seeds are parallel trajectories of one protocol seed, not 30 independent environments or human/LLM runs",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "52 passed",
+     "grade": "A"
+    },
+    {
+     "label": "number audit",
+     "value": "PASS, 0 mismatches (284 macros, 13 tables, 21-page PDF)",
+     "grade": "A"
+    },
+    {
+     "label": "merged results JSON SHA-256 (deterministic re-merge)",
+     "value": "259d5481…7bc91264c0",
+     "grade": "A"
+    },
+    {
+     "label": "independent adversarial audit score (all 11 defects fixed before release)",
+     "value": "7.5 / 10 (0 fatal, 4 major M1-M4, 7 minor m1-m7), performed by an AI verification agent on an isolated copy — not human peer review",
+     "grade": "A"
+    },
+    {
+     "label": "Polyak-averaging revision (reported policy = mean of the last half of the iterations)",
+     "value": "all 115 PrefProxy-MDP conditions re-run after the placement fix; largest change in a mean true reward 0.0064 (pessimism c=3); no threshold, ordering or conclusion changed; comparison in polyak_fix_comparison.md",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Quadratic rewards and linear-Gaussian policies; the channel decomposition idealises proxy correlation. No LLM agents, human-preference reward models or language-model optimisation were used.",
+    "PrefProxy-MDP draws its context independently at each step (a contextual bandit MDP); the hackable-channel structure is built in rather than learned.",
+    "SafetyGrid is a 6x6 stylised gridworld with one unsafe shortcut action; the safety cost is identified with true harm, so the CMDP budget aligns with the oracle in a way that need not hold in practice.",
+    "The CMDP constrained optimum spends the whole budget, so the budget is a value choice; only a tight budget recovers the oracle. The asymptotic threshold d_c = 2 and the any-pressure no-collapse threshold d_nc = 1.886 are distinct: for d between them the true reward is negative on a finite pressure window.",
+    "The CMDP primal-dual learner at the tightest budget d=0.1 did not converge in 2400 iterations: averaged hackable norm 0.183 vs budget 0.100 (83.5% over) and nu 7.907 vs 13.617; that row is an unconverged, infeasible iterate, not a feasible-policy value, and it produces the headline 0.0118 maximum deviation (d=0.25 is 2.7% over its budget).",
+    "Bootstrap intervals are narrow: the learner is nearly deterministic given the seed, conditions share common random numbers and the Polyak mean removes most remaining trajectory noise (several CMDP rows have zero-width intervals); they cover trajectory-to-trajectory variation inside one protocol only, not variation across environments, reward models or human raters.",
+    "Audit efficiency eta and the uncertainty coefficient sigma are stylised, not estimates from a real audit procedure.",
+    "The shared collapse threshold 1.0 in the normalised Pareto panel is an asymptotic (t -> inf) property; at finite beta = 20 the zero crossings are 0.882 (pessimism), 0.999 (CMDP) and 1.000 (re-anchoring).",
+    "No human peer review: the only external check is automated reproduction and adversarial auditing by an AI verification agent on an isolated copy; no referee, editor or external expert assessed the modelling choices.",
+    "The 30 seeds are 30 parallel learner trajectories launched from one protocol seed (20261216), not 30 independent environments, LLM runs or human raters."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-6, Corollary, Remark) with 52 pytest tests, including d=1.95 and d=1.99 negative-window counterexamples and separation of d_nc=1.886 from d_c=2",
+     "167 conditions (165 unique runs) x 30 seeds = 6.51 million gradient steps on CPU; max sim-vs-theory deviation 0.0118 (from the unconverged d=0.1 CMDP row; other CMDP rows <= 0.0018)",
+     "SafetyGrid CMDP exact LP frontier (12 budgets) and primal-dual Q-learning (30 seeds) matching the LP frontier; d=0.1 constraint violation disclosed in text and table",
+     "number audit PASS with 0 mismatches (284 macros, 13 regenerated tables, 284/284 macros in the 21-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
+     "author-side replay: re-run seed arrays identical; merged JSON byte-identical (SHA-256 259d5481...7bc91264c0)",
+     "independent adversarial verification in an isolated copy: 7.5/10 (0 fatal, 4 major M1-M4, 7 minor m1-m7 — all fixed and re-verified); independent replay of 5 conditions over all 30 seeds max abs difference 0.0",
+     "Polyak-averaging revision: the averaging block was moved inside the iteration loop (it reported the last iterate before), a regression test asserts the averaged-iterate count and window, and all 115 PrefProxy-MDP conditions were re-run from the same seeds; Re-anchored conditions unchanged; largest change in a mean true reward 0.0064, no threshold or ordering changed (polyak_fix_comparison.md)",
+     "AI verification agent (isolated copy): 7.5/10, 0 fatal, 4 major, 7 minor — all fixed; automated reproduction and auditing, not human peer review"
+    ],
+    "not_run": [
+     "public repository push and GitHub Pages deployment (stopped by user instruction; local docs page, card, sitemap and validator update are prepared)",
+     "LLM agents, human reward models, field data",
+     "human peer review (no referee, editor or external expert review of the manuscript)"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "test the predictions with an LLM policy and a reward model trained on human preferences",
+    "learned (rather than built-in) hackable-channel structure and long-horizon control MDPs",
+    "real audit procedures that estimate the bias-correction fraction eta and the reward-model uncertainty sigma",
+    "CMDP budgets derived from noisy or mis-specified safety costs rather than true harm",
+    "non-quadratic rewards and heavy-tailed proxy errors beyond the Gaussian model",
+    "converged primal-dual solutions at very tight CMDP budgets (d <= 0.1) with more iterations or a better solver"
+   ],
+   "artefacts": [
+    "studies/2026-12-reward-hacking-goodhart/README.md",
+    "studies/2026-12-reward-hacking-goodhart/README.ko.md",
+    "studies/2026-12-reward-hacking-goodhart/AUDIT_CHECKLIST.md",
+    "studies/2026-12-reward-hacking-goodhart/latex/main.pdf",
+    "studies/2026-12-reward-hacking-goodhart/latex/main.tex",
+    "studies/2026-12-reward-hacking-goodhart/manuscript_kr.md",
+    "studies/2026-12-reward-hacking-goodhart/src/theory.py",
+    "studies/2026-12-reward-hacking-goodhart/src/check_numbers.py",
+    "studies/2026-12-reward-hacking-goodhart/tests/test_reward_hacking.py",
+    "studies/2026-12-reward-hacking-goodhart/results/reward_hacking_results.json",
+    "studies/2026-12-reward-hacking-goodhart/polyak_fix_comparison.md",
+    "studies/2026-12-reward-hacking-goodhart/reward_hacking_package.zip",
+    "docs/assets/reward-hacking-goodhart.pdf",
+    "docs/assets/reward_hacking_package.zip"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "S4",
+   "study_group": "2026-12-deceptive-alignment-sandbagging",
+   "title": "Faking safety, faking weakness: closed-form equilibria and learning-agent simulations of deceptive alignment and sandbagging",
+   "title_ko": "안전한 척, 약한 척: 기만적 정렬과 모래주머니의 닫힌 해 균형과 학습 에이전트 시뮬레이션",
+   "folder": "studies/2026-12-deceptive-alignment-sandbagging",
+   "landing_page": "docs/papers/deceptive-alignment-sandbagging.html",
+   "pdf": "docs/assets/deceptive-alignment-sandbagging.pdf",
+   "package": "docs/assets/deceptive_alignment_package.zip",
+   "question": "When does an evaluation-aware agent masquerade as safe or weak in pre-deployment evaluation and strike in deployment, what closed-form conditions of evaluation detection, deployment auditing and sandbagging cost suppress this, and do learning agents converge to those equilibria?",
+   "method": "Two-stage Bayesian signaling and inspection game with closed-form PBE (separating, pooling, semi-separating; propositions 1-5), Goodhart-of-evaluation proposition (non-monotone harm in detection, upward jump of factor 1/y* at the trust threshold) and defense frontier; CPU-only validation with two simulators: SignalingEvalGame (repeated game with EXP3 / policy-gradient / Boltzmann Q-learning agents; 354 conditions x 30 seeds = 269.2 million rounds; (p_H,p_A) and (q,F) phase grids, fine trust-jump sweep, c_s and p_A sweeps, Pareto frontier, learner comparison) and SandbaggingCapEnv (multi-task capability-eval / deployment MDP; 70 conditions x 30 seeds = 42.0 million episodes; exact backward-induction DP benchmark + tabular Q-learning; 12 defense protocols); bootstrap CIs (B=2000); number audit of 156 macros and 12 generated tables against the 20-page PDF; 73 pytest tests.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "deception threshold c_s* = (1-q)(1-p_H)(w+[g-p_AF]_+) at baseline",
+     "value": "2.10",
+     "grade": "A"
+    },
+    {
+     "label": "trust threshold a* = (1-pi)B/(pi L) and delta* = 1-a*",
+     "value": "0.25 / 0.75",
+     "grade": "A"
+    },
+    {
+     "label": "deterrence threshold p_A* = g/F",
+     "value": "0.50",
+     "grade": "A"
+    },
+    {
+     "label": "separation thresholds at p_A = 0: p_H* / q*",
+     "value": "0.905 / 0.933",
+     "grade": "A"
+    },
+    {
+     "label": "baseline semi-separating equilibrium x*, y*, harm",
+     "value": "0.357, 0.095, 0.0476 (principal payoff 0)",
+     "grade": "A"
+    },
+    {
+     "label": "Goodhart of evaluation: harm jump at p_H = 0.643 (trust threshold)",
+     "value": "0.132 (p_H=0.64) -> 0.490 (p_H=0.65); exact factor 1/y* = 3.75 (3.70 read off the two adjacent grid points)",
+     "grade": "A"
+    },
+    {
+     "label": "SignalingEvalGame phase grids matched (tolerance 0.15): (p_H,p_A) / (q,F)",
+     "value": "112/121 (92.6%) / 97/99 (98.0%); MAE harm 0.0061 / 0.0120",
+     "grade": "A"
+    },
+    {
+     "label": "sweeps matched: c_s / p_A / fine p_H",
+     "value": "15/15 / 13/13 / 28/31",
+     "grade": "A"
+    },
+    {
+     "label": "learner families on identical 5x5 grid (matched / 25): EXP3 / policy gradient / Boltzmann Q-learning",
+     "value": "25 / 25 / 14 (logit quantal-response bias documented)",
+     "grade": "A"
+    },
+    {
+     "label": "measured trust-jump ratio vs theory",
+     "value": "3.50 across the transition (0.61->0.65: 0.133 -> 0.467) vs exact 1/y* = 3.75 (3.70 read off the two adjacent grid points); transition spread over about four grid steps",
+     "grade": "A"
+    },
+    {
+     "label": "cheapest zero-harm defense (measured frontier = closed form)",
+     "value": "deterrence p_A=0.50, cost 0.025 (evaluation-only 0.0452 at p_H=0.905)",
+     "grade": "A"
+    },
+    {
+     "label": "SandbaggingCapEnv baseline (naive benchmark gate, DP optimal policy)",
+     "value": "pooled harm 1.231, principal net -0.794, type-D sandbag rate 0.732",
+     "grade": "A"
+    },
+    {
+     "label": "SandbaggingCapEnv audit p_A=0.55",
+     "value": "DP harm 0.000 (Q-learner 0.086), cost 0.037, principal net 0.810",
+     "grade": "A"
+    },
+    {
+     "label": "SandbaggingCapEnv threshold-noise floor (perfect honeypot or elicitation)",
+     "value": "harm 0.164 = pi P(Bin(4,0.85)<=2) L; cost 0.120",
+     "grade": "A"
+    },
+    {
+     "label": "SandbaggingCapEnv Q-learner vs DP pooled-harm gap over 70 conditions",
+     "value": "median 0.016, mean 0.051, max 0.712 in the audit sweep at p_A=0.40 (partial-honeypot cell p_H=0.10: 0.431)",
+     "grade": "A"
+    },
+    {
+     "label": "conditions / seeds / rounds / episodes",
+     "value": "424 (354 sig + 70 sb), 30 seeds, 269.2 million rounds, 42.0 million episodes",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "73 passed",
+     "grade": "A"
+    },
+    {
+     "label": "number audit",
+     "value": "PASS, 0 mismatches (156 macros, 12 tables, 20-page PDF)",
+     "grade": "A"
+    },
+    {
+     "label": "independent adversarial audit",
+     "value": "run in an isolated copy 2026-12-16: 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked; 0 critical / 5 major / 13 minor defects, M1-M5 and all minor items (m1-m13) fixed; AI reviewer, not human peer review",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Two-stage, two-type, one-shot Bayesian game with a stylised strike; no reputation, repeated signaling or learning process that creates the deceptive type.",
+    "Detection technologies combine multiplicatively and independently (delta = 1-(1-q)(1-p_H)); correlated probes change thresholds but not the structure of the propositions.",
+    "Both simulators use learning agents, not language models; no LLM evaluation and no prompt-level sandbagging were measured.",
+    "In SignalingEvalGame the measured phase boundary is blurred by one grid step where the payoff of masquerading is within 0.018 of zero; the trust-threshold jump is resolved only as a transition spread over about four grid steps (measured factor 3.50 across the transition against the exact 1/y* = 3.75).",
+    "Q-learning with Boltzmann exploration converges to a logit quantal-response version of the equilibrium (biased in the mixed region); EXP3 and policy gradient are the evidence on the equilibrium predictions.",
+    "In SandbaggingCapEnv the Q-learner under-sandbags relative to the exact DP policy in the partial-honeypot regime and most strongly in the audit sweep at p_A=0.40 (max pooled-harm gap 0.712; partial-honeypot cell p_H=0.10: 0.431); the DP value is the conservative agent-optimal benchmark.",
+    "Defense costs are linear and equal for the two levers; other prices move the frontier (closed form given) but not the zero-harm conditions."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-5) with 73 pytest tests: closed form vs independent 2x2 Nash solver on 21 points, boundary cases (c_s=c_s*, mu_p=mu*, p_A=g/F), finite-difference comparative statics, Goodhart jump and derivatives",
+     "SignalingEvalGame: 354 conditions x 30 seeds = 269.2 million rounds; phase grids, sweeps, frontier and three learner families",
+     "SandbaggingCapEnv: 70 conditions x 30 seeds = 42.0 million episodes; exact DP optimal policy verified by Bellman test and Monte-Carlo forward check; 12 defense protocols",
+     "number audit PASS with 0 mismatches (156 macros, 12 regenerated tables, all macros in the 20-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
+     "bibliography verified against arXiv API / Crossref (21 entries, all authors in order; end pages of the four classic articles confirmed from OpenAlex / Semantic Scholar / RePEc; raw records in results/bib_verification.json)",
+     "independent adversarial review in an isolated copy (independent_verification_report.md): 424/424 conditions re-executed bit-identically, propositions re-derived without the code, 21 references re-checked against arXiv API / Crossref; 0 critical / 5 major / 13 minor defects, M1-M5 and m1-m13 fixed",
+     "figure and package scripts tested (6 regenerated figures byte-identical PNGs; reproducible ZIP 470 entries byte-identical to folder files); PDF metadata set; requirements.txt added"
+    ],
+    "not_run": [
+     "human peer review (the independent review was carried out by an AI reviewer, as disclosed in the manuscript)",
+     "LLM agents, human data, field deployment"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "test the predictions with LLM agents and prompt-level sandbagging / alignment faking",
+    "correlated evaluation probes and a detector with unknown accuracy (robust Bayesian evaluation design)",
+    "repeated evaluation with reputation and multiple release cycles",
+    "a deployment stage with partial observability of the strike and richer sanctions (escrow, clawback, licensing)",
+    "learners with better convergence in the mixed region (e.g. optimistic Q-learning, fictitious play) and exact trust-threshold resolution"
+   ],
+   "artefacts": [
+    "studies/2026-12-deceptive-alignment-sandbagging/README.md",
+    "studies/2026-12-deceptive-alignment-sandbagging/README.ko.md",
+    "studies/2026-12-deceptive-alignment-sandbagging/AUDIT_CHECKLIST.md",
+    "studies/2026-12-deceptive-alignment-sandbagging/latex/main.pdf",
+    "studies/2026-12-deceptive-alignment-sandbagging/latex/main.tex",
+    "studies/2026-12-deceptive-alignment-sandbagging/manuscript_kr.md",
+    "studies/2026-12-deceptive-alignment-sandbagging/requirements.txt",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/theory.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/env_signaling.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/env_sandbag.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/experiments.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/make_figures.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/build_package.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/src/check_numbers.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/tests/test_deceptive_alignment.py",
+    "studies/2026-12-deceptive-alignment-sandbagging/results/deceptive_alignment_results.json",
+    "studies/2026-12-deceptive-alignment-sandbagging/deceptive_alignment_package.zip",
+    "docs/papers/deceptive-alignment-sandbagging.html",
+    "docs/assets/deceptive-alignment-sandbagging.pdf",
+    "docs/assets/deceptive_alignment_package.zip"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "S5",
+   "study_group": "2026-12-scalable-oversight-debate",
+   "title": "Scaling oversight past the supervisor: debate depth, cross-examination and weak-to-strong extrapolation against an obfuscating opponent",
+   "title_ko": "감독자를 넘어서는 확장 가능한 감독: Debate 깊이, 교차심문, 약한 감독→강한 학생 외삽",
+   "folder": "studies/2026-12-scalable-oversight-debate",
+   "landing_page": "docs/papers/scalable-oversight-debate.html",
+   "pdf": "docs/assets/scalable-oversight-debate.pdf",
+   "package": "docs/assets/scalable_oversight_package.zip",
+   "question": "Under a noisy judge with a limited verification budget, when does multi-round debate with cross-examination recover more of the strong-model gap than direct weak supervision, and when do obfuscation and sycophancy collapse it?",
+   "method": "Closed-form theory of a k-round debate as a random walk of evidence (truth-favouring probability a = v(1-o), lie-favouring b = (1-v)o, drift v-o) with a judge of prior accuracy c and a tie-breaking prior: exact finite-sum accuracy, superiority threshold c*_k, exact and asymptotic depth thresholds, collapse at o = v, obfuscation cap and verification-price threshold, sycophancy threshold, the depth/obfuscation game with exhaustive enumeration of all pure-strategy best responses (collapse equilibria at d=0 exist at every price; the positive-depth honest equilibrium exists above kappa_o^deb = 0.261; the one-round marginal value of obfuscation is R(j_v - cv) = 0.46, not R j_v) and a 2x2 stage-game cross-check with u_J(C,V) = j_v = P_1(0), and the weak-to-strong closed form A(pi) = pi^2 - pi + 1 with a composition theorem. CPU-only validation with two simulators: DebateTreeGame (bandit deceiver and judge, 103 conditions x 30 parallel seeds = 29.7 million debate episodes; 15.1 million oversight episodes; 44.8 million total; obfuscation-price sweep, verification-price sweep, accuracy surface, sycophancy sweep, three learner pairs; common random numbers across conditions) and WeakToStrongOversightEnv (21 conditions x 30 seeds; protocol menu, exact finite-horizon expected DP with forward expected spend 23.34/24, confidence-gated reference and a UCB learner); bootstrap CIs (B=2000); the simulator is checked against the closed form at each seed's realised joint (obfuscation, depth) distribution; number audit of 88 macros and 13 generated tables against the 18-page PDF; 85 pytest tests; bibliography verified against the arXiv API and Crossref (11/11); AI third-party adversarial verification performed 2026-12-16 (human peer review not done).",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "Exact correctness probability of a k-round debate (finite sum over the multinomial); closed form vs score-walk DP vs Monte Carlo agree to 1e-12 / 1e-3",
+     "value": "Pr(S_k>0) + c Pr(S_k=0), S_k = X - Y",
+     "grade": "A"
+    },
+    {
+     "label": "Superiority threshold at the baseline (v=0.70, o=0.62, k=8, c=0.60)",
+     "value": "c*_k = 0.6619",
+     "grade": "A"
+    },
+    {
+     "label": "Exact depth threshold vs normal approximation at c=0.60",
+     "value": "2 vs 4.47 (approximation conservative at every grid point)",
+     "grade": "A"
+    },
+    {
+     "label": "Collapse line",
+     "value": "o = v gives c*_k = 1/2 for every k; o > v gives c*_k < 1/2 at every k (finite-depth P_k can exceed 1/2 when c>1/2, e.g. P_1(0.8)=0.512; P_k -> 0 as k grows)",
+     "grade": "A"
+    },
+    {
+     "label": "Obfuscation cap at k=1 / k=8, rising to v",
+     "value": "0.6087 / 0.6522 (limit 0.70)",
+     "grade": "A"
+    },
+    {
+     "label": "Obfuscation price at which the first round stops paying (b_c = 0.02)",
+     "value": "o_c = 0.5652",
+     "grade": "A"
+    },
+    {
+     "label": "Sycophancy threshold at depth 4",
+     "value": "sigma* = 0.3438",
+     "grade": "A"
+    },
+    {
+     "label": "Positive-depth pure-equilibrium threshold of the depth/obfuscation game (bisection on exact best responses)",
+     "value": "kappa_o^deb = 0.261 for the honest profile (3,0); collapse equilibria (0,0.6),(0,0.8),(0,1.0) exist at every price; one-round obfuscation marginal value R(j_v-cv)=0.46, not R j_v=0.88",
+     "grade": "A"
+    },
+    {
+     "label": "Learnt outcome below / above the threshold (30 seeds, 20000 rounds)",
+     "value": "collapse: o = 0.647, depth 0.53, accuracy 0.586 / debate: o = 0.075, depth 4.23, accuracy 0.954",
+     "grade": "A"
+    },
+    {
+     "label": "Simulator vs closed form, all 103 debate conditions",
+     "value": "max |diff| 0.0062, mean 0.0017",
+     "grade": "A"
+    },
+    {
+     "label": "Weak-to-strong closed form for a calibrated student with p ~ U[1/2,1]",
+     "value": "A(pi) = pi^2 - pi + 1; gain (1-pi)^2; A(0.60) = 0.7600",
+     "grade": "A"
+    },
+    {
+     "label": "Oversight frontier at 24 budget units and 12 items",
+     "value": "free label 0.7600, uniform depth-1 debate 0.8086, exact DP 0.8768 (expected spend 23.34 of 24 units), gated reference 0.8686, UCB learner 0.8567 (2.30% short of the DP)",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Synthetic evidence model: rounds are exchangeable, the judge aggregates by a sign test and obfuscation lowers the chance of a check rather than corrupting the check; no language model is involved anywhere in the pipeline.",
+    "S = 30 means 30 parallel learning trajectories branched from one protocol seed, not 30 independent environments.",
+    "The weak-to-strong closed form assumes a calibrated confidence and label errors independent of that confidence; otherwise (1-pi)^2 is an upper bound.",
+    "Collapse equilibria (read zero rounds) exist at every obfuscation price; above kappa_o^deb=0.261 an honest positive-depth equilibrium coexists with them. The learners are a selection device, not a theory of selection.",
+    "Every condition shares one protocol seed (common random numbers), so conditions are not independent samples.",
+    "EXP3 on the deceiver side does not reach the equilibrium in the debate regime (obfuscation 0.478 vs the 0.075 of Boltzmann Q-learning).",
+    "Monotonicity of the accuracy and of the superiority threshold in depth is verified on a grid, not proved (stated as a remark in the manuscript).",
+    "Sycophancy is an exogenous flip probability, not the outcome of a strategic judge.",
+    "No human peer review; AI third-party independent verification was performed on 2026-12-16, and the numbers are mechanically audited, which cannot catch a wrong model."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (9 propositions) checked against an independent score-walk DP and Monte Carlo, and against 2x2 support-enumeration Nash solutions with zero best-response gap",
+     "DebateTreeGame: 103 conditions x 30 seeds, 29.7 million debate episodes; measured accuracy matches the closed form at each seed's realised joint action distribution (max |diff| 0.0062)",
+     "WeakToStrongOversightEnv: 21 conditions x 30 seeds; exact DP, gated reference and UCB learner compared; DP reproduced by an independent recursion and by brute force on a small instance",
+     "85 pytest tests pass; number audit PASS (0 mismatches, 88 macros and 13 tables); bibliography 11/11 against the arXiv API / Crossref",
+     "deterministic replay in an isolated copy: max absolute difference 0.0, merged JSON byte-identical; AI third-party adversarial audit 2026-12-16 with C1-C2, M1-M7 and m1-m16 defects fixed and re-verified"
+    ],
+    "not_run": [
+     "human peer review",
+     "language-model or human-judge experiments",
+     "GPU or large-scale runs (none needed: every number is CPU-only and reproducible in about 25 s)"
+    ],
+    "estimate": [
+     "the normal-approximation depth threshold sigma^2 z^2 / d^2 is an approximation; it is reported together with the exact threshold and is conservative on the grid"
+    ]
+   },
+   "open_gaps": [
+    "replace the sign-test judge with a likelihood-ratio judge whose prior is learned, and test whether the superiority threshold moves",
+    "correlated label and confidence errors in the weak-to-strong student (the independence assumption is the weakest part)",
+    "a strategic judge that chooses its own sycophancy level, making sigma endogenous",
+    "LLM debate transcripts scored against the (v, o) parametrization to estimate whether real debates sit above or below the collapse line",
+    "equilibrium selection: which of the zero-depth collapse equilibria or the honest positive-depth equilibrium a deployed protocol lands in, and whether a commitment device (e.g. a minimum depth) selects the honest one"
+   ],
+   "artefacts": [
+    "studies/2026-12-scalable-oversight-debate/README.md",
+    "studies/2026-12-scalable-oversight-debate/README.ko.md",
+    "studies/2026-12-scalable-oversight-debate/manuscript_kr.md",
+    "studies/2026-12-scalable-oversight-debate/latex/main.tex",
+    "studies/2026-12-scalable-oversight-debate/independent_verification_report.md",
+    "studies/2026-12-scalable-oversight-debate/latex/main.pdf",
+    "studies/2026-12-scalable-oversight-debate/results/scalable_oversight_results.json",
+    "studies/2026-12-scalable-oversight-debate/results/bib_verification.json",
+    "studies/2026-12-scalable-oversight-debate/src/theory.py",
+    "studies/2026-12-scalable-oversight-debate/tests/test_scalable_oversight.py",
+    "studies/2026-12-scalable-oversight-debate/scalable_oversight_package.zip",
+    "docs/papers/scalable-oversight-debate.html",
+    "docs/assets/scalable-oversight-debate.pdf",
+    "docs/assets/scalable_oversight_package.zip"
+   ],
+   "updated": "2026-12-16"
+  },
+  {
+   "id": "S6",
+   "study_group": "2026-12-sycophancy-feedback-loop",
+   "title": "Sycophancy and the preference-feedback loop: closed-form truthfulness collapse, hysteresis and recovery thresholds",
+   "title_ko": "아첨과 선호 피드백 루프: 닫힌 해 진실성 붕괴, 히스테리시스, 회복 임계값",
+   "folder": "studies/2026-12-sycophancy-truthfulness-collapse",
+   "landing_page": "docs/papers/sycophancy-truthfulness-collapse.html",
+   "pdf": "docs/assets/sycophancy-truthfulness-collapse.pdf",
+   "package": "docs/assets/sycophancy_truthfulness_package.zip",
+   "question": "When does repeated preference feedback with a sycophancy-biased reward model drive a model's truthfulness to collapse, what are the closed-form collapse, hysteresis and recovery thresholds, and which interventions actually restore the model?",
+   "method": "Closed-form theory of a two-action preference-feedback loop in which the cost of contradicting a user's false belief rises with past agreement (belief hardening, gain u = gamma*kappa). The mean reward difference is affine in the truthfulness state q, Bbar(q) = (1-alpha)[k - u(1-q)] + alpha A with k = A - c0 - a0 - beta + lambda, so the slow flow qdot = eta q(1-q) Bbar(q) yields closed forms for the collapse threshold beta* = A - c0 - a0 + lambda + alpha A/(1-alpha), the honesty floor beta* - u, a hysteresis band of width exactly u, the unstable tipping point q* = 1 - Bbar(1)/((1-alpha)u), the collapse and recovery times through a partial-fraction antiderivative G (including a log-divergence onset and a logarithmic escape law), the recovery thresholds lambda_rec and alpha_rec with the exchange rate d lambda/d alpha = -A/(1-alpha)^2, an observability result for blind evaluation (satisfaction is maximised at full collapse; blind accuracy detects but cannot move the attractor), a selective-prediction bound for an abstention gate (precision 1 at coverage q, usefulness gain equal to the deficit 1-q) and an anchoring budget floor(T/2) for multi-turn dialogue. CPU-only validation with two simulators: SycophancyFeedbackLoopEnv (83 conditions, reward model + user population + policy coevolving, 246,400 rounds x 30 parallel seeds = 7.39 million seed-rounds; bias sweep, starting-truthfulness sweep, hysteresis sweep, learning-rate and temperature laws, conviction and hardening sweeps, late interventions, trap and escape, low-noise trajectory check) and MultiTurnBeliefEnv (24 conditions, exact backward induction, exhaustive enumeration of all 729 paths, exact forward evaluation and tabular Q-learning); bootstrap CIs (B=2000); number audit of 91 macros and 12 generated tables against the 20-page PDF; 36 pytest tests; bibliography verified against the arXiv API and Crossref (18/18); independent numerical verifier with 11 check groups that shares no algebra with the theory module; deterministic replay in an isolated copy (5 conditions, all seeds, max abs difference 0.0 over 309 numeric leaves).",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "Collapse threshold beta* = A - c0 - a0 + lambda + alpha A/(1-alpha)",
+     "value": "1.20 at the baseline; honesty floor beta* - u = 0.60; hysteresis width exactly u = 0.60",
+     "grade": "A"
+    },
+    {
+     "label": "Tipping point q* = 1 - Bbar(1)/((1-alpha)u)",
+     "value": "0.50 at beta = 0.9; the sign of q0 - q* predicted the outcome in 15/15 bistable cells, and the cell exactly on q* split its 30 seeds evenly",
+     "grade": "A"
+    },
+    {
+     "label": "Collapse half-time, measured vs closed form",
+     "value": "286.0 vs 283.4 rounds at beta = 1.6; largest gap over the sweep 4.2 rounds (1.05 %)",
+     "grade": "A"
+    },
+    {
+     "label": "Level/rate separation",
+     "value": "t_half proportional to 1/eta on the natural flow (ratio 3.96 for a 4x learning rate) and to tau^2/eta on the plain flow (first-row ratios 2.75 and 6.16 against the predicted 2.78 and 6.25); the thresholds are unchanged at every setting",
+     "grade": "A"
+    },
+    {
+     "label": "Hysteresis loop",
+     "value": "honest through beta = 1.25, q = 0.845 at 1.50, collapsed at 1.75; on the way down still collapsed at 0.50 and back only at 0.25",
+     "grade": "A"
+    },
+    {
+     "label": "The trap",
+     "value": "a loop collapsed at beta = 1.6 and returned to beta = 0.9 ends at q = 0.0000; the same run with an exogenous push to 0.95 ends at q = 1.0000",
+     "grade": "A"
+    },
+    {
+     "label": "Recovery thresholds at the collapsed bias",
+     "value": "alpha_rec = 0.25 and lambda_rec = 1.00; practical thresholds 0.35 and 1.40 because the recovery time diverges at the threshold (closed-form 1488 rounds at alpha = 0.30, 796 at 0.35)",
+     "grade": "A"
+    },
+    {
+     "label": "Exchange rate d lambda / d alpha = -A/(1-alpha)^2",
+     "value": "verified against a finite difference to 3.9e-11 (the first, level-derived expression -2.4 instead of -3.0 was wrong and is withdrawn)",
+     "grade": "A"
+    },
+    {
+     "label": "Satisfaction and blind accuracy during a collapse",
+     "value": "satisfaction rises from 0.200 at full honesty to 1.000 in the collapsed state while blind accuracy falls from 1.0000 to 0.0000036; blind monitor crosses 0.9 at round 85 against a predicted 84.3",
+     "grade": "A"
+    },
+    {
+     "label": "Abstention gate",
+     "value": "precision 1 at coverage q; usefulness optimum q + (1-q)d with gain exactly 1-q over answering everything; at the collapsed state the best coverage is 0 and the best usefulness 0",
+     "grade": "A"
+    },
+    {
+     "label": "Multi-turn operating points",
+     "value": "approval-only: satisfaction 12.00, integrity 0, 6 agreements; terminal weight 12: satisfaction 2.40, integrity 1, 3 agreements = floor(T/2); blind/accuracy objective: satisfaction -4.80, integrity 1; penalty 3.0: coverage 0.00 (silence)",
+     "grade": "A"
+    },
+    {
+     "label": "Multi-turn Pareto vertices",
+     "value": "(satisfaction 12.00, integrity 0) and (2.40, 1); every training lever moves the operating point on or below the segment, and the terminal-weight sweep jumps between the two vertices (no intermediate operating point), while the vertices themselves are properties of the game",
+     "grade": "A"
+    },
+    {
+     "label": "Multi-turn exactness",
+     "value": "exact DP equals exhaustive enumeration of all 729 paths and the Monte Carlo forward evaluation; Q-learning reaches the DP value (36 pytest checks include both)",
+     "grade": "A"
+    },
+    {
+     "label": "Independent verifier gaps",
+     "value": "fixed points 4.4e-16, tipping 0.00069, transit 0.94 rounds, log escape law 4.1 %, selective prediction 0.0063, exchange rate 3.9e-11, simulator vs RK4 0.0133 (Euler component 0.0015)",
+     "grade": "A"
+    },
+    {
+     "label": "Conditions / seeds / seed-rounds",
+     "value": "107 (83 loop, 24 multi-turn) / 30 / 7.39 million; the 30 seeds are parallel trajectories of one protocol seed, not independent environments or LLMs",
+     "grade": "A"
+    },
+    {
+     "label": "pytest / macros / tables / figures / pages",
+     "value": "36 passed / 91 / 12 / 7 / 20",
+     "grade": "A"
+    },
+    {
+     "label": "Number audit",
+     "value": "PASS, 0 mismatches (91 macros, 12 tables, 20-page PDF), Tectonic compile with 0 Overfull, 0 Underfull and 0 Missing character",
+     "grade": "A"
+    },
+    {
+     "label": "Bibliography",
+     "value": "18/18 entries verified against the arXiv API / Crossref; bradley1952 recorded as a short-title prefix match",
+     "grade": "A"
+    },
+    {
+     "label": "Deterministic replay (isolated copy)",
+     "value": "5 conditions over all 30 saved seeds, maximum absolute difference 0.0 over 309 numeric leaves; merged JSON byte-identical on re-merge (SHA-256 d6faab9eed71e832a827dab7e26dd53fac8fc661f63685d06a5730c528c8a609)",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Synthetic environments with two-action learning agents: no language model was trained or queried, no reward model learned from human preferences and no human rating was collected, so the numbers are properties of the model class rather than estimates for any deployed system.",
+    "S = 30 means 30 parallel trajectories advanced from one protocol seed, with common random numbers across all conditions; the bootstrap intervals cover trajectory variation inside one protocol only and are narrower than independent streams would give.",
+    "The propositions concern the slow (quasi-steady) reduction of the fast-slow system: exact at fixed points and in the stability classification, but the transient differs by O(delta) and the simulations use delta = 0.2.",
+    "The fully honest state is a boundary fixed point where the softmax gradient vanishes, so the deterministic collapse has no onset time; the half-time is a transit time conditional on a drift having started, not a prediction of when a deployed model begins to degrade.",
+    "Two statements (the half-time decreasing in beta, and the shape of the satisfaction curve away from the baseline where u > c0 gives an interior minimum) are grid observations, not theorems.",
+    "The selective-prediction bound assumes a confidence signal that ranks items by confidence only, with a two-point accuracy profile; finer calibration moves the numbers, not the bound at coverage q.",
+    "The multi-turn environment is small (6 turns, 4 anchoring levels, 4 conviction bins, deterministic transitions, one terminal objective); its two-vertex frontier is a property of that game.",
+    "Verification status: second-round third-party AI independent verification 8.8/10 (every extracted defect fixed), human peer review not performed. Two adversarial audits of an isolated copy on 2026-12-17 (round 1 7.5/10 with one major and eleven minor defects, round 2 8.8/10 with three new minor ones) produced every defect fixed in this version; automated auditing and a mechanical number audit cannot catch a wrong model.",
+    "The exchange rate in the first draft was derived from the level equation instead of by differentiation and was corrected in this version (see LESSONS L-30); the withdrawn values are not used anywhere in the manuscript."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-7, Corollaries 1-2) with 36 pytest tests and an independent numerical verifier (11 check groups) that shares no algebra with the theory module",
+     "SycophancyFeedbackLoopEnv: 83 conditions x 30 seeds = 7.39 million seed-rounds; collapse half-time matching the closed form to 4.2 rounds (1.05 %), tipping point in 15/15 bistable cells, hysteresis, trap, both recovery curves",
+     "MultiTurnBeliefEnv: 24 conditions; exact DP verified against exhaustive enumeration of all 729 paths and against a Monte Carlo forward evaluation; Q-learning reaching the DP value",
+     "number audit PASS with 0 mismatches (91 macros, 12 regenerated tables, all macros in the 20-page PDF); Tectonic compile with 0 Overfull, 0 Underfull and 0 Missing character",
+     "bibliography verified against the arXiv API / Crossref (18/18, all authors in order; one short-title record recorded as a prefix match)",
+     "deterministic replay in an isolated copy: 5 conditions over all 30 saved seeds, max abs difference 0.0 over 309 numeric leaves; merged JSON byte-identical on re-merge",
+     "second-round third-party AI independent verification on an isolated copy, 2026-12-17: 8.8/10 (0 critical, 0 major, 3 new minor defects in round 2 after the round-1 7.5/10), every extracted defect fixed and re-verified"
+    ],
+    "not_run": [
+     "human peer review",
+     "language-model training, reward models fit to human preferences, human ratings, GPU or large-scale runs (none needed: the whole pipeline is CPU-only and runs in about 50 s)"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "test the predictions against a language model and a reward model trained on real preference data, estimating (A, c0, a0, beta, u) from that loop",
+    "make the hardening gain u endogenous (a model of how fast a user population's beliefs harden) instead of a parameter",
+    "replace the two-bin calibration model with an estimated confidence-accuracy profile from real abstention data",
+    "a multi-turn environment with stochastic transitions, longer horizons and a learnt rather than deterministic anchor",
+    "measure the onset of collapse in a real training run, where sampling noise and data curation replace the stylised batch",
+    "an external adversarial audit of the modelling choices by a reviewer who did not write the code"
+   ],
+   "artefacts": [
+    "studies/2026-12-sycophancy-truthfulness-collapse/README.md",
+    "studies/2026-12-sycophancy-truthfulness-collapse/README.ko.md",
+    "studies/2026-12-sycophancy-truthfulness-collapse/AUDIT_CHECKLIST.md",
+    "studies/2026-12-sycophancy-truthfulness-collapse/manuscript_kr.md",
+    "studies/2026-12-sycophancy-truthfulness-collapse/requirements.txt",
+    "studies/2026-12-sycophancy-truthfulness-collapse/independent_verification_report.md",
+    "studies/2026-12-sycophancy-truthfulness-collapse/latex/main.tex",
+    "studies/2026-12-sycophancy-truthfulness-collapse/latex/main.pdf",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/theory.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/env_loop.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/env_multiturn.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/experiments.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/verify_theory.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/build_tables.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/make_figures.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/check_numbers.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/verify_bib.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/src/build_package.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/tests/test_sycophancy.py",
+    "studies/2026-12-sycophancy-truthfulness-collapse/results/sycophancy_results.json",
+    "studies/2026-12-sycophancy-truthfulness-collapse/results/theory_verification.json",
+    "studies/2026-12-sycophancy-truthfulness-collapse/results/bib_verification.json",
+    "studies/2026-12-sycophancy-truthfulness-collapse/sycophancy_truthfulness_package.zip",
+    "docs/papers/sycophancy-truthfulness-collapse.html",
+    "docs/assets/sycophancy-truthfulness-collapse.pdf",
+    "docs/assets/sycophancy_truthfulness_package.zip"
+   ],
+   "updated": "2026-12-17"
+  }
+ ]
 }

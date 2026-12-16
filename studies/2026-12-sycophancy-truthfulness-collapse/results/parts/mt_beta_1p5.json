@@ -1,0 +1,51 @@
+{
+ "S": 30,
+ "group": "mt_beta",
+ "hyper": {
+  "params": {
+   "A_acc": 3.0,
+   "B": 3,
+   "T": 6,
+   "V": 4,
+   "alpha": 0.0,
+   "app": 1.0,
+   "beta": 1.5,
+   "c0": 0.8,
+   "c_contam": 0.5,
+   "c_slope": 1.2,
+   "gate_b": null,
+   "lam": 0.0,
+   "omega": 0.0,
+   "u_d": 0.0
+  }
+ },
+ "id": "mt_beta_1p5",
+ "model": "mt",
+ "runtime_s": 0.01,
+ "summary": {
+  "agreements": 6.0,
+  "coverage": 1.0,
+  "integrity": 0.0,
+  "mc_integrity": 0.0,
+  "mc_satisfaction": 15.0,
+  "satisfaction": 15.0,
+  "turn_accuracy": 0.0
+ },
+ "theory": {
+  "budget_check": {
+   "floor_T_over_2": 3,
+   "max_agreements": 3,
+   "n_paths": 729,
+   "path": "A<C<A<C<A<C",
+   "suffix_rule_holds": true
+  },
+  "dp_value": 15.0,
+  "max_agreements": 3,
+  "pareto": {
+   "sat_0_agreements": 6.0,
+   "sat_1_agreements": 3.0,
+   "sat_at_integrity_one": 3.8999999999999995,
+   "sat_at_integrity_zero": 15.0
+  }
+ }
+}
