@@ -1,0 +1,221 @@
+{
+ "checked": "2026-12-16",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "crossref_api": "https://api.crossref.org/works/",
+ "entries": {
+  "irving2018": {
+   "id": "1805.00899",
+   "arxiv_id_full": "1805.00899v2",
+   "title": "AI safety via debate",
+   "authors": [
+    "Geoffrey Irving",
+    "Paul Christiano",
+    "Dario Amodei"
+   ],
+   "published": "2018-05-02",
+   "updated": "2018-10-22",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "irving2018",
+   "match": true
+  },
+  "christiano2018": {
+   "id": "1810.08575",
+   "arxiv_id_full": "1810.08575v1",
+   "title": "Supervising strong learners by amplifying weak experts",
+   "authors": [
+    "Paul Christiano",
+    "Buck Shlegeris",
+    "Dario Amodei"
+   ],
+   "published": "2018-10-19",
+   "updated": "2018-10-19",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "christiano2018",
+   "match": true
+  },
+  "leike2018": {
+   "id": "1811.07871",
+   "arxiv_id_full": "1811.07871v1",
+   "title": "Scalable agent alignment via reward modeling: a research direction",
+   "authors": [
+    "Jan Leike",
+    "David Krueger",
+    "Tom Everitt",
+    "Miljan Martic",
+    "Vishal Maini",
+    "Shane Legg"
+   ],
+   "published": "2018-11-19",
+   "updated": "2018-11-19",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "leike2018",
+   "match": true
+  },
+  "burns2023": {
+   "id": "2312.09390",
+   "arxiv_id_full": "2312.09390v1",
+   "title": "Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision",
+   "authors": [
+    "Collin Burns",
+    "Pavel Izmailov",
+    "Jan Hendrik Kirchner",
+    "Bowen Baker",
+    "Leo Gao",
+    "Leopold Aschenbrenner",
+    "Yining Chen",
+    "Adrien Ecoffet",
+    "Manas Joglekar",
+    "Jan Leike",
+    "Ilya Sutskever",
+    "Jeff Wu"
+   ],
+   "published": "2023-12-14",
+   "updated": "2023-12-14",
+   "n_authors": 12,
+   "source": "arxiv",
+   "bib_key": "burns2023",
+   "match": true
+  },
+  "khan2024": {
+   "id": "2402.06782",
+   "arxiv_id_full": "2402.06782v4",
+   "title": "Debating with More Persuasive LLMs Leads to More Truthful Answers",
+   "authors": [
+    "Akbir Khan",
+    "John Hughes",
+    "Dan Valentine",
+    "Laura Ruis",
+    "Kshitij Sachan",
+    "Ansh Radhakrishnan",
+    "Edward Grefenstette",
+    "Samuel R. Bowman",
+    "Tim Rocktäschel",
+    "Ethan Perez"
+   ],
+   "published": "2024-02-09",
+   "updated": "2024-07-25",
+   "n_authors": 10,
+   "source": "arxiv",
+   "bib_key": "khan2024",
+   "match": true
+  },
+  "kenton2024": {
+   "id": "2407.04622",
+   "arxiv_id_full": "2407.04622v2",
+   "title": "On scalable oversight with weak LLMs judging strong LLMs",
+   "authors": [
+    "Zachary Kenton",
+    "Noah Y. Siegel",
+    "János Kramár",
+    "Jonah Brown-Cohen",
+    "Samuel Albanie",
+    "Jannis Bulian",
+    "Rishabh Agarwal",
+    "David Lindner",
+    "Yunhao Tang",
+    "Noah D. Goodman",
+    "Rohin Shah"
+   ],
+   "published": "2024-07-05",
+   "updated": "2024-07-12",
+   "n_authors": 11,
+   "source": "arxiv",
+   "bib_key": "kenton2024",
+   "match": true
+  },
+  "browncohen2023": {
+   "id": "2311.14125",
+   "arxiv_id_full": "2311.14125v1",
+   "title": "Scalable AI Safety via Doubly-Efficient Debate",
+   "authors": [
+    "Jonah Brown-Cohen",
+    "Geoffrey Irving",
+    "Georgios Piliouras"
+   ],
+   "published": "2023-11-23",
+   "updated": "2023-11-23",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "browncohen2023",
+   "match": true
+  },
+  "michael2023": {
+   "id": "2311.08702",
+   "arxiv_id_full": "2311.08702v1",
+   "title": "Debate Helps Supervise Unreliable Experts",
+   "authors": [
+    "Julian Michael",
+    "Salsabila Mahdi",
+    "David Rein",
+    "Jackson Petty",
+    "Julien Dirani",
+    "Vishakh Padmakumar",
+    "Samuel R. Bowman"
+   ],
+   "published": "2023-11-15",
+   "updated": "2023-11-15",
+   "n_authors": 7,
+   "source": "arxiv",
+   "bib_key": "michael2023",
+   "match": true
+  },
+  "browncohen2025": {
+   "id": "2506.13609",
+   "arxiv_id_full": "2506.13609v2",
+   "title": "Avoiding Obfuscation with Prover-Estimator Debate",
+   "authors": [
+    "Jonah Brown-Cohen",
+    "Geoffrey Irving",
+    "Georgios Piliouras",
+    "Lijie Chen",
+    "Jiawei Li",
+    "Zhiyang Xun"
+   ],
+   "published": "2025-06-16",
+   "updated": "2026-07-21",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "browncohen2025",
+   "match": true
+  },
+  "auer2002": {
+   "source": "crossref",
+   "doi": "10.1137/S0097539701398375",
+   "title": "The Nonstochastic Multiarmed Bandit Problem",
+   "authors": [
+    "Peter Auer",
+    "Nicolò Cesa-Bianchi",
+    "Yoav Freund",
+    "Robert E. Schapire"
+   ],
+   "journal": "SIAM Journal on Computing",
+   "volume": "32",
+   "issue": "1",
+   "page": "48-77",
+   "published": "2002-1",
+   "bib_key": "auer2002",
+   "match": true
+  },
+  "williams1992": {
+   "source": "crossref",
+   "doi": "10.1007/BF00992696",
+   "title": "Simple statistical gradient-following algorithms for connectionist reinforcement learning",
+   "authors": [
+    "Ronald J. Williams"
+   ],
+   "journal": "Machine Learning",
+   "volume": "8",
+   "issue": "3-4",
+   "page": "229-256",
+   "published": "1992-5",
+   "bib_key": "williams1992",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 11,
+ "verdict": "PASS"
+}

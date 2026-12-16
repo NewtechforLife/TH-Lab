@@ -98,6 +98,8 @@ macros, generated tables, compiled PDF), `manuscript_kr.md` (Korean summary),
 
 ## 5. Output style for research claims
 
+- When reporting research results to the user, start with these three concise items:
+  `1. 연구주제`, `2. 연구목적`, `3. 결론` (user instruction, 2026-12-16).
 - Every number carries a grade: `[A]` verified in a primary source/repository, `[B]`
   official documentation, `[해석]` interpretation, `미확인` unconfirmable.
 - Report failed or contradictory results; never quietly drop a cell or a seed that

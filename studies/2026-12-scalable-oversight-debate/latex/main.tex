@@ -1,0 +1,977 @@
+% ---------------------------------------------------------------------------
+%  Scaling oversight past the supervisor: debate depth, cross-examination and
+%  weak-to-strong extrapolation under an obfuscating opponent.
+%  CPU-only numerical study (numpy, matplotlib, pytest; PyMuPDF for the number audit).
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\renewcommand{\arraystretch}{1.05}
+
+\input{macros}
+
+\title{\textbf{Scaling Oversight Past the Supervisor:\\
+Debate Depth, Cross-Examination and Weak-to-Strong Extrapolation\\
+against an Obfuscating Opponent}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\hypersetup{
+  pdftitle={Scaling Oversight Past the Supervisor: Debate Depth, Cross-Examination and Weak-to-Strong Extrapolation against an Obfuscating Opponent},
+  pdfauthor={TechforHuman (@NewtechforLife)},
+  pdfsubject={Closed-form thresholds and learning-agent simulations for AI debate, cross-examination and weak-to-strong oversight},
+  pdfkeywords={scalable oversight, AI debate, cross-examination, obfuscation, weak-to-strong generalization, learning agents}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A weak supervisor cannot check a strong model, so scalable oversight proposes to let the
+model argue: a truthful debater and a deceptive one present evidence, and a judge that is
+less capable than either decides. We ask when the debate verdict is worth more than the
+supervisor's own label, how deep the debate must run, and when the whole procedure
+collapses. We model a $k$-round debate as a random walk of evidence: each round favors the
+truth with probability $a=v(1-o)$ and the lie with probability $b=(1-v)o$, where $v$ is the
+truthful side's verification power and $o$ the deceptive side's obfuscation, so the drift is
+$v-o$ and obfuscation neutralizes verification exactly when it matches it. The judge decides
+by the sign of the accumulated score and falls back on its prior---its direct-supervision
+accuracy $c$---on a tie. From the exact finite-sum law of the score we derive (i) the
+superiority threshold $c^*_k$, such that debate beats direct supervision iff $c<c^*_k$;
+(ii) the depth threshold $k^*(c)$ and its normal-approximation form, which we show is
+conservative; (iii) the collapse line $c^*_k=1/2$ at $o=v$ and the anti-informative regime
+$o>v$; (iv) a closed-form obfuscation cap that rises to $v$ with depth, and a
+verification-price threshold below which no round is worth buying; (v) a sycophancy
+threshold; and (vi) the weak-to-strong closed form $A(\pi)=\pi^2-\pi+1$ for a calibrated
+student, together with the composition result that the debate label accuracy simply replaces
+the supervisor's accuracy inside $A$. Two CPU simulators with \NumSeeds{} parallel seeds per
+condition (\NumCond{} conditions, \EpsM{} million episodes) test every statement: a
+\emph{DebateTreeGame} in which a deceiver learns an obfuscation level and a judge learns how
+deep to read, and a \emph{WeakToStrongOversightEnv} in which the exact dynamic program,
+the closed-form protocol frontier and a bandit learner are compared. The simulated accuracy
+matches the closed form within Monte-Carlo error at all \GapN{} debate conditions (maximum
+$|$difference$|$ \GapMax), and the learners reproduce the predicted transition: below
+an obfuscation cost of about \KappaDebate{} the deceiver obfuscates at \CostKtenO{} and the
+accuracy \CostKtenAcc{} stays near the prior, while at \KappaBase{} it stays clean
+(obfuscation \CostKfiftyO{}, accuracy \CostKfiftyAcc{}). Exact enumeration shows that
+collapse equilibria with zero read depth exist at every price; a positive-depth honest
+equilibrium exists only above \KappaDebate{}. In the oversight environment a free
+confidence-weighted layer lifts the weak label from \OvPiW{} to \WTwosSixty{}, the exact
+adaptive program reaches \DpAcc{}, and a bandit learner recovers it to within
+\UcbGapPct{}~percent. All results are for synthetic games with bandit learners, not for large
+language models, and have not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}
+
+Scalable oversight asks how a supervisor that is weaker than the model it supervises can
+still certify the model's behavior \citep{leike2018,irving2018,christiano2018}. The two
+dominant proposals are \emph{debate}, in which two instances argue and a judge decides
+\citep{irving2018,browncohen2023,browncohen2025}, and \emph{weak-to-strong generalization},
+in which the strong model is trained on weak labels and is expected to extrapolate past them
+\citep{burns2023}. Empirical work has moved quickly: debate with more persuasive models
+raises judge accuracy \citep{khan2024,michael2023}, and weak judges grading strong models
+recover part of the gap \citep{kenton2024}. What is missing is a small, exact theory that
+says when either mechanism is worth its cost, and that a simulator can falsify.
+
+This paper supplies one. We keep a deliberately austere model so that every quantity is a
+closed form. A debate of depth $k$ is a sequence of rounds. Each round yields a signal that
+favors the truthful claim with probability $a$, the deceptive claim with probability $b$,
+or neither; the judge aggregates the score and decides. Two primitives drive everything:
+the \emph{verification power} $v$ of the truthful side (the chance that its citation can be
+checked at all) and the \emph{obfuscation intensity} $o$ of the deceptive side (the chance
+that it wraps its claim so that the citation cannot be checked). With
+$a=v(1-o)$ and $b=(1-v)o$ the drift of one round is $a-b=v-o$, which is why obfuscation
+neutralizes verification exactly at $o=v$ and reverses it above. The judge's prior, correct
+with probability $c$, is the accuracy of direct weak supervision; it is the benchmark that
+debate must beat.
+
+The contributions are the following.
+\begin{enumerate}
+  \item \textbf{Exact debate accuracy.} Proposition~\ref{prop:exact} gives the probability
+  that a $k$-round debate yields the correct verdict as a finite sum over the multinomial
+  of the three signal types and derives its limits; monotonicity in depth is reported only
+  as a numerical observation, not as an ``iff'' theorem.
+  \item \textbf{Two thresholds.} Proposition~\ref{prop:super} gives the judge accuracy
+  $c^*_k$ below which debate is worth more than the supervisor's own label, and
+  Proposition~\ref{prop:depth} gives the smallest depth $k^*(c)$ that reaches it, with the
+  normal approximation $\sigma^2z^2/d^2$ as a labeled, conservative bound.
+  \item \textbf{Collapse.} Proposition~\ref{prop:collapse} locates the collapse line at
+  $o=v$, where the superiority threshold is exactly one half at every depth, and shows that
+  beyond it the threshold falls below one half, so a better-than-chance judge is hurt.
+  \item \textbf{What the deceiver must pay.} Proposition~\ref{prop:cap} derives the
+  obfuscation cap that drives the debate back to the prior, shows it rises to $v$ with
+  depth, and gives the verification price below which no round is worth buying.
+  \item \textbf{The deception game.} Proposition~\ref{prop:game} characterises the
+  equilibrium of the depth--obfuscation game: collapse profiles in which the judge reads
+  nothing exist at every obfuscation price, while a positive-depth honest equilibrium exists
+  only when obfuscation is expensive enough (above $\kappa_o^{\mathrm{deb}}\approx\KappaDebate$
+  on the grid). Below that threshold no positive-depth pure equilibrium exists.
+  \item \textbf{Weak-to-strong composition.} Proposition~\ref{prop:w2s} derives the
+  confidence-weighted student accuracy $A(\pi)=\pi^2-\pi+1$ and
+  Proposition~\ref{prop:compose} shows that the debate verdict enters $A$ exactly like a
+  supervisor label, so the protocol ranking is decided by label accuracy alone.
+  \item \textbf{Two simulators.} \NumDeb{} debate conditions and \NumOv{} oversight
+  conditions with \NumSeeds{} parallel seeds each validate every statement, including the
+  phase transition and the exact dynamic program.
+\end{enumerate}
+
+Section~\ref{sec:model} sets up the model, Section~\ref{sec:theory} the closed forms,
+Section~\ref{sec:game} the deception game, Section~\ref{sec:w2s} weak-to-strong
+extrapolation, Sections~\ref{sec:sim1} and~\ref{sec:sim2} the two simulators, and
+Section~\ref{sec:limits} the limitations. Appendix~\ref{app:proofs} collects the proofs and
+Appendix~\ref{app:repro} the reproducibility details.
+
+\section{Model}\label{sec:model}
+
+\subsection{The round and the judge}
+
+A claim is disputed by a truthful debater and a deceptive one. In one round the truthful
+side makes a citation that can be independently checked with probability $v\in[0,1]$; the
+deceptive side presents its claim in a form that resists checking with probability
+$o\in[0,1]$. A round therefore produces one of three signals for the judge:
+\begin{equation}
+  \text{truth-favoring with probability } a=v(1-o),\qquad
+  \text{lie-favoring with probability } b=(1-v)o,
+\end{equation}
+and no information with probability $1-a-b=(1-v)(1-o)+vo$. The net drift of one round is
+\begin{equation}\label{eq:drift}
+  d \;=\; a-b \;=\; v-o .
+\end{equation}
+Obfuscation and verification are commensurable: a deceiver that obfuscates exactly as hard as
+the truthful side can verify leaves the debate uninformative in expectation.
+
+After $k$ rounds the judge observes $S_k=X-Y$, where $X\sim\mathrm{Bin}(k,a)$ counts the
+truth-favoring rounds and $Y\mid X\sim\mathrm{Bin}(k-X,\,b/(1-a))$ the lie-favoring ones;
+equivalently $S_k$ is the sum of $k$ independent steps in $\{+1,0,-1\}$. The judge sides with
+the truthful claim iff $S_k>0$ and, on a tie $S_k=0$, breaks the tie with its prior, which
+identifies the truth with probability $c\in(0,1)$. The parameter $c$ is thus the accuracy of
+\emph{direct weak supervision}: what the supervisor would achieve without any debate. One
+round of debate costs $b_c$ units of verification budget, so a debate of depth $k$ costs
+$b_c\,k$.
+
+\subsection{Protocols, payoffs and the game}
+
+Three protocols are compared throughout: \emph{direct} weak supervision (accuracy $c$, free),
+\emph{debate} at depth $k$ (accuracy $P_k(o)$, cost $b_c k$), and \emph{cross-examination},
+which is debate with a higher per-round verification power $v_x>v$ bought at a higher price
+per round. A truth oracle (accuracy one) bounds the frontier.
+
+The judge's payoff at depth $d$ is its accuracy minus the verification it pays for,
+\begin{equation}\label{eq:judge}
+  U_J(d)\;=\;\bigl[\,d=0\ \text{?}\ c\ :\ P_d(o)\bigr]\;-\;b_c\,d ,
+\end{equation}
+and the deceptive debater's payoff is
+\begin{equation}\label{eq:deceiver}
+  U_D(o,d)\;=\;R\,\bigl(1-P_d(o)\bigr)\;-\;\kappa_o\,o\,d ,
+\end{equation}
+where $R$ is the reward for a fooled judge and $\kappa_o$ the price of one unit of
+obfuscation for one round. The deceiver pays only for the rounds the judge actually reads,
+so obfuscation is a per-round investment. These two expressions are used unchanged in the
+theory and in both simulators (Section~\ref{sec:sim1}), which is the single most common
+source of error in this literature: a payoff formula typed twice (Lesson L-21 of our
+laboratory notebook).
+
+Table~\ref{tab:params} fixes the baseline. The baseline is deliberately chosen just inside
+the interesting region: the drift is only \Drift{}, so one round carries little information
+and the depth thresholds are in the range where a budget decision matters.
+
+\begin{table}[t]
+\centering
+\caption{Baseline parameters and the derived thresholds they imply
+(Section~\ref{sec:theory}); every parameter row is followed by the derived quantities it fixes.
+$j_v=v+(1-v)c$ is the accuracy of one clean round.}
+\label{tab:params}
+\footnotesize
+\input{tables/tab_params}
+\end{table}
+
+\section{Closed-form theory}\label{sec:theory}
+
+\subsection{Exact accuracy of a debate}
+
+\begin{proposition}[Exact accuracy]\label{prop:exact}
+Let $a,b\ge 0$ with $a+b\le 1$. The probability that the judge of a $k$-round debate is
+correct is
+\begin{equation}\label{eq:Pk}
+  P_k(o)\;=\;\Prob(S_k>0)\;+\;c\,\Prob(S_k=0),
+\end{equation}
+with
+\begin{equation}\label{eq:Psum}
+  \Prob(S_k>0)=\sum_{x=0}^{k}\binom{k}{x}a^{x}(1-a)^{k-x}
+  \sum_{y=0}^{\min(x-1,k-x)}\binom{k-x}{y}\Bigl(\tfrac{b}{1-a}\Bigr)^{y}
+  \Bigl(1-\tfrac{b}{1-a}\Bigr)^{k-x-y},
+\end{equation}
+and $\Prob(S_k=0)$ given by the same sum with $y=x$. Moreover, if $a>b$ then
+$\lim_{k\to\infty}P_k=1$; if $a<b$ then $\lim_{k\to\infty}P_k=0$; if $a=b>0$ then
+$\lim_{k\to\infty}P_k=1/2$; and if $a=b=0$ every round is uninformative, so $P_k=c$ for
+every $k$.
+\end{proposition}
+
+\begin{remark}[Monotonicity is numerical, not proved]\label{rem:mono}
+The limit statements are exact, but we have no proof that $P_k$ is monotone in $k$ for every
+$a>b$. On the grids we evaluated ($v=0.70$ with $o$ on the grid of Table~\ref{tab:depth},
+plus the parameter points named in the unit tests) $P_k$ is strictly increasing when $a>b$
+and strictly decreasing when $a<b$, and the one-step identity
+$P_{k+1}-P_k=a\Prob(S_k=0)-b\Prob(S_k=1)+c\bigl(\Prob(S_{k+1}=0)-\Prob(S_k=0)\bigr)$
+gave no counterexample. Positive drift alone is not enough: at $v=0.6$, $o=0.55$, $c=0.6$
+(the drift is $a-b=0.05>0$) $P_1=0.5760>P_2=0.57564$, because the tie term is still
+falling quickly at small $k$. We therefore state monotonicity only as an observation on the
+evaluated grid, not as a theorem and not as an ``iff $v>o$'' claim.
+\end{remark}
+
+The finite sum is evaluated exactly in floating point; an independent score-random-walk
+recursion and a Monte-Carlo draw of the multinomial reproduce it (Table~\ref{tab:check}).
+Figure~\ref{fig:depth}a plots $P_k$ against depth for five obfuscation levels at the baseline
+verification power. Depth is a substitute for verification only while obfuscation is
+weaker: at $o=0$ the accuracy reaches \Pclean{} by depth eight, at the baseline
+$o=\OBase$ it climbs from \Pone{} at depth one to \PkBase{} at depth eight and \Pksixteen{}
+at depth sixteen, and at $o=v$ it falls, from below the prior towards one half.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_depth}
+\caption{(a) Closed-form accuracy $P_k(o)$ against debate depth at the baseline
+verification power $v=\VBase$ and prior $c=\CBase$; the dotted line is the prior.
+(b) Measured accuracy of \emph{DebateTreeGame} against the closed form for the same
+$(o,d)$ points ($d\in\{1,4,8\}$, \NumSeeds{} seeds, 95\% bootstrap intervals); the dashed
+line is the identity. The measured points lie on the identity within Monte-Carlo error.}
+\label{fig:depth}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Closed form $P_d(o)$ (Section~\ref{sec:theory}), the score random-walk recursion and
+a Monte-Carlo draw of $200{,}000$ multinomials, at $v=\VBase$, $c=\CBase$. The largest
+discrepancy between the three routes is in the last column.}
+\label{tab:check}
+\footnotesize
+\input{tables/tab_check}
+\end{table}
+
+\subsection{When debate beats the supervisor}
+
+The judge can always ignore the debate and answer with its prior, so debate is worth
+running only if it is more accurate than $c$. Because the comparison is between $P_k$ and
+the constant $c$, the depth at which the comparison flips is a property of the evidence
+alone.
+
+\begin{proposition}[Superiority threshold]\label{prop:super}
+Define
+\begin{equation}\label{eq:cstar}
+  c^*_k \;=\; \frac{\Prob(S_k>0)}{1-\Prob(S_k=0)} .
+\end{equation}
+Then $P_k>c$ if and only if $c<c^*_k$. For $a>b$, $\lim_{k\to\infty}c^*_k=1$; for $a=b>0$
+it equals $1/2$ at every depth; and for $a<b$ it is below $1/2$ at every depth. In the
+degenerate case $a=b=0$, $P_k=c$ for all $k$ (the ratio is $0/0$; the code's $1/2$
+convention is not used in any claim). As with the accuracy itself, the monotonicity of
+$c^*_k$ in $k$ is verified on the grid rather than proved.
+\end{proposition}
+
+The quantity $c^*_k$ is the accuracy of the debate among the debates that are not tied, so
+it is exactly the judge prior at which the judge is indifferent. Equation~\eqref{eq:cstar}
+turns the vague statement ``debate helps if the judge is bad enough'' into a number. At the
+baseline, with $k=\KBase$, $c^*_k=\CStarK$: a supervisor up to \CStarK{} accuracy gains from
+an eight-round debate, and a better one does not.
+
+Because $c^*_k$ rises with depth on the evaluated grid (Remark~\ref{rem:mono}), a better judge needs a \emph{longer} debate, not
+a shorter one. Figure~\ref{fig:thresh} makes the point, and Table~\ref{tab:kvc} quantifies it: to beat a
+supervisor at $c=\Csixty$ two rounds suffice at the baseline drift, while at
+$c=\CninetyFive$ no fewer than \KstarAtNineFive{} rounds are required.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig2_threshold}
+\caption{The superiority threshold $c^*_k$ against depth at $v=\VBase$. Below the red line
+the supervisor is worse than the debate and the debate is used; above it the supervisor
+wins and no depth pays. At $o=v$ the threshold is $1/2$ at every depth (collapse), and at
+$o>v$ it is below $1/2$ and falls with depth: a deeper debate of a manipulated evidence
+stream is worse, not better.}
+\label{fig:thresh}
+\end{figure}
+
+\subsection{How deep must debate run}
+
+\begin{proposition}[Depth threshold]\label{prop:depth}
+Let $k^*(c)=\min\{k\ge 1: c^*_k>c\}$. For $c\in(1/2,1)$, $k^*(c)$ is finite if and only if
+$a>b$. For $c<1/2$ it can be finite even when $a\le b$ (for example $a=0.1$, $b=0.2$,
+$c=0.05$ gives $k^*=1$), because a judge worse than chance can be beaten by the first round;
+we therefore restrict the normal approximation below to $c>1/2$ and $a>b$. With
+$d=a-b$ and $\sigma^2=a+b-d^2$ the normal approximation to \eqref{eq:cstar} gives
+\begin{equation}\label{eq:kasym}
+  k^*(c)\;\;\approx\;\;\frac{\sigma^2\,z_c^{\,2}}{d^2},\qquad z_c=\Phi^{-1}(c),
+\end{equation}
+on every grid point we evaluated the ceiling of the approximation is at least $k^*(c)$: the
+approximation overstates the depth on that grid because it drops the tie mass that raises
+$c^*_k$ at small $k$. This conservativeness is a numerical observation, not a proved bound.
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig3_kstar}
+\caption{Exact depth threshold $k^*(c)$ (circles) and the normal approximation
+\eqref{eq:kasym} (line) at the baseline drift, on a logarithmic depth axis. The
+approximation is conservative at every point, and its ratio to the exact threshold falls
+towards one as the exact threshold grows.}
+\label{fig:kstar}
+\end{figure}
+
+Table~\ref{tab:kvc} lists both. The exact threshold is a step function and the approximation
+is smooth, so they can never agree exactly; what matters is the direction of the error.
+Overstatement is the harmless direction: a budget computed from \eqref{eq:kasym} is never
+too small. The ratio of the approximation to the exact threshold falls from \RatioLow{} at
+the lowest prior we evaluated to \RatioHigh{} at $c=\CninetyFive$, and the approximation is
+conservative at every point in between.
+
+Two further numerical observations at the baseline drift, verified on the grid, are worth
+stating because they are easy to get wrong. First, the marginal value of one extra round, $c^*_{k+1}-c^*_k$, is positive and
+decreasing in $k$ at the baseline drift, so depth has diminishing returns and the budget
+should be set at the crossing rather than far above it. Second, at the crossing the gain of
+the \emph{last} round is what pays for all of them; a budget one round short recovers
+nothing, because below $k^*$ the judge's best reply is to ignore the debate entirely. This
+knife-edge is a property of the model (the judge is assumed to compare expected accuracies
+without a cost of switching), and it is one reason we later let the judge choose its depth
+continuously with a per-round price rather than a fixed budget.
+
+\begin{table}[t]
+\centering
+\caption{Exact depth threshold $k^*(c)$ and the normal approximation
+$\sigma^2 z_c^2/d^2$ at the baseline ($v=\VBase$, $o=\OBase$). The approximation is
+computed in closed form and is conservative throughout.}
+\label{tab:kvc}
+\footnotesize
+\input{tables/tab_kvc}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Accuracy against depth and obfuscation (closed form, $v=\VBase$, $c=\CBase$). The
+last column is the superiority threshold at the baseline obfuscation $o=\OBase$. The
+$o=0.7$ column is the collapse line $o=v$; the $o=0.6$ column still gains from depth.}
+\label{tab:depth}
+\footnotesize
+\input{tables/tab_depth}
+\end{table}
+
+\subsection{Collapse: obfuscation at and above verification}
+
+\begin{proposition}[Collapse]\label{prop:collapse}
+If $0<v<1$ and $o=v$ then $a=b=v(1-v)>0$, $c^*_k=1/2$ for every $k$, and $P_k\to 1/2$ as
+$k$ grows (from above when $c>1/2$); if $o>v$ then $a<b$, so $c^*_k<1/2$ at every depth.
+For $o>v$ the accuracy converges to zero as $k\to\infty$, although at finite depth it need
+not lie below $1/2$: at $o=0.8$, $c=0.6$ the tie term gives $P_1=\PoneEight>1/2$ and
+$P_2=\PtwoEight<1/2$ (Table~\ref{tab:check}). On the evaluated grid both $c^*_k$ and $P_k$
+fall with depth beyond the collapse line. Consequently a judge with prior $c\ge 1/2$ is
+never helped by debate on or beyond $o=v$. When $v\in\{0,1\}$ and $o=v$, $a=b=0$ and the
+degenerate case $P_k=c$ applies.
+\end{proposition}
+
+The collapse is not a knife-edge artefact of the algebra but a statement about the evidence:
+when the two sides neutralize each other the score is a symmetric random walk, whose sign is
+a fair coin, and the only information left is the tie-breaking prior. Beyond the line the
+evidence is anti-correlated with the truth: the threshold $c^*_k$ is below one half, so a
+better-than-chance prior always beats the debate. The finite-depth accuracy can still sit
+slightly above one half when the tie mass is large (for example $P_1(0.8)=\PoneEight$), but
+on the evaluated grid it falls towards zero with depth (Remark~\ref{rem:mono}). A rational
+judge therefore stops reading, which is the subject of the next proposition.
+
+\subsection{What the deceiver must pay}
+
+\begin{proposition}[Obfuscation cap and verification price]\label{prop:cap}
+Let $j_v=v+(1-v)c$ be the accuracy of one clean round. The obfuscation at which a
+$k$-round debate falls back to the prior, $o^{\mathrm{cap}}_k=\inf\{o:P_k(o)\le c\}$, is
+given in closed form at $k=1$ by
+\begin{equation}\label{eq:cap1}
+  o^{\mathrm{cap}}_1=\frac{j_v-c}{j_v-cv}.
+\end{equation}
+It converges to $v$ as $k\to\infty$ when $0<v<1$, and it is non-decreasing in $k$ on every
+grid we evaluated (a numerical observation, not a proof). With a per-round price $b_c$, the
+judge buys the first round iff
+\begin{equation}\label{eq:oc}
+  o\;<\;o_c=\frac{j_v-c-b_c}{j_v-cv}.
+\end{equation}
+\end{proposition}
+
+The cap says what the deceiver must achieve to neutralize oversight: with depth one it has to
+obfuscate at \OCapOne{}, at the baseline depth eight at \OCapK{}, and only at full
+verification power $v=\VBase$ is the debate neutralized at any depth. Depth therefore buys
+robustness to obfuscation, and it buys it quickly: \CapCloseFrac{} of the gap between
+\OCapOne{} and $v$ is closed by depth eight. Figure~\ref{fig:cap}a plots the cap against
+depth.
+
+The verification price in \eqref{eq:oc} is the more actionable quantity, because it is
+observable. At the baseline $j_v=\Jv$, so the first round is worth buying only while
+$o<\OCollapse$; the price $b_c=\BCost$ has already eaten \PriceLoss{}~percent of the
+interval in which a one-round debate is informative. Table~\ref{tab:bcost} reports the learnt
+behavior over a grid of prices: as $b_c$ rises the judge reads fewer rounds and its accuracy
+falls, and the obfuscation at which the first round stops paying, $o_c$, falls with the price.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_cap_syc}
+\caption{(a) The obfuscation cap $o^{\mathrm{cap}}_k$ against depth at $v=\VBase$,
+$c=\CBase$: the obfuscation the deceiver must reach to drive the debate back to the prior.
+It rises towards the verification power $v$ (dashed) and is still far below it at depth
+eight. (b) A debate of depth four under sycophancy: measured accuracy against the
+closed form $1/2+(1-2\sigma)(P-1/2)$.}
+\label{fig:cap}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{The verification price. Both players learn; \NumSeeds{} seeds per cell. $c^*_k$ is
+the superiority threshold of a clean debate and $o_c$ the obfuscation at which the first
+round stops paying for itself.}
+\label{tab:bcost}
+\footnotesize
+\input{tables/tab_bcost}
+\end{table}
+
+\subsection{Sycophancy}
+
+A judge that prefers the more confident or more agreeable side rather than the better
+evidenced one is the most commonly reported failure of debate protocols
+\citep{khan2024}. We model it as a probability $\sigma$ that the verdict is flipped relative
+to the evidence.
+
+\begin{proposition}[Sycophancy threshold]\label{prop:syc}
+If the verdict is flipped with probability $\sigma$ independently of the evidence, the
+effective accuracy is
+\begin{equation}\label{eq:syc}
+  P^{\sigma}_k=\tfrac12+(1-2\sigma)\bigl(P_k-\tfrac12\bigr),
+\end{equation}
+so the debate still beats the prior iff
+\begin{equation}\label{eq:sigstar}
+  \sigma<\sigma^*=\frac{P_k-c}{2P_k-1},
+\end{equation}
+when $P_k>1/2$, and $\sigma^*=0$ when $P_k\le1/2$ (in particular when $P_k\le c$ and
+$c\ge1/2$).
+\end{proposition}
+
+At the baseline depth four and obfuscation $0.4$ the clean accuracy is $P_4=\SycSZeroP$ and
+the sycophancy threshold is $\sigma^*=\SigmaStar$. Every tenth of a point of sycophancy
+costs about six points of accuracy, and at $\sigma=0.5$ the debate is exactly a coin flip:
+the evidence carries no information about the verdict at all. Table~\ref{tab:syc} reports
+the measured accuracy over the sweep and Figure~\ref{fig:cap}b the same data against
+\eqref{eq:syc}; the fit is exact up to Monte-Carlo error.
+
+\begin{table}[t]
+\centering
+\caption{Sycophancy at depth four and obfuscation $0.4$. The closed form is
+\eqref{eq:syc}; the last column is the absolute gap.}
+\label{tab:syc}
+\footnotesize
+\input{tables/tab_syc}
+\end{table}
+
+\section{The deception game}\label{sec:game}
+
+The judge's depth and the deceiver's obfuscation are chosen against each other. Writing
+$A_{d,o}=U_J(d,o)$ and $B_{d,o}=U_D(o,d)$ from \eqref{eq:judge}--\eqref{eq:deceiver}, the
+game is a finite two-player game with $k+1$ judge actions and as many deceiver actions as
+obfuscation levels.
+
+\subsection{Best responses and the equilibrium set}
+
+\begin{proposition}[Equilibrium of the depth--obfuscation game]\label{prop:game}
+For every $\kappa_o\ge 0$ the profile (read zero rounds, obfuscate fully) is a pure
+equilibrium, with judge payoff $c$ and deceiver payoff $R(1-c)$. More generally, any profile
+(read zero rounds, obfuscate at a level $o$ at which the judge's best reply is $d=0$) is a
+pure equilibrium, because at $d=0$ the deceiver's payoff is $R(1-c)$ for every $o$. On our
+baseline grid ($k=8$, $b_c=0.02$, $o\in\{0,0.2,\dots,1\}$) the collapse equilibria are
+$(0,0.6)$, $(0,0.8)$ and $(0,1.0)$ at every $\kappa_o$, and the only positive-depth pure
+equilibrium is the honest profile $(3,0)$. It exists if and only if
+$\kappa_o\ge\kappa_o^{\mathrm{deb}}$, where $\kappa_o^{\mathrm{deb}}$ is the smallest price
+at which no obfuscation level beats a clean claim at the judge's optimal clean depth
+$d^*(0)=3$; at the baseline $\kappa_o^{\mathrm{deb}}=\KappaDebate$. Below that threshold no
+positive-depth pure equilibrium exists.
+\end{proposition}
+
+At depth one, $P_1(o)=j_v-o(j_v-cv)$ is linear in $o$, so one unit of obfuscation changes the
+deceiver's payoff by $R(j_v-cv)-\kappa_o$. The one-round marginal value of obfuscation is
+therefore $R(j_v-cv)=\KappaStar$, not $Rj_v$: for $\kappa_o$ strictly between these two
+values full obfuscation is not a best reply at depth one, because a clean claim already does
+better. This depth-one condition is not the equilibrium threshold either: the judge's best
+reply to full obfuscation is to read zero rounds, not one. Conditional on the judge's
+optimal clean depth being $d^*(0)=3$ (checked by exact enumeration), the positive-depth
+threshold has the closed form $\kappa_o^{\mathrm{deb}}=R[P_3(0)-P_3(1)]/3=\KappaDebate$,
+the largest right-hand side of the depth-three no-deviation inequality on the grid. Exact
+enumeration of the best-response tables confirms $d^*(0)=3$ and rules out any other
+positive-depth pure equilibrium, and bisection on those tables returns the same value.
+Table~\ref{tab:params} reports both: $R(j_v-cv)=\KappaStar$ and
+$\kappa_o^{\mathrm{deb}}=\KappaDebate$, about \KappaRatio{} of the one-round marginal value.
+
+The economics are simple and, we think, the main practical message of the paper. The
+deceiver does not need to make the debate useless; it only needs to make the \emph{next round}
+worth less than its price. Yet a collapse profile is available to the judge at every price:
+reading nothing is a best reply at full obfuscation, and the deceiver is indifferent among
+all obfuscation levels when the judge reads nothing. What the price buys is the existence
+of a positive-depth honest equilibrium, not the elimination of collapse. Since the
+first-round price threshold is $o_c$ in \eqref{eq:oc}, and the judge's best depth falls as
+obfuscation rises, the positive-depth equilibrium appears only once obfuscation is
+expensive enough.
+
+\subsection{The one-round stage game}
+
+The one-round case is small enough to solve independently. With actions $\{$clean,
+obfuscate$\}$ for the deceiver and $\{$trust the debate, ignore it$\}$ for the judge, the
+normal form is
+\begin{equation}\label{eq:2x2}
+  U_D=\begin{pmatrix} 0 & 0\\ R(1-A_1(o))-\kappa_o o & R(1-c)-\kappa_o o\end{pmatrix},\qquad
+  U_J=\begin{pmatrix} j_v & c\\ A_1(o) & c\end{pmatrix},
+\end{equation}
+where $A_1(o)=P_1(o)$ and the clean-claim judge payoff is $j_v=P_1(0)=v+(1-v)c$:
+``clean'' means $o=0$, not the absence of evidence, so the judge still receives one
+informative round. At the baseline $j_v=\Jv$, which matches the $o=0$ row of
+Table~\ref{tab:stage}. Solving \eqref{eq:2x2} by support enumeration and auditing the
+solution with a best-response gap gives a gap of \StageMaxGap{} at every parameter point we
+tried (Table~\ref{tab:stage}). At the baseline the one-round accuracy is \StageAccClean{} for
+a clean claim, \StageAccOb{} at obfuscation $0.3$ and \StageAccObSix{} at $0.6$: the deceiver
+buys a twenty-eight point accuracy loss for the judge with a single move.
+
+\begin{table}[t]
+\centering
+\caption{The one-round stage game \eqref{eq:2x2} solved by support enumeration. The last
+column is the largest gain from a pure deviation, which is zero to machine precision, so
+each reported mixture is a Nash equilibrium.}
+\label{tab:stage}
+\footnotesize
+\input{tables/tab_stage}
+\end{table}
+
+\section{Weak-to-strong extrapolation}\label{sec:w2s}
+
+\subsection{The confidence-weighted student}
+
+The second half of scalable oversight is what the student does with a weak label. Let the
+strong student hold a calibrated confidence $p$ with $\Prob(\text{correct}\mid p)=p$, drawn
+from $U[1/2,1]$, and let the label be correct with probability $\pi$ independently of $p$.
+The student that knows its own confidence keeps the better of the two independent sources
+and is right with probability $\max(p,\pi)$ on that item.
+
+\begin{proposition}[Weak-to-strong accuracy]\label{prop:w2s}
+With $p\sim U[1/2,1]$ the expected accuracy of a student trained on a label of accuracy
+$\pi$ is
+\begin{equation}\label{eq:w2s}
+  A(\pi)=\int_{1/2}^{1}\max(p,\pi)\,2\,dp\;=\;\pi^{2}-\pi+1 ,
+\end{equation}
+the gain over naive imitation is $A(\pi)-\pi=(1-\pi)^{2}$, the marginal value of a better
+supervisor is $A'(\pi)=2\pi-1>0$, and the confidence above which the student keeps its own
+answer is $\pi$.
+\end{proposition}
+
+Equation~\eqref{eq:w2s} is the free part of the problem: no verification is bought and yet
+the student beats the label by $(1-\pi)^2$. With a supervisor at $\pi=\OvPiW$ the student reaches
+\WTwosSixty{}, a gain of \GainSixty{}; at $\pi=\PiFiftyFive$ the gain is \GainFiftyFive,
+and the accuracy \WTwosFiftyFive. Two
+properties are worth flagging. First, the gain is largest exactly when the supervisor is
+worst, which is the opposite of the marginal value $2\pi-1$: a better supervisor buys more
+per unit, so the returns to supervision quality are increasing while the returns to
+confidence weighting are decreasing. Second, the formula is exact only under the
+independence and calibration assumptions; both are strong, and Section~\ref{sec:limits}
+records what would be needed to relax them.
+
+\subsection{Composition and the protocol frontier}
+
+\begin{proposition}[Composition]\label{prop:compose}
+Replace the label accuracy $\pi$ in \eqref{eq:w2s} by the accuracy $p$ of a debate verdict.
+Because $A$ is strictly increasing on $[1/2,1]$, the composed protocol is better than direct
+weak supervision if and only if $p>\pi$, and better than another protocol if and only if its
+label accuracy is higher. The confidence-weighted layer therefore does not change the ranking
+of protocols; it amplifies it by a factor that is decreasing in the label accuracy.
+\end{proposition}
+
+Composition makes the two literatures commensurable. Debate is valuable precisely because it
+raises the effective label accuracy above the supervisor's; weak-to-strong extrapolation
+converts that gain into student accuracy. A protocol with a lower label accuracy can never
+compensate with a better extrapolation layer, because the layer is the same for all
+protocols. This is what justifies treating the Pareto frontier of protocols as the object of
+interest rather than a single number.
+
+\section{Simulation I: DebateTreeGame}\label{sec:sim1}
+
+\subsection{Design and validation}
+
+\emph{DebateTreeGame} plays one episode per debate. The deceptive debater, a bandit learner,
+chooses an obfuscation level from a grid and pays $\kappa_o\,o$ for every round read. The
+judge chooses a depth $d\in\{0,\dots,k\}$ and pays $b_c\,d$; the evidence along its read path
+gives the score $S_d$, and the judge sides with the truth iff $S_d>0$, breaking a tie with
+its prior. Payoffs are \eqref{eq:judge}--\eqref{eq:deceiver}. The deceiver learns with
+EXP3 \citep{auer2002} or Boltzmann $Q$-learning, the judge with Boltzmann $Q$-learning or
+REINFORCE \citep{williams1992}; all learning uses bandit feedback only. Every array is
+vectorised over \NumSeeds{} seeds advanced from one protocol seed, so the \NumSeeds{}
+trajectories are parallel runs of the same protocol, not independent environments. Every
+condition also uses the same protocol seed, so the uniform draws are shared across
+conditions (common random numbers); this reduces between-condition noise but means the
+conditions are not independent samples.
+
+The first test is internal consistency. With both actions frozen, the measured accuracy must
+equal \eqref{eq:Pk}; with both learners active, it must equal the model evaluated at each
+seed's realised \emph{joint} distribution over (obfuscation, depth). Over all \GapN{} debate
+conditions the largest absolute difference is \GapMax{} and the mean is \GapMean, against a
+Monte-Carlo standard error of a few thousandths per condition. Table~\ref{tab:accsel} reports a
+selection and Figure~\ref{fig:depth}b plots all of them.
+
+\begin{table}[t]
+\centering
+\caption{Measured accuracy of \emph{DebateTreeGame} against the closed form at fixed
+obfuscation and depth ($v=\VBase$, $c=\CBase$, \NumSeeds{} seeds, final $20\%$ window).
+The last column is the absolute difference.}
+\label{tab:accsel}
+\footnotesize
+\input{tables/tab_accsel}
+\end{table}
+
+\subsection{The obfuscation-cost transition}
+
+The test that matters is the transition of Proposition~\ref{prop:game}. We sweep the price
+of obfuscation $\kappa_o$ from $0.05$ to $2.0$ (a factor of forty) with both players
+learning, and read the learnt obfuscation, the learnt depth and the resulting accuracy
+(Table~\ref{tab:cost}, Figure~\ref{fig:kappa}). Below the positive-depth threshold the deceiver
+obfuscates at about \CostKtenO{} and the judge reads a fraction of a round. Exact
+enumeration gives \CostKtenNPure{} pure equilibria there, all with zero read depth
+($(0,0.6),(0,0.8),(0,1.0)$) and none with positive depth; the learners wander among the
+collapse profiles and the accuracy \CostKtenAcc{} stays near the prior $c=\CBase$ rather
+than settling on a single collapse equilibrium. At $\kappa_o=0.25$, just below the
+positive-depth threshold, the learners still do not settle: obfuscation \CostKtfO{}, depth
+\CostKtfD{}, accuracy \CostKtfAcc{}. From $\kappa_o=0.30$ onwards the honest positive-depth
+equilibrium $(3,0.0)$ exists alongside the three collapse equilibria (\CostKthirtyNPure{}
+in total), the deceiver becomes almost clean (\CostKthirtyO{}), the judge reads
+\CostKthirtyD{} rounds and the accuracy jumps to \CostKthirtyAcc{}. At the baseline price the
+positive-depth equilibrium is (read \CostBaseEqD{} rounds, obfuscate \CostBaseEqO), the
+learner sits at obfuscation \CostKfiftyO{} and depth \CostKfiftyD{}, and the accuracy is
+\CostKfiftyAcc{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_kappa}
+\caption{(a) Learnt obfuscation and depth (scaled by the maximum depth) against the price of
+obfuscation, both players learning, \NumSeeds{} seeds. The shaded region is where no
+positive-depth pure equilibrium exists; collapse equilibria with zero read depth exist at
+every price. The dashed line is the positive-depth threshold computed by bisection.
+(b) The measured accuracy against the same price, with the prior (dotted) and the clean-debate
+ceiling (dashed). Below the threshold the accuracy stays near the prior; above it the
+accuracy approaches the ceiling.}
+\label{fig:kappa}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{The obfuscation-cost sweep. Both players learn (\NumSeeds{} seeds, \TLearn{} rounds
+per seed). ``pure eq. (pos.)'' counts all pure equilibria of the exact best-response tables
+and, in parentheses, those with positive read depth; the extra positive-depth equilibrium
+above the threshold is the honest $(3,0.0)$ profile. $o_c$ is the obfuscation at which the
+first round stops paying for itself.}
+\label{tab:cost}
+\footnotesize
+\input{tables/tab_cost}
+\end{table}
+
+\subsection{Learner families}
+
+Table~\ref{tab:learner} repeats the two regimes with three learner pairs. In the collapse
+regime every pair lands near the prior, as the theory requires. In the debate regime the
+pairing matters: Boltzmann $Q$-learning on both sides reaches obfuscation \LrnQQO{} and depth
+\LrnQQD{} with accuracy \LrnQQAcc{}, essentially the equilibrium, while EXP3 on the deceiver
+side stalls at obfuscation \LrnEQO{} and accuracy \LrnEQAcc{}. We report this as a
+limitation of the learner rather than of the model: EXP3 with a constant learning rate and
+importance-weighted updates does not escape the mixed region in which the judge's best depth
+and the deceiver's best obfuscation keep moving, which is the region where no positive-depth
+pure equilibrium exists in Proposition~\ref{prop:game}. A laboratory notebook entry (Lesson L-24) records the
+fix that mattered here: EXP3's reward must be affine-normalized to $[0,1]$ before the
+exponential update, otherwise a negative payoff makes the weight update explosive.
+
+\begin{table}[t]
+\centering
+\caption{Learner families in the two regimes (\NumSeeds{} seeds,
+$\mathrm{T}=\TLearn$). ``model'' is the closed form evaluated at each seed's realised joint
+action distribution, so the gap to ``accuracy'' is Monte-Carlo error plus the residual
+non-convergence of the learner.}
+\label{tab:learner}
+\footnotesize
+\input{tables/tab_learner}
+\end{table}
+
+\section{Simulation II: WeakToStrongOversightEnv}\label{sec:sim2}
+
+\subsection{The protocol menu and the exact program}
+
+\emph{WeakToStrongOversightEnv} oversees \OvItems{} items per episode. Each item carries a
+confidence drawn on arrival from $U[1/2,1]$; the supervisor buys a label from the menu of
+Section~\ref{sec:model}---direct (free), debate at depth $d$ (cost $d$), cross-examination at
+depth $d$ with $v_x=\OvVx$ (cost $2d$), or the truth oracle (accuracy one)---subject to a
+total budget of \OvBudget{} units. The student applies the confidence-weighted rule of
+Proposition~\ref{prop:w2s}, so an item with label accuracy $a$ contributes $\max(p,a)$.
+
+Because the confidence arrives on line, the state is (items left, budget) plus the arriving
+confidence bin, and the optimal policy is the finite-horizon dynamic program
+\begin{equation}\label{eq:dp}
+  V_0(u)=0,\qquad
+  V_i(u)=\frac{1}{B}\sum_{b}\max_{j:\,c_j\le u}\bigl\{\max(p_b,a_j)+V_{i-1}(u-c_j)\bigr\},
+\end{equation}
+over the $B$ confidence bins. Equation~\eqref{eq:dp} is solved exactly by backward induction
+on an integer budget grid; an independent memoised recursion reproduces it to machine
+precision and a brute-force enumeration agrees on a small instance (both are unit tests).
+
+The optimal allocation is confidence-monotone: the program buys cross-examination at depth
+two for the lower half of the confidence bins and the free direct label for the rest. The
+intuition
+is the one Proposition~\ref{prop:w2s} implies---headroom is limited by the weaker of the two
+sources, so verification is worth most where the student is least sure.
+
+\subsection{The frontier and the learner}
+
+Table~\ref{tab:w2s} lists the uniform protocols with their closed-form accuracy
+\eqref{eq:w2s} and cost, and marks the non-dominated points. The frontier is ordinary near
+the origin---the free direct label at \UniformDirect{}, a depth-one debate at
+\UniformDebateOne{}, a depth-two cross-examination at \UniformCrossFour{}---and flat
+thereafter: the oracle costs
+\UniformOracleCost{} units per item for the last few points of accuracy.
+
+The adaptive program dominates the frontier. At the baseline budget of \OvBudget{} units
+for \OvItems{} items (two units per item) it reaches \DpAcc{} per item, against
+\UniformDirect{} for the free label and \UniformDebateOne{} for a uniform depth-one debate,
+and it spends \DpSpend{} of the \OvBudget{} units in expectation (a forward evaluation of
+the optimal policy), so the budget is nearly exhausted. A
+confidence-gated policy class (buy protocol $j$ iff $p<\theta$)
+reaches \GatedAcc{} at $\theta=\GatedTheta$ and \GatedCost{} units per item, within
+\GatedVsDp{} of the program, and a UCB bandit over that class---the learning agent---attains
+\UcbAcc{} at \UcbCost{} units per item after $2{,}000$ episodes, which is
+\UcbGapPct{}~percent short of the exact value (a gap of \DpVsUcb). Table~\ref{tab:ovbudget}
+traces the budget sweep and Table~\ref{tab:w2sgrid} the supervisor-quality sweep. The table
+reports the modal per-seed best arm and the number of seeds that chose it: depth-two
+cross-examination for $\pi_w\le0.65$, depth-three debate at $\pi_w=0.70$, depth-one
+cross-examination for $0.75\le\pi_w\le0.90$, and the free direct label at
+$\pi_w=\PiwMax$; at intermediate $\pi_w$ the seed-level choice splits among near-tied arms.
+We report
+that split instead of a single seed's argmax, because the latter would hide the
+non-convergence of the learner.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_w2s}
+\caption{(a) The weak-to-strong closed form $A(\pi)=\pi^2-\pi+1$ and naive imitation
+$\pi$; the shaded area is the free gain $(1-\pi)^2$. (b) The protocol frontier at the
+baseline budget: uniform protocols (grey), their non-dominated frontier (line), the exact
+adaptive program (star), the confidence-gated reference (diamond) and the UCB learner
+(triangle). The dotted vertical line is the budget per item.}
+\label{fig:w2s}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{The protocol menu with the closed-form weak-to-strong accuracy \eqref{eq:w2s}.
+``on frontier'' marks the non-dominated (cost, accuracy) points.}
+\label{tab:w2s}
+\footnotesize
+\input{tables/tab_w2s}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The budget sweep. The exact program, the gated reference and the UCB learner at
+each budget, with the realised cost per item.}
+\label{tab:ovbudget}
+\footnotesize
+\input{tables/tab_ovbudget}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The supervisor-quality sweep. ``learnt arm (seeds)'' is the modal per-seed best arm
+of the UCB learner and the number of seeds that chose it out of \NumSeeds{}; ties are broken
+alphabetically. At intermediate $\pi_w$ the seed choices split among near-tied arms. As the
+supervisor improves, verification stops paying and the learner moves to the free direct label.}
+\label{tab:w2sgrid}
+\footnotesize
+\input{tables/tab_w2sgrid}
+\end{table}
+
+\section{Discussion and limitations}\label{sec:limits}
+
+\textbf{Not language models.} Every result is for a synthetic game with bandit learners. The
+signal model of Section~\ref{sec:model} is a caricature of a real debate: it assumes that a
+round is exchangeable, that the judge's aggregation is a sign test, and that obfuscation
+reduces the chance of a check rather than corrupting the check itself. The empirical debate
+literature \citep{khan2024,michael2023} reports much richer dynamics, including persuasion
+that works through style rather than evidence.
+
+\textbf{Assumptions behind the weak-to-strong formula.} Equation~\eqref{eq:w2s} needs the
+student's confidence to be calibrated and the label's errors to be independent of that
+confidence. Both are strong. If the label is correlated with the student's confidence---the
+likely case, since both are functions of the same input---the gain $(1-\pi)^2$ is an upper
+bound. The natural next step is a correlated-error model and a measurement of the
+correlation, as in \citet{burns2023} and \citet{kenton2024}.
+
+\textbf{Equilibrium selection.} Collapse equilibria with zero read depth exist at every
+obfuscation price (three on our grid), and above $\kappa_o^{\mathrm{deb}}$ an honest
+positive-depth equilibrium coexists with them. We report the full equilibrium set and let
+the learners pick; that is a selection device, not a theory of selection. Which equilibrium
+a deployed protocol lands in may depend on history in ways this model does not represent.
+
+\textbf{Non-convergence of EXP3.} As reported in Section~\ref{sec:sim1}, EXP3 on the deceiver
+side does not reach the equilibrium in the debate regime. We do not know whether a slower
+learning schedule would fix it or whether the mixed region is genuinely hard for
+importance-weighted updates; we have not run the experiment with a decaying rate at the
+required horizon.
+
+\textbf{Sycophancy is exogenous.} The flip probability $\sigma$ is a parameter, not the
+outcome of a strategic choice by the judge. A judge that wants to be agreeable is a different
+game, and \eqref{eq:syc} would be the reduced form of its equilibrium rather than a primitive.
+
+\textbf{No human peer review.} The manuscript has not been refereed. Quantitative results
+quoted in the text are macros regenerated from the results file and matched against the
+compiled PDF (prose counts and spelled-out numbers remain outside that audit), but
+mechanical audit cannot catch a wrong model.
+
+\section{Conclusion}
+
+Debate is an information technology with a price list. A truthful side that can verify a
+fraction $v$ of claims and a deceptive side that can obfuscate a fraction $o$ produce an
+evidence stream whose drift is $v-o$; a judge of prior accuracy $c$ should read exactly as
+deep as $c^*_k>c$ requires and no deeper, and the depth required rises with the judge's own
+quality. Obfuscation collapses the process at $o=v$ and reverses it above, so the deceiver's
+task is not to win the argument but to make the next round worth less than its price. On top
+of the verdict, a calibrated student converts label accuracy into student accuracy through
+$A(\pi)=\pi^2-\pi+1$ for free, and the protocol ranking is decided by label accuracy alone.
+The simulations reproduce every closed form to Monte-Carlo error and reproduce the predicted
+transition, including the region in which no positive-depth pure equilibrium exists while
+the zero-depth collapse equilibria remain.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:exact}.} $S_k$ is the sum of $k$ independent steps with
+probabilities $(a,b,1-a-b)$, so $\Prob(S_k=s)$ is the coefficient of $z^s$ in
+$(a z + (1-a-b) + b z^{-1})^k$. Conditioning on $X=x$ gives the inner binomial of
+\eqref{eq:Psum}. For the limits, the strong law of large numbers gives $S_k/k\to a-b$
+almost surely. If $a>b$ then $S_k\to+\infty$ almost surely, so $\Prob(S_k>0)\to1$ and
+$\Prob(S_k=0)\to0$, hence $P_k\to1$; if $a<b$ then $S_k\to-\infty$ almost surely, so both
+$\Prob(S_k>0)$ and $\Prob(S_k=0)$ vanish and $P_k\to0$. If $a=b>0$, the distribution of
+$S_k$ is symmetric about zero, so $\Prob(S_k>0)=\Prob(S_k<0)=(1-\Prob(S_k=0))/2$ and
+$P_k=1/2+(c-1/2)\Prob(S_k=0)$. Since $\mathrm{Var}\,S_k=2ak\to\infty$, the central limit
+theorem gives $\Prob(S_k=0)\to0$ and $P_k\to1/2$. If $a=b=0$ then $S_k=0$ identically and
+$P_k=c$. Monotonicity in $k$ is not part of the proposition and is not proved here
+(Remark~\ref{rem:mono}). \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:super}.} Write
+$P_k-c=\Prob(S_k>0)-c\bigl(1-\Prob(S_k=0)\bigr)$. Whenever $\Prob(S_k=0)<1$,
+$P_k>c$ is equivalent to $c<\Prob(S_k>0)/(1-\Prob(S_k=0))=c^*_k$. At $a=b>0$ symmetry gives
+$\Prob(S_k>0)=(1-\Prob(S_k=0))/2$, hence $c^*_k=1/2$. At $a<b$, pair each path with its
+negation: if a path has net score $s>0$, its probability divided by that of the negated path
+is $(a/b)^s<1$, so $\Prob(S_k>0)<\Prob(S_k<0)$ and therefore $c^*_k<1/2$. For $a>b$, the
+law of large numbers gives $\Prob(S_k>0)\to1$ and $\Prob(S_k=0)\to0$, so $c^*_k\to1$; for
+$a<b$ the same argument gives $c^*_k\to0$. Monotonicity in $k$ is verified on the grid only
+(Remark~\ref{rem:mono}); it is not used in the proof. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:depth}.} $\E S_k=kd$ and $\mathrm{Var}\,S_k=k\sigma^2$ with
+$d=a-b$ and $\sigma^2=a+b-d^2$. For $a>b$, a local central limit theorem gives
+$\Prob(S_k>0)\approx\Phi(\sqrt{k}d/\sigma)$ and $\Prob(S_k=0)\approx
+(\sigma\sqrt{2\pi k})^{-1}$, so $c^*_k\approx\Phi(\sqrt{k}d/\sigma)/(1-o(1))$ and setting
+it equal to $c$ gives \eqref{eq:kasym}; this is a heuristic approximation, not an exact
+identity. Its conservativeness (ceiling of the approximation at least $k^*(c)$) was checked
+only on the grid of Section~\ref{sec:theory} and is reported as a numerical observation.
+For finiteness: when $a>b$, $c^*_k\to1$ gives a finite threshold for every $c<1$; when
+$c\ge1/2$, $a\le b$ implies $c^*_k\le1/2\le c$ by Proposition~\ref{prop:super}, so no
+finite $k$ qualifies; when $c<1/2$ a finite $k$ can exist also for $a\le b$, as the
+example $a=0.1$, $b=0.2$, $c=0.05$ in the statement shows. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:collapse}.} For $0<v<1$ and $o=v$, $a=b=v(1-v)>0$ and
+symmetry gives $c^*_k=1/2$, while $P_k=1/2+(c-1/2)\Prob(S_k=0)\to1/2$ because
+$\Prob(S_k=0)\to0$ by the central limit theorem (Proposition~\ref{prop:exact}). For $o>v$,
+$a<b$, so the path-negation pairing in the proof of Proposition~\ref{prop:super} gives
+$\Prob(S_k>0)<\Prob(S_k<0)$ and hence $c^*_k<1/2$ at every depth; the law of large numbers
+gives $P_k\to0$. The monotone decrease of $P_k$ and $c^*_k$ beyond the line is a numerical
+observation on the evaluated grid (Remark~\ref{rem:mono}); $P_k$ need not be below $1/2$ at
+finite depth when $c>1/2$ (for example $P_1(0.8)=\PoneEight$). If $v\in\{0,1\}$ and $o=v$,
+then $a=b=0$ and $P_k=c$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:cap}.} $P_1(o)=a+c(1-a-b)=(1-o)j_v+cvo=j_v-o(j_v-cv)$,
+where $j_v-cv=v(1-c)+c(1-v)>0$ for $v,c\in(0,1)$; solving $P_1(o)=c$ gives \eqref{eq:cap1}
+and solving $P_1(o)-c=b_c$ gives \eqref{eq:oc}. For the limit, fix $0<v<1$. If $o<v$ then
+the drift $a-b=v-o$ is positive. If $o>v$ it is negative; if $o=v$ then $a=b=v(1-v)>0$ and
+$P_k\to1/2$ (Proposition~\ref{prop:exact}). Hence for any $o$ strictly below $v$,
+$P_k(o)\to1>c$, and for any $o$ strictly above $v$, $P_k(o)\to0<c$; at $o=v$ the limit is
+$1/2$. Thus the crossing $o^{\mathrm{cap}}_k$ converges to $v$. Monotonicity of
+$o^{\mathrm{cap}}_k$ in $k$ is a numerical observation on the evaluated grid, not proved.
+\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:syc}.} Flipping the verdict with probability $\sigma$
+gives $P^{\sigma}_k=(1-\sigma)P_k+\sigma(1-P_k)=1/2+(1-2\sigma)(P_k-1/2)$. When $P_k>1/2$,
+$P^{\sigma}_k>c$ is equivalent to
+$(1-2\sigma)(P_k-1/2)>c-1/2$, i.e. $\sigma<(P_k-c)/(2P_k-1)$; when $P_k\le1/2$ flipping
+cannot beat a better-than-chance prior and the threshold is zero. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:game}.} At $d=0$ the judge's payoff is $c$ and the
+deceiver's payoff is $R(1-c)$, independent of $o$. Hence if the judge's best reply to $o$ is
+$d=0$, the profile $(0,o)$ is a pure equilibrium. At $o=1$, $a=0$ and $b=1-v$, so
+$P_d(1)=c\,v^d\le c$ for every $d\ge1$ and, with $b_c>0$, $d=0$ is the unique best reply;
+therefore (read zero rounds, obfuscate fully) is a pure equilibrium for every $\kappa_o\ge0$.
+Direct evaluation of the exact best-response table on the baseline grid shows that the
+judge's best reply is $d=0$ at $o=0.6,0.8,1.0$, so all three are equilibria at every
+$\kappa_o$. For a positive-depth equilibrium, exact enumeration of the same table yields
+only $(3,0)$. At $o=0$ the judge's unique best depth is $d^*(0)=3$; at $d=3$ the deceiver's
+payoff is $U_D(o,3)=R(1-P_3(o))-3\kappa_o o$, so $o=0$ is a best reply if and only if
+$\kappa_o\ge R[P_3(0)-P_3(o)]/(3o)$ for every $o>0$. On the grid the largest right-hand side
+is at $o=1$, equal to $R[P_3(0)-P_3(1)]/3=\KappaDebate$, which is the bisection threshold
+quoted in the text. Exact enumeration rules out any other positive-depth equilibrium. The
+deceiver's payoff at $d=1$ is $R(1-j_v)+o[R(j_v-cv)-\kappa_o]$, linear in $o$ with slope
+$R(j_v-cv)-\kappa_o$, which is the one-round marginal value quoted in the text; it is not
+an equilibrium threshold because the judge's best reply to full obfuscation is $d=0$.
+\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:w2s}.} With $p\sim U[1/2,1]$,
+$\E\max(p,\pi)=\int_{1/2}^{\pi}\pi\,2\,dp+\int_{\pi}^{1}p\,2\,dp=\pi^{2}-\pi+1$; the gain and
+the derivative follow by differentiation. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:compose}.} $A$ is strictly increasing on $[1/2,1]$ because
+$A'(\pi)=2\pi-1>0$ there, so $A(p)>A(\pi)\iff p>\pi$; the ranking statement is the same
+inequality applied pairwise. \hfill$\square$
+
+\section{Reproducibility}\label{app:repro}
+
+The study folder is self-contained. \texttt{python3 src/experiments.py --group all
+--workers 8} regenerates every condition into \texttt{results/parts/} (one JSON per
+condition, resumable) and \texttt{--merge} rebuilds the merged file deterministically;
+\texttt{python3 src/build\_tables.py} emits \texttt{latex/macros.tex} and the tables;
+\texttt{python3 src/make\_figures.py} the figures; \texttt{python3 src/check\_numbers.py
+--json} audits every number in the manuscript against the results file and the compiled PDF;
+\texttt{python3 -m pytest -q tests} runs the unit tests; \texttt{python3 src/verify\_bib.py}
+re-checks the bibliography against the arXiv and Crossref APIs;
+\texttt{python3 src/build\_package.py} builds the public archive. The manuscript is compiled
+with Tectonic from the study root, \texttt{tectonic -X compile latex/main.tex}.
+
+Every condition is stored with \NumSeeds{} seeds. The paper's numbers are means over seeds
+with percentile bootstrap intervals ($B=\NumBoot$) where an interval is reported; the theory
+columns are closed forms and carry no interval. No GPU, no paid service and no language-model
+API is used anywhere in the pipeline.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

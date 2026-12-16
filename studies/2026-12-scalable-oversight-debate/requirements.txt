@@ -1,0 +1,12 @@
+# Python environment for the scalable-oversight study.
+# Tested with Python 3.12 (the code uses PEP 563 annotations and builtin
+# generic type hints, so Python >= 3.10 is required).
+#
+#   pip install -r requirements.txt
+#
+# LaTeX: the manuscript is compiled with Tectonic 0.17 (not a pip package):
+#   tectonic -X compile latex/main.tex
+numpy>=1.24          # tested with 2.5.4
+matplotlib>=3.6      # tested with 3.11.2 (figures, Agg backend)
+pytest>=7.0          # tested with 9.2.0
+PyMuPDF>=1.23        # tested with 2.1 (imported as fitz; PDF text in check_numbers.py)

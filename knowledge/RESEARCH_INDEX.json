@@ -752,6 +752,133 @@
         "docs/assets/deceptive_alignment_package.zip"
       ],
       "updated": "2026-12-16"
+    },
+    {
+      "id": "S5",
+      "study_group": "2026-12-scalable-oversight-debate",
+      "title": "Scaling oversight past the supervisor: debate depth, cross-examination and weak-to-strong extrapolation against an obfuscating opponent",
+      "title_ko": "감독자를 넘어서는 확장 가능한 감독: Debate 깊이, 교차심문, 약한 감독→강한 학생 외삽",
+      "folder": "studies/2026-12-scalable-oversight-debate",
+      "landing_page": "docs/papers/scalable-oversight-debate.html",
+      "pdf": "docs/assets/scalable-oversight-debate.pdf",
+      "package": "docs/assets/scalable_oversight_package.zip",
+      "question": "Under a noisy judge with a limited verification budget, when does multi-round debate with cross-examination recover more of the strong-model gap than direct weak supervision, and when do obfuscation and sycophancy collapse it?",
+      "method": "Closed-form theory of a k-round debate as a random walk of evidence (truth-favouring probability a = v(1-o), lie-favouring b = (1-v)o, drift v-o) with a judge of prior accuracy c and a tie-breaking prior: exact finite-sum accuracy, superiority threshold c*_k, exact and asymptotic depth thresholds, collapse at o = v, obfuscation cap and verification-price threshold, sycophancy threshold, the depth/obfuscation game with exhaustive enumeration of all pure-strategy best responses (collapse equilibria at d=0 exist at every price; the positive-depth honest equilibrium exists above kappa_o^deb = 0.261; the one-round marginal value of obfuscation is R(j_v - cv) = 0.46, not R j_v) and a 2x2 stage-game cross-check with u_J(C,V) = j_v = P_1(0), and the weak-to-strong closed form A(pi) = pi^2 - pi + 1 with a composition theorem. CPU-only validation with two simulators: DebateTreeGame (bandit deceiver and judge, 103 conditions x 30 parallel seeds = 29.7 million debate episodes; 15.1 million oversight episodes; 44.8 million total; obfuscation-price sweep, verification-price sweep, accuracy surface, sycophancy sweep, three learner pairs; common random numbers across conditions) and WeakToStrongOversightEnv (21 conditions x 30 seeds; protocol menu, exact finite-horizon expected DP with forward expected spend 23.34/24, confidence-gated reference and a UCB learner); bootstrap CIs (B=2000); the simulator is checked against the closed form at each seed's realised joint (obfuscation, depth) distribution; number audit of 88 macros and 13 generated tables against the 18-page PDF; 85 pytest tests; bibliography verified against the arXiv API and Crossref (11/11); AI third-party adversarial verification performed 2026-12-16 (human peer review not done).",
+      "status": "measured",
+      "key_numbers": [
+        {
+          "label": "Exact correctness probability of a k-round debate (finite sum over the multinomial); closed form vs score-walk DP vs Monte Carlo agree to 1e-12 / 1e-3",
+          "value": "Pr(S_k>0) + c Pr(S_k=0), S_k = X - Y",
+          "grade": "A"
+        },
+        {
+          "label": "Superiority threshold at the baseline (v=0.70, o=0.62, k=8, c=0.60)",
+          "value": "c*_k = 0.6619",
+          "grade": "A"
+        },
+        {
+          "label": "Exact depth threshold vs normal approximation at c=0.60",
+          "value": "2 vs 4.47 (approximation conservative at every grid point)",
+          "grade": "A"
+        },
+        {
+          "label": "Collapse line",
+          "value": "o = v gives c*_k = 1/2 for every k; o > v gives c*_k < 1/2 at every k (finite-depth P_k can exceed 1/2 when c>1/2, e.g. P_1(0.8)=0.512; P_k -> 0 as k grows)",
+          "grade": "A"
+        },
+        {
+          "label": "Obfuscation cap at k=1 / k=8, rising to v",
+          "value": "0.6087 / 0.6522 (limit 0.70)",
+          "grade": "A"
+        },
+        {
+          "label": "Obfuscation price at which the first round stops paying (b_c = 0.02)",
+          "value": "o_c = 0.5652",
+          "grade": "A"
+        },
+        {
+          "label": "Sycophancy threshold at depth 4",
+          "value": "sigma* = 0.3438",
+          "grade": "A"
+        },
+        {
+          "label": "Positive-depth pure-equilibrium threshold of the depth/obfuscation game (bisection on exact best responses)",
+          "value": "kappa_o^deb = 0.261 for the honest profile (3,0); collapse equilibria (0,0.6),(0,0.8),(0,1.0) exist at every price; one-round obfuscation marginal value R(j_v-cv)=0.46, not R j_v=0.88",
+          "grade": "A"
+        },
+        {
+          "label": "Learnt outcome below / above the threshold (30 seeds, 20000 rounds)",
+          "value": "collapse: o = 0.647, depth 0.53, accuracy 0.586 / debate: o = 0.075, depth 4.23, accuracy 0.954",
+          "grade": "A"
+        },
+        {
+          "label": "Simulator vs closed form, all 103 debate conditions",
+          "value": "max |diff| 0.0062, mean 0.0017",
+          "grade": "A"
+        },
+        {
+          "label": "Weak-to-strong closed form for a calibrated student with p ~ U[1/2,1]",
+          "value": "A(pi) = pi^2 - pi + 1; gain (1-pi)^2; A(0.60) = 0.7600",
+          "grade": "A"
+        },
+        {
+          "label": "Oversight frontier at 24 budget units and 12 items",
+          "value": "free label 0.7600, uniform depth-1 debate 0.8086, exact DP 0.8768 (expected spend 23.34 of 24 units), gated reference 0.8686, UCB learner 0.8567 (2.30% short of the DP)",
+          "grade": "A"
+        }
+      ],
+      "limitations": [
+        "Synthetic evidence model: rounds are exchangeable, the judge aggregates by a sign test and obfuscation lowers the chance of a check rather than corrupting the check; no language model is involved anywhere in the pipeline.",
+        "S = 30 means 30 parallel learning trajectories branched from one protocol seed, not 30 independent environments.",
+        "The weak-to-strong closed form assumes a calibrated confidence and label errors independent of that confidence; otherwise (1-pi)^2 is an upper bound.",
+        "Collapse equilibria (read zero rounds) exist at every obfuscation price; above kappa_o^deb=0.261 an honest positive-depth equilibrium coexists with them. The learners are a selection device, not a theory of selection.",
+        "Every condition shares one protocol seed (common random numbers), so conditions are not independent samples.",
+        "EXP3 on the deceiver side does not reach the equilibrium in the debate regime (obfuscation 0.478 vs the 0.075 of Boltzmann Q-learning).",
+        "Monotonicity of the accuracy and of the superiority threshold in depth is verified on a grid, not proved (stated as a remark in the manuscript).",
+        "Sycophancy is an exogenous flip probability, not the outcome of a strategic judge.",
+        "No human peer review; AI third-party independent verification was performed on 2026-12-16, and the numbers are mechanically audited, which cannot catch a wrong model."
+      ],
+      "validation": {
+        "measured": [
+          "closed-form theory (9 propositions) checked against an independent score-walk DP and Monte Carlo, and against 2x2 support-enumeration Nash solutions with zero best-response gap",
+          "DebateTreeGame: 103 conditions x 30 seeds, 29.7 million debate episodes; measured accuracy matches the closed form at each seed's realised joint action distribution (max |diff| 0.0062)",
+          "WeakToStrongOversightEnv: 21 conditions x 30 seeds; exact DP, gated reference and UCB learner compared; DP reproduced by an independent recursion and by brute force on a small instance",
+          "85 pytest tests pass; number audit PASS (0 mismatches, 88 macros and 13 tables); bibliography 11/11 against the arXiv API / Crossref",
+          "deterministic replay in an isolated copy: max absolute difference 0.0, merged JSON byte-identical; AI third-party adversarial audit 2026-12-16 with C1-C2, M1-M7 and m1-m16 defects fixed and re-verified"
+        ],
+        "not_run": [
+          "human peer review",
+          "language-model or human-judge experiments",
+          "GPU or large-scale runs (none needed: every number is CPU-only and reproducible in about 25 s)"
+        ],
+        "estimate": [
+          "the normal-approximation depth threshold sigma^2 z^2 / d^2 is an approximation; it is reported together with the exact threshold and is conservative on the grid"
+        ]
+      },
+      "open_gaps": [
+        "replace the sign-test judge with a likelihood-ratio judge whose prior is learned, and test whether the superiority threshold moves",
+        "correlated label and confidence errors in the weak-to-strong student (the independence assumption is the weakest part)",
+        "a strategic judge that chooses its own sycophancy level, making sigma endogenous",
+        "LLM debate transcripts scored against the (v, o) parametrization to estimate whether real debates sit above or below the collapse line",
+        "equilibrium selection: which of the zero-depth collapse equilibria or the honest positive-depth equilibrium a deployed protocol lands in, and whether a commitment device (e.g. a minimum depth) selects the honest one"
+      ],
+      "artefacts": [
+        "studies/2026-12-scalable-oversight-debate/README.md",
+        "studies/2026-12-scalable-oversight-debate/README.ko.md",
+        "studies/2026-12-scalable-oversight-debate/manuscript_kr.md",
+        "studies/2026-12-scalable-oversight-debate/latex/main.tex",
+        "studies/2026-12-scalable-oversight-debate/independent_verification_report.md",
+        "studies/2026-12-scalable-oversight-debate/latex/main.pdf",
+        "studies/2026-12-scalable-oversight-debate/results/scalable_oversight_results.json",
+        "studies/2026-12-scalable-oversight-debate/results/bib_verification.json",
+        "studies/2026-12-scalable-oversight-debate/src/theory.py",
+        "studies/2026-12-scalable-oversight-debate/tests/test_scalable_oversight.py",
+        "studies/2026-12-scalable-oversight-debate/scalable_oversight_package.zip",
+        "docs/papers/scalable-oversight-debate.html",
+        "docs/assets/scalable-oversight-debate.pdf",
+        "docs/assets/scalable_oversight_package.zip"
+      ],
+      "updated": "2026-12-16"
     }
   ]
 }

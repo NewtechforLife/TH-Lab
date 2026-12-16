@@ -51,6 +51,10 @@ PAPERS = {
         "pdf": "assets/deceptive-alignment-sandbagging.pdf",
         "title_fragment": "Faking Safety, Faking Weakness",
     },
+    "papers/scalable-oversight-debate.html": {
+        "pdf": "assets/scalable-oversight-debate.pdf",
+        "title_fragment": "Scaling Oversight Past the Supervisor",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -273,7 +277,8 @@ def check_page(rel: str) -> None:
 def check_assets() -> None:
     for pdf in ("assets/r1-libero-audit.pdf", "assets/r3-chunk-latency.pdf",
                 "assets/multi-agent-collusion.pdf", "assets/reward-hacking-goodhart.pdf",
-                "assets/deceptive-alignment-sandbagging.pdf"):
+                "assets/deceptive-alignment-sandbagging.pdf",
+                "assets/scalable-oversight-debate.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -293,7 +298,8 @@ def check_assets() -> None:
             if p.stat().st_size < 10_000:
                 err(f"{pdf}: 크기가 비정상적으로 작습니다")
     for zip_name in ("vla_controlled_repro_kit.zip", "multi_agent_collusion_package.zip",
-                     "reward_hacking_package.zip", "deceptive_alignment_package.zip"):
+                     "reward_hacking_package.zip", "deceptive_alignment_package.zip",
+                     "scalable_oversight_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -325,7 +331,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 7  # hub, R1, R3, Study 2, Study 3, Study 4, kit
+    expected_pages = 8  # hub, R1, R3, Study 2, Study 3, Study 4, Study 5, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -343,6 +349,7 @@ def check_citations_consistency() -> None:
         "papers/multi-agent-collusion.html": ["0.847", "0.497", "0.281", "0.319", "0.942", "5.87", "90%", "38", "134"],
         "papers/reward-hacking-goodhart.html": ["0.667", "0.0118", "1.886", "0.882", "0.999", "1.000", "0.183", "0.100", "167", "6.51", "284", "52", "7.5"],
         "papers/deceptive-alignment-sandbagging.html": ["0.0476", "3.75", "112", "92.6", "3.50", "0.025", "0.0452", "1.231", "0.732", "0.164", "0.5206", "156", "73", "424", "7.5"],
+        "papers/scalable-oversight-debate.html": ["0.6619", "0.261", "0.0062", "0.7600", "0.8768", "0.8567", "44.8", "124", "85", "88"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

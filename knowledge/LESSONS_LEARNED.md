@@ -316,6 +316,105 @@ collusion · **S3** = reward hacking and Goodhart collapse.
   reduction itself, not only the policy that comes out: a one-iterate "average" is
   numerically indistinguishable from a correct one.
 
+### L-24 · EXP3 needs a bounded reward, not the raw payoff (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** With the deceiver's raw payoff (range about $[-6, 1]$, because the obfuscation
+  cost multiplies the number of rounds read), the exponential-weights learner either locked onto
+  one arm within a few hundred episodes or stayed at the uniform mixture, while the same game
+  learned cleanly with Boltzmann $Q$-learning. The first fix (an affine map onto $[0,1]$ using
+  the worst-case cost) made it worse: it compressed every payoff difference by a factor of seven
+  and the learner never moved off uniform.
+- **Root cause.** EXP3's analysis assumes rewards in $[0,1]$ and its importance-weighted update
+  multiplies the exponent by $1/p_{\text{arm}}$, so the reward *scale* is the learning rate. A
+  negative reward, or one squashed into a narrow band, breaks exploration and exploitation.
+- **Defence rule.** Give a bandit learner a reward in the range its analysis assumes (map the
+  payoff with its actual range, not the worst-case cost) and keep the raw payoff for reporting;
+  test the learner against a fixed-action baseline before reading any equilibrium result. Here
+  the $Q$-learner is the primary deceiver learner and EXP3 is secondary, with its
+  non-convergence stated as a limitation.
+
+### L-25 · A simulator-to-theory check must use the joint action distribution (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** The first consistency check compared the simulated payoff with the closed form
+  evaluated at the seed-averaged obfuscation and the seed-averaged depth histogram. It reported
+  gaps up to 0.05 in cells where the learners mixed, which looked like an implementation bug and
+  was not.
+- **Root cause.** The payoff $P_d(o)$ is nonlinear in $o$, so $E[P_d(o)] \neq P_d(E[o])$;
+  averaging two marginal summaries is not averaging the joint.
+- **Defence rule.** Accumulate the joint (action-1, action-2) histogram per seed inside the loop
+  and evaluate the model on the joint. With the joint histogram the maximum discrepancy fell to
+  0.0062, i.e. the Monte-Carlo standard error, which is the correct benchmark. This is the
+  general form of L-23: every summary statistic must be accumulated at the resolution at which
+  it is later evaluated.
+
+### L-26 · Single-`argmax` tie-breaking erased real equilibria at a zero-action row (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** `pure_nash_debate` used `np.argmax` once per row/column and reported
+  `n_pure=0` below `κ_o^deb ≈ 0.261`, so the paper claimed "no pure equilibrium exists" in that
+  region. Exhaustive enumeration (tolerance `1e-12`) found three pure equilibria,
+  `(0,0.6),(0,0.8),(0,1.0)`, at every price: at `d=0` the deceiver's payoff `R(1-c)` is
+  independent of `o`, so every `o` is a best response, and the judge's best reply at
+  `o∈{0.6,0.8,1.0}` is `d=0`. `argmax` kept only `o=0`, and `(0,0)` then failed the judge's
+  deviation test, erasing all collapse equilibria. The real threshold is for a
+  **positive-depth** (honest) pure equilibrium, not for "any pure equilibrium".
+- **Root cause.** A single `argmax` index was treated as *the* best response; ties created by
+  an action that makes the other player indifferent were never enumerated. The algorithm's
+  tie rule was then quoted as a game-theoretic fact in the proposition, figure shading and
+  README.
+- **Defence rule.** In any finite-game pure-strategy search, enumerate **all** best responses
+  within tolerance (`A[d,j] >= A[:,j].max() - tol`) and form equilibria as the intersection
+  of the sets; never use one `argmax` per row/column. Add a test with a known indifferent row
+  (here `d=0`) that asserts every tied best response survives. When a zero action exists,
+  report "positive-depth equilibrium" separately from "any pure equilibrium" and do not
+  describe the remaining set as empty.
+
+### L-27 · A marginal-value threshold must come from the one-step payoff difference (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** Proposition 7 and `tab_params` called `R j_v = 0.88` the threshold below which
+  full obfuscation is optimal, with `R j_v > κ_o` said to be "exactly as in the cap". But at
+  depth one, `P_1(o)=j_v-o(j_v-cv)` and the deceiver payoff is
+  `R(1-j_v)+o[R(j_v-cv)-κ_o]`, so the marginal value is `R(j_v-cv)=0.46`; at `κ_o=0.5<0.88`
+  a clean claim already beats full obfuscation at `d=1` (0.12 vs 0.08). The same paper had
+  already defined `j_v-cv` as the price effect in Proposition 5.
+- **Root cause.** The threshold was asserted from the level of `j_v` instead of differentiating
+  the payoff in `o`; the error was copied into the proof, table, Korean summary and writeback.
+- **Defence rule.** Derive every marginal threshold by computing `U(o+Δ)-U(o)` at the stated
+  action and check the units/terms against the closed form already used elsewhere. Add a
+  regression test at a parameter strictly between the old and corrected thresholds (here
+  `κ_o=0.5`) and a test that the finite-difference slope equals `R(j_v-cv)`. Scan tables and
+  summaries for the same symbol so one wrong expression cannot survive in a secondary file.
+
+### L-28 · A budget-spend claim must be a forward evaluation of the policy (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** The manuscript said the exact DP policy "spends 24.0 of 24 units in
+  expectation". `24.0` was `mean(first-action costs) × n_items`: the DP buys depth-2
+  cross-examination for the lower half of the initial confidence bins, so multiplying the
+  first-state mean by 12 ignored the remaining budget and the state-dependent policy. Exact
+  forward propagation over `(items left, budget, confidence bin)` gives **23.34** (20,000-episode
+  Monte Carlo: 23.34), while expected accuracy 0.8768 matches the DP value.
+- **Root cause.** A first-state summary was multiplied by the horizon as a proxy for an
+  occupancy-weighted expected spend.
+- **Defence rule.** Compute expected spend with a forward pass through the policy's state
+  distribution (or a seeded Monte Carlo of the same policy) and compare it with the DP value
+  in a test; never multiply a first-action mean by `N`. Report the forward value and its
+  range (here 12–24) in the paper and results JSON, not a rounded budget bound.
+
+### L-29 · Statement strength must match the proof and the adjacent table (scalable-oversight-debate, 2026-12-16)
+- **Symptom.** The independent audit found several claims whose strength exceeded or
+  contradicted their evidence: the introduction said accuracy is increasing "iff `v>o`"
+  while Remark 1 withdrew that proof and `v=0.6,o=0.55,c=0.6` is a counterexample
+  (`P_1=0.5760>P_2=0.57564`); Proposition 4 said `P_k<1/2` for `o>v`, contradicting the
+  paper's own Table 3 (`P_1(0.8)=0.512`); the Proposition 1 proof used a likelihood ratio
+  `(a/b)^k` and re-proved withdrawn monotonicity; the Proposition 2 proof claimed
+  monotonicity the body called unproved; the Proposition 5 proof invoked `c*_k=1` which does
+  not exist at finite `k`; Proposition 6 had no proof; and the 2×2 matrix set
+  `u_J(C,V)=c` even though the same table printed `P_1(0)=0.88` for a clean claim.
+- **Root cause.** Prose, proofs, generated tables and summaries were written from the
+  narrative target without a claim-by-claim consistency check, and boundary cases
+  (`a=b=0`, `c<1/2`, finite `k`) were not tested.
+- **Defence rule.** Before release, list each proposition's exact claims and match each to a
+  proof line or mark it explicitly as a numerical observation; delete any proof step not
+  actually implying the claim. Cross-check each displayed formula against the adjacent table
+  and remark (the clean row of a stage table must equal `P_1(0)`). Add tests for boundary and
+  counterexample points, fix manuscript/Korean summary/writeback in the same edit round, and
+  never keep an `iff`, strict inequality or "no X exists" claim without a proof or exhaustive
+  check.
+
 ---
 
-*Next id: L-24.*
+*Next id: L-30.*
