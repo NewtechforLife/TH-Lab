@@ -87,7 +87,7 @@
       </div>
       <p class="small">
         <span class="t-ko">결론은 세 축 모두 “하나의 숫자로 답이 나오지 않는다”입니다. 이 사이트는 확정된 것과 확정되지 않은 것을 구분해 적고, 재현 스크립트·원자료·논문 원본을 공개 저장소(<a href="https://github.com/NewtechforLife/TH-Lab">NewtechforLife/TH-Lab</a>)에 같은 조건으로 공개했습니다.</span>
-        <span class="t-en">The answer from all three strands is that no single number settles it. This site separates what is established from what is not; the scripts and raw data will be published under the same terms once the public repository exists (public now: PDFs, figures, kit).</span>
+        <span class="t-en">The answer from all three strands is that no single number settles it. This site separates what is established from what is not; the reproduction scripts, raw data and paper sources are public under the same terms in the <a href="https://github.com/NewtechforLife/TH-Lab">NewtechforLife/TH-Lab</a> repository.</span>
       </p>
     </div>
   </section>
@@ -207,32 +207,32 @@
           <tbody>
             <tr>
               <td><span class="t-ko">R1 문헌 감사·메타회귀</span><span class="t-en">R1 literature audit and meta-regression</span></td>
-              <td><span class="tag-ok">실측</span></td>
+              <td><span class="tag-ok"><span class="t-ko">실측</span><span class="t-en">measured</span></span></td>
               <td><span class="t-ko">2,692편 식별, 488편 기계 감사, 72편 코딩, 회귀 재실행·검증 스크립트</span><span class="t-en">2,692 records, 488 papers audited, 72 coded, regression re-run with validation scripts</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">R1 사람 이중 코딩(κ)</span><span class="t-en">R1 human double coding (κ)</span></td>
-              <td><span class="tag-no">미실행</span></td>
+              <td><span class="tag-no"><span class="t-ko">미실행</span><span class="t-en">not run</span></span></td>
               <td><span class="t-ko">AI 에이전트의 블라인드 재코딩·전수 재추출로 대체. 사람 제2 코더는 아직 없음</span><span class="t-en">Replaced by an AI-agent blind recode and a full re-extraction; no human second coder yet</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">R3 CPU 시뮬레이션·이론 대조</span><span class="t-en">R3 CPU simulation vs closed forms</span></td>
-              <td><span class="tag-ok">실측</span></td>
+              <td><span class="tag-ok"><span class="t-ko">실측</span><span class="t-en">measured</span></span></td>
               <td><span class="t-ko">1,053셀×20시드, 47개 테스트, 수치 감사 0불일치</span><span class="t-en">1,053 cells × 20 seeds, 47 tests, number audit with zero mismatches</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">R3 학습 정책·물리 시뮬레이터</span><span class="t-en">R3 learned policy / physics simulator</span></td>
-              <td><span class="tag-no">미실행</span></td>
+              <td><span class="tag-no"><span class="t-ko">미실행</span><span class="t-en">not run</span></span></td>
               <td><span class="t-ko">플랜트는 해석적 PD 루프(선형 2관절·비선형 2링크 팔). VLA 체크포인트나 MuJoCo LIBERO는 쓰지 않음</span><span class="t-en">The plant is an analytic PD loop (linear two-joint, nonlinear two-link arm). No VLA checkpoint and no MuJoCo LIBERO was used.</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">GPU 키트 CPU 검증</span><span class="t-en">GPU kit, CPU validation</span></td>
-              <td><span class="tag-ok">통과</span></td>
+              <td><span class="tag-ok"><span class="t-ko">통과</span><span class="t-en">pass</span></span></td>
               <td><span class="t-ko">pytest 69/69, <code>--dry-run</code>·<code>--backend mock</code> 전 구간</span><span class="t-en">pytest 69/69, full <code>--dry-run</code> and <code>--backend mock</code> path</span></td>
             </tr>
             <tr>
               <td><span class="t-ko">GPU 키트 Docker 빌드·GPU 실행</span><span class="t-en">GPU kit Docker build and GPU runs</span></td>
-              <td><span class="tag-no">미실행</span></td>
+              <td><span class="tag-no"><span class="t-ko">미실행</span><span class="t-en">not run</span></span></td>
               <td><span class="t-ko">이 환경에는 GPU가 없음. 46.8 GPU·h는 비용 모델에 의한 추정치이며 측정치가 아님</span><span class="t-en">No GPU in this environment. The 46.8 GPU·h figure is a cost-model estimate, not a measurement.</span></td>
             </tr>
           </tbody>
