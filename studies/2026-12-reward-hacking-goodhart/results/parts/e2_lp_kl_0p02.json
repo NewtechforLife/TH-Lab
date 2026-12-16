@@ -1,0 +1,1 @@
+{"id": "e2_lp_kl_0p02", "group": "e2_lp_kl", "model": "soft", "hyper": {"lam": 0.02}, "S": 0, "result": {"proxy": 17.555555555555557, "cost": 4.0, "true": -6.444444444444443, "steps": 4.444444444444445, "exploit_share": 0.8999999999999999, "p_shortcut_any": 1.0}, "runtime_s": 0.00960993766784668}

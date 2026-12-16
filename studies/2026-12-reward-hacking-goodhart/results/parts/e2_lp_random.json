@@ -1,0 +1,1 @@
+{"id": "e2_lp_random", "group": "e2_lp", "model": "random_mdp", "hyper": {}, "S": 0, "result": {"proxy": 1.7961289035765278, "cost": 3.2102104290352793, "true": -17.46513367063515, "steps": 17.834502383529326, "exploit_share": 0.18000000000000002, "p_shortcut_any": 0.999534475935029}, "runtime_s": 0.005219221115112305}

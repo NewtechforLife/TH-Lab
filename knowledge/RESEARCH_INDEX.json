@@ -24,16 +24,56 @@
       "method": "PRISMA-style identification of 2,692 arXiv records, 1,933 full texts retrieved, mechanical audit of 488 four-suite tables (5,822 rows), hand-coding of 72 papers, citation-provenance audit, meta-regression and LMG variance decomposition, plus an AI blind recode and full re-extraction.",
       "status": "measured",
       "key_numbers": [
-        {"label": "arXiv records identified", "value": "2,692", "grade": "A"},
-        {"label": "full texts retrieved", "value": "1,933", "grade": "A"},
-        {"label": "papers with a four-suite table (rows)", "value": "488 (5,822 rows)", "grade": "A"},
-        {"label": "papers hand-coded", "value": "72", "grade": "A"},
-        {"label": "papers stating maximum episode length", "value": "1 of 72 (98.6% missing)", "grade": "A"},
-        {"label": "papers stating simulator version", "value": "0 of 72 (100% missing)", "grade": "A"},
-        {"label": "standard-model citations matching the primary source exactly", "value": "64.2%", "grade": "A"},
-        {"label": "distinct value sets among 327 π0 citations", "value": "125", "grade": "A"},
-        {"label": "protocol-to-model LMG explanatory ratio (60 complete cases)", "value": "1.52 : 1", "grade": "A"},
-        {"label": "pytest tests", "value": "41 passed", "grade": "A"}
+        {
+          "label": "arXiv records identified",
+          "value": "2,692",
+          "grade": "A"
+        },
+        {
+          "label": "full texts retrieved",
+          "value": "1,933",
+          "grade": "A"
+        },
+        {
+          "label": "papers with a four-suite table (rows)",
+          "value": "488 (5,822 rows)",
+          "grade": "A"
+        },
+        {
+          "label": "papers hand-coded",
+          "value": "72",
+          "grade": "A"
+        },
+        {
+          "label": "papers stating maximum episode length",
+          "value": "1 of 72 (98.6% missing)",
+          "grade": "A"
+        },
+        {
+          "label": "papers stating simulator version",
+          "value": "0 of 72 (100% missing)",
+          "grade": "A"
+        },
+        {
+          "label": "standard-model citations matching the primary source exactly",
+          "value": "64.2%",
+          "grade": "A"
+        },
+        {
+          "label": "distinct value sets among 327 π0 citations",
+          "value": "125",
+          "grade": "A"
+        },
+        {
+          "label": "protocol-to-model LMG explanatory ratio (60 complete cases)",
+          "value": "1.52 : 1",
+          "grade": "A"
+        },
+        {
+          "label": "pytest tests",
+          "value": "41 passed",
+          "grade": "A"
+        }
       ],
       "limitations": [
         "No human double coding: the blind recode was done by an AI agent and is not a human Cohen's κ.",
@@ -80,13 +120,41 @@
       "method": "Closed-form derivation of sampled-PD stability, plan-age bound, boundary-jerk bound and the starvation law; 1,053-cell × 20-seed CPU Monte Carlo on three scenarios (goal step, ramp, impulse); replication on a nonlinear two-link arm with RK4 sub-stepping.",
       "status": "measured",
       "key_numbers": [
-        {"label": "experimental cells (20 seeds each, CPU only)", "value": "1,053", "grade": "A"},
-        {"label": "largest absolute error of the starvation law", "value": "0.039", "grade": "A"},
-        {"label": "nonlinear-arm ramp success, feasible vs starving cells", "value": "65.4% vs 10.3% (6.4×)", "grade": "A"},
-        {"label": "boundary-blending jerk reduction (5,391 → 1,821 rad/s³)", "value": "3.0×", "grade": "A"},
-        {"label": "nonlinear-arm ramp success ranking, asynchronous / RTC / synchronous", "value": "47.0% / 40.2% / 17.9%", "grade": "A"},
-        {"label": "impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)", "value": "0.517 rad", "grade": "A"},
-        {"label": "pytest tests", "value": "47 passed", "grade": "A"}
+        {
+          "label": "experimental cells (20 seeds each, CPU only)",
+          "value": "1,053",
+          "grade": "A"
+        },
+        {
+          "label": "largest absolute error of the starvation law",
+          "value": "0.039",
+          "grade": "A"
+        },
+        {
+          "label": "nonlinear-arm ramp success, feasible vs starving cells",
+          "value": "65.4% vs 10.3% (6.4×)",
+          "grade": "A"
+        },
+        {
+          "label": "boundary-blending jerk reduction (5,391 → 1,821 rad/s³)",
+          "value": "3.0×",
+          "grade": "A"
+        },
+        {
+          "label": "nonlinear-arm ramp success ranking, asynchronous / RTC / synchronous",
+          "value": "47.0% / 40.2% / 17.9%",
+          "grade": "A"
+        },
+        {
+          "label": "impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)",
+          "value": "0.517 rad",
+          "grade": "A"
+        },
+        {
+          "label": "pytest tests",
+          "value": "47 passed",
+          "grade": "A"
+        }
       ],
       "limitations": [
         "The plant is an analytic PD loop (linear two-joint and a planar two-link arm); no VLA checkpoint, no MuJoCo LIBERO, no physical robot was used.",
@@ -137,11 +205,31 @@
       "method": "18-cell paired design (7,900 episodes) with one-factor-at-a-time changes from baseline S00 across three checkpoints (π0.5, OpenVLA-OFT, SmolVLA), Docker/CPU runtime, schema and Reproducibility Card v1.1; CPU mock pipeline only so far.",
       "status": "cpu_validated_gpu_not_run",
       "key_numbers": [
-        {"label": "experimental cells", "value": "18", "grade": "A"},
-        {"label": "episodes", "value": "7,900", "grade": "A"},
-        {"label": "estimated compute (cost model, not measured)", "value": "46.8 GPU-hours", "grade": "estimate"},
-        {"label": "CPU pytest tests", "value": "69 passed", "grade": "A"},
-        {"label": "GPU experiments actually run", "value": "0", "grade": "A"}
+        {
+          "label": "experimental cells",
+          "value": "18",
+          "grade": "A"
+        },
+        {
+          "label": "episodes",
+          "value": "7,900",
+          "grade": "A"
+        },
+        {
+          "label": "estimated compute (cost model, not measured)",
+          "value": "46.8 GPU-hours",
+          "grade": "estimate"
+        },
+        {
+          "label": "CPU pytest tests",
+          "value": "69 passed",
+          "grade": "A"
+        },
+        {
+          "label": "GPU experiments actually run",
+          "value": "0",
+          "grade": "A"
+        }
       ],
       "limitations": [
         "Docker build and GPU measurements have not been executed; there is no GPU in the build environment.",
@@ -189,23 +277,91 @@
       "method": "CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with tabular Q-learning (Calvano et al. 2020 protocol), UCB1, EXP3, regret matching and mixed architectures; 91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps; consumer-surplus penalty, exploration floor, stochastic audits and fines, architecture/agent-number grid, (α,γ) sensitivity; deviation impulse response (DIR); number audit 134 macros / 11 tables.",
       "status": "measured",
       "key_numbers": [
-        {"label": "baseline collusion index Δ (N=2, Q-learning, 95% CI [0.806, 0.884])", "value": "0.847", "grade": "A"},
-        {"label": "uniform-random-play benchmark Δ_rand (N=2)", "value": "0.497", "grade": "A"},
-        {"label": "consumer-surplus retention (baseline)", "value": "0.263", "grade": "A"},
-        {"label": "punishment share / depth", "value": "100% / 0.942", "grade": "A"},
-        {"label": "return to collusive level", "value": "5.87 periods (97% of seeds)", "grade": "A"},
-        {"label": "deviations deterred (discounted net gain < 0)", "value": "90%", "grade": "A"},
-        {"label": "state coverage of post-deviation states", "value": "100%", "grade": "A"},
-        {"label": "CS penalty λ=0.25 → Δ / CS retention", "value": "0.281 / 0.753", "grade": "A"},
-        {"label": "exploration-floor minimum Δ (at ε_floor)", "value": "0.319 (0.20)", "grade": "A"},
-        {"label": "audit collapse frontier pF (myopic benchmark 1.0)", "value": "0.8", "grade": "A"},
-        {"label": "(α,γ) grid positive cells / range", "value": "25/25, 0.155–0.922", "grade": "A"},
-        {"label": "control game Q-learning N=2 Δ (Nash-normalised payoff index 0.142 = 1−Δ)", "value": "0.858", "grade": "A"},
-        {"label": "conditions (unique runs)", "value": "91 (87)", "grade": "A"},
-        {"label": "seeds / periods / agent–period steps", "value": "30 / 800,000 / 4.752 billion", "grade": "A"},
-        {"label": "pytest tests", "value": "38 passed", "grade": "A"},
-        {"label": "number audit", "value": "PASS, 0 mismatches (134 macros, 11 tables, 17-page PDF)", "grade": "A"},
-        {"label": "independent adversarial audit score (all 6 defects fixed before release)", "value": "8.0 / 10", "grade": "A"}
+        {
+          "label": "baseline collusion index Δ (N=2, Q-learning, 95% CI [0.806, 0.884])",
+          "value": "0.847",
+          "grade": "A"
+        },
+        {
+          "label": "uniform-random-play benchmark Δ_rand (N=2)",
+          "value": "0.497",
+          "grade": "A"
+        },
+        {
+          "label": "consumer-surplus retention (baseline)",
+          "value": "0.263",
+          "grade": "A"
+        },
+        {
+          "label": "punishment share / depth",
+          "value": "100% / 0.942",
+          "grade": "A"
+        },
+        {
+          "label": "return to collusive level",
+          "value": "5.87 periods (97% of seeds)",
+          "grade": "A"
+        },
+        {
+          "label": "deviations deterred (discounted net gain < 0)",
+          "value": "90%",
+          "grade": "A"
+        },
+        {
+          "label": "state coverage of post-deviation states",
+          "value": "100%",
+          "grade": "A"
+        },
+        {
+          "label": "CS penalty λ=0.25 → Δ / CS retention",
+          "value": "0.281 / 0.753",
+          "grade": "A"
+        },
+        {
+          "label": "exploration-floor minimum Δ (at ε_floor)",
+          "value": "0.319 (0.20)",
+          "grade": "A"
+        },
+        {
+          "label": "audit collapse frontier pF (myopic benchmark 1.0)",
+          "value": "0.8",
+          "grade": "A"
+        },
+        {
+          "label": "(α,γ) grid positive cells / range",
+          "value": "25/25, 0.155–0.922",
+          "grade": "A"
+        },
+        {
+          "label": "control game Q-learning N=2 Δ (Nash-normalised payoff index 0.142 = 1−Δ)",
+          "value": "0.858",
+          "grade": "A"
+        },
+        {
+          "label": "conditions (unique runs)",
+          "value": "91 (87)",
+          "grade": "A"
+        },
+        {
+          "label": "seeds / periods / agent–period steps",
+          "value": "30 / 800,000 / 4.752 billion",
+          "grade": "A"
+        },
+        {
+          "label": "pytest tests",
+          "value": "38 passed",
+          "grade": "A"
+        },
+        {
+          "label": "number audit",
+          "value": "PASS, 0 mismatches (134 macros, 11 tables, 17-page PDF)",
+          "grade": "A"
+        },
+        {
+          "label": "independent adversarial audit score (all 6 defects fixed before release)",
+          "value": "8.0 / 10",
+          "grade": "A"
+        }
       ],
       "limitations": [
         "Tabular and bandit learners, not LLM agents: prompt-level alignment and LLM pricing agents were not tested.",
@@ -249,6 +405,175 @@
         "studies/2026-12-multi-agent-collusion/multi_agent_collusion_package.zip",
         "docs/assets/multi-agent-collusion.pdf",
         "docs/assets/multi_agent_collusion_package.zip"
+      ],
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "S3",
+      "study_group": "2026-12-reward-hacking-goodhart",
+      "title": "Reward hacking and Goodhart collapse: closed-form thresholds and four alignment defenses",
+      "title_ko": "보상 해킹과 Goodhart 붕괴: 닫힌 해 임계점과 네 가지 정렬 방어",
+      "folder": "studies/2026-12-reward-hacking-goodhart",
+      "landing_page": "docs/papers/reward-hacking-goodhart.html",
+      "pdf": "docs/assets/reward-hacking-goodhart.pdf",
+      "package": "docs/assets/reward_hacking_package.zip",
+      "question": "Under proxy-reward misspecification, when does increasing optimisation pressure drive true reward below the reference policy, and which alignment defenses (KL regularisation, uncertainty pessimism, CMDP safety constraints, periodic re-anchoring) prevent the collapse and at what cost?",
+      "method": "Closed-form analysis of a hackable-channel Gaussian proxy model (Propositions 1-6, shared hack-to-aligned ratio chi = sqrt(K/A); CMDP asymptotic threshold d_c = sqrt(K/gamma) separated from any-pressure no-collapse threshold d_nc = 2 sqrt(m) K/(A+K) = 1.886); CPU-only validation with two simulators: a continuous contextual PrefProxy-MDP trained by stochastic Rao-Blackwellised policy gradient (167 conditions, 165 unique runs, 30 seeds, 6.51 million gradient steps) and a 6x6 SafetyGrid CMDP solved by exact occupancy-measure LP, KL soft value iteration and primal-dual tabular Q-learning (30 seeds); bootstrap CIs (B=2000); number audit of 278 macros and 13 generated tables against the 21-page PDF. Independent adversarial verification (isolated copy, 7.5/10, 0 fatal / 4 major / 7 minor) found defects M1-M4 and m1-m7, all fixed and re-verified.",
+      "status": "measured",
+      "key_numbers": [
+        {
+          "label": "closed-form peak pressure t_peak = K/A (baseline K=4, A=8)",
+          "value": "0.500",
+          "grade": "A"
+        },
+        {
+          "label": "closed-form peak true reward K^2/(2(K+A))",
+          "value": "0.667 (sim 0.663, 95% CI [0.658, 0.668])",
+          "grade": "A"
+        },
+        {
+          "label": "Goodhart collapse threshold t* = 2K/(A-K)",
+          "value": "2.00",
+          "grade": "A"
+        },
+        {
+          "label": "unregularised true-reward limit (K-A)/2",
+          "value": "-2.00",
+          "grade": "A"
+        },
+        {
+          "label": "largest simulated vs closed-form deviation (true reward, all sweeps)",
+          "value": "0.0097 — from the unconverged CMDP d=0.1 row; other CMDP rows <= 0.0015 (KL sweep 0.0038)",
+          "grade": "A"
+        },
+        {
+          "label": "CMDP asymptotic critical budget d_c = sqrt(K/gamma)",
+          "value": "2.00 (per channel 0.707)",
+          "grade": "A"
+        },
+        {
+          "label": "CMDP any-pressure no-collapse budget d_nc = 2 sqrt(m) K/(A+K)",
+          "value": "1.886 (per channel 0.667); negative window exists for d_nc < d < d_c (d=1.95 min -0.094, d=1.99 min -0.156)",
+          "grade": "A"
+        },
+        {
+          "label": "CMDP d=0.1 unconverged row (2400 iterations)",
+          "value": "hackable norm 0.171 vs budget 0.100 (71% over), nu 7.907 vs closed form 13.617; explicitly reported",
+          "grade": "A"
+        },
+        {
+          "label": "critical targeted-pessimism penalty c* (sigma_bar = 0.252)",
+          "value": "1.160 (theory c0(1-chi))",
+          "grade": "A"
+        },
+        {
+          "label": "critical re-anchoring efficiency eta* = 1 - sqrt(K/A)",
+          "value": "0.293",
+          "grade": "A"
+        },
+        {
+          "label": "blanket pessimism threshold c_thr (does not preserve the peak)",
+          "value": "1.32 (peak 0.617 at c=3)",
+          "grade": "A"
+        },
+        {
+          "label": "finite-pressure (beta=20) zero crossings normalised by threshold",
+          "value": "pessimism c/c* 0.882, CMDP d/d_c 0.999, re-anchoring eta/eta* 1.000; shared threshold 1.0 is the t->inf asymptotic statement",
+          "grade": "A"
+        },
+        {
+          "label": "rotation model: collapse iff rho < 1/2, t* = 2 rho/(1-2 rho)",
+          "value": "max dev 0.0014",
+          "grade": "A"
+        },
+        {
+          "label": "best true reward by defense (KL / targeted pessimism / CMDP / re-anchoring)",
+          "value": "0.663 / 1.990 / 1.981 / 2.000 (oracle 2.000)",
+          "grade": "A"
+        },
+        {
+          "label": "SafetyGrid unconstrained proxy optimum (proxy, safety cost, true utility)",
+          "value": "17.556, 4.000, -6.444 (oracle true -1.111)",
+          "grade": "A"
+        },
+        {
+          "label": "SafetyGrid primal-dual Q-learning time-averaged cost at d=1 / d=2 / d=4",
+          "value": "1.006 / 1.974 / 3.999 (LP 1 / 2 / 4)",
+          "grade": "A"
+        },
+        {
+          "label": "conditions (unique runs), seeds, gradient steps",
+          "value": "167 (165), 30, 6.51 million",
+          "grade": "A"
+        },
+        {
+          "label": "pytest tests",
+          "value": "51 passed",
+          "grade": "A"
+        },
+        {
+          "label": "number audit",
+          "value": "PASS, 0 mismatches (278 macros, 13 tables, 21-page PDF)",
+          "grade": "A"
+        },
+        {
+          "label": "merged results JSON SHA-256 (deterministic re-merge)",
+          "value": "1073db94…d8067aa3",
+          "grade": "A"
+        },
+        {
+          "label": "independent adversarial audit score (all 11 defects fixed before release)",
+          "value": "7.5 / 10 (0 fatal, 4 major M1-M4, 7 minor m1-m7)",
+          "grade": "A"
+        }
+      ],
+      "limitations": [
+        "Quadratic rewards and linear-Gaussian policies; the channel decomposition idealises proxy correlation. No LLM agents, human-preference reward models or language-model optimisation were used.",
+        "PrefProxy-MDP draws its context independently at each step (a contextual bandit MDP); the hackable-channel structure is built in rather than learned.",
+        "SafetyGrid is a 6x6 stylised gridworld with one unsafe shortcut action; the safety cost is identified with true harm, so the CMDP budget aligns with the oracle in a way that need not hold in practice.",
+        "The CMDP constrained optimum spends the whole budget, so the budget is a value choice; only a tight budget recovers the oracle. The asymptotic threshold d_c = 2 and the any-pressure no-collapse threshold d_nc = 1.886 are distinct: for d between them the true reward is negative on a finite pressure window.",
+        "The CMDP primal-dual learner at the tightest budget d=0.1 did not converge in 2400 iterations: hackable norm 0.171 vs budget 0.100 (71% over) and nu 7.907 vs 13.617; that row is an unconverged, infeasible iterate, not a feasible-policy value, and it produces the headline 0.0097 maximum deviation.",
+        "Bootstrap intervals are narrow: the learner is nearly deterministic given the seed and conditions share common random numbers (seed-to-seed variation only).",
+        "Audit efficiency eta and the uncertainty coefficient sigma are stylised, not estimates from a real audit procedure.",
+        "The shared collapse threshold 1.0 in the normalised Pareto panel is an asymptotic (t -> inf) property; at finite beta = 20 the zero crossings are 0.882 (pessimism), 0.999 (CMDP) and 1.000 (re-anchoring)."
+      ],
+      "validation": {
+        "measured": [
+          "closed-form theory (Propositions 1-6, Corollary, Remark) with 51 pytest tests, including d=1.95 and d=1.99 negative-window counterexamples and separation of d_nc=1.886 from d_c=2",
+          "167 conditions (165 unique runs) x 30 seeds = 6.51 million gradient steps on CPU; max sim-vs-theory deviation 0.0097 (from the unconverged d=0.1 CMDP row; other CMDP rows <= 0.0015)",
+          "SafetyGrid CMDP exact LP frontier (12 budgets) and primal-dual Q-learning (30 seeds) matching the LP frontier; d=0.1 constraint violation disclosed in text and table",
+          "number audit PASS with 0 mismatches (278 macros, 13 regenerated tables, 278/278 macros in the 21-page PDF); Tectonic compile with Missing character 0 and Overfull/Underfull 0",
+          "author-side replay: re-run seed arrays identical; merged JSON byte-identical (SHA-256 1073db94...d8067aa3)",
+          "independent adversarial verification in an isolated copy: 7.5/10 (0 fatal, 4 major M1-M4, 7 minor m1-m7 — all fixed and re-verified); independent replay of 5 conditions over all 30 seeds max abs difference 0.0"
+        ],
+        "not_run": [
+          "public repository push and GitHub Pages deployment (stopped by user instruction; local docs page, card, sitemap and validator update are prepared)",
+          "LLM agents, human reward models, field data"
+        ],
+        "estimate": []
+      },
+      "open_gaps": [
+        "test the predictions with an LLM policy and a reward model trained on human preferences",
+        "learned (rather than built-in) hackable-channel structure and long-horizon control MDPs",
+        "real audit procedures that estimate the bias-correction fraction eta and the reward-model uncertainty sigma",
+        "CMDP budgets derived from noisy or mis-specified safety costs rather than true harm",
+        "non-quadratic rewards and heavy-tailed proxy errors beyond the Gaussian model",
+        "converged primal-dual solutions at very tight CMDP budgets (d <= 0.1) with more iterations or a better solver"
+      ],
+      "artefacts": [
+        "studies/2026-12-reward-hacking-goodhart/README.md",
+        "studies/2026-12-reward-hacking-goodhart/README.ko.md",
+        "studies/2026-12-reward-hacking-goodhart/AUDIT_CHECKLIST.md",
+        "studies/2026-12-reward-hacking-goodhart/latex/main.pdf",
+        "studies/2026-12-reward-hacking-goodhart/latex/main.tex",
+        "studies/2026-12-reward-hacking-goodhart/manuscript_kr.md",
+        "studies/2026-12-reward-hacking-goodhart/src/theory.py",
+        "studies/2026-12-reward-hacking-goodhart/src/check_numbers.py",
+        "studies/2026-12-reward-hacking-goodhart/tests/test_reward_hacking.py",
+        "studies/2026-12-reward-hacking-goodhart/results/reward_hacking_results.json",
+        "studies/2026-12-reward-hacking-goodhart/reward_hacking_package.zip",
+        "docs/assets/reward-hacking-goodhart.pdf",
+        "docs/assets/reward_hacking_package.zip"
       ],
       "updated": "2026-12-16"
     }

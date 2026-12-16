@@ -1,0 +1,24 @@
+\begin{tabular}{llr}
+\toprule
+Quantity & Closed form & Baseline \\
+\midrule
+aligned capacity & $K=\sum a_k^2$ & 4.000 \\
+hackable proxy gain & $P=\sum s_k^2$ & 8.000 \\
+hackable true harm & $A=\gamma P$ & 8.000 \\
+hack-to-aligned ratio & $\chi=\sqrt{K/A}$ & 0.707 \\
+pressure at peak & $t_{\rm peak}=K/A$ & 0.500 \\
+peak true reward & $K^2/(2(K+A))$ & 0.667 \\
+collapse threshold & $t^*=2K/(A-K)$ & 2.000 \\
+unregularised true limit & $(K-A)/2$ & $-$2.000 \\
+unregularised proxy limit & $(K+P)/2$ & 6.000 \\
+KL at peak & $\frac{K+P}{2}\frac{t_{\rm peak}^2}{(1+t_{\rm peak})^2}$ & 0.667 \\
+hard-budget peak & $\varepsilon_{\rm peak}$ & 0.667 \\
+hard-budget collapse & $\varepsilon^*$ & 2.667 \\
+critical pessimism ($\sigma=1$) & $c^*=(1-\sqrt{K/A})$ & 0.293 \\
+critical audit efficiency & $\eta^*=1-\sqrt{K/A}$ & 0.293 \\
+critical safety budget (asymptotic) & $d_c=\sqrt{K/\gamma}$ & 2.000 \\
+critical per-channel budget & $d_c/\sqrt{m}$ & 0.707 \\
+no-collapse budget (all $t$) & $d_{nc}=\frac{2\sqrt{m}K}{A+K}$ & 1.886 \\
+no-collapse per channel & $d_{nc}/\sqrt{m}$ & 0.667 \\
+\bottomrule
+\end{tabular}

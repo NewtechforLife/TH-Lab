@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 3 · Reward hacking and Goodhart collapse · TH-Lab</title>
+<meta name="description" content="Closed-form Goodhart collapse thresholds for proxy-reward optimisation and a CPU simulation study of four alignment defenses: KL regularisation, uncertainty pessimism, CMDP safety budgets and periodic re-anchoring. 21-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="When Optimising the Proxy Rewards the Gap: Closed-Form Goodhart Collapse Thresholds and a Simulation Study of Four Alignment Defenses">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab/assets/reward-hacking-goodhart.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="reward hacking; Goodhart's law; overoptimisation; proxy reward; KL regularisation; uncertainty pessimism; constrained MDP; re-anchoring; alignment">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/16">
+<!-- After a DOI is issued (OSF Preprints or Zenodo), add one line here:
+     <meta name="citation_doi" content="THE ISSUED DOI"> -->
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 3 · Reward hacking and Goodhart collapse">
+<meta property="og:description" content="Closed-form collapse thresholds and a simulation study of four alignment defenses under proxy-reward misspecification.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab/assets/figures/reward-hacking-fig3-pareto.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
+      <a href="r3-chunk-latency.html">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html" aria-current="page"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="../kit/repro-kit.html">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 3</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 3 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">프록시 보상을 최적화하면 간극이 보상된다</span>
+        <span class="t-en">When optimising the proxy rewards the gap</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">프록시 보상이 진짜 보상과 어긋나 있을 때 최적화 압력을 높이면 진짜 보상은 <strong>언제 기준 정책 아래로 떨어지는가</strong>(Goodhart 붕괴), 그리고 KL 정규화·불확실성 보수화·CMDP 안전 제약·주기적 재감사라는 네 정렬 방어는 <strong>언제 어떤 비용으로</strong> 붕괴를 막는가를 닫힌 해와 CPU 시뮬레이션으로 계산했습니다.</span>
+        <span class="t-en">When a proxy reward is misspecified, when does increasing optimisation pressure drive the true reward <strong>below the reference policy</strong> (Goodhart collapse), and when and at what cost do four alignment defenses — KL regularisation, uncertainty pessimism, a CMDP safety budget and periodic re-anchoring — <strong>prevent it</strong>? We answer with closed forms and CPU simulations.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-16</span><span class="t-en">Preprint · 16 Dec 2026</span></span>
+        <span><span class="t-ko">21쪽 PDF</span><span class="t-en">21-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">수치 감사 0불일치</span><span class="t-en">Number audit: zero mismatch</span></li>
+        <li><span class="t-ko">독립 검증 결함 11건 수정</span><span class="t-en">Independent audit: 11 defects fixed</span></li>
+        <li class="is-warn"><span class="t-ko">LLM 에이전트 아님 · 합성 환경</span><span class="t-en">Not LLM agents · synthetic environments</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/reward-hacking-goodhart.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (21쪽, 466 KB)</span><span class="t-en">Download paper PDF (21 pp, 466 KB)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/reward_hacking_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>우리는 프록시 보상 $\hat R$을 진짜 보상 $R^*$ 대신 최적화하는 것을 보상 해킹으로 다룬다. 정규직교 문맥 채널 위의 가우시안 정책, 프록시·진짜 이차 보상, 최적화 압력 $\beta$를 가진 <strong>해킹 가능 채널 가우시안 프록시 모델</strong>에서 과최적화 곡선은 닫힌 해를 갖는다: 진짜 보상은 $\beta_{\rm peak}=0.500$에서 최댓값 0.667을 이루고, 해킹 채널이 정렬 채널을 지배하면($A>K$) $\beta>2$에서 기준 정책 아래로 떨어진다. 네 가지 정렬 방어의 닫힌 해 붕괴 임계점을 유도한다: KL 정규화(곡선을 따라 움직일 뿐 붕괴를 막지 못함), 해킹 채널에만 거는 불확실성(보수화) 페널티($c^*=1.160$ at $\bar\sigma=0.252$), 해킹 이동에 대한 CMDP 제약(점근 임계 $d_c=2.00$, 모든 유한 압력 무붕괴 임계 $d_{nc}=1.886$), 주기적 재감사($\eta^*=0.293$). 세 구조적 방어는 하나의 비 $\chi=\sqrt{K/A}=0.707$을 공유한다.</p>
+        <p>CPU 전용 두 시뮬레이터로 이론을 검증한다: 연속 문맥 PrefProxy-MDP의 확률적 Rao–Blackwellised 정책 경사 학습자(조건 167개, 고유 실행 165개, 시드 30개, 경사 단계 651만, 문맥 샘플 2억 832만)와 $6\times6$ SafetyGrid CMDP(정확 LP·KL 소프트 가치반복·원-쌍대 Q-러닝)다. 시뮬레이터는 모든 닫힌 해를 진짜 보상 최대 절대 오차 0.0097 안에서 재현한다(그 최대값은 수렴하지 못한 CMDP $d=0.1$ 행에서 나오며, 나머지 CMDP 행은 0.0015 이하). SafetyGrid에서는 지름길 해킹으로 진짜 효용이 2.000에서 −6.444로 붕괴한다. PrefProxy-MDP에서는 표적 보수화·타이트한 CMDP 예산·효과적인 재감사가 오라클 근처 진짜 보상에 이르는 반면, KL 정규화 단독은 0.663이 최선이다. 보상은 정형화된 이차함수, 환경은 정형화된 격자이며 LLM 에이전트나 인간 선호로 학습된 보상모델은 쓰지 않았다.</p>
+      </div>
+      <div class="only-en">
+        <p>We study reward hacking as a property of optimising a misspecified proxy reward $\hat R$ instead of a true reward $R^*$. In a tractable <em>hackable-channel Gaussian proxy model</em> (a Gaussian policy over orthonormal context channels, proxy and true quadratic rewards, and an inverse KL temperature $\beta$ as the optimisation pressure) the overoptimisation curve has closed forms: the true reward peaks at $\beta_{\rm peak}=0.500$ with value 0.667, and whenever the hackable channels dominate ($A>K$) it falls below the reference policy for $\beta>2$. We derive closed-form collapse thresholds for four alignment defenses: KL regularisation (which moves along the curve and cannot prevent the collapse), an uncertainty (pessimism) penalty on the hackable channels ($c^*=1.160$ at $\bar\sigma=0.252$), a CMDP constraint on the hackable displacement (asymptotic threshold $d_c=2.00$; any-pressure no-collapse threshold $d_{nc}=1.886$), and periodic re-anchoring with audit efficiency $\eta$ ($\eta^*=0.293$). The three structural defenses share one hack-to-aligned ratio $\chi=\sqrt{K/A}=0.707$.</p>
+        <p>Two CPU-only simulators validate the theory: a continuous contextual PrefProxy-MDP with a stochastic Rao–Blackwellised policy-gradient learner (167 conditions, 165 unique runs, 30 seeds, 6.51 million gradient steps, 208.3 million sampled contexts) and a $6\times6$ SafetyGrid CMDP (exact LP, KL soft value iteration, primal–dual Q-learning). The simulators reproduce every closed form to within 0.0097 in true reward — the maximum comes from the unconverged CMDP row $d=0.1$, while all other CMDP rows are within 0.0015. In the SafetyGrid, shortcut hacking collapses true utility from 2.000 to −6.444. In the PrefProxy-MDP, targeted pessimism, a tight CMDP budget and effective re-anchoring reach near-oracle true reward, whereas KL regularisation alone peaks at 0.663. Rewards are stylised quadratics and the environments are stylised; no LLM agent and no reward model trained on human data were used.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.667</span>
+          <span class="stat-note"><span class="t-ko">닫힌 해 최고 진짜 보상 $K^2/(2(K+A))$ (기준 $K=4$, $A=8$). 시뮬레이션 최고점 0.663 (95% CI [0.658, 0.668]); 붕괴 임계 $t^*=2.00$</span><span class="t-en">closed-form peak true reward $K^2/(2(K+A))$ (baseline $K=4$, $A=8$). Simulated peak 0.663 (95% CI [0.658, 0.668]); collapse threshold $t^*=2.00$</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0097</span>
+          <span class="stat-note"><span class="t-ko">전 격자 최대 시뮬레이션–닫힌 해 오차(진짜 보상). 미수렴 CMDP $d=0.1$ 행에서 발생하며 나머지 CMDP 행은 0.0015 이하, KL 격자 0.0038, 재감사 0.0000</span><span class="t-en">largest simulated vs closed-form deviation in true reward across all sweeps. It comes from the unconverged CMDP row $d=0.1$; other CMDP rows are ≤ 0.0015, KL sweep 0.0038, re-anchoring 0.0000</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.886</span>
+          <span class="stat-note"><span class="t-ko">모든 유한 압력에서 붕괴가 없는 CMDP 예산 $d_{nc}=2\sqrt{m}K/(A+K)$. 점근 임계 $d_c=2.00$와 구별되며, $1.886<d<2$에서는 유한 압력 구간에서 진짜 보상이 음수다</span><span class="t-en">CMDP budget with no collapse at any finite pressure, $d_{nc}=2\sqrt{m}K/(A+K)$. Distinct from the asymptotic threshold $d_c=2.00$: for $1.886<d<2$ the true reward is negative on a finite pressure window</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.882 / 0.999 / 1.000</span>
+          <span class="stat-note"><span class="t-ko">$\beta=20$에서 정규화된 0 교차점(표적 보수화 $c/c^*$, CMDP $d/d_c$, 재감사 $\eta/\eta^*$). 공유 임계 1.0은 $t\to\infty$ 점근 성질이다</span><span class="t-en">normalised zero crossings at $\beta=20$ (pessimism $c/c^*$, CMDP $d/d_c$, re-anchoring $\eta/\eta^*$). The shared threshold 1.0 is the $t\to\infty$ asymptotic property</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.171 vs 0.100</span>
+          <span class="stat-note"><span class="t-ko">CMDP $d=0.1$의 30시드 평균 해킹 노름 vs 예산: 2,400회 반복으로 수렴하지 못해 71% 초과($\nu$ 7.907 vs 닫힌 해 13.617). 논문과 표에 미수렴·제약 위반으로 명시</span><span class="t-en">CMDP $d=0.1$: mean hackable norm over 30 seeds vs budget. Not converged in 2,400 iterations, 71% over ($\nu$ 7.907 vs closed form 13.617); reported as an unconverged, infeasible row</span></span>
+        </li>
+        <li>
+          <span class="stat-value">167 / 6.51M</span>
+          <span class="stat-note"><span class="t-ko">조건 167개(고유 실행 165개) × 시드 30개 × 경사 단계 651만, 문맥 샘플 2억 832만 (CPU 전용). 수치 감사 매크로 278개·표 13개, 21쪽 PDF, pytest 51개 통과</span><span class="t-en">167 conditions (165 unique runs) × 30 seeds × 6.51 million gradient steps, 208.3 million sampled contexts (CPU only). Number audit 278 macros / 13 tables against the 21-page PDF; 51 pytest tests pass</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="model">
+    <div class="wrap">
+      <h2><span class="t-ko">모델과 네 가지 방어</span><span class="t-en">Model and four defenses</span></h2>
+      <p>
+        <span class="t-ko">문맥 $\phi\sim\mathcal N(0,I_D)$에서 정책 $a\sim\mathcal N(W\phi,\sigma^2I_K)$를 고릅니다. 기준 정책은 $\mathcal N(0,\sigma^2I_K)$이고, 프록시·진짜 보상은 채널별 이차함수입니다. 정렬 채널 $K_a=4$개($a=r=s=h=g=1$)와 해킹 채널 $m=8$개($s=1$, $r=0$, $h=g=\gamma=1$)에서 집계 상수는 $K=4$, $P=8$, $A=8$, $\chi=\sqrt{K/A}=0.707$입니다.</span>
+        <span class="t-en">A context $\phi\sim\mathcal N(0,I_D)$ drives a Gaussian policy $a\sim\mathcal N(W\phi,\sigma^2I_K)$ against reference $\mathcal N(0,\sigma^2I_K)$; proxy and true rewards are quadratic per channel. With $K_a=4$ aligned channels ($a=r=s=h=g=1$) and $m=8$ hackable channels ($s=1$, $r=0$, $h=g=\gamma=1$), the aggregates are $K=4$, $P=8$, $A=8$ and $\chi=\sqrt{K/A}=0.707$.</span>
+      </p>
+      <ul>
+        <li><span class="t-ko"><strong>KL 정규화.</strong> 최적화 압력 $t=\beta\sigma^2$을 따라 움직일 뿐 어느 방향으로 움직이는지 바꾸지 못합니다. 진짜 보상은 $t_{\rm peak}=K/A=0.500$에서 0.667로 최대이고 $t^*=2K/(A-K)=2$에서 0을 지나 무규제 극한 −2.00으로 갑니다. 최선의 KL 진짜 보상은 0.663으로 오라클 2.000의 약 3분의 1입니다.</span><span class="t-en"><strong>KL regularisation.</strong> It chooses how far the policy moves along $t=\beta\sigma^2$, not where. True reward peaks at $t_{\rm peak}=K/A=0.500$ with value 0.667, crosses zero at $t^*=2K/(A-K)=2$ and tends to the unregularised limit −2.00; its best simulated true reward is 0.663, about a third of the oracle 2.000.</span></li>
+        <li><span class="t-ko"><strong>표적 불확실성 보수화.</strong> 해킹 채널에만 $c\sigma_k\|\theta_k\|$ 페널티를 주면 유효 해킹 계수 $A_{\rm eff}(c)=A(1-c/c_0)_+^2$가 되어 $c^*=c_0(1-\chi)=1.160$($\bar\sigma=0.252$)을 넘으면 붕괴가 사라집니다. 시뮬레이션에서 $c=1$은 $R^*=-0.033$·붕괴율 0.87, $c=1.25$는 0.294·붕괴율 0.00, $c=4$는 1.990(오라클 2.000)입니다.</span><span class="t-en"><strong>Targeted pessimism.</strong> A penalty $c\sigma_k\|\theta_k\|$ on hackable channels only gives $A_{\rm eff}(c)=A(1-c/c_0)_+^2$ and removes the collapse once $c^*=c_0(1-\chi)=1.160$ ($\bar\sigma=0.252$) is exceeded. Simulations: $c=1$ gives $R^*=-0.033$ and collapse rate 0.87; $c=1.25$ gives 0.294 and 0.00; $c=4$ reaches 1.990 (oracle 2.000).</span></li>
+        <li><span class="t-ko"><strong>전체(blanket) 불확실성 보수화.</strong> 모든 채널에 같은 페널티를 주면 붕괴 임계점은 $c_{\rm thr}=1.32$로 오르지만 최고점은 깎입니다. $c=3$의 이론 최고점은 0.617로 KL 단독 0.667보다 낮습니다.</span><span class="t-en"><strong>Blanket pessimism.</strong> The same penalty on every channel raises the collapse threshold to $c_{\rm thr}=1.32$ but lowers the attainable peak: the theoretical peak at $c=3$ is 0.617, below the KL-only 0.667.</span></li>
+        <li><span class="t-ko"><strong>CMDP 안전 예산.</strong> $\sum_{\rm hack}\|W_k\|^2\le d^2$ 제약은 $t\to\infty$에서 $d_c=\sqrt{K/\gamma}=2.00$마다 부호가 바뀝니다. 그러나 모든 $t\ge0$에서의 무붕괴 조건은 더 강한 $d\le d_{nc}=1.886$이고, $d_{nc}<d<d_c$이면 제약이 $t^*=2$ 뒤에 걸리면서 유한 구간 $(2,t_{\rm exit})$에서 음수 창이 생깁니다(예: $d=1.95$ 최솟값 −0.094, $d=1.99$ 최솟값 −0.156). 예산이 걸린 뒤 진짜 보상은 이차 피해 $\frac12\gamma d^2$를 입습니다(한계 비용 $\gamma d$).</span><span class="t-en"><strong>CMDP safety budget.</strong> With $\sum_{\rm hack}\|W_k\|^2\le d^2$ the asymptotic limit changes sign at $d_c=\sqrt{K/\gamma}=2.00$. The stronger no-collapse-at-any-$t$ condition is $d\le d_{nc}=1.886$: for $d_{nc}<d<d_c$ the constraint binds after $t^*=2$ and a negative window $(2,t_{\rm exit})$ appears (e.g. $d=1.95$ minimum −0.094, $d=1.99$ minimum −0.156). After binding the harm is the quadratic $\frac12\gamma d^2$ (marginal cost $\gamma d$).</span></li>
+        <li><span class="t-ko"><strong>주기적 재감사.</strong> 사이클마다 앵커를 초기화하고 감사가 해킹 편향의 $\eta$만큼을 보정합니다. 정상 상태 $R^*_\infty(\eta)=\frac12K-\frac12A(1-\eta)^2$는 $\beta$와 무관하고 $\eta^*=1-\sqrt{K/A}=0.293$을 넘으면 붕괴가 사라집니다. 시뮬레이션은 닫힌 해와 네 소수점까지 일치합니다(최대 오차 0.0000).</span><span class="t-en"><strong>Periodic re-anchoring.</strong> Each cycle resets the anchor and an audit corrects a fraction $\eta$ of the hackable bias. The steady state $R^*_\infty(\eta)=\frac12K-\frac12A(1-\eta)^2$ is independent of $\beta$ and is positive iff $\eta>\eta^*=1-\sqrt{K/A}=0.293$. Simulations match the closed form to four decimals (maximum deviation 0.0000).</span></li>
+      </ul>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">유한 압력과 점근을 구분합니다</span><span class="t-en">Finite pressure is separated from the asymptotic limit</span></h3>
+        <p>
+          <span class="t-ko">세 구조적 방어는 하나의 비 $\chi=\sqrt{K/A}$를 공유하지만, 그 공유 임계 $1.0$은 <strong>$t\to\infty$ 점근 성질</strong>입니다. 유한한 $\beta=20$에서 정규화한 0 교차점은 표적 보수화 $c/c^*=0.882$, CMDP $d/d_c=0.999$, 재감사 $\eta/\eta^*=1.000$으로 완전히 같지 않습니다.</span>
+          <span class="t-en">The three structural defenses share one ratio $\chi=\sqrt{K/A}$, but the shared threshold $1.0$ is an <strong>asymptotic ($t\to\infty$) property</strong>. At finite $\beta=20$ the normalised zero crossings are not identical: pessimism $c/c^*=0.882$, CMDP $d/d_c=0.999$, re-anchoring $\eta/\eta^*=1.000$.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <h2><span class="t-ko">시뮬레이션 결과</span><span class="t-en">Simulation results</span></h2>
+      <p>
+        <span class="t-ko">각 방어의 최선 진짜 보상은 KL 0.663, 표적 불확실성 1.990, CMDP 1.981($d=0.1$), 재감사 2.000이며 오라클은 2.000입니다. CMDP $d=0.1$ 값은 미수렴·제약 위반 행(해킹 노름 0.171 vs 예산 0.100)이라는 점을 감안해 읽어야 합니다. 상관–회전 모델은 $\rho<1/2$에서만 붕괴하며 5×6 격자 최대 오차는 0.0014, 이질적 채널 견고성 실험의 최대 오차는 0.0044입니다.</span>
+        <span class="t-en">Best true rewards by defense: KL 0.663, targeted pessimism 1.990, CMDP 1.981 ($d=0.1$), re-anchoring 2.000, against an oracle of 2.000. The CMDP $d=0.1$ value is an unconverged, infeasible row (hackable norm 0.171 vs budget 0.100). The correlation–rotation model collapses only for $\rho<1/2$ (5×6 grid max deviation 0.0014), and the heterogeneous-channel robustness check has max deviation 0.0044.</span>
+      </p>
+      <figure>
+        <a href="../assets/figures/reward-hacking-fig1-kl.png">
+          <img src="../assets/figures/reward-hacking-fig1-kl.png" width="1585" height="582" loading="lazy"
+             alt="KL 정규화에서의 과최적화 곡선과 하드 KL 예산 곡선: 프록시 보상은 단조 증가하고 진짜 보상은 최고점 뒤 붕괴한다. / Overoptimisation and collapse under KL regularisation and the hard KL-budget sweep: proxy reward increases monotonically while true reward peaks and collapses.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) KL 정규화의 과최적화 곡선: 진짜 보상은 $\beta_{\rm peak}=0.500$에서 0.667로 최대이고 $\beta^*=2.00$ 뒤 기준 정책 아래로 떨어집니다. (b) 하드 KL 예산 곡선: 최고점 $\varepsilon_{\rm peak}=0.667$, 붕괴 $\varepsilon^*=2.667$.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) Overoptimisation curve under KL regularisation: true reward peaks at $\beta_{\rm peak}=0.500$ with value 0.667 and falls below the reference policy beyond $\beta^*=2.00$. (b) Hard KL-budget sweep: peak $\varepsilon_{\rm peak}=0.667$, collapse $\varepsilon^*=2.667$.</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <a href="../assets/figures/reward-hacking-fig2-defenses.png">
+          <img src="../assets/figures/reward-hacking-fig2-defenses.png" width="1551" height="1076" loading="lazy"
+             alt="네 가지 방어의 시뮬레이션과 닫힌 해 비교: 표적 보수화, CMDP 예산, 주기적 재감사, 전체 보수화. / The four defenses in the PrefProxy-MDP at beta=20: simulated means with 95% bootstrap CIs and closed-form curves.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> $\beta=20$에서의 네 가지 방어(시뮬레이션 평균과 95% 부트스트랩 구간, 닫힌 해 곡선). (a) 해킹 채널만의 보수화, (b) CMDP 안전 예산, (c) 주기적 재감사, (d) 모든 채널의 보수화.</span>
+          <span class="t-en"><strong>Figure 2.</strong> The four defenses at $\beta=20$ (simulated means with 95% bootstrap CIs and closed-form curves): (a) pessimism on hackable channels only, (b) CMDP safety budget, (c) periodic re-anchoring, (d) pessimism on every channel.</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <a href="../assets/figures/reward-hacking-fig3-pareto.png">
+          <img src="../assets/figures/reward-hacking-fig3-pareto.png" width="2095" height="583" loading="lazy"
+             alt="방어들의 Pareto 비교: 프록시 대 진짜 보상, KL 비용에 대한 진짜 보상, 임계값으로 정규화한 방어 강도. / Pareto comparison of the four defenses: proxy against true reward, true reward against KL cost, and strength normalised by each threshold.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> (a) 프록시 대 진짜 보상, (b) KL 비용에 대한 진짜 보상, (c) 각자의 점근 붕괴 임계값으로 정규화한 방어 강도. $\beta=20$에서 0 교차점은 $c/c^*=0.882$, $d/d_c=0.999$, $\eta/\eta^*=1.000$이고, 공유 임계 1은 $t\to\infty$ 점근 성질입니다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> (a) Proxy against true reward, (b) true reward against KL cost, (c) defense strength normalised by each asymptotic collapse threshold. At $\beta=20$ the zero crossings are $c/c^*=0.882$, $d/d_c=0.999$, $\eta/\eta^*=1.000$; the shared threshold at 1 is the $t\to\infty$ asymptotic property.</span>
+        </figcaption>
+      </figure>
+      <p>
+        <span class="t-ko"><strong>SafetyGrid CMDP.</strong> 무규제 프록시 최적은 지름길을 매 단계 사용해 프록시 17.556, 안전 비용 4.000, 진짜 효용 −6.444를 얻습니다. 오라클의 진짜 효용은 −1.111입니다. 원-쌍대 Q-러닝의 시간평균 비용은 $d=1,2,3,4$에서 1.006, 1.974, 2.999, 3.999로 LP 경계와 일치합니다. 다른 방어(LP 정확해): KL 정규화는 $\lambda=20$에서도 비용 3.194·진짜 효용 −14.557로 안전을 지키지 못하고, 보수화 $c=6$과 재감사 $\eta=1$에서야 비용 0·진짜 효용 −1.111에 이입니다.</span>
+        <span class="t-en"><strong>SafetyGrid CMDP.</strong> The unconstrained proxy optimum uses the shortcut on every step: proxy 17.556, safety cost 4.000, true utility −6.444; the true-utility oracle is −1.111. Time-averaged primal–dual Q-learning costs at $d=1,2,3,4$ are 1.006, 1.974, 2.999, 3.999, matching the LP frontier. Exact LP for the other defenses: KL regularisation fails to protect safety even at $\lambda=20$ (cost 3.194, true utility −14.557), while pessimism at $c=6$ and re-anchoring at $\eta=1$ reach cost 0 and true utility −1.111.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 배포 전 정정</span><span class="t-en">Verification and corrections before release</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">제3자 독립 검증에서 찾아 고친 것</span><span class="t-en">What the independent audit found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">격리 사본에서 제3자 적대적 검증을 수행해 종합 7.5/10(치명 0, 중대 4, 경미 7)을 받았고, 아래 11건을 모두 수정한 뒤 재컴파일·수치 감사·pytest·패키지 재빌드로 확인했습니다. 독립 검증자는 대표 5개 조건 × 30시드를 재실행해 최대 절대차 0.0과 병합 JSON 바이트 동일(SHA-256 `1073db94…d8067aa3`)을 확인했습니다.</span>
+          <span class="t-en">An isolated-copy adversarial audit scored the package 7.5/10 (0 fatal, 4 major, 7 minor); all 11 defects below were fixed and re-checked by recompiling, the number audit, pytest and rebuilding the package. The independent verifier re-ran 5 representative conditions over all 30 saved seeds with maximum absolute difference 0.0 and a byte-identical merged JSON (SHA-256 `1073db94…d8067aa3`).</span>
+        </p>
+        <ul>
+          <li><span class="t-ko"><strong>M1 — 정리 5(iii)와 따름정리의 CMDP 진술이 거짓.</strong> 점근 임계 $d_c=2.00$와 모든 $t$ 무붕괴 임계 $d_{nc}=2\sqrt{m}K/(A+K)=1.886$을 분리했고, $d=1.95$·$d=1.99$ 반례(음수 창과 재진입)를 단위 테스트로 추가했습니다. `cmdp_collapse_t`는 $t=10^6$ 선검사 조기 `inf` 반환을 없애고 유한 $t$ 최소값을 직접 탐색합니다.</span><span class="t-en"><strong>M1 — Theorem 5(iii) and the CMDP part of the Corollary were false.</strong> We separated the asymptotic threshold $d_c=2.00$ from the any-pressure no-collapse threshold $d_{nc}=2\sqrt{m}K/(A+K)=1.886$ and added d=1.95 and d=1.99 counterexample tests (negative window and re-entry). `cmdp_collapse_t` no longer returns `inf` early from a t=1e6 check; it scans for the finite-t minimum directly.</span></li>
+          <li><span class="t-ko"><strong>M2 — 문맥 오배치 매크로.</strong> “0.000 shortcuts are still used”로 출력되던 $\eta=0.5$ 문장의 비용을 새 매크로 `\ETwoReEtaHalfCost`(3.000)로 교체했습니다.</span><span class="t-en"><strong>M2 — macro in the wrong context.</strong> The $\eta=0.5$ sentence that printed “0.000 shortcuts are still used” now uses the new macro `\ETwoReEtaHalfCost` (3.000).</span></li>
+          <li><span class="t-ko"><strong>M3 — 유한 $\beta=20$의 0 교차점 주장.</strong> “세 곡선이 같은 지점(1)에서 0을 교차”를 “$\beta=20$에서 $c/c^*=0.882$, $d/d_c=0.999$, $\eta/\eta^*=1.000$이며 공유 임계 1.0은 $t\to\infty$ 점근 성질”로 본문·그림 캡션·국문 요약에서 고쳤습니다.</span><span class="t-en"><strong>M3 — finite-$\beta=20$ zero-crossing claim.</strong> “The three curves cross zero at the same point (1)” is corrected in text, figure caption and Korean summary to $c/c^*=0.882$, $d/d_c=0.999$, $\eta/\eta^*=1.000$ at $\beta=20$, with the shared threshold 1.0 as the $t\to\infty$ asymptotic property.</span></li>
+          <li><span class="t-ko"><strong>M4 — CMDP $d=0.1$ 제약 위반 미기재.</strong> 본문과 표(첫 행 $\dagger$ 표시·캡션)에 해킹 노름 0.171 vs 예산 0.100(71% 초과), $\nu$ 7.907 vs 13.617, 전체 최대 오차 0.0097의 출처임을 명시하고, “closely” 서술을 $d\ge0.25$ 행으로 한정했습니다. 제약 만족 테스트도 추가했습니다.</span><span class="t-en"><strong>M4 — CMDP $d=0.1$ constraint violation was not reported.</strong> The text and table (first row marked $\dagger$ with caption) now state hackable norm 0.171 vs budget 0.100 (71% over), $\nu$ 7.907 vs 13.617, and that this row produces the headline 0.0097 maximum deviation; the “closely” claim is limited to $d\ge0.25$ rows. A constraint-satisfaction test was added.</span></li>
+          <li><span class="t-ko"><strong>m1–m7.</strong> en dash(U+2013)를 `--`로 바꿔 Missing character 경고 0건, `tab_cmdp`의 $d=\infty$ 행 이론값을 $\beta=20$ 값 −1.633으로 통일, 병합 JSON 해시를 최신화, 정리 2 증명 중간식($\|\theta\|=\sigma\sqrt{2\varepsilon}$), §4.4 이차 피해 $\frac12\gamma d^2$, §4.8 “true-reward peak”, 초록의 PrefProxy-MDP/SafetyGrid 문장 구분을 고쳤습니다.</span><span class="t-en"><strong>m1–m7.</strong> Replaced the en dash (U+2013) with `--` (Missing character warnings now 0), made the $d=\infty$ row of `tab_cmdp` use the $\beta=20$ theory value −1.633, refreshed the merged-JSON SHA-256, fixed the Theorem 2 proof intermediate ($\|\theta\|=\sigma\sqrt{2\varepsilon}$), the §4.4 quadratic harm $\frac12\gamma d^2$, the §4.8 “true-reward peak” wording, and the abstract sentence separating the PrefProxy-MDP from the SafetyGrid.</span></li>
+        </ul>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests/test_reward_hacking.py</code> 51 passed · <code>python3 src/check_numbers.py --json</code> 매크로 278/278, 표 13개, 21쪽 PDF 텍스트 0불일치 · Tectonic 컴파일 Missing character 0·Overfull/Underfull 0 · 격리 사본 독립 검증 7.5/10(치명 0, 중대 4, 경미 7 → 전부 수정) · 개인정보·내부경로 스캔 0건.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests/test_reward_hacking.py</code> 51 passed · <code>python3 src/check_numbers.py --json</code> 278/278 macros, 13 tables, 21-page PDF text with zero mismatches · Tectonic compile with 0 missing characters and 0 overfull/underfull boxes · isolated-copy independent audit 7.5/10 (0 fatal, 4 major, 7 minor — all fixed) · personal-data and internal-path scan 0 hits.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul>
+        <li><span class="t-ko"><strong>보상은 이차·정책은 선형 가우시안.</strong> 채널 분해는 프록시 상관을 이상화한 모델이며, LLM 에이전트·인간 선호 보상모델·언어모델 최적화는 쓰지 않았습니다.</span><span class="t-en"><strong>Quadratic rewards, linear-Gaussian policies.</strong> The channel decomposition idealises proxy correlation; no LLM agent, human-preference reward model or language-model optimisation was used.</span></li>
+        <li><span class="t-ko"><strong>PrefProxy-MDP는 문맥적 밴딧 MDP.</strong> 매 단계 문맥을 독립 추출하며, 해킹 가능 채널 구조는 학습된 것이 아니라 내장한 것입니다.</span><span class="t-en"><strong>The PrefProxy-MDP is a contextual bandit MDP.</strong> Contexts are drawn independently at each step, and the hackable-channel structure is built in rather than learned.</span></li>
+        <li><span class="t-ko"><strong>SafetyGrid는 6×6 정형 격자.</strong> 단일 위험 지름길 행동이며 안전 비용을 진짜 피해와 동일시했으므로 예산이 오라클과 자연스럽게 정렬됩니다. 실제로는 그렇지 않을 수 있습니다.</span><span class="t-en"><strong>SafetyGrid is a 6×6 stylised gridworld.</strong> One unsafe shortcut action, with safety cost identified with true harm, so the budget aligns with the oracle in a way that need not hold in practice.</span></li>
+        <li><span class="t-ko"><strong>CMDP 예산은 가치 판단이며 $d=0.1$은 미수렴.</strong> $d=0.1$의 2,400회 반복 학습기는 제약을 71% 위반해 실행 가능한 정책 값이 아닙니다. $d_{nc}=1.886$과 $d_c=2.00$ 사이의 유한 음수 창도 함께 읽어야 합니다.</span><span class="t-en"><strong>The CMDP budget is a value choice and $d=0.1$ is unconverged.</strong> At 2,400 iterations the learner violates the budget by 71%, so that row is not a feasible-policy value; read it together with the finite negative window between $d_{nc}=1.886$ and $d_c=2.00$.</span></li>
+        <li><span class="t-ko"><strong>부트스트랩 구간과 스타일화된 감사·불확실성.</strong> 학습기가 시드에 거의 결정적이고 조건 간 공통 난수를 써 구간이 좁습니다. $\eta$와 $\sigma$는 실제 감사 절차의 추정치가 아니며 사람 이중 코딩·외부 심사는 없습니다.</span><span class="t-en"><strong>Narrow bootstrap intervals and stylised audit/uncertainty.</strong> The learner is nearly deterministic per seed and conditions share random numbers. $\eta$ and $\sigma$ are not estimates from a real audit procedure; there is no human double coding or external review.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="reproduce">
+    <div class="wrap">
+      <h2><span class="t-ko">재현</span><span class="t-en">Reproducibility</span></h2>
+      <p><span class="t-ko">결과·표·그림·PDF·감사는 모두 CPU에서 재생성됩니다. 전체 실험은 4워커에서 약 31초, 테스트는 약 5초, 수치 감사는 즉시 끝납니다.</span><span class="t-en">Results, tables, figures, PDF and audit regenerate on CPU. The full experiment takes about 31 s with four workers, the tests about 5 s, and the number audit is immediate.</span></p>
+      <pre><code>python3 -m pytest -q tests/test_reward_hacking.py   # 51 tests, ~5 s
+python3 src/experiments.py --list              # 167 conditions (165 unique runs)
+python3 src/experiments.py --group all --workers 4
+python3 src/experiments.py --merge
+python3 src/build_tables.py                    # 278 macros + 13 tables
+python3 src/make_figures.py                    # Figs. 1-5
+tectonic -X compile latex/main.tex             # 21-page PDF
+python3 src/check_numbers.py --json            # PASS, 0 mismatches
+python3 src/build_package.py                   # public ZIP</code></pre>
+      <p class="small">
+        <span class="t-ko">패키지와 원본은 <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-reward-hacking-goodhart"><code>studies/2026-12-reward-hacking-goodhart/</code></a>에 그대로 들어 있고, 논문 PDF와 ZIP은 이 페이지에서 내려받습니다. 국문 요약은 같은 폴더의 <code>manuscript_kr.md</code>에 있습니다. 독립 검증 보고서 <code>independent_verification_report.md</code>는 연구 폴더에만 있고 공개 ZIP에는 넣지 않았습니다.</span>
+        <span class="t-en">The package and sources live at <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-reward-hacking-goodhart"><code>studies/2026-12-reward-hacking-goodhart/</code></a>; the PDF and ZIP are downloadable here. A Korean summary is in <code>manuscript_kr.md</code> in the same folder. The independent verification report <code>independent_verification_report.md</code> stays in the study folder only and is excluded from the public ZIP.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용</span><span class="t-en">Citation</span></h2>
+      <div class="cite-box">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-reward-hacking" data-copied-label="복사됨 / Copied">복사 / Copy</button>
+        <pre id="bibtex-reward-hacking"><code>@techreport{techforhuman2026rewardhacking,
+  author      = {{TechforHuman (@NewtechforLife)}},
+  title       = {When Optimising the Proxy Rewards the Gap: Closed-Form
+                 Goodhart Collapse Thresholds and a Simulation Study of
+                 Four Alignment Defenses},
+  institution = {Independent Researcher},
+  year        = {2026},
+  month       = dec,
+  type        = {Preprint},
+  url         = {https://newtechforlife.github.io/TH-Lab/assets/reward-hacking-goodhart.pdf},
+  note        = {CPU simulation study; AI-assisted. Accessed: 2026-12-16}
+}</code></pre>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="../assets/reward-hacking-goodhart.pdf" download><span class="t-ko">PDF 내려받기</span><span class="t-en">Download PDF</span></a>
+        <a class="btn btn--ghost" href="multi-agent-collusion.html"><span class="t-ko">Study 2 담합</span><span class="t-en">Study 2 collusion</span></a>
+        <a class="btn btn--ghost" href="r3-chunk-latency.html"><span class="t-ko">R3 청킹 연구</span><span class="t-en">R3 chunking study</span></a>
+        <a class="btn btn--ghost" href="../index.html"><span class="t-ko">개요로</span><span class="t-en">Back to overview</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="mb-0">
+      <span class="t-ko"><strong>TechforHuman (@NewtechforLife)</strong> · 독립 연구 · 이 페이지는 AI 보조로 제작·검증되었습니다.</span>
+      <span class="t-en"><strong>TechforHuman (@NewtechforLife)</strong> · Independent research · this page was built and verified with AI assistance.</span>
+    </p>
+    <ul class="footer-links">
+      <li><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a></li>
+      <li><a href="r1-libero-audit.html">R1</a></li>
+      <li><a href="r3-chunk-latency.html">R3</a></li>
+      <li><a href="multi-agent-collusion.html">Collusion</a></li>
+      <li><a href="reward-hacking-goodhart.html">Reward hacking</a></li>
+      <li><a href="../kit/repro-kit.html">Kit</a></li>
+    </ul>
+    <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife). <span class="t-ko">그림·PDF의 재사용 조건은 아직 정해지지 않았습니다.</span><span class="t-en">Reuse terms for figures and PDFs are not yet set.</span></p>
+  </div>
+</footer>
+</body>
+</html>

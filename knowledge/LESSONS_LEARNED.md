@@ -7,7 +7,7 @@ Root cause / Defence rule). The numbering continues from the highest `L-` id pre
 
 Studies: **R1** = LIBERO reporting audit and meta-regression · **R3** = chunk/latency
 limits · **Kit** = controlled GPU reproduction kit · **S2** = multi-agent algorithmic
-collusion.
+collusion · **S3** = reward hacking and Goodhart collapse.
 
 ---
 
@@ -156,6 +156,89 @@ collusion.
   second party re-run saved seeds and diff the arrays before calling the pipeline
   deterministic.
 
+### L-15 · LaTeX control-word names cannot contain digits (reward-hacking-goodhart, 2026-12-16)
+- **Symptom.** A generated macro `\newcommand{\BetaRstarAt0p5}{0.663}` aborted the
+  Tectonic compile with "Missing \begin{document}" at the first macro line; no other
+  error was printed.
+- **Root cause.** TeX control-word names are letter-only (catcode 11); a digit ends the
+  name, so `\BetaRstarAt0p5` was parsed as the undefined control word `\BetaRstarAt`
+  followed by the text `0p5`, and the stray `\newcommand` broke the preamble.
+- **Defence rule.** Sanitize generated macro names to letters only (digits become words,
+  e.g. `0p5` -> `ZeropFive`) inside the macro emitter; keep the number audit's
+  control-word scanner and add a test that every generated name matches `[A-Za-z]+`.
+
+### L-16 · A scaling corollary that dropped the linear term, and a parameter the gradient never used (reward-hacking-goodhart, 2026-12-16)
+- **Symptom.** (a) The first "blanket pessimism" proposition predicted R* = -1.25 at
+  c = 0.5 from f^2 * R*_baseline, but the simulator gave -0.827; (b) the
+  heterogeneous-proxy-curvature conditions reproduced the baseline numbers exactly
+  (0.663 at beta = 0.5) instead of the predicted 0.618.
+- **Root cause.** (a) Scaling all channel slopes by f = 1 - c/c0 scales the aligned
+  true linear term r*theta by f, not f^2, so R* = K f u - (K+A) f^2 u^2 / 2 rather than
+  f^2 R*_baseline (the collapse threshold and peak change accordingly). (b) The learner
+  gradient was written as D - W and silently ignored the proxy curvature h_k, so the
+  `hetero_h` channel specification had no effect.
+- **Defence rule.** Derive every corollary from the full objective (never by scaling a
+  previous formula) and check it against the simulator; when a model parameter is added
+  to the theory, add a test that the simulation with that parameter differs from the
+  baseline and matches the general formula (here: `general_rewards` / `hetero_h`).
+
+### L-17 · An asymptotic sign threshold is not an any-pressure threshold (S3, 2026-12-16)
+- **Symptom.** Proposition 5(iii) and the CMDP part of Corollary `cor:chi` claimed
+  "`d < d_c = 2` implies `R*(t) > 0` for all `t >= 0`". Counterexamples computed by the
+  independent verifier: at `d = 1.95`, `min_t R* = -0.0941` (t ≈ 2.22) although
+  `R*(20) = +0.094` and `lim R* = +0.099`; at `d = 1.99`, `min_t R* = -0.1558`
+  (t ≈ 2.37) although the limit is +0.020. The height `d_c = sqrt(K/gamma)` only marks
+  where the t -> inf limit changes sign; the any-pressure threshold is the smaller
+  `d_nc = sqrt(m) s t*/(1+t*) = 2 sqrt(m) K/(A+K) = 1.886`. The helper
+  `cmdp_collapse_t` returned `inf` for all `d` with a positive `t = 1e6` value, hiding
+  the window, and the tests only checked `d = 1.5` (inf) and `d = 2.5`.
+- **Root cause.** A limit-derived threshold was reused as though the monotone structure
+  of the unconstrained curve were preserved after the constraint binds; the helper
+  inspected the far limit first instead of scanning finite t for the first sign change.
+- **Defence rule.** State the asymptotic property (`t -> inf`) separately from the
+  any-pressure property and give both thresholds; scan from small t for the first zero
+  crossing (never short-circuit on the far-limit sign); add explicit counterexample
+  tests just below the asymptotic threshold (here `d = 1.95, 1.99` must return a finite
+  window with negative interior and positive limit).
+
+### L-18 · A number audit cannot see a macro placed in the wrong context (S3, 2026-12-16)
+- **Symptom.** The manuscript printed "the proxy return is 5.556 while 0.000 shortcuts
+  are still used" at `eta = 0.5`; the macro `\ETwoReEtaOneCost` (0.000, the `eta = 1`
+  cost) had been typed where the `eta = 0.5` cost (3.000) belongs. Every check passed
+  because the value existed in the PDF and resolved against the JSON.
+- **Root cause.** The number audit verifies macro → JSON fidelity and PDF presence, not
+  whether the neighbouring prose is the right context for that quantity. The Korean
+  summary already said "cost 3" while the English source used the wrong macro.
+- **Defence rule.** After editing a sentence that embeds several macros, re-read that
+  sentence against the generated table row; prefer a dedicated macro for each
+  context (`ETwoReEtaHalfCost` for eta = 0.5, `ETwoReEtaOneCost` for eta = 1) and grep
+  the rendered PDF text for the sentence, not only the isolated value.
+
+### L-19 · Read figure captions and zero crossings from the plotted data (S3, 2026-12-16)
+- **Symptom.** Body text and the Figure 3 caption claimed the three structural defenses
+  "cross zero at the same point (1)" at `beta = 20`. The actual finite-pressure zero
+  crossings are `c/c* = 0.882` (pessimism), `d/d_c = 0.999` (CMDP) and `eta/eta* = 1.000`
+  (re-anchoring); the shared threshold 1.0 is only the `t -> inf` asymptotic statement
+  of the Corollary.
+- **Root cause.** A theorem about a limiting parameter was paraphrased as a property of a
+  finite-pressure simulation plot without solving the plotted curve for its zero.
+- **Defence rule.** Derive every numerical statement in a caption from the plotted data
+  or closed form at the plotted pressure; if a theorem holds only in a limit, name the
+  limit (`t -> inf`) in the caption and add the finite-pressure values as macros.
+
+### L-20 · A constraint-claiming learner must report its constraint violation (S3, 2026-12-16)
+- **Symptom.** The text said the primal–dual CMDP learner "tracks the constrained optimum
+  closely (maximum deviation 0.0097)", but the `d = 0.1` row had mean hackable norm
+  0.1711 against a budget of 0.100 (71% over), multiplier 7.907 vs closed form 13.617,
+  and was still decreasing at iteration 2400. The headline 0.0097 deviation came from
+  exactly that row; every other CMDP row was ≤ 0.0015. `d = 0.25` was also 1.6% over.
+- **Root cause.** The summary metric (reward deviation) was reported, but the constraint
+  residual itself was not; the tightest-budget row dominated the headline error.
+- **Defence rule.** For any learner claimed to satisfy a constraint, report the achieved
+  constraint quantity next to the budget and add a test asserting `violation <= tol`
+  (with documented exceptions). If a row does not converge, label it as an unconverged,
+  infeasible iterate in text, table and caption rather than as a feasible-policy value.
+
 ---
 
-*Next id: L-15.*
+*Next id: L-21.*

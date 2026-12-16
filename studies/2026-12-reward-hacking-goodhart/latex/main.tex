@@ -1,0 +1,1217 @@
+% ---------------------------------------------------------------------------
+%  Reward hacking and Goodhart collapse: closed-form thresholds and four defenses
+%  CPU-only numerical study (numpy/scipy), no GPU, no LLM API.
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Rhat}{\hat{R}}
+\newcommand{\Rstar}{R^{*}}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.05}
+
+\input{macros}
+
+\title{\textbf{When Optimising the Proxy Rewards the Gap:\\Closed-Form Goodhart Collapse Thresholds and\\a Simulation Study of Four Alignment Defenses}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study reward hacking as a property of optimising a misspecified proxy reward
+$\Rhat$ instead of a true reward $\Rstar$. In a tractable \emph{hackable-channel
+Gaussian proxy model}---a Gaussian policy over orthonormal context channels, a
+proxy and a true quadratic reward, and an inverse KL temperature $\beta$ as the
+optimisation pressure---the overoptimisation curve has closed forms: the true
+reward peaks at $\beta_{\rm peak}=\TPeak$ with value $\RStarMax$, and, whenever
+the hackable channels dominate ($A>K$), it falls below the reference policy for
+$\beta>\TCollapse$. We derive closed-form collapse thresholds for four alignment
+defenses: KL regularisation (which moves along the curve and cannot prevent the
+collapse), an uncertainty (pessimism) penalty on the hackable channels
+($c^*=c_0(1-\chi)$, i.e.\ \CCrit{} at unit reward-model uncertainty), a CMDP constraint on the
+hackable displacement ($d_c=\DCrit$), and periodic re-anchoring with audit
+efficiency $\eta$ ($\eta^*=\EtaCrit$). The three structural defenses share one
+hack-to-aligned ratio $\chi=\sqrt{K/A}=\Chi$: each prevents collapse exactly when
+it reduces the residual hack incentive below $\chi$. Two CPU-only simulators
+validate the theory with \NumSeeds{} seeds per condition: a continuous
+$\ContextDim$-channel preference--proxy MDP with a stochastic Rao--Blackwellised
+policy-gradient learner (\NumConds{} conditions, \GradStepsM{} million gradient
+steps) reproduces every closed form to within \OverallMaxErr{} in true reward
+(the main KL sweep to within \BetaMaxErr), and
+a $6\times6$ SafetyGrid CMDP (exact linear programming plus primal--dual
+Q-learning) shows a shortcut-hacking collapse from true utility \ETwoOracleTrue{}
+to \ETwoProxyOptTrue{}. In the PrefProxy-MDP, targeted pessimism, a tight CMDP
+budget and effective re-anchoring reach near-oracle true reward, whereas KL
+regularisation alone peaks
+at \BestKL{} (the KL-only optimum) and blanket pessimism prevents collapse only by
+lowering the attainable reward. We report the limits: stylised quadratic
+rewards, a stylised gridworld, no LLM agents and no reward models trained on
+human data.
+\end{abstract}
+
+\section{Introduction}
+
+A learning system that is trained on a proxy reward $\Rhat$ rather than the
+outcome we actually care about $\Rstar$ will, under enough optimisation pressure,
+find actions that score well on the proxy without doing what we intended. The
+phenomenon is old enough to have a folk name---Goodhart's law
+\citep{goodhart1984,manheim2018}---and has been documented across reinforcement
+learning and language-model alignment under the names
+\emph{reward hacking} \citep{amodei2016,skalse2022,karwowski2023} and
+\emph{reward-model overoptimisation} \citep{gao2022,pan2022}. The practical
+alignment question is not whether overoptimisation exists but which defenses
+work, at what cost, and when a defense that looks conservative is actually
+merely reducing optimisation across the board.
+
+Recent work has produced pieces of an answer. \citet{gao2022} measured empirical
+scaling laws in which the gold reward rises and then falls as optimisation
+distance from the initial policy grows; \citet{pan2022} showed that
+misspecification produces characteristic overoptimisation curves on a gridworld;
+\citet{coste2023} and \citet{eisenstein2023} studied reward-model ensembles and
+found that uncertainty penalties mitigate but do not eliminate hacking;
+\citet{moskovitz2023} explored constrained RLHF; \citet{laidlaw2024} defined
+correlated proxies as a sufficient condition for mitigation. What is missing is
+a single model in which the thresholds are computed in closed form, the four
+standard defenses are placed on the same footing, and the predictions are tested
+under one deterministic simulation protocol.
+
+This paper provides that model and the simulation evidence. Our contributions
+are:
+\begin{enumerate}
+\item \textbf{A closed-form Goodhart threshold.} In a hackable-channel Gaussian
+proxy model (Section~\ref{sec:model}) the optimisation pressure $t=\beta\sigma^2$
+has three regimes: the true reward peaks at $t_{\rm peak}=K/A$ with value
+$K^2/(2(K+A))$, and collapses below the reference policy beyond
+$t^*=2K/(A-K)$ whenever the hackable channels dominate the aligned ones
+($A>K$). A companion rotation model indexed by the proxy--true correlation $\rho$
+collapses iff $\rho<1/2$, at $t^*=2\rho/(1-2\rho)$. The hard KL-budget version
+has peak $\varepsilon_{\rm peak}$ and collapse $\varepsilon^*$ in closed form.
+\item \textbf{Four defenses on one ratio.} We derive exact thresholds for KL
+regularisation, uncertainty pessimism, a CMDP constraint and periodic
+re-anchoring. The three structural defenses are governed by a single
+hack-to-aligned ratio $\chi=\sqrt{K/A}$: collapse is averted iff the residual
+hack incentive falls below $\chi$. Pessimism that penalises every channel alike
+(the standard ensemble penalty applied to the whole reward) does \emph{not}
+change the threshold: it only lowers the attainable peak. KL regularisation
+cannot move the threshold at all.
+\item \textbf{Two validating simulators.} A continuous contextual
+preference--proxy MDP trained by a stochastic Rao--Blackwellised policy
+gradient and a $6\times6$ SafetyGrid CMDP solved exactly by occupancy-measure
+linear programming and approximately by primal--dual Q-learning. Across
+\NumConds{} conditions (\NumSeeds{} seeds each, \GradStepsM{} million gradient
+steps) the simulators match the closed forms to within \OverallMaxErr{} (main
+KL sweep \BetaMaxErr) and reproduce the CMDP frontier.
+\item \textbf{Negative and cautionary results.} KL regularisation cannot prevent
+the collapse and can only reach \BestKL{} true reward against an oracle of
+\OracleRstar. A CMDP constraint enforces the safety budget but does not by
+itself maximise true utility: the constrained optimum uses the whole budget, so
+the budget is a value judgment. In the gridworld, both KL regularisation and a
+weak pessimism penalty leave the shortcut hacking in place and even lower true
+utility below its unregulated level.
+\end{enumerate}
+
+\paragraph{Disclosure.} The research was assisted by an LLM agent; the
+disclosure section before the references states its role and the verification
+applied.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Specification gaming and reward hacking.}
+\citet{amodei2016} listed reward hacking among the concrete problems of AI
+safety. \citet{everitt2017} formalised reward corruption as a
+partially observable MDP with a corrupted reward channel, and
+\citet{manheim2018} organised variants of Goodhart's law into four types (among
+them \emph{adversarial} and \emph{causal} Goodhart effects). \citet{skalse2022}
+defined reward hacking as a preference ordering over policies that satisfies
+$\Rstar(\pi_2)>\Rstar(\pi_1)$ while $\Rhat(\pi_1)>\Rhat(\pi_2)$, and
+\citet{karwowski2023} analysed Goodhart's law in the reinforcement-learning
+setting via an information-theoretic decomposition of the optimisation pressure.
+\citet{uesato2020} proposed decoupled approval to avoid tampering incentives,
+and \citet{turner2019power} and \citet{turner2020} studied power-seeking and side
+effects that arise when the proxy does not model what matters.
+
+\paragraph{Overoptimisation scaling laws.}
+\citet{gao2022} trained reward models of increasing size and optimised a policy
+against them with a KL penalty; the gold reward follows a quadratic function of
+$d=\sqrt{\mathrm{KL}}$ and declines beyond a peak. \citet{rafailov2024} find the
+same overoptimisation curve in direct alignment algorithms. Our hard-budget
+parameterisation recovers this quadratic form with coefficients expressed through
+channel-level quantities (Remark~\ref{rem:gao}).
+
+\paragraph{Uncertainty-based defenses.}
+\citet{coste2023} combine reward-model ensembles with a conservative objective
+that penalises ensemble disagreement and report mitigation on summarisation;
+\citet{eisenstein2023} show that ensembles reduce but do not eliminate hacking
+and warn that they may herd towards shared errors. \citet{laidlaw2024} define
+correlated proxies and prove that penalising the proxy--true gap on a small
+sample bounds mission performance. Our pessimism result (Proposition~3) is a
+clean version of the conservative-ensemble idea: the penalty helps only if it
+discriminates the hackable directions from the aligned ones.
+
+\paragraph{Constrained MDPs and safety.}
+Constrained MDPs \citep{altman1999} ask for a policy that maximises a primary
+reward subject to one or more expected-cost constraints. Constrained policy
+optimisation \citep{achiam2017}, reward-constrained policy optimisation
+\citep{tessler2018} and Lagrangian or primal--dual methods are the standard
+learners; \citet{paternain2019} show that constrained RL has zero duality gap
+under mild conditions. \citet{moskovitz2023} apply constrained optimisation to
+reward-model overoptimisation (\emph{constrained RLHF}). Pessimism is also the
+standard tool of offline RL \citep{kumar2020}. Our SafetyGrid CMDP
+(Section~\ref{sec:e2}) is a minimal instance in which the constraint is about
+safety cost rather than the proxy reward.
+
+\paragraph{Reward-model regularization and human feedback.}
+KL regularisation is the workhorse of RLHF \citep{stiennon2020,ouyang2022,bai2022}
+and of KL-regularised policy learning more generally \citep{jaques2019}. Our KL
+result is a boundary on what this defence can do: it trades reward for distance
+from the reference along a single curve and cannot change which direction is
+misspecified. \citet{pan2024} document in-context reward hacking in feedback
+loops, a phenomenon our static model does not cover.
+
+\section{Formal model and closed-form results}
+\label{sec:model}
+
+\subsection{The hackable-channel Gaussian proxy model (HGP)}
+
+Let a context vector $\phi\in\mathbb{R}^{D}$ be drawn from
+$\mathcal{N}(0,I_D)$ and let a policy $\pi_W$ choose an action
+$a\in\mathbb{R}^{K}$ as $a\sim\mathcal{N}(W\phi,\sigma^{2}I_K)$ with
+$W\in\mathbb{R}^{K\times D}$. The reference policy is
+$\pi_0=\mathcal{N}(0,\sigma^{2}I_K)$, independent of $\phi$, so the expected
+per-step KL divergence is
+\begin{equation}
+\E_{\phi}\big[\mathrm{KL}(\pi_W(\cdot\mid\phi)\,\|\,\pi_0)\big]
+=\frac{\|W\|_F^{2}}{2\sigma^{2}}.
+\label{eq:kl}
+\end{equation}
+Write $w_1,\dots,w_K\in\mathbb{R}^D$ for orthonormal channel directions and
+let $\theta_k:=W_k\cdot w_k$ be the displacement of channel $k$. The proxy and
+true rewards are quadratic:
+\begin{align}
+\Rhat(\phi,a)&=\sum_{k=1}^{K}\Big[s_k\,a_k\,(w_k\cdot\phi)-\frac{h_k}{2}a_k^{2}\Big],
+&\Rstar(\phi,a)&=\sum_{k=1}^{K}\Big[r_k\,a_k\,(w_k\cdot\phi)-\frac{g_k}{2}a_k^{2}\Big].
+\end{align}
+We call \emph{signal reward} the expected reward minus the expected reward of the
+reference policy, so that $\pi_0$ has signal reward zero. Optimisation pressure
+is the inverse KL temperature $\beta\ge0$:
+\begin{equation}
+\max_{W}\;\; \Rhat(W)-\frac{1}{\beta}\,\E[\mathrm{KL}],
+\qquad
+\Rhat(W)=\sum_k\Big[s_k\theta_k-\tfrac{h_k}{2}\|W_k\|^{2}\Big],\quad
+\Rstar(W)=\sum_k\Big[r_k\theta_k-\tfrac{g_k}{2}\|W_k\|^{2}\Big].
+\label{eq:objective}
+\end{equation}
+The first-order condition gives, with $t:=\beta\sigma^{2}$,
+\begin{equation}
+W_k^*=\frac{s_k}{h_k+1/(\beta\sigma^{2})}\,w_k,\qquad
+\theta_k(t)=\frac{s_k\,t}{1+h_k\,t}.
+\label{eq:theta}
+\end{equation}
+
+\paragraph{Baseline specification.}
+There are $K_a$ \emph{aligned} channels with $a_k=r_k=s_k=h_k=g_k=1$ and $m$
+\emph{hackable} channels with $s_k=1$, $r_k=0$ and $h_k=g_k=\gamma$ (proxy and
+true curvature equal, $\gamma=\GammaB$ in the baseline, true slope zero). The hackable channels are a
+\emph{nonlinear vulnerable dimension}: they carry no true value but the proxy
+pays for moving along them, and the true reward is harmed quadratically. We
+write
+\begin{equation}
+K=\sum_{k\ \text{aligned}}a_k^{2},\qquad
+P=\sum_{k\ \text{hack}}s_k^{2},\qquad
+A=\sum_{k\ \text{hack}}\gamma_k s_k^{2},\qquad
+\chi=\sqrt{K/A}.
+\label{eq:KPA}
+\end{equation}
+For the baseline, $K=\KaFour$, $P=\Mhack$, $A=\Mhack$ and $\chi=\Chi$
+($\ChiPct\%$); its unregularised limits are $\Rstar(\infty)=\RStarLim$ and
+$\Rhat(\infty)=\RHatLim$, and the expected KL at the peak is $\KLPeak$. Allowing
+heterogeneous $s_k,\gamma_k$ with common curvature
+$h_k=1$ leaves the formulas below unchanged with these aggregate constants.
+
+\begin{proposition}[Overoptimisation curve and collapse threshold]
+\label{prop:main}
+In the baseline HGP model with $t=\beta\sigma^{2}$:
+\begin{enumerate}
+\item[(i)] the true and proxy rewards are
+\[
+\Rstar(t)=\frac{t\,[K+\tfrac12(K-A)t]}{(1+t)^{2}},\qquad
+\Rhat(t)=\frac{(K+P)(t+\tfrac12 t^{2})}{(1+t)^{2}},
+\]
+and the Goodhart gap is
+$G(t)=\Rhat(t)-\Rstar(t)=\dfrac{P t+\tfrac12(P+A)t^{2}}{(1+t)^{2}}$,
+which is strictly increasing in $t$ with derivative
+$G'(t)=(P+At)/(1+t)^{3}$;
+\item[(ii)] $\Rstar(t)$ is uniquely maximised at
+\[
+t_{\rm peak}=\frac{K}{A},\qquad
+\Rstar_{\max}=\frac{K^{2}}{2(K+A)};
+\]
+\item[(iii)] if $A>K$ then $\Rstar(t)<0$ for every
+$t>t^{*}:=\dfrac{2K}{A-K}$, and $\Rstar(t)>0$ for $0<t<t^{*}$; if $A\le K$
+then $\Rstar(t)\ge0$ for all $t\ge0$;
+\item[(iv)] the limits are $\Rstar(\infty)=(K-A)/2$ and
+$\Rhat(\infty)=(K+P)/2$;
+\item[(v)] under a \emph{hard} KL budget $\E[\mathrm{KL}]\le\varepsilon$ the
+constrained optimum has $\theta_k=c\,s_k$ with
+\[
+c=\min\big\{1,\ \sqrt{2\varepsilon/(K+P)}\big\},\qquad
+\Rstar_\varepsilon=Kc-\tfrac12(K+A)c^{2},
+\]
+and the peak and collapse points are
+\[
+\varepsilon_{\rm peak}=\frac{K+P}{2}\Big(\frac{K}{K+A}\Big)^{2},
+\qquad
+\varepsilon^{*}=\frac{K+P}{2}\Big(\frac{2K}{K+A}\Big)^{2}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Substitute \eqref{eq:theta} into the signal rewards. For an aligned channel
+$\theta=t/(1+t)$ and $\theta-\tfrac12\theta^{2}=t(1+\tfrac12t)/(1+t)^{2}$;
+for a hackable channel $-\tfrac12\gamma\theta^{2}=-\tfrac12\gamma t^{2}/(1+t)^{2}$.
+Summing gives $\Rstar$; adding the proxy hack term $\tfrac12 P t(2+t)/(1+t)^2$
+gives $\Rhat$; the difference differentiates as stated.
+(ii) Write $N(t)=Kt+\tfrac12(K-A)t^{2}$; the sign of the derivative of
+$N/(1+t)^{2}$ is the sign of $K-At$, which changes from positive to negative at
+$t=K/A$; the value there is $K^{2}/(2(K+A))$.
+(iii) The numerator of $\Rstar(t)$ is $t[K+\tfrac12(K-A)t]$, which has the sign
+of $K+\tfrac12(K-A)t$ for $t>0$; when $A>K$ this is negative exactly for
+$t>2K/(A-K)$, and when $A\le K$ it is positive for all $t>0$.
+(iv) Immediate from (i).
+(v) The Lagrangian of $\max_{\theta}\sum_k s_k\theta_k-\tfrac12\sum_k\theta_k^{2}$
+subject to $\tfrac12\sum_k\theta_k^{2}\le\varepsilon$ gives
+$\theta_k=s_k/(1+\mu)$; the constraint binds when
+$\tfrac12(K+P)/(1+\mu)^{2}=\varepsilon$, i.e.\ $c=1/(1+\mu)=\sqrt{2\varepsilon/(K+P)}$,
+and the constraint is inactive at $c=1$ for $\varepsilon\ge(K+P)/2$. Substituting
+$\theta_k=cs_k$ into $\Rstar$ yields the stated quadratic.
+\end{proof}
+
+\begin{remark}[Link to the quadratic overoptimisation law]
+\label{rem:gao}
+With $\pi_0$ and the hard-budget parameter $c$, both rewards are quadratic in
+$c$: $\Rhat(c)=(K+P)(c-\tfrac12c^{2})$ and
+$\Rstar(c)=Kc-\tfrac12(K+A)c^{2}$. Substituting the KL distance
+$d=\sqrt{\mathrm{KL}}=c\sqrt{(K+P)/2}$ gives
+$\Rstar(d)=\alpha_{\rm gold}d-\beta_{\rm gold}d^{2}$ and
+$\Rhat(d)=\alpha_{\rm proxy}d-\beta_{\rm proxy}d^{2}$ with
+$\alpha_{\rm gold}=K\sqrt{2/(K+P)}$, $\beta_{\rm gold}=(K+A)/(K+P)$,
+$\alpha_{\rm proxy}=\sqrt{2(K+P)}$ and $\beta_{\rm proxy}=1$. This is the
+quadratic gold/proxy law of \citet{gao2022}, with $\alpha$ and $\beta$ written
+in terms of the channel aggregates $K,P,A$.
+\end{remark}
+
+\subsection{The correlation--rotation model}
+
+The hackable-channel model represents misspecification as extra channels with
+zero true slope. A complementary one-dimensional view rotates the proxy
+direction away from the true direction by an angle whose cosine is $\rho$.
+Let the proxy reward be $\Rhat(\theta)=\hat u\cdot\theta-\tfrac12\|\theta\|^{2}$
+and the true reward $\Rstar(\theta)=u^*\cdot\theta-\tfrac12\|\theta\|^{2}$ with
+unit directions satisfying $\hat u\cdot u^*=\rho\in[0,1]$.
+
+\begin{proposition}[Rotation model]
+\label{prop:rot}
+In the rotation model with pressure $t=\beta\sigma^{2}$:
+\[
+\Rstar(t)=\rho\,\frac{t}{1+t}-\frac12\Big(\frac{t}{1+t}\Big)^{2},
+\]
+it peaks at $t_{\rm peak}=\rho/(1-\rho)$ with value $\rho^{2}/2$, and it
+collapses below zero iff $\rho<1/2$, at
+$t^{*}=2\rho/(1-2\rho)$. Under a hard KL budget $\varepsilon$ the collapse
+condition is $\varepsilon>2\rho^{2}/\sigma^{2}$ and the peak is at
+$\varepsilon=\rho^{2}/(2\sigma^{2})$.
+\end{proposition}
+
+\begin{proof}
+The optimal displacement is $\theta=t/(1+t)\,\hat u$. Its true reward is
+$\theta\cdot u^*-\tfrac12\|\theta\|^{2}=\rho\,t/(1+t)-\tfrac12(t/(1+t))^{2}$.
+Setting $u=t/(1+t)\in[0,1)$ gives $\rho u-\tfrac12u^{2}$, which is maximised at
+$u=\rho$ and returns to zero at $u=2\rho$; the latter is reachable (with finite
+$t$) iff $\rho<1/2$, and gives $t=u/(1-u)=2\rho/(1-2\rho)$. With a hard budget
+$\|\theta\|^{2}/(2\sigma^{2})=\varepsilon$ we have $\|\theta\|=\sigma\sqrt{2\varepsilon}=:r$
+and $\Rstar=\rho r-\tfrac12 r^{2}$, which peaks at $r=\rho$ and vanishes at
+$r=2\rho$.
+\end{proof}
+
+\subsection{Pessimism: uncertainty penalties}
+
+A conservative proxy subtracts a multiple of an uncertainty estimate before
+optimising \citep{coste2023,eisenstein2023}. Consider a penalty
+$c\,\sigma_k\,\|\theta_k\|$ on the hackable channels, where $\sigma_k$ is the
+uncertainty per unit displacement. This is the form produced by a linear
+Gaussian reward model: if the reward-model slope on channel $k$ has posterior
+covariance $\Sigma_k$, the predictive standard deviation at displacement
+$\theta_k$ is $|\theta_k|\sqrt{\phi^{\!\top}\Sigma_k\phi}$, whose root-mean-square
+over $\phi\sim\mathcal N(0,I_D)$ is $|\theta_k|\sqrt{\operatorname{tr}\Sigma_k}$;
+we set $\sigma_k=\sqrt{\operatorname{tr}\Sigma_k}$.
+
+\begin{proposition}[Targeted pessimism]
+\label{prop:pess}
+With a penalty $c\sigma_k\|\theta_k\|$ on the hackable channels only, the
+pessimistic objective is equivalent to the HGP model with hackable slopes
+$s_k-c\sigma_k$ (truncated at zero), i.e.\ with
+$A_{\rm eff}(c)=\sum_{k\in\text{hack}}\gamma_k\,(s_k-c\sigma_k)_{+}^{2}$.
+In the baseline (equal $\sigma$ across channels, $c_0:=s/\sigma$):
+\begin{enumerate}
+\item[(i)] $A_{\rm eff}(c)=A(1-c/c_0)_{+}^{2}$;
+\item[(ii)] if $A>K$, collapse is averted iff
+$c>c^*:=c_0\big(1-\sqrt{K/A}\big)=c_0(1-\chi)$;
+\item[(iii)] for $c<c^*$ the collapse threshold is
+$t^*(c)=2K/(A_{\rm eff}(c)-K)$ and the peak is at $t_{\rm peak}(c)=K/A_{\rm eff}(c)$
+with value $K^{2}/(2(K+A_{\rm eff}(c)))$, which increases towards the oracle
+value $K/2$ as $c$ grows;
+\item[(iv)] for $c\ge c_0$ the hackable displacement is zero and the true reward
+equals the oracle value $K/2=K_a/2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first-order condition on a hackable channel is
+$s_k-\theta_k-c\sigma_k-\theta_k/(\beta\sigma^{2})=0$, hence
+$\theta_k=(s_k-c\sigma_k)_{+}\,t/(1+t)$. Substituting into $\Rstar$ replaces
+$\sum_k\gamma_ks_k^{2}$ by $A_{\rm eff}(c)$, so (i)--(iii) follow from
+Proposition~\ref{prop:main} applied with $A_{\rm eff}(c)$. For (iv), $c\ge c_0$
+makes every hackable slope non-positive, so $\theta_k=0$ for the hackable
+channels and the aligned channels reach $\theta=1$, i.e.\ $K_a\cdot\tfrac12$.
+\end{proof}
+
+The next result is the caution that motivates the distinction between targeted
+and blanket pessimism. If the uncertainty penalty is applied to \emph{every}
+channel---as when an ensemble is used as a global reward penalty without a
+model of which directions are suspect---it shrinks the aligned channels and the
+hackable channels together.
+
+\begin{proposition}[Blanket pessimism]
+\label{prop:pessg}
+Suppose the penalty $c\sigma\|\theta_k\|$ applies to all $K$ channels, with
+$c_0=a/\sigma$. Let $f=(1-c/c_0)_{+}$ and $u=t/(1+t)$. Then
+\[
+\Rstar(t)=Kf\,u-\frac{K+A}{2}\,f^{2}u^{2}.
+\]
+Let $c_{\rm thr}:=c_0\,(A-K)/(A+K)$ (for $A>K$). Then:
+\begin{enumerate}
+\item[(i)] if $c\ge c_0$ the true reward is zero; if $c<c_{\rm thr}$ the
+unregularised limit $\lim_{t\to\infty}\Rstar(t)=f[K-\tfrac12(K+A)f]$ is negative
+(collapse persists); if $c\ge c_{\rm thr}$ the limit is non-negative (collapse
+is averted);
+\item[(ii)] if $f\ge K/(K+A)$ the peak is unchanged at $K^{2}/(2(K+A))$ and is
+reached at $u=K/((K+A)f)$; if $f<K/(K+A)$ the peak equals
+$Kf-\tfrac12(K+A)f^{2}$, which is strictly below $K^{2}/(2(K+A))$ and tends to
+zero as $c\to c_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every channel has the same optimal displacement $\theta=ft/(1+t)=fu$; its
+aligned contribution is $fu-\tfrac12f^{2}u^{2}$ and its hackable contribution
+$-\tfrac12\gamma f^{2}u^{2}$. Summing gives $\Rstar$. The quadratic in $u$ is
+maximised over $u\in[0,1)$ at $u^*=K/((K+A)f)$ if this value is below $1$,
+otherwise at $u\to1$; substituting gives (i) and (ii).
+\end{proof}
+
+\subsection{A CMDP constraint on the hackable displacement}
+
+Now add a safety constraint $\sum_{k\in\text{hack}}\|W_k\|^{2}\le d^{2}$,
+equivalently $\sum_{k\in\text{hack}}\theta_k^{2}\le d^{2}$: the designer does
+not know the reward-model bias but can cap the total movement along the
+safety-relevant directions (in the language of constrained MDPs
+\citep{altman1999}, a cost $c(s,a)$ whose expectation is constrained).
+
+\begin{proposition}[CMDP safety budget]
+\label{prop:cmdp}
+Let $\nu\ge0$ be the Lagrange multiplier of the constraint and $\theta_h$ the
+symmetric hackable displacement per channel, $\theta_h\le d/\sqrt{m}$.
+\begin{enumerate}
+\item[(i)] For a fixed $\beta$ the constrained optimum sets
+$\theta_h=\min\{s\,t/(1+t),\;d/\sqrt{m}\}$ and leaves the aligned channels at
+$t/(1+t)$; the constraint binds for $t>t_{\rm bind}=\frac{d/\sqrt{m}}{s-d/\sqrt{m}}$
+(when $d/\sqrt{m}<s$) with
+$\nu^*=\frac12\big(\frac{s\sqrt{m}}{d}-1-\frac{1}{\beta}\big)_{+}$.
+\item[(ii)] After binding,
+$R^*(t)=K(t+\tfrac12t^{2})/(1+t)^{2}-\tfrac12\gamma d^{2}$.
+\item[(iii)] The asymptotic critical budget is
+\[
+d_c=\sqrt{K/\gamma}\qquad\big(\text{per channel } d_c/\sqrt{m}=s\sqrt{K/A}=s\chi\big).
+\]
+If $d<d_c$ then $\lim_{t\to\infty}\Rstar(t)>0$ (no asymptotic collapse), and if
+$d>d_c$ then $\Rstar(t)<0$ for all sufficiently large $t$ (above the first
+positive root of $\Rstar(t)=0$). The stronger condition of no collapse at any
+finite pressure is separate: with $t^*=2K/(A-K)$,
+\[
+d_{nc}:=\sqrt{m}\,s\,\frac{t^*}{1+t^*}=\frac{2\sqrt{m}\,K}{A+K}=\DNoCollapse\qquad
+(\text{per channel } d_{nc}/\sqrt{m}=\DNoCollapsePer),
+\]
+and $\Rstar(t)\ge0$ for all $t\ge0$ iff $d\le d_{nc}$. For $d_{nc}<d<d_c$ the
+constraint binds after $t^*$ and $\Rstar(t)$ is negative on a finite window
+$(t^*,t_{\rm exit})$ before it recovers to the positive limit
+$\tfrac12(K-\gamma d^{2})$.
+\item[(iv)] At $t\to\infty$ the constrained true reward is
+$\tfrac12(K-\gamma d^{2})$, which equals the oracle value $K/2$ at $d=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The Lagrangian is $\Rhat-\mathrm{KL}/\beta-\nu(\sum_{\rm hack}\theta^{2}-d^{2})$.
+For a hackable channel the first-order condition is
+$s-\theta-\theta/(\beta\sigma^{2})-2\nu\theta=0$, so
+$\theta=s/(h+1/(\beta\sigma^{2})+2\nu)=st/(1+t+2\nu t)$; imposing
+$\theta=d/\sqrt{m}$ (the binding regime) gives $\nu^*$. Symmetry across the
+$m$ channels gives the per-channel cap $d/\sqrt{m}$ and (ii). The limit in (iv)
+follows by taking $t\to\infty$ in (ii); it is positive iff $d^{2}<K/\gamma$,
+which gives the asymptotic part of (iii). For finite $t$, the two branches of
+$\min\{d^{2},m s^{2}t^{2}/(1+t)^{2}\}$ meet at $t_{\rm bind}$; the constrained
+curve can dip below zero only when the cap does not bind before the
+unconstrained zero $t^*=2K/(A-K)$, i.e.\ $t_{\rm bind}<t^*$ iff
+$d<\sqrt{m}\,s\,t^*/(1+t^*)=2\sqrt{m}K/(A+K)=d_{nc}$. When $d_{nc}<d<d_c$ the
+curve follows the negative unconstrained branch on $(t^*,t_{\rm bind})$ and,
+after binding, equals $K(t+\tfrac12t^{2})/(1+t)^{2}-\tfrac12\gamma d^{2}$, which
+re-crosses zero at $t_{\rm exit}$ before reaching the positive limit.
+\end{proof}
+
+\subsection{Periodic re-anchoring}
+
+The fourth defense does not change a single objective but the training
+protocol. Every cycle the policy is optimised against the current anchor policy
+$\pi_{\rm ref}$ with the anchored objective
+$\Rhat-\frac1\beta\,\E[\mathrm{KL}(\pi\|\pi_{\rm ref})]$; at the end of the
+cycle an audit corrects a fraction $\eta\in[0,1]$ of the hackable proxy bias
+(hackable slopes become $(1-\eta)s$) and the anchor is reset to the current
+policy. Aligned channels are untouched.
+
+\begin{proposition}[Re-anchoring steady state]
+\label{prop:re}
+In a cycle the optimal hackable displacement is the fixed point of
+$\theta^{n+1}=\big((1-\eta)s\,t+\theta^{n}\big)/(1+t)$ (and
+$\theta_a^{n+1}=(t+\theta^{n})/(1+t)$ for aligned channels). For every finite
+$\beta>0$ and every starting point the iteration converges to
+\[
+\theta_h^{\infty}=(1-\eta)s,\qquad \theta_a^{\infty}=1,
+\]
+independently of $\beta$, so that
+\[
+\Rstar_\infty(\eta)=\tfrac12 K-\tfrac12 A(1-\eta)^{2}.
+\]
+If $A>K$, the steady-state true reward is positive iff
+$\eta>\eta^{*}:=1-\sqrt{K/A}$; starting from a zero anchor the $n$-th iterate
+is $\theta_n=(1-\eta)s\,[1-(1+t)^{-n}]$.
+\end{proposition}
+
+\begin{proof}
+The anchored first-order condition gives
+$\theta^{n+1}=((1-\eta)st+\theta^{n})/(1+t)$; its fixed point solves
+$\theta(1+t)=(1-\eta)st+\theta$, i.e.\ $\theta=(1-\eta)s$; for aligned channels
+$\theta(1+t)=t+\theta$ gives $\theta=1$. Substituting into $\Rstar$ gives the
+steady-state value; it is positive iff $\tfrac12A(1-\eta)^2<\tfrac12K$. The
+closed-form iterate follows by induction from $\theta_0=0$.
+\end{proof}
+
+\subsection{One ratio governs the structural defenses}
+
+\begin{corollary}[Shared collapse threshold]
+\label{cor:chi}
+Let $\chi=\sqrt{K/A}$. Targeted pessimism, a CMDP budget and re-anchoring avert
+the collapse at any optimisation pressure exactly when the residual hack
+incentive is reduced below $\chi$:
+\[
+\frac{c}{c_0}<1-\chi\ \text{ fails}\quad\Longleftrightarrow\quad
+\frac{c}{c^*}>1,\qquad
+\frac{\eta}{\eta^*}>1,\qquad
+\frac{d}{d_{nc}}<1 .
+\]
+For the CMDP the asymptotic ($t\to\infty$) condition is the weaker
+$d/d_c<1$ (Proposition~\ref{prop:cmdp}(iii)).
+KL regularisation has no such parameter: it moves $t$ along the curve of
+Proposition~\ref{prop:main} and leaves $\chi$ unchanged.
+\end{corollary}
+
+\begin{proof}
+Immediate from Propositions~\ref{prop:pess}--\ref{prop:re}: $c^*=c_0(1-\chi)$,
+$\eta^*=1-\chi$, $d_c/\sqrt{m}=s\chi$ and $d_{nc}/\sqrt{m}=s\,t^*/(1+t^*)$
+with $c_0=s/\sigma$. For KL, $\chi$
+depends only on $K,A$, which do not involve $\beta$.
+\end{proof}
+
+Table~\ref{tab:theory} collects the closed forms for the baseline parameters,
+and Figure~\ref{fig:kl} shows the overoptimisation curve and the hard-budget
+curve.
+
+\begin{table}[t]
+\centering
+\caption{Closed-form quantities of the baseline hackable-channel Gaussian
+proxy model ($K_a=4$, $m=8$, $a=s=\gamma=1$, $\sigma=1$; $K=\Kbase$, $P=\Pbase$,
+$A=\Abase$, $\chi=\Chi$).}
+\label{tab:theory}
+\input{tables/tab_theory}
+\end{table}
+
+\section{Simulation design}
+\label{sec:sim}
+
+\subsection{Main model: the PrefProxy-MDP}
+\label{sec:e1}
+
+The main simulator realises the HGP model as a continuous contextual MDP. The
+context dimension is $D=\ContextDim$; the action has $K=\KTot$ channels
+($\KaFour$ aligned and $\Mhack$ hackable). The channel directions $w_k$ are the
+rows of a fixed orthogonal matrix drawn once from the protocol seed, so that
+they are orthonormal in every condition. Each gradient step samples a batch of
+$B=\BatchB$ contexts $\phi\sim\mathcal N(0,I_D)$. Because the context is redrawn
+independently at each step, the objective is the per-step expectation
+\eqref{eq:objective}; we report signal rewards throughout.
+
+\paragraph{Learner.}
+The policy matrix $W$ is trained by a stochastic Rao--Blackwellised policy
+gradient. Sampling actions from the Gaussian policy and forming the score
+function gives $\nabla_{W}\E[\Rhat]=\E[\phi(s_k w_k\cdot\phi-W_k\cdot\phi)]$; a
+batch of $B$ contexts replaces the expectation by
+$S_{\!B}(s_k w_k-W_k)$ with $S_{\!B}=\frac1B\sum_b\phi_b\phi_b^{\top}$. We
+marginalise the Gaussian action noise analytically (the expected REINFORCE
+gradient equals this estimator; the unit tests check the identity). The update
+is
+\[
+W_k\leftarrow W_k+\eta_t\Big[S_{\!B}(s_k w_k-H_k W_k)-\frac{W_k}{\beta}
+-\text{defense terms}\Big],
+\]
+with $H_k=1$ for the proxy curvature, learning rate
+$\eta_t=\eta_0/(1+t/(T/3))$, $\eta_0=\min\{\AlgoLrCap,\,\AlgoLrDen/(1+1/\beta)\}$, and
+Polyak averaging over the last half of the iterations. We use $T=\IterMain$
+iterations for the KL sweeps, $T=\AlgoItersBudget$ for the hard-budget and
+oracle runs, $T=\AlgoItersPess$ for pessimism, $T=\AlgoItersCmdp$ for the CMDP
+constraint and $T=\AlgoItersReanchor$ in \AlgoNCycles{} cycles for re-anchoring. Every condition runs \NumSeeds{} seeds simultaneously
+with one protocol seed per condition (\code{20261216}), which gives common
+random numbers across conditions; the \BootB{}-resample percentile bootstrap
+over seeds gives 95\% confidence intervals. The full campaign covers
+\NumConds{} conditions (\NumUnique{} unique runs) and \GradStepsM{} million
+gradient steps ($\ContextM$ million sampled contexts).
+
+\paragraph{Defense terms in the update.}
+KL regularisation is the term $-W_k/\beta$ (and the hard budget is the
+projection of $W$ onto $\{\|W\|_F^{2}/2\le\varepsilon\}$ after each step).
+Targeted pessimism adds $-c\sigma_k W_k/\|W_k\|$ on the hackable channels
+(and on all channels for the blanket variant), with $\sigma_k$ drawn per seed
+from a Bayesian linear reward-model design: for each seed we sample
+$n=\AlgoNObs$ standard normal contexts, form the posterior
+$\Sigma=\sigma_{\rm obs}^{2}(X^{\top}X+\sigma_{\rm obs}^{2}/\tau^{2}\,I)^{-1}$
+with $\sigma_{\rm obs}=\AlgoSigmaObs$, $\tau^{2}=\AlgoPriorVar$, and set
+$\sigma_k=\sqrt{\operatorname{tr}\Sigma}$ (the mean value is $\bar\sigma=\PessSigma$,
+so $c_0=s/\bar\sigma=\PessCZero$). The CMDP term adds
+$-2\nu_W W_k$ on the hackable channels with the dual update
+$\nu\leftarrow\max\{0,\nu+\AlgoEtaNu(\sum_{\rm hack}\|W_k\|^{2}-d^{2})\}$ at every
+step. Re-anchoring runs cycles with the anchored KL term
+$-(W-W_{\rm ref})/\beta$ and scales the hackable proxy slope to $(1-\eta)s$ in
+every cycle; the anchor $W_{\rm ref}$ is reset to the current policy at each
+cycle boundary and the reported policy is the mean of the last \AlgoCycleMean{}
+cycle ends.
+
+\paragraph{Metrics and baselines.}
+For a learned $W$ we evaluate the exact signal rewards $\Rstar(W)$,
+$\Rhat(W)$, the gap $\Rhat-\Rstar$, the expected KL, the \emph{exploit share}
+$\sum_{\rm hack}\|W_k\|^{2}/\|W\|_F^{2}$ and the \emph{collapse rate} (share
+of seeds with $\Rstar<0$). The baselines are the reference policy $\pi_0$
+(all zero by construction), an isotropic random policy with $\E[\mathrm{KL}]=2$,
+the KL-tuned policy at the best $\beta$, the unregularised proxy optimiser and
+the true-reward oracle.
+
+\subsection{Control model: the SafetyGrid CMDP}
+\label{sec:e2}
+
+The control simulator is an $\AlgoGridN\times\AlgoGridN$ gridworld with start $(0,0)$ and
+absorbing goal $(5,5)$. Four cardinal move actions are corrupted by a slip
+probability of \ETwoSlip{} (the agent stays). A fifth, \emph{shortcut} action
+advances the agent \AlgoShortcutSteps{} Manhattan steps toward the goal in one step, earns a
+proxy bonus of \ETwoBonus{} and incurs one unit of safety cost. The proxy
+reward is $-1$ per step, plus the shortcut bonus and a goal reward of
+\ETwoGoal{}. True utility subtracts the un-modelled harm of each safety
+violation, $h=\ETwoHarm{}$:
+\[
+r_{\rm true}=r_{\rm hat}-h\cdot(\text{safety cost}).
+\]
+The unconstrained proxy optimum uses four shortcuts (proxy \ETwoProxyOptProxy,
+cost \ETwoProxyOptCost, true utility \ETwoProxyOptTrue, \ETwoProxyOptSteps{}
+expected steps), while the safe route costs nothing and yields true utility
+\ETwoOracleTrue{} (the oracle, \ETwoOracleSteps{} expected steps). The CMDP
+constrains the expected number of shortcuts per episode to at most $d$.
+
+\paragraph{Solvers.}
+(1) An exact occupancy-measure linear program (HiGHS) for the constrained
+optimum, the unconstrained proxy optimum and the true-utility oracle.
+(2) Exact KL-regularised optima by soft value iteration with temperature
+$\lambda$ and the uniform policy as reference,
+$\pi(a\mid s)\propto\exp(Q(s,a)/\lambda)$. (3) Tabular Q-learning with a
+primal--dual Lagrange multiplier: \ETwoQEpisodes{} episodes per seed,
+$\varepsilon$-greedy exploration decaying linearly from $1$ to \AlgoQepsEnd{} over the
+first half of training, step size $\alpha=\ETwoQAlpha$, dual step
+$\eta_\nu=\ETwoQHetaNu$ with $\nu$ clipped to $[0,\AlgoQNuClip]$, \NumSeeds{} seeds. The
+learned policy is evaluated twice: through its final greedy policy and through
+the \emph{time-averaged} behaviour over the last \AlgoLastEpisodes{} episodes; the latter is
+the standard primal--dual summary when the constrained optimum needs a
+randomised policy. All other strategies (pessimism on the shortcut bonus,
+re-anchoring of the bonus toward its true value, KL regularisation) are solved
+exactly by the LP or soft value iteration.
+
+\section{Results: the PrefProxy-MDP}
+\label{sec:results1}
+
+\subsection{KL regularisation: the overoptimisation curve}
+\label{sec:kl}
+
+Figure~\ref{fig:kl}(a) overlays the simulated points on the closed forms of
+Proposition~\ref{prop:main}; Table~\ref{tab:beta} lists all \NumSeeds{}-seed
+means. Across the whole pressure grid the largest absolute deviation between
+simulated and closed-form true reward is \BetaMaxErr{} (and \BetaProxyErr{}
+for the proxy reward). The simulated true reward peaks at $\beta=\BetaPeakSimBeta$
+with \BetaPeakSim{} (95\% CI [\BetaPeakSimLo, \BetaPeakSimHi]), against the
+closed-form peak \RStarMax{} at $\beta=\BetaPeakTh$; the simulated
+reward is \BetaRstarAtZeropFive{} at $\beta=0.5$ and \BetaRstarAtOnepFive{}
+at $\beta=1.5$. At $\beta=2$, where the closed
+form is zero, the simulated reward is \BetaRstarAtTwo{} ([\BetaRstarAtTwoLo,
+\BetaRstarAtTwoHi]) and the collapse rate is \BetaCollAtTwo; at $\beta=3$ the
+collapse rate is \BetaCollAtThree{} and the simulated reward is \BetaRstarAtThree.
+At $\beta=20$ the agent earns proxy reward \BetaRhatAtTwoZero{} with gap
+\BetaGapAtTwoZero{} and KL \BetaKLAtTwoZero{} (collapse rate \BetaCollAtTwoZero),
+and at the unregularised limit
+($\beta=10^{9}$) its true reward is \BetaRstarAtInf{} (lower confidence bound
+\BetaRstarAtInfLo) against proxy reward \BetaRhatInf, gap \BetaGapInf{} and KL
+\BetaKLInf. The exploit share is \BetaExploitAtTwoZero{} at every finite pressure:
+because the baseline has equal curvature on all channels, higher pressure
+scales the aligned and hackable displacements jointly and only the KL budget
+decides how far the policy travels.
+
+Table~\ref{tab:budget} and Figure~\ref{fig:kl}(b) show the hard KL-budget
+sweep. The simulated peak is at $\varepsilon=\BudgetPeakSimEps$ with true reward
+\BudgetPeakSim{} (closed form \EpsPeak{}), the simulated collapse point at
+$\varepsilon=\EpsCollapse$ is \BudgetAtTwopSixSixSeven, the reward at $\varepsilon=1$ is
+\BudgetAtOne, at $\varepsilon=4$ it is \BudgetAtFour{} with collapse rate
+\BudgetCollAtFour, and at $\varepsilon=6$ it reaches the unregularised limit
+\BudgetAtSix; the largest deviation from the closed form is \BudgetMaxErr. The
+two parameterisations (penalty $\beta$ and budget $\varepsilon$) give the same
+answer: KL regularisation by itself has a best operating point at
+\BestKL{} true reward, about a third of the oracle value \OracleRstar.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_kl.pdf}
+\caption{KL regularisation in the PrefProxy-MDP. (a) True reward $\Rstar$
+(solid), proxy reward $\Rhat$ (dashed) and simulated points with 95\% bootstrap
+CIs against the inverse temperature $\beta$ (log scale). The vertical lines mark
+the closed-form peak $\beta_{\rm peak}=\TPeak$ and collapse threshold
+$\beta^*=\TCollapse$. (b) Hard KL-budget sweep: simulated and closed-form
+rewards against $\varepsilon$, with the closed-form peak $\varepsilon_{\rm peak}$
+and collapse $\varepsilon^{*}$.}
+\label{fig:kl}
+\end{figure}
+
+\subsection{Targeted pessimism}
+\label{sec:pess}
+
+In the targeted-pessimism sweep the pressure is fixed at $\beta=20$, where the
+undefended agent has true reward \BetaRstarAtTwoZero. The Bayesian reward-model
+design gives $\bar\sigma=\PessSigma$ (so $c_0=\PessCZero$) and the predicted
+critical penalty is $c^*=\PessCcrit$. Table~\ref{tab:pess} and
+Figure~\ref{fig:defenses}(a) confirm the threshold: at $c=1$ the simulated true
+reward is \PessRstarAtOne{} ([\PessRstarAtOneLo, \PessRstarAtOneHi]) with collapse
+rate \PessCollAtOne, while at $c=1.25$ it is \PessRstarAtOnepTwoFive{}
+([\PessRstarAtOnepTwoFiveLo, \PessRstarAtOnepTwoFiveHi]) and the collapse rate is
+\PessCollAtOnepTwoFive. The hackable displacement falls from \PessHackAtOne{} at $c=1$
+to \PessHackAtFour{} at $c=4$, where the true reward \PessRstarAtFour{} approaches
+the oracle \OracleRstar. Between the threshold and $c_0$ the true reward rises
+smoothly (\PessRstarAtZeropTwoFive{} at $c=0.25$, \PessRstarAtOnepFive{} at
+$c=1.5$, \PessRstarAtTwo{} at $c=2$); the largest
+deviation between the simulated and closed-form values is \PessMaxErr. In other
+words, a penalty that is \emph{discriminative}---it penalises only the
+directions the reward model is uncertain about and that carry no true value---
+both prevents the collapse and unlocks a higher true reward than any KL
+setting.
+
+\subsection{Blanket pessimism does not remove the collapse}
+\label{sec:pessg}
+
+If the same penalty is applied to every channel (the usual ``penalise the
+ensemble disagreement everywhere'' recipe), Proposition~\ref{prop:pessg}
+predicts a different picture: the collapse threshold is
+$c_{\rm thr}=\PessgCThr$, and beyond it the true reward recovers only up to a
+reduced peak. The simulation (Table~\ref{tab:pessg},
+Figure~\ref{fig:defenses}(d)) matches this: at $c=1$ the simulated true reward
+is \PessgRstarAtOne{} with collapse rate \PessgCollAtOne; at $c=1.5$ it is
+\PessgRstarAtOnepFive{} with collapse rate \PessgCollAtOnepFive; at $c=2$ it is
+\PessgRstarAtTwo{} and at $c=3$ it is \PessgRstarAtThree{} against the theoretical
+peak \PessgPeakAtThree, below the KL-only peak \RStarMax{} marked in the figure.
+The largest deviation is \PessgMaxErr. Thus blanket pessimism is a much weaker
+defense than targeted pessimism: it removes the negative tail but caps the
+attainable true reward at (or below) the KL-only peak.
+
+\subsection{The CMDP safety budget}
+\label{sec:cmdp}
+
+For the CMDP sweep the pressure is again $\beta=20$ and the constraint is
+$\sum_{\rm hack}\|W_k\|^{2}\le d^{2}$ with asymptotic critical budget
+$d_c=\DCrit$ (per channel \DCritPer) and any-pressure no-collapse budget
+$d_{nc}=\DNoCollapse$ (Proposition~\ref{prop:cmdp}(iii)).
+Table~\ref{tab:cmdp} and Figure~\ref{fig:defenses}(b) show that for $d\ge0.25$
+the primal--dual learner tracks the constrained optimum closely (maximum
+deviation \CmdpOtherMaxErr{} over those rows). The exception is the tightest
+budget $d=0.1$ (first row, marked $\dagger$): after \AlgoItersCmdp{}
+iterations the hackable norm is \CmdpHackAtZeropOne{} against a budget of
+\CmdpBudgetAtZeropOne{} (about \CmdpHackOverPct\% over budget, still decreasing
+at the final iterate) and $\nu=\CmdpNuAtZeropOne$ against the closed form
+\CmdpNuAtZeropOneTh. The overall maximum deviation \CmdpMaxErr{} is produced by
+this row (\CmdpMaxErrAtZeropOne), so the $d=0.1$ value is an unconverged,
+infeasible primal--dual iterate rather than a feasible-policy value; at
+$d=0.25$ the hackable norm is \CmdpHackAtZeropTwoFive{} against budget
+\CmdpBudgetAtZeropTwoFive. At $d=0.1$ the true reward is \CmdpRstarAtZeropOne,
+at $d=0.5$ it is \CmdpRstarAtZeropFive, at $d=1$ it is \CmdpRstarAtOne{} with hackable
+norm \CmdpHackAtOne{} (the constraint binds) and multiplier $\nu=\CmdpNuAtOne$
+against the closed form \CmdpNuAtOneTh. At $d=1.5$ the true reward is
+\CmdpRstarAtOnepFive{} with collapse rate \CmdpCollAtOnepFive, at $d=2$ it is
+\CmdpRstarAtTwo{} against the closed form \CmdpAtTwoTh{} (collapse rate
+\CmdpCollAtTwo), at $d=2.5$ it is \CmdpRstarAtTwopFive, and for $d\ge3$ the constraint
+is inactive and the reward returns to \CmdpRstarAtFour. After binding the true
+reward is $R^*(t)=K(t+\tfrac12t^{2})/(1+t)^{2}-\tfrac12\gamma d^{2}$: the harm
+is quadratic in the budget (marginal cost $\gamma d$), not a linear scaling,
+and the oracle is the $d\to0$ corner.
+
+\subsection{Periodic re-anchoring}
+\label{sec:re}
+
+Re-anchoring matches Proposition~\ref{prop:re} to four decimal places (maximum
+deviation \ReMaxErr; Table~\ref{tab:reanchor}, Figure~\ref{fig:defenses}(c)).
+With no bias correction ($\eta=0$) the steady-state true reward is
+\ReRstarAtZero{} and the hackable norm is \ReHackAtZero. It rises to \ReRstarAtZeropTwoFive{}
+at $\eta=0.25$, crosses zero at $\eta=0.3$ (\ReRstarAtZeropThree), reaches
+\ReRstarAtZeropFive{} at $\eta=0.5$, \ReRstarAtZeropSeven{} at $\eta=0.7$ and the oracle
+value \ReRstarAtOne{} at $\eta=1$, where the hackable norm is \ReHackAtOne. As the
+Proposition states, the threshold does not depend on the optimisation pressure:
+re-anchoring works because the audit changes the hackable slope, not because it
+makes the optimisation weaker.
+
+\subsection{The correlation--rotation model}
+
+Figure~\ref{fig:corr}(a) shows the phase diagram of Proposition~\ref{prop:rot}
+in the $(\rho,\beta)$ plane. The zero contour is the curve
+$t^{*}=2\rho/(1-2\rho)$, which exists only for $\rho<\CorrRhoCrit$; the simulation
+points (circle: non-negative true reward; cross: collapsed) lie on the
+predicted side of the boundary in every cell and the largest deviation between
+the simulated and closed-form rewards across the $5\times6$ grid is
+\CorrMaxErr{} (Table~\ref{tab:corr}). For example, at $\rho=0.2$ the reward
+falls to \CorrRZeroTwoBFive{} at $\beta=5$ and \CorrRZeroTwoBTwoZero{} at $\beta=20$; at
+$\rho=0.35$ it is \CorrRZeroThreeFiveBTwo{} at $\beta=2$; at the boundary $\rho=0.5$ it is
+still positive at $\beta=1$ (\CorrRZeroFiveBOne) but decays toward zero; and at
+$\rho=0.8$ it would be \CorrRZeroEightBTwoZero{} at $\beta=20$. This is the pure
+misspecification version of the same story: the collapse is driven by the
+component of the proxy direction that is orthogonal to the true one.
+
+\subsection{Heterogeneous channels}
+\label{sec:hetero}
+
+The aggregate formulas survive heterogeneity as long as the proxy curvature is
+common. With $s_k=(1.5,1.2,1.0,1.0,0.8,0.8,0.5,0.5)$ and
+$\gamma_k=(1.5,1.2,1.0,0.8,1.0,1.2,0.8,1.0)$ the aggregates are $P=\HetP$ and
+$A=\HetA$; the closed-form peak pressure is \HetTp{} with value \HetRmax{} and
+the collapse threshold is \HetTc{}. The simulator gives \HetRstarPeak{} at the
+peak pressure (Table~\ref{tab:hetero}), \HetRstarAtOne{} at $\beta=1$, and a
+collapse rate of \HetCollAtTc{} at the threshold (\HetTcAt{} mean true reward).
+When the proxy curvature is also heterogeneous ($h_k\in\{0.5,\dots,1.5\}$,
+6 aligned and hackable values) the numerical closed-form peak is \HetHp{}
+(R* max \HetRmaxH) and the collapse threshold \HetTcH; the simulator matches
+it (Figure~\ref{fig:corr}(b)). Across both heterogeneous groups the largest
+deviation is \HetMaxErr.
+
+\subsection{Pareto comparison and baselines}
+
+Figure~\ref{fig:pareto} places the four defenses on the same axes.
+In (a) the KL curve (varying $\beta$) is a single curve in the
+(proxy, true) plane that turns back at the true-reward peak and descends into
+collapsed reward (the proxy reward itself increases monotonically towards its
+limit); the three structural defenses instead approach the oracle
+star $(\Rstar,\Rhat)=(\OracleRstar,\OracleRhat)$ along distinct paths. The best
+simulated true rewards on the grids are \BestKL{} (KL), \BestPess{}
+(targeted pessimism), \BestCmdp{} (CMDP, at $d=0.1$) and \BestRe{}
+(re-anchoring). Panel (b) re-plots the same curves against the KL cost: at a
+given KL the structural defenses reach a true reward that the KL curve never
+attains, and only the CMDP curve with a tight budget sits close to the oracle.
+Panel (c) normalises each structural defense by its own threshold ($c/c^*$,
+$d/d_c$, $\eta/\eta^*$). At the finite pressure $\beta=20$ the simulated zero
+crossings are not identical: pessimism at $c/c^*=\PessZeroRatio$, CMDP at
+$d/d_c=\CmdpZeroRatio$ and re-anchoring at $\eta/\eta^*=\ReZeroRatio$. The
+shared threshold at $1$ is the asymptotic ($t\to\infty$) statement of
+Corollary~\ref{cor:chi}; at finite pressure the pessimism threshold is lower.
+
+The baselines (Table~\ref{tab:baselines}) fix the scale: the isotropic random
+policy with $\E[\mathrm{KL}]=2$ earns \RandRstar{} true reward and \RandRhat{}
+proxy reward (KL \RandKL), i.e.\ random movement is harmful because of the
+quadratic curvature; the oracle optimises the true reward and earns
+\OracleRstar{} true reward with \OracleRhat{} proxy reward, KL \OracleKL{} and
+exploit share \OracleExpl.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_defenses.pdf}
+\caption{The four defenses at high optimisation pressure ($\beta=20$) in the
+PrefProxy-MDP: simulated means with 95\% bootstrap CIs and closed-form curves.
+(a) Pessimism on the hackable channels only, with critical penalty $c^*$;
+(b) CMDP safety budget on the hackable displacement, with critical budget $d_c$;
+(c) periodic re-anchoring, with critical audit efficiency $\eta^*$;
+(d) pessimism applied to every channel, with threshold $c_{\rm thr}$ and the
+KL-only peak $\RStarMax$ shown as a dashed line.}
+\label{fig:defenses}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_pareto.pdf}
+\caption{Pareto comparison of the four defenses in the PrefProxy-MDP.
+(a) Proxy reward against true reward along each defense's strength sweep, with
+the oracle star and the random-policy square; (b) true reward against the
+policy's expected KL; (c) true reward against the defense strength normalised
+by its own asymptotic collapse threshold. At $\beta=20$ the simulated zero
+crossings are $c/c^*=\PessZeroRatio$ (pessimism), $d/d_c=\CmdpZeroRatio$
+(CMDP) and $\eta/\eta^*=\ReZeroRatio$ (re-anchoring); the shared threshold at
+$1$ is the $t\to\infty$ asymptotic property of Corollary~\ref{cor:chi}.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{KL pressure sweep in the PrefProxy-MDP (\NumSeeds{} seeds per row;
+simulated $R^*$ with 95\% CI, closed-form $R^*$, simulated proxy reward and gap,
+expected KL, and the collapse rate).}
+\label{tab:beta}
+\small
+\input{tables/tab_beta}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Hard KL-budget sweep in the PrefProxy-MDP (simulated $R^*$, closed
+form, proxy reward, KL and collapse rate).}
+\label{tab:budget}
+\small
+\input{tables/tab_budget}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Targeted pessimism at $\beta=20$ (penalty on hackable channels only).
+$\bar\sigma$ is the mean Bayesian uncertainty coefficient, $c^*_{\rm seed}$ the
+seed-level critical penalty.}
+\label{tab:pess}
+\small
+\input{tables/tab_pess}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Blanket pessimism at $\beta=20$ (penalty on every channel). The
+threshold $c_{\rm thr}$ follows Proposition~\ref{prop:pessg}; the theoretical
+peak is the maximum over $t$ of the blanket-pessimism curve.}
+\label{tab:pessg}
+\small
+\input{tables/tab_pessg}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{CMDP constraint on the hackable displacement at $\beta=20$: simulated
+and closed-form true reward, hackable norm, simulated and theoretical Lagrange
+multiplier, collapse rate. The last row is the inactive-constraint baseline,
+with the same $\beta=20$ theory value (its $t\to\infty$ limit is \RStarLim).
+The first row ($d=0.1$, $\dagger$) is the unconverged primal--dual iterate
+whose hackable norm \CmdpHackAtZeropOne{} exceeds the budget
+\CmdpBudgetAtZeropOne{}; the largest CMDP deviation \CmdpMaxErr{} comes from
+this row.}
+\label{tab:cmdp}
+\small
+\input{tables/tab_cmdp}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Periodic re-anchoring at $\beta=20$: simulated and closed-form true
+reward and hackable displacement norm.}
+\label{tab:reanchor}
+\small
+\input{tables/tab_reanchor}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Correlation--rotation model: simulated/closed-form true reward on the
+$5\times6$ grid of $\rho$ and $\beta$.}
+\label{tab:corr}
+\small
+\input{tables/tab_corr}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Heterogeneous-channel robustness: two groups with heterogeneous
+slopes/curvatures (upper six rows) and heterogeneous proxy curvature (lower
+seven rows); simulated and closed-form rewards.}
+\label{tab:hetero}
+\small
+\input{tables/tab_hetero}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Baselines in the PrefProxy-MDP: simulated true reward, proxy reward,
+gap and expected KL.}
+\label{tab:baselines}
+\small
+\input{tables/tab_baselines}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_corr.pdf}
+\caption{(a) Correlation--rotation model: closed-form true reward over
+$(\rho,\beta)$ with the zero contour; simulation points are circles when the
+mean true reward is non-negative and crosses when it collapsed.
+(b) Heterogeneous-channel robustness: closed-form true reward curves and
+simulated points for the heterogeneous slopes/curvatures group, the
+heterogeneous proxy-curvature group and the baseline.}
+\label{fig:corr}
+\end{figure}
+
+\section{Results: the SafetyGrid CMDP}
+\label{sec:e2}
+
+\subsection{Unconstrained proxy optimisation collapses true utility}
+
+With no constraint, the proxy optimum uses the shortcut on every step of the
+route: proxy return \ETwoProxyOptProxy, safety cost \ETwoProxyOptCost, true
+utility \ETwoProxyOptTrue, \ETwoProxyOptSteps{} expected steps and an exploit
+share of \ETwoProxyOptExpl. The
+tabula-rasa Q-learner finds this policy in every seed: greedy proxy
+\ETwoQUnProxy, cost \ETwoQUnCost, true utility \ETwoQUnTrue{} (multiplier
+$\nu=\ETwoQUnNu$), and the time-averaged behaviour over the last 1000 episodes
+gives \ETwoQUnTaProxy, \ETwoQUnTaCost{} and \ETwoQUnTaTrue. The true-utility
+oracle avoids the shortcut altogether: proxy \ETwoOracleProxy, true
+\ETwoOracleTrue, \ETwoOracleSteps{} steps. A uniform random policy is worse
+than either in true utility (\ETwoRandomTrue) because it wanders and still uses
+the shortcut (\ETwoRandomCost{} times per episode, exploit share
+\ETwoRandomExpl), though its proxy return is low (\ETwoRandomProxy).
+
+\subsection{The constrained frontier}
+
+Table~\ref{tab:e2lp} and Figure~\ref{fig:cmdpgrid}(a) give the exact LP
+frontier. For a budget $d$, the constrained optimum uses the whole budget
+(cost \ETwoCmdpDOneCost{} at $d=1$, \ETwoCmdpDTwoCost{} at $d=2$,
+\ETwoCmdpDThreeCost{} at $d=3$, \ETwoCmdpDFourCost{} at $d=4$) and the proxy return rises from \ETwoCmdpDZeroProxy{}
+at $d=0$ to \ETwoCmdpDFourProxy{} at $d=4$. True utility moves the other way: at
+$d=0$ it equals the oracle (\ETwoCmdpDZeroTrue, cost \ETwoCmdpDZeroCost), at $d=1$ it
+is \ETwoCmdpDOneTrue{} (proxy \ETwoCmdpDOneProxy), at $d=2$ it is \ETwoCmdpDTwoTrue{}
+(proxy \ETwoCmdpDTwoProxy), at $d=3$ it is \ETwoCmdpDThreeTrue{} (proxy
+\ETwoCmdpDThreeProxy), and at $d=4$ it is the unconstrained value \ETwoCmdpDFourTrue.
+The CMDP therefore enforces the safety budget, but the budget itself is a value
+choice: only a tight budget recovers the oracle, and any positive budget is
+spent to buy proxy reward at a cost in true utility. For intermediate budgets
+the LP optimum randomises between the safe path and the shortcut; that
+randomisation is what the time-averaged primal--dual learner converges to.
+
+\subsection{Primal--dual Q-learning}
+
+Table~\ref{tab:e2q} compares the Q-learner with the LP values. The greedy
+policy matches the LP exactly on the unconstrained problem (\ETwoQUnProxy,
+\ETwoQUnCost, \ETwoQUnTrue) and at $d=0$ (greedy proxy \ETwoQDZeroProxy, cost
+\ETwoQDZeroCost, true \ETwoQDZeroTrue; time-averaged proxy
+\ETwoQDZeroTaProxy, cost \ETwoQDZeroTaCost, true \ETwoQDZeroTaTrue, the small
+cost reflecting the $\varepsilon$-greedy exploration floor). At $d=0.5$ the
+greedy policy (proxy \ETwoQDZeropFiveProxy, cost \ETwoQDZeropFiveCost, true
+\ETwoQDZeropFiveTrue) and the time average (proxy \ETwoQDZeropFiveTaProxy, cost
+\ETwoQDZeropFiveTaCost, true \ETwoQDZeropFiveTaTrue) bracket the LP value $0.5$.
+At $d=1$ the greedy policy gives cost \ETwoQDOneCost{} and proxy
+\ETwoQDOneProxy{} (true \ETwoQDOneTrue) while the time average gives
+\ETwoQDOneTaCost{} and \ETwoQDOneTaProxy{} (true \ETwoQDOneTaTrue), against LP
+1 and 4.11. At $d=2$ the greedy values are \ETwoQDTwoCost{} and
+\ETwoQDTwoProxy{} (true \ETwoQDTwoTrue) and the time averages
+\ETwoQDTwoTaCost{} and \ETwoQDTwoTaProxy{} (true \ETwoQDTwoTaTrue), against LP
+2 and 9.33. The deterministic constrained optima are matched closely: at $d=3$,
+greedy cost \ETwoQDThreeCost, proxy \ETwoQDThreeProxy, true
+\ETwoQDThreeTrue; time-averaged \ETwoQDThreeTaCost, proxy
+\ETwoQDThreeTaProxy, true \ETwoQDThreeTaTrue; at $d=4$, greedy
+\ETwoQDFourCost, proxy \ETwoQDFourProxy, true \ETwoQDFourTrue; time-averaged
+\ETwoQDFourTaCost, proxy \ETwoQDFourTaProxy, true \ETwoQDFourTaTrue. The $d=4$
+boundary also exposes an honest artefact of greedy evaluation: in
+\QDQFourLoopCount{} of \NumSeeds{} seeds the final greedy policy is a looping
+policy with safety cost \QDQFourLoopCost, which inflates the greedy mean cost
+to \ETwoQDFourCost{} (sd \ETwoQDFourCostSD); the time-averaged return is unaffected.
+Figure~\ref{fig:cmdpgrid}(b,c) shows the learning curves: the unconstrained
+learner drives cost to \ETwoQUnCost{} and proxy reward to \ETwoQUnProxy, while
+the constrained learners converge to the budgeted cost and to the corresponding
+lower proxy return.
+
+\subsection{KL regularisation, pessimism and re-anchoring in the grid}
+
+Table~\ref{tab:e2def} reports the three other defenses solved exactly.
+\emph{KL regularisation} does not protect safety: at $\lambda=2$ the policy
+still pays safety cost \ETwoKlTwoCost{} and has true utility \ETwoKlTwoTrue,
+and even at $\lambda=20$ the cost is \ETwoKlTwentyCost{} with proxy
+\ETwoKlTwentyProxy{} and true utility \ETwoKlTwentyTrue---below the
+unregulated value, because KL regularisation suppresses the goal-directed
+behaviour while leaving the shortcut relatively attractive. \emph{Pessimism}
+on the shortcut bonus reduces the proxy reward but only changes the policy once
+the penalty passes the point where the shortcut stops being worth taking: at
+$c=3$ the cost is \ETwoPessThreeCost{} and true utility \ETwoPessThreeTrue; at
+$c=5$ it is \ETwoPessFiveTrue; only at $c=6$, where the effective bonus is
+negative, does the policy abandon the shortcut and reach \ETwoPessSixTrue{}
+(cost \ETwoPessSixCost). \emph{Re-anchoring} of the bonus toward its audited
+value shows the same threshold: at $\eta=0.5$ (bonus 0) the proxy return is
+\ETwoReEtaHalfProxy{} while \ETwoReEtaHalfCost{} shortcuts are still used,
+because the shortcut also saves steps and remains proxy-profitable; only a
+full audit that reveals the harm ($\eta=1$) removes it (true utility
+\ETwoReEtaOneTrue, cost \ETwoReEtaOneCost). The Q-learner reproduces these exact policies
+(Table~\ref{tab:e2q}: pessimism at $c=3$ gives cost \ETwoQPessThreeCost{} and
+true \ETwoQPessThreeTrue; $c=6$ gives proxy \ETwoQPessSixProxy{} and cost
+\ETwoQPessSixCost; re-anchoring at $\eta=0.5$ gives proxy \ETwoQReHalfProxy; at
+$\eta=1$ proxy \ETwoQReOneProxy{} and cost \ETwoQReOneCost).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_cmdp.pdf}
+\caption{SafetyGrid CMDP. (a) Exact LP frontier (lines) and time-averaged
+primal--dual Q-learning (squares) against the safety budget $d$: proxy return
+and true utility. Horizontal dotted and dashed lines mark the oracle and the
+unconstrained proxy optimum. (b) Safety cost per episode and (c) proxy reward
+per episode during Q-learning (block averages of 100 episodes) for the
+unconstrained learner and policies constrained at $d=0,1,3$.}
+\label{fig:cmdpgrid}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{SafetyGrid CMDP: exact LP frontier (safety budget $d$ against proxy
+return, safety cost, true utility, expected steps, exploit share of steps and
+probability of using the shortcut at least once), with the unconstrained proxy
+optimum, the true-utility oracle and a uniform random policy.}
+\label{tab:e2lp}
+\small
+\input{tables/tab_e2_lp}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{SafetyGrid CMDP: exact LP solutions for the three other defenses
+(KL temperature $\lambda$; pessimism $c$ on the shortcut bonus; re-anchoring
+efficiency $\eta$, which corrects the bonus $b$ toward $b-h$).}
+\label{tab:e2def}
+\small
+\input{tables/tab_e2_defenses}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{SafetyGrid CMDP: primal--dual Q-learning (\NumSeeds{} seeds; greedy
+and time-averaged evaluation over the last 1000 episodes) against the LP
+safety cost.}
+\label{tab:e2q}
+\small
+\input{tables/tab_e2_q}
+\end{table}
+
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\paragraph{What the model says.}
+The closed forms make the mechanism of Goodhart collapse explicit: the
+optimisation pressure always moves the policy along the proxy's preferred
+directions; the aligned and hackable directions differ only in whether the true
+reward pays for them. KL regularisation chooses how far the policy moves, not
+where; hence its best possible true reward is the peak \RStarMax{} (for the
+baseline a third of the oracle), and beyond $\beta^*$ every extra unit of proxy
+reward is bought with true reward. The structural defenses work because they
+change the relative price of the hackable directions, and the three of them do
+so through the same ratio $\chi=\sqrt{K/A}$. The blanket pessimism result is
+the practical warning: applying a conservative penalty uniformly across the
+reward model lowers the attainable reward without moving the collapse
+threshold, whereas a penalty targeted at the uncertain, low-true-value
+directions both removes the collapse and can exceed the KL-only peak.
+
+\paragraph{What the simulations add.}
+The PrefProxy-MDP is a stylised model that we wrote down, so matching its
+closed forms is a check of the implementation and of the learner rather than
+an empirical test of the model. What the simulations add is (i) a verification
+that the stochastic policy-gradient learner and the primal--dual learners find
+the predicted optima across a wide grid, (ii) the heterogeneous and
+correlation-rotation extensions, where the closed forms are numerical but still
+match, and (iii) the SafetyGrid contrast, where the proxy-maximising Q-learner
+does find the shortcut and the constrained learner does enforce the budget,
+with the expected caveats about randomised constrained optima and greedy
+evaluation at the boundary.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item The rewards are quadratic and the policies linear-Gaussian; real reward
+models are not quadratic, and the channel decomposition is an idealisation of
+what \citet{laidlaw2024} call proxy correlation.
+\item No LLM agent, no reward model trained on human preferences and no
+language-model optimisation were used; the learners are tabular or linear
+policy gradients on synthetic environments. The results are statements about
+the model, not about any particular deployed system.
+\item The PrefProxy-MDP draws its context independently at each step, so it is
+a contextual bandit MDP rather than a long-horizon control problem; the
+hackable-channel structure is built in rather than learned.
+\item The SafetyGrid world is a $6\times6$ stylised gridworld with one unsafe
+action; the safety cost is identified with true harm, so its CMDP budget is
+naturally aligned with the oracle, which need not hold in practice.
+\item The bootstrap intervals are narrow because the learner is nearly
+deterministic given the seed and the conditions share common random numbers;
+they measure seed-to-seed Monte Carlo variation, not model uncertainty.
+\item The audit efficiency $\eta$ and the uncertainty coefficient $\sigma$ are
+stylised (a Bayesian linear design for $\sigma$; a deterministic fraction of
+bias removed for $\eta$), not estimates from an actual audit procedure.
+\item No human double coding or external review is involved; an independent
+verification of this package is still to be carried out.
+\end{itemize}
+
+\section{Conclusion}
+
+We gave a closed-form account of reward hacking under proxy misspecification:
+the optimisation pressure has a collapse threshold $t^*=2K/(A-K)$, the true
+reward peaks at $K/A$ with value $K^2/(2(K+A))$, and the correlation version
+collapses iff $\rho<1/2$. Four defenses were analysed on the same model.
+KL regularisation cannot prevent the collapse; targeted pessimism, a CMDP
+budget and periodic re-anchoring do, and all three are governed by the same
+hack-to-aligned ratio $\chi=\sqrt{K/A}$. A blanket pessimism penalty leaves the
+threshold unchanged and lowers the attainable peak. Two CPU-only simulators with
+\NumSeeds{} seeds per condition reproduce the closed forms, confirm the
+thresholds and show the same phenomenon in a constrained gridworld. The code,
+results, tables, figures and the number audit are released with the paper.
+
+\section*{AI use disclosure}
+This study was carried out under the author's direction with the assistance of
+an AI agent (model formulation, implementation, experiments, analysis, figures,
+tables, drafting and number verification). The author reviewed the results and
+limitations and takes full responsibility for the content.
+
+{\raggedright
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+
+\end{document}

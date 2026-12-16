@@ -2,12 +2,13 @@ English | [한국어](README.ko.md)
 
 # TH-Lab
 
-**A public, zero-cost research archive: reproducible VLA evaluation research and multi-agent algorithmic collusion.**
+**A public, zero-cost research archive: reproducible VLA evaluation research, multi-agent algorithmic collusion, and reward hacking / Goodhart collapse.**
 
 The first study tracks why the same model on the same LIBERO benchmark reports different success
 rates from paper to paper, in three directions: the literature, the theory, and the design of a
 controlled experiment. A second study simulates implicit collusion among independently learning
-agents and tests alignment interventions against it. The repository holds (1) the public website,
+agents and tests alignment interventions against it. A third study derives closed-form Goodhart
+collapse thresholds under proxy-reward optimisation and simulates four alignment defenses. The repository holds (1) the public website,
 (2) each study's source code, data and paper sources side by side, and (3) a platform that turns
 every study into reusable lessons and tools for the next one — whatever AI agent does the work.
 
@@ -46,10 +47,14 @@ TH-Lab/
     │   ├── r1-libero-meta-regression/     # R1: literature audit + meta-regression
     │   ├── r3-chunk-latency/              # R3: theory + CPU simulation
     │   └── vla-controlled-repro-kit/      # controlled GPU reproducibility kit
-    └── 2026-12-multi-agent-collusion/     # Study 2: implicit collusion + alignment interventions
+    ├── 2026-12-multi-agent-collusion/     # Study 2: implicit collusion + alignment interventions
+    │   ├── README.md · README.ko.md · manuscript_kr.md
+    │   ├── src/ · tests/ · results/ · figures/ · latex/
+    │   └── multi_agent_collusion_package.zip
+    └── 2026-12-reward-hacking-goodhart/  # Study 3: reward hacking and Goodhart collapse
         ├── README.md · README.ko.md · manuscript_kr.md
         ├── src/ · tests/ · results/ · figures/ · latex/
-        └── multi_agent_collusion_package.zip
+        └── reward_hacking_package.zip
 ```
 
 Each study folder under `studies/` is **self-contained**: its scripts, tests, results and paper
@@ -74,6 +79,12 @@ R1 paper is a document reference, not a code dependency.)
 |---|---|---|---|
 | **S2** | [`2026-12-multi-agent-collusion/`](studies/2026-12-multi-agent-collusion/) | CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with Q-learning, UCB1, EXP3, regret matching and mixed architectures; 91 conditions × 30 seeds × 800,000 periods; consumer-surplus penalty, exploration floor, stochastic audits with fines, (α,γ) grid, deviation impulse response | [17-page PDF](https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/multi_agent_collusion_package.zip) |
 
+### Study 3 — `2026-12-reward-hacking-goodhart` (reward hacking and Goodhart collapse)
+
+| Study | Folder | What it does | Public artefacts |
+|---|---|---|---|
+| **S3** | [`2026-12-reward-hacking-goodhart/`](studies/2026-12-reward-hacking-goodhart/) | Closed-form Goodhart collapse thresholds in a hackable-channel Gaussian proxy model (peak 0.667 at t=0.500, collapse t*=2.00; CMDP asymptotic d_c=2.00 vs any-pressure d_nc=1.886) and four alignment defenses: KL regularisation, targeted/blanket pessimism, CMDP budget, periodic re-anchoring; 167 conditions × 30 seeds = 6.51M gradient steps, plus a 6×6 SafetyGrid CMDP (LP + primal–dual Q-learning) | [21-page PDF](https://newtechforlife.github.io/TH-Lab/assets/reward-hacking-goodhart.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/reward_hacking_package.zip) |
+
 ### Validation status (as of 2026-12-16)
 
 **Measured**
@@ -82,12 +93,14 @@ R1 paper is a document reference, not a code dependency.)
 - R3: closed-form derivation + 1,053 cells × 20 seeds on CPU, 47 pytest tests, numeric audit with 0 mismatches
 - Kit: 69/69 pytest tests on CPU; `--dry-run` and `--backend mock` pass end to end
 - S2: 91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps on CPU; 38 pytest tests; number audit 0 mismatches (134 macros, 11 tables, 17-page PDF); independent adversarial audit 8.0/10 with all six defects fixed; deterministic replay maximum absolute difference 0.0
+- S3: closed-form theory + 167 conditions (165 unique runs) × 30 seeds = 6.51 million gradient steps on CPU and a 6×6 SafetyGrid CMDP; 51 pytest tests; number audit 0 mismatches (278 macros, 13 tables, 21-page PDF); Tectonic compile with 0 missing characters; independent adversarial audit 7.5/10 (0 fatal, 4 major, 7 minor — all fixed); deterministic replay maximum absolute difference 0.0, merged JSON SHA-256 `1073db94…d8067aa3`
 
 **Not run (design only)**
 - R1 **human double-coding Cohen's κ** — no second human coder. AI recoding is a minimum check, not a human κ
 - R3 **learned policies and a physics simulator** — the plant is an analytic PD loop; no VLA checkpoint or MuJoCo LIBERO was used
 - Kit **Docker build and GPU measurements** — no GPU in this environment. 46.8 GPU-hours is a cost-model estimate, not a measurement
 - S2 **LLM pricing agents and full-history N≥3 state** — tabular and bandit learners only (no LLM API was called); N≥3 uses a compressed K² state
+- S3 **LLM agents, human reward models, field data** — synthetic environments with linear-Gaussian policy-gradient and tabular learners only; the CMDP d=0.1 row did not converge and is reported as an unconverged, infeasible iterate (hackable norm 0.171 vs budget 0.100)
 
 > These categories match the "validation status" table on the site hub. The rule behind them:
 > **never put what was run and what was only designed in the same sentence.**
@@ -102,8 +115,8 @@ protocol, and every finished study writes back into the shared knowledge base:
 | Path | Role |
 |---|---|
 | `AGENTS.md` | entry protocol: read the index and lessons before starting, ten execution rules, mandatory write-back after finishing |
-| `knowledge/RESEARCH_INDEX.json` | machine-readable index of R1, R3, Kit and S2: question, key numbers, limitations, validation status, open gaps |
-| `knowledge/LESSONS_LEARNED.md` | 14 real defects found in R1/R3/S2 and the defence rule for each (one-step Euler integrator illusion, median/EPV trap, macro + digit gluing, arXiv co-author omission, control-game welfare-index direction, non-zero Δ_rand, ...) |
+| `knowledge/RESEARCH_INDEX.json` | machine-readable index of R1, R3, Kit, S2 and S3: question, key numbers, limitations, validation status, open gaps |
+| `knowledge/LESSONS_LEARNED.md` | 20 real defects found in R1/R3/S2/S3 and the defence rule for each (one-step Euler integrator illusion, median/EPV trap, macro + digit gluing, arXiv co-author omission, control-game welfare-index direction, non-zero Δ_rand, asymptotic vs any-pressure threshold, macro context, figure-caption zero crossings, constraint-violation reporting, ...) |
 | `knowledge/METHODS_AND_TOOLS.md` | reusable simulation, statistics, JSON→LaTeX→PDF number-audit, Tectonic, pytest, independent-verification and site-publishing recipes |
 | `platform/new_study.py` | CLI: creates `studies/YYYY-MM-slug/` with README.md, README.ko.md, tests/, src/check_numbers.py, AUDIT_CHECKLIST.md |
 | `platform/audit_repo.py` | quality gate before commit/push: all study tests, RESEARCH_INDEX schema, `docs/validate_site.py --strict`, privacy/path scan of text + PDF + ZIP |
