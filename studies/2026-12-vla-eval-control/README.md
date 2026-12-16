@@ -11,8 +11,8 @@ paper for the same checkpoint on the same benchmark, and how large is that diffe
 | **R3** theory and simulation | [`r3-chunk-latency/`](r3-chunk-latency/) | Closed-form limit derivation + 1,053 cells × 20 seeds on CPU | Measured (no learned policy or physics engine) |
 | **Kit** controlled-experiment design | [`vla-controlled-repro-kit/`](vla-controlled-repro-kit/) | 18 cells (7,900 episodes), paired design changing one factor at a time, Docker + CPU tests | CPU verification complete / GPU not run |
 
-Paper PDFs: [R1, 32 pages](https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf) ·
-[R3, 19 pages](https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf)
+Paper PDFs: [R1, 32 pages](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r1-libero-audit.pdf) ·
+[R3, 19 pages](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r3-chunk-latency.pdf)
 
 ---
 

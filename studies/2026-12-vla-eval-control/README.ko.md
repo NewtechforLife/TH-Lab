@@ -11,8 +11,8 @@
 | **R3** 이론·시뮬레이션 | [`r3-chunk-latency/`](r3-chunk-latency/) | 닫힌 형태 한계 유도 + 1,053셀×20시드 CPU 실험 | 실측 완료 (학습 정책·물리엔진 미사용) |
 | **Kit** 통제 실험 설계 | [`vla-controlled-repro-kit/`](vla-controlled-repro-kit/) | 18셀(7,900 에피소드), 요인 1개씩 바꾸는 짝지은 설계, Docker + CPU 테스트 | CPU 검증 완료 / GPU 미실행 |
 
-논문 PDF: [R1 32쪽](https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf) ·
-[R3 19쪽](https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf)
+논문 PDF: [R1 32쪽](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r1-libero-audit.pdf) ·
+[R3 19쪽](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r3-chunk-latency.pdf)
 
 ---
 

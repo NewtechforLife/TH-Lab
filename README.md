@@ -12,7 +12,7 @@ collapse thresholds under proxy-reward optimisation and simulates four alignment
 (2) each study's source code, data and paper sources side by side, and (3) a platform that turns
 every study into reusable lessons and tools for the next one — whatever AI agent does the work.
 
-- Live site: **<https://newtechforlife.github.io/TH-Lab/>** (English by default; the `한국어` button in the header switches to Korean)
+- Live site: **<https://newtechforlife.github.io/TH-Lab-Pickle/>** (English by default; the `한국어` button in the header switches to Korean)
 - Maintained by: TechforHuman (@NewtechforLife) · Independent Researcher
 - Languages: English / Korean
 
@@ -69,21 +69,21 @@ R1 paper is a document reference, not a code dependency.)
 
 | Strand | Folder | What it does | Public artefacts |
 |---|---|---|---|
-| **R1** | [`r1-libero-meta-regression/`](studies/2026-12-vla-eval-control/r1-libero-meta-regression/) | Identify 2,692 arXiv records → mechanically audit 488 four-suite tables (5,822 rows) → hand-code 72 papers → missingness, meta-regression, LMG decomposition | [32-page PDF](https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/r1-libero-audit.html) |
-| **R3** | [`r3-chunk-latency/`](studies/2026-12-vla-eval-control/r3-chunk-latency/) | Derive closed-form starvation, staleness and boundary-jerk limits for chunked execution under inference latency, then check them on 1,053 cells × 20 seeds on CPU | [19-page PDF](https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html) |
-| **Kit** | [`vla-controlled-repro-kit/`](studies/2026-12-vla-eval-control/vla-controlled-repro-kit/) | An 18-cell, 7,900-episode design that changes one protocol factor at a time on the same checkpoints, with Docker and CPU tests | [zip](https://newtechforlife.github.io/TH-Lab/assets/vla_controlled_repro_kit.zip) · [guide](https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html) |
+| **R1** | [`r1-libero-meta-regression/`](studies/2026-12-vla-eval-control/r1-libero-meta-regression/) | Identify 2,692 arXiv records → mechanically audit 488 four-suite tables (5,822 rows) → hand-code 72 papers → missingness, meta-regression, LMG decomposition | [32-page PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r1-libero-audit.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab-Pickle/papers/r1-libero-audit.html) |
+| **R3** | [`r3-chunk-latency/`](studies/2026-12-vla-eval-control/r3-chunk-latency/) | Derive closed-form starvation, staleness and boundary-jerk limits for chunked execution under inference latency, then check them on 1,053 cells × 20 seeds on CPU | [19-page PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r3-chunk-latency.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab-Pickle/papers/r3-chunk-latency.html) |
+| **Kit** | [`vla-controlled-repro-kit/`](studies/2026-12-vla-eval-control/vla-controlled-repro-kit/) | An 18-cell, 7,900-episode design that changes one protocol factor at a time on the same checkpoints, with Docker and CPU tests | [zip](https://newtechforlife.github.io/TH-Lab-Pickle/assets/vla_controlled_repro_kit.zip) · [guide](https://newtechforlife.github.io/TH-Lab-Pickle/kit/repro-kit.html) |
 
 ### Study 2 — `2026-12-multi-agent-collusion` (multi-agent algorithmic collusion)
 
 | Study | Folder | What it does | Public artefacts |
 |---|---|---|---|
-| **S2** | [`2026-12-multi-agent-collusion/`](studies/2026-12-multi-agent-collusion/) | CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with Q-learning, UCB1, EXP3, regret matching and mixed architectures; 91 conditions × 30 seeds × 800,000 periods; consumer-surplus penalty, exploration floor, stochastic audits with fines, (α,γ) grid, deviation impulse response | [17-page PDF](https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/multi_agent_collusion_package.zip) |
+| **S2** | [`2026-12-multi-agent-collusion/`](studies/2026-12-multi-agent-collusion/) | CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with Q-learning, UCB1, EXP3, regret matching and mixed architectures; 91 conditions × 30 seeds × 800,000 periods; consumer-surplus penalty, exploration floor, stochastic audits with fines, (α,γ) grid, deviation impulse response | [17-page PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi-agent-collusion.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-collusion.html) · [ZIP](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi_agent_collusion_package.zip) |
 
 ### Study 3 — `2026-12-reward-hacking-goodhart` (reward hacking and Goodhart collapse)
 
 | Study | Folder | What it does | Public artefacts |
 |---|---|---|---|
-| **S3** | [`2026-12-reward-hacking-goodhart/`](studies/2026-12-reward-hacking-goodhart/) | Closed-form Goodhart collapse thresholds in a hackable-channel Gaussian proxy model (peak 0.667 at t=0.500, collapse t*=2.00; CMDP asymptotic d_c=2.00 vs any-pressure d_nc=1.886) and four alignment defenses: KL regularisation, targeted/blanket pessimism, CMDP budget, periodic re-anchoring; 167 conditions × 30 seeds = 6.51M gradient steps, plus a 6×6 SafetyGrid CMDP (LP + primal–dual Q-learning) | [21-page PDF](https://newtechforlife.github.io/TH-Lab/assets/reward-hacking-goodhart.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/reward_hacking_package.zip) |
+| **S3** | [`2026-12-reward-hacking-goodhart/`](studies/2026-12-reward-hacking-goodhart/) | Closed-form Goodhart collapse thresholds in a hackable-channel Gaussian proxy model (peak 0.667 at t=0.500, collapse t*=2.00; CMDP asymptotic d_c=2.00 vs any-pressure d_nc=1.886) and four alignment defenses: KL regularisation, targeted/blanket pessimism, CMDP budget, periodic re-anchoring; 167 conditions × 30 seeds = 6.51M gradient steps, plus a 6×6 SafetyGrid CMDP (LP + primal–dual Q-learning) | [21-page PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/reward-hacking-goodhart.pdf) · [landing page](https://newtechforlife.github.io/TH-Lab-Pickle/papers/reward-hacking-goodhart.html) · [ZIP](https://newtechforlife.github.io/TH-Lab-Pickle/assets/reward_hacking_package.zip) |
 
 ### Validation status (as of 2026-12-16)
 

@@ -3,8 +3,8 @@
 이 폴더(`docs/`)는 **정적 웹사이트 전체**입니다. 빌드 도구도, 서버도, 유료 서비스도 필요하지 않습니다. HTML·CSS·JS·PDF·PNG·zip만 있으므로 GitHub Pages 무료 티어에 그대로 올라갑니다.
 
 - 사이트 루트: `docs/` (저장소 기준)
-- 저장소: `https://github.com/NewtechforLife/TH-Lab`
-- 라이브 주소: `https://newtechforlife.github.io/TH-Lab/`
+- 저장소: `https://github.com/NewtechforLife/TH-Lab-Pickle`
+- 라이브 주소: `https://newtechforlife.github.io/TH-Lab-Pickle/`
 - 공개 산출물: `assets/r1-libero-audit.pdf`(32쪽), `assets/r3-chunk-latency.pdf`(19쪽), `assets/vla_controlled_repro_kit.zip`, `assets/multi-agent-collusion.pdf`(17쪽), `assets/multi_agent_collusion_package.zip`, `assets/reward-hacking-goodhart.pdf`(21쪽), `assets/reward_hacking_package.zip`
 - 저자 표기: `TechforHuman (@NewtechforLife)` · `Independent Researcher`
 - 배포 전 확인: `python3 docs/validate_site.py --strict` (아래 4절)
@@ -23,14 +23,14 @@
 설정을 바꿔야 하면 저장소 → **Settings** → **Pages**에서 바꿉니다. API로도 됩니다.
 
 ```bash
-gh api -X POST repos/NewtechforLife/TH-Lab/pages \
+gh api -X POST repos/NewtechforLife/TH-Lab-Pickle/pages \
   -f 'source[branch]=main' -f 'source[path]=/docs'
 ```
 
 빌드 상태 확인:
 
 ```bash
-gh api repos/NewtechforLife/TH-Lab/pages/builds/latest --jq '.status'
+gh api repos/NewtechforLife/TH-Lab-Pickle/pages/builds/latest --jq '.status'
 ```
 
 ---
@@ -129,7 +129,7 @@ python3 docs/validate_site.py --strict
 | `citation_title` | A PRISMA-style audit of reporting practice in VLA benchmarks… | Where action chunking breaks… |
 | `citation_author` | TechforHuman (@NewtechforLife) | TechforHuman (@NewtechforLife) |
 | `citation_publication_date` | 2026/12/16 | 2026/12/16 |
-| `citation_pdf_url` | `https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf` | `https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf` |
+| `citation_pdf_url` | `https://newtechforlife.github.io/TH-Lab-Pickle/assets/r1-libero-audit.pdf` | `https://newtechforlife.github.io/TH-Lab-Pickle/assets/r3-chunk-latency.pdf` |
 
 주의할 점:
 

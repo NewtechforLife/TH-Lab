@@ -4,8 +4,8 @@
 
 **연구 질문(한 문장)**: 자기 이익만 보상받는 독립 학습 에이전트들이 반복 로짓 베르트랑 과점에서 암묵적 담합을 학습하는가, 그리고 어떤 정렬 개입(소비자 후생 페널티, 탐색 하한, 확률적 감사·과징금, 에이전트 수·이질성, 학습 파라미터)이 실제로 담합을 무너뜨리는가?
 
-- 논문 PDF: [multi-agent-collusion.pdf, 17쪽](https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf) ·
-  랜딩 페이지: [papers/multi-agent-collusion.html](https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html)
+- 논문 PDF: [multi-agent-collusion.pdf, 17쪽](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi-agent-collusion.pdf) ·
+  랜딩 페이지: [papers/multi-agent-collusion.html](https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-collusion.html)
 - 패키지(이 폴더와 같은 내용): `multi_agent_collusion_package.zip`
 - 저자: TechforHuman (@NewtechforLife) · Independent Researcher · 2026-12-16
 

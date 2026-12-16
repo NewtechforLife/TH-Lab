@@ -11,7 +11,7 @@ Goodhart 붕괴 임계점을 닫힌 해로 유도하고 네 가지 정렬 방어
 (2) 연구별 소스·데이터·논문 원본, 그리고 (3) 어떤 AI 에이전트가 작업하든 각 연구를 다음 연구를
 위한 교훈과 도구로 축적하는 플랫폼을 함께 담습니다.
 
-- 라이브 사이트: **<https://newtechforlife.github.io/TH-Lab/>** (영문이 기본, 상단 `한국어` 버튼으로 전환)
+- 라이브 사이트: **<https://newtechforlife.github.io/TH-Lab-Pickle/>** (영문이 기본, 상단 `한국어` 버튼으로 전환)
 - 운영: TechforHuman (@NewtechforLife) · Independent Researcher
 - 언어: 영어/한국어
 
@@ -68,21 +68,21 @@ TH-Lab/
 
 | 축 | 폴더 | 무엇을 하는가 | 공개 산출물 |
 |---|---|---|---|
-| **R1** | [`r1-libero-meta-regression/`](studies/2026-12-vla-eval-control/r1-libero-meta-regression/) | arXiv 2,692편 식별 → 488편(5,822행) 기계 감사 → 72편 항목 코딩 → 결측·회귀·LMG 분해 | [32쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/r1-libero-audit.html) |
-| **R3** | [`r3-chunk-latency/`](studies/2026-12-vla-eval-control/r3-chunk-latency/) | 추론 지연 하 청크 실행의 정체·노후·경계 저크 한계를 닫힌 형태로 유도, 1,053셀×20시드 CPU로 검증 | [19쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html) |
-| **Kit** | [`vla-controlled-repro-kit/`](studies/2026-12-vla-eval-control/vla-controlled-repro-kit/) | 같은 체크포인트에서 프로토콜만 바꿔 성공률 이동을 분리 측정하는 18셀(7,900 에피소드) 설계 + Docker·테스트 | [zip](https://newtechforlife.github.io/TH-Lab/assets/vla_controlled_repro_kit.zip) · [안내](https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html) |
+| **R1** | [`r1-libero-meta-regression/`](studies/2026-12-vla-eval-control/r1-libero-meta-regression/) | arXiv 2,692편 식별 → 488편(5,822행) 기계 감사 → 72편 항목 코딩 → 결측·회귀·LMG 분해 | [32쪽 PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r1-libero-audit.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab-Pickle/papers/r1-libero-audit.html) |
+| **R3** | [`r3-chunk-latency/`](studies/2026-12-vla-eval-control/r3-chunk-latency/) | 추론 지연 하 청크 실행의 정체·노후·경계 저크 한계를 닫힌 형태로 유도, 1,053셀×20시드 CPU로 검증 | [19쪽 PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/r3-chunk-latency.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab-Pickle/papers/r3-chunk-latency.html) |
+| **Kit** | [`vla-controlled-repro-kit/`](studies/2026-12-vla-eval-control/vla-controlled-repro-kit/) | 같은 체크포인트에서 프로토콜만 바꿔 성공률 이동을 분리 측정하는 18셀(7,900 에피소드) 설계 + Docker·테스트 | [zip](https://newtechforlife.github.io/TH-Lab-Pickle/assets/vla_controlled_repro_kit.zip) · [안내](https://newtechforlife.github.io/TH-Lab-Pickle/kit/repro-kit.html) |
 
 ### 연구 2 — `2026-12-multi-agent-collusion` (다중 에이전트 알고리즘 담합)
 
 | 연구 | 폴더 | 무엇을 하는가 | 공개 산출물 |
 |---|---|---|---|
-| **S2** | [`2026-12-multi-agent-collusion/`](studies/2026-12-multi-agent-collusion/) | 반복 로짓 베르트랑 과점(N=2–4)과 공유자원 대조 게임에서 Q-learning·UCB1·EXP3·regret matching·혼합 아키텍처를 CPU로 시뮬레이션; 91개 조건 × 30시드 × 800,000기; 소비자 후생 페널티·탐색 하한·확률적 감사와 과징금·(α,γ) 격자·이탈-보복 충격반응 | [17쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/multi_agent_collusion_package.zip) |
+| **S2** | [`2026-12-multi-agent-collusion/`](studies/2026-12-multi-agent-collusion/) | 반복 로짓 베르트랑 과점(N=2–4)과 공유자원 대조 게임에서 Q-learning·UCB1·EXP3·regret matching·혼합 아키텍처를 CPU로 시뮬레이션; 91개 조건 × 30시드 × 800,000기; 소비자 후생 페널티·탐색 하한·확률적 감사와 과징금·(α,γ) 격자·이탈-보복 충격반응 | [17쪽 PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi-agent-collusion.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-collusion.html) · [ZIP](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi_agent_collusion_package.zip) |
 
 ### 연구 3 — `2026-12-reward-hacking-goodhart` (보상 해킹과 Goodhart 붕괴)
 
 | 연구 | 폴더 | 무엇을 하는가 | 공개 산출물 |
 |---|---|---|---|
-| **S3** | [`2026-12-reward-hacking-goodhart/`](studies/2026-12-reward-hacking-goodhart/) | 해킹 가능 채널 가우시안 프록시 모델의 Goodhart 붕괴 닫힌 해(최고점 0.667 at t=0.500, 붕괴 t*=2.00; CMDP 점근 d_c=2.00과 모든 압력 무붕괴 d_nc=1.886 분리)와 네 정렬 방어(KL 정규화, 표적·전체 불확실성 보수화, CMDP 예산, 주기적 재감사); 조건 167개 × 30시드 = 경사 단계 651만 + 6×6 SafetyGrid CMDP(LP·원-쌍대 Q-러닝) | [21쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/reward-hacking-goodhart.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html) · [ZIP](https://newtechforlife.github.io/TH-Lab/assets/reward_hacking_package.zip) |
+| **S3** | [`2026-12-reward-hacking-goodhart/`](studies/2026-12-reward-hacking-goodhart/) | 해킹 가능 채널 가우시안 프록시 모델의 Goodhart 붕괴 닫힌 해(최고점 0.667 at t=0.500, 붕괴 t*=2.00; CMDP 점근 d_c=2.00과 모든 압력 무붕괴 d_nc=1.886 분리)와 네 정렬 방어(KL 정규화, 표적·전체 불확실성 보수화, CMDP 예산, 주기적 재감사); 조건 167개 × 30시드 = 경사 단계 651만 + 6×6 SafetyGrid CMDP(LP·원-쌍대 Q-러닝) | [21쪽 PDF](https://newtechforlife.github.io/TH-Lab-Pickle/assets/reward-hacking-goodhart.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab-Pickle/papers/reward-hacking-goodhart.html) · [ZIP](https://newtechforlife.github.io/TH-Lab-Pickle/assets/reward_hacking_package.zip) |
 
 ### 검증 범위 (2026-12-16 기준)
 

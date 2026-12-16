@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "updated": "2026-12-16",
-  "repository": "https://github.com/NewtechforLife/TH-Lab",
-  "site": "https://newtechforlife.github.io/TH-Lab/",
+  "repository": "https://github.com/NewtechforLife/TH-Lab-Pickle",
+  "site": "https://newtechforlife.github.io/TH-Lab-Pickle/",
   "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
   "reading_order": [
     "AGENTS.md",

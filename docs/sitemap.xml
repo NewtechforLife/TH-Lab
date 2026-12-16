@@ -1,46 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Replace NewtechforLife/TH-Lab with the deployed GitHub Pages path, and update
+<!-- The site path is NewtechforLife/TH-Lab-Pickle; replace it if the repository or
+     Pages path changes again, and update
      <lastmod> whenever a page changes. Absolute URLs are required by the
      sitemap protocol, so relative paths will not work here. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/papers/r1-libero-audit.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/papers/r1-libero-audit.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/papers/r3-chunk-latency.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-collusion.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/papers/reward-hacking-goodhart.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/papers/reward-hacking-goodhart.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/papers/deceptive-alignment-sandbagging.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/papers/deceptive-alignment-sandbagging.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html</loc>
+    <loc>https://newtechforlife.github.io/TH-Lab-Pickle/kit/repro-kit.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

@@ -7,8 +7,8 @@ their own profit learn implicit collusion in a repeated logit Bertrand oligopoly
 alignment interventions (consumer-surplus penalty, exploration floor, stochastic audits with fines,
 agent number and heterogeneity, learning parameters) actually dismantle it?
 
-- Paper PDF: [multi-agent-collusion.pdf, 17 pages](https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf) ·
-  landing page: [papers/multi-agent-collusion.html](https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html)
+- Paper PDF: [multi-agent-collusion.pdf, 17 pages](https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi-agent-collusion.pdf) ·
+  landing page: [papers/multi-agent-collusion.html](https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-collusion.html)
 - Package (same contents as this folder): `multi_agent_collusion_package.zip`
 - Author: TechforHuman (@NewtechforLife) · Independent Researcher · 2026-12-16
 
