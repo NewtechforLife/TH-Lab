@@ -1,0 +1,1315 @@
+% ---------------------------------------------------------------------------
+%  A PRISMA-style audit of reporting practice in VLA benchmarks
+%  NeurIPS Datasets & Benchmarks Track format (preprint)
+%
+%  Compile:  pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
+%     or:    latexmk -pdf main
+%     or:    tectonic -X compile main.tex
+%  Requires a standard TeX distribution (TeX Live / MiKTeX / Overleaf).
+%
+%  Figures:  python3 make_figures.py     -> figures/*.pdf, figures/*.png (300 dpi)
+%  Tables:   python3 build_references.py -> references.bib
+%            python3 build_tables.py     -> tables/tab_missingness.tex,
+%                                           tables/tab_appendix_a.tex
+%  Checks:   python3 validate.py         -> braces, \ref/\cite, number audit
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.5in,top=1in,bottom=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0pt}
+% let float pages hold text as well, so figures stay near their sections
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.72}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\Rtwo}{R^{2}}
+\newcommand{\pp}{\,pp}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2em}\textbf{A PRISMA-style audit of reporting practice in
+vision-language-action benchmarks:\\ 72-paper coding and meta-regression on
+LIBERO, SIMPLER and CALVIN}}
+
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Performance comparison of vision-language-action (VLA) models rests, in
+practice, on the success-rate tables of three benchmarks: LIBERO, SIMPLER and
+CALVIN. Whether those tables let a reader recover the conditions under which the
+numbers were measured has never been tested. We identify 2,692 arXiv records
+with ten queries, retrieve 1,933 full texts, mechanically audit the 488 papers
+(5,822 rows) that print a LIBERO four-suite table, and hand-code 72 papers from
+a stratified sample of 87 plus six known items. We then re-extract \emph{every
+one} of the 72 papers from the original text --- a second full pass by an AI agent,
+not a human second coder --- which moves 69 cells in 48 papers and the
+complete-case set from 58 to 60.
+
+Four results follow. First, \emph{missingness is systematic}: none of the 72
+papers states the simulator version (100\% missing), one states the maximum
+episode length (98.6\%), and seeds (75.0\%), image pre-processing (70.8\%),
+action-chunk size (61.1\%), parameter count (54.2\%) and the four LIBERO suite
+scores themselves (13.9\%) are comparably under-reported. The re-extraction moves
+the chunk figure from 79.2\% to 61.1\%, so a third of what the first pass
+recorded as unreported was coding omission. Second, \emph{the same model carries
+different numbers in different papers}: only 64.2\% of 1,616 citations of
+standard models match the primary-source values exactly, 35.8\% of the $\pi_0$
+citations differ from the canonical values by more than 2 pp (mean of the four
+suite deviations), and the ``standard'' values of five of the
+nine audited models do not appear in their own papers at all. Third, \emph{the
+two explanatory blocks are of comparable size and their ordering is not
+identified}: protocol and model take Shapley shares of 0.235 and 0.155 of a
+total $\Rtwo=0.473$ (1.52:1), and the margin narrows to 1.26:1 on the logit
+scale, 1.13:1 under a three-level coding of the missing protocol items (0.251
+against 0.222), and reverses among the ten papers whose covariates are all
+observed (0.401 against 0.511). Fourth, \emph{three earlier claims are withdrawn}: protocol $\gg$
+model (10:1 at 32 papers) is not sustained at 1.52:1, the ``model size explains
+nothing'' result is unmeasurable because 53.3\% of the parameter counts are
+imputed, and within-paper suite variance falls from 49.5\% to 23.7\%.
+
+We keep the VLA Reproducibility Card v1.1 (24 required and 3 recommended items)
+but re-rank its required items on the 72-paper missingness. Ranking is
+manufactured by measurement, but its share shrinks as the sample grows; we
+translate that into minimum requirements for authors, reviewers and benchmark
+maintainers.
+
+A blind recode of 20 of the 72 papers by an AI agent (not a human second coder)
+separates the errors in this sheet: the four suite scores reproduce exactly once
+the representative model is fixed (100\% of 67 cells, ICC 1.000), while the
+action-head flag ($\kappa=0.474$), proprioception ($\kappa=0.361$), chunk
+reporting ($\kappa=0.300$) and publication year ($\kappa=0.643$) agree only
+moderately. That recode showed the sheet under-records what papers state --- seven
+of 20 sampled papers print a chunk size it left blank, and two print a four-suite
+value it recorded as missing --- and the full re-extraction confirms the pattern at
+scale: 13 chunk sizes, 12 proprioception codes, 5 action heads and 2 four-suite
+rows were corrected, together with 27 publication years that used the first arXiv
+version rather than the latest version the protocol specifies. Because the year
+covariate is the largest single component of the protocol block, we report the
+decomposition under both version rules (1.52:1 latest, 1.39:1 first version).
+
+\vspace{0.4em}
+\noindent\textit{Keywords:} vision-language-action, LIBERO, reproducibility,
+meta-regression, PRISMA, reporting practice.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Since 2024 the comparison axis of robot-manipulation policy research has
+converged on three benchmarks: LIBERO \citep{liu2023libero}, SIMPLER
+\citep{li2024simplerenv} and CALVIN \citep{mees2022calvin}. A new model paper
+almost without exception prints a success-rate table on at least one of them,
+and attaches the word ``state of the art'' to its last row. The problem is the
+assumption underneath: that these tables measure \emph{the same task set under
+the same conditions}.
+
+An earlier, 32-paper iteration of this audit (R1) compared six papers and eight
+repositories at code level and showed that identically named numbers arise from
+different causes: 10, 20, 50 or 200 episodes per task, maximum episode lengths
+between 220 and 720 steps, padded resizing versus centre cropping, MuJoCo minor
+versions, and differing seed handling. Six papers, however, cannot speak for
+the practice of a field, nor can they decompose the contribution of each cause
+statistically.
+
+This paper answers two questions.
+
+\begin{itemize}
+\item \textbf{RQ1 (reporting practice).} To what extent, and in what form, do
+2023--2026 VLA papers report the core items of their evaluation protocol?
+\item \textbf{RQ2 (explanatory power).} How much of the between-paper variance
+in benchmark success rates is explained by \emph{model size and architecture},
+and how much by \emph{protocol and reporting variables}?
+\end{itemize}
+
+We contribute four things. (i) A reproducible PRISMA-style pipeline that moves
+from 2,692 identified records to 1,933 full texts, a table-level audit of 488
+papers, and item-level coding of 72 papers, with all scripts released.
+(ii) A quantification of missingness that is itself an audit result.
+(iii) A provenance audit of 1,616 citations against primary sources.
+(iv) A decomposition of $\Rtwo$ into protocol, model and reporting-completeness
+blocks, together with a within- versus between-paper variance decomposition,
+reported at two sample sizes (22 and 60 complete cases) so that the dependence
+of conclusions on sample size is visible rather than hidden. (v) A full
+re-extraction of all 72 papers from their original text, released as a
+cell-by-cell change log with the source table or sentence behind every change, so
+that the coding itself is auditable rather than asserted.
+
+Section~\ref{sec:related} situates the audit, Section~\ref{sec:method} describes
+the protocol and the statistics, Section~\ref{sec:results} reports results,
+Section~\ref{sec:discussion} discusses them and proposes the reproducibility
+card, Section~\ref{sec:limits} states limitations, and
+Section~\ref{sec:future} lists the causal follow-up that this correlational
+audit cannot provide. Appendix~\ref{app:coding} lists all 72 coded papers.
+
+% ---------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\subsection{The failure of benchmark standardisation}
+
+LIBERO offers four suites of ten tasks, each task with 50 initial states, but
+does not prescribe how many of them to use or what maximum episode length to
+set. R1 established from repository code that openpi and OpenVLA-OFT
+\citep{kim2025oft} evaluate 50 episodes per task, SmolVLA \citep{shukor2025smolvla}
+and LeRobot 10, and GR00T \citep{bjorck2025groot} 20. The same benchmark
+is therefore operated under at least four different evaluation settings.
+
+\subsection{Reproducibility audits and meta-research}
+
+Meta-research in machine learning has mostly measured (a) code and data
+release rates, (b) hyper-parameter reporting rates, and (c) seed and variance
+reporting rates. In robot learning there are reports that the simulator version
+and the rendering pipeline dominate outcomes --- the LIBERO issue \#88 on a
+MuJoCo 3.3.3 floor-colour change, and the LeRobot issue \#4390 on initial-state
+collapse with MuJoCo $\geq$ 3.4.0, both user reports --- but work that
+quantifies this over a \emph{sample of papers} is rare. This study fills that
+gap at the scale of 72 papers and 488 tables.
+
+\subsection{Contamination of the citation chain}
+
+Benchmark tables typically expand by copying values from other papers. When a
+value moves without its provenance, a number measured under one condition
+circulates as if measured under another. The provenance audit in
+Section~\ref{sec:citation} is, to our knowledge, the first model-by-model
+quantification of this phenomenon.
+
+% ---------------------------------------------------------------------------
+\section{Methodology}
+\label{sec:method}
+
+The full protocol, the ten query strings, and the record of every deviation are
+kept in the released protocol file (\code{prisma\_protocol\_and\_screening.md});
+Figure~\ref{fig:prisma} and Table~\ref{tab:prisma} summarise the flow.
+
+\subsection{Search and screening}
+
+Searches were run against the arXiv API on 2026-12-15, with query strings,
+sorting (submittedDate, descending) and page size fixed in script. The released
+record carries three different identification counts, and they belong to three
+stages: \textbf{7,064} is the raw sum of the per-query \code{totalResults}
+returned by the ten queries; \textbf{4,919} is the sum after de-duplication
+\emph{within} each query (1,232 from Q1--Q5 and 3,687 from Q6--Q10);
+\textbf{2,692} is the number of unique records after cross-query de-duplication,
+and that is the line PRISMA reports and everything downstream starts from.
+\code{sources/prisma\_final.json} now names each of the three (previously a single
+field carried the value 3,687 under a name that suggested the total). Screening
+on title and abstract (publication window 2023-01-01 to 2026-12-15,
+benchmark names, model-type queries) passed 1,958 records, of which 1,933 full
+texts could be retrieved in HTML, ar5iv or PDF form. Requiring a robotics
+category and a target-benchmark results table left 695 reports; 488 of these
+had a LIBERO four-suite table that satisfied a strict column-alignment test and
+form the population of the citation audit (Section~\ref{sec:citation}).
+
+Eligibility criteria were fixed in advance: (E1) published 2023-01-01 to
+2026-12-15 (latest arXiv version); (E2) \code{cs.RO} among the categories;
+(E3) the paper reports its own success-rate (or average-completion-length)
+figures on LIBERO, CALVIN or SIMPLER; (E4) the full text is retrievable;
+(E5) the main contribution is a policy model, or its training or inference
+procedure, and the paper reports that model's own numbers. Surveys, benchmark
+and dataset papers, attack, defence and pure-analysis papers, LLM planning or
+agent modules without a learned policy, and papers that only quote other
+papers' numbers were excluded.
+
+The sample was stratified and fixed before any outcome was inspected:
+2023--2024 in full (29 papers), 15 random papers from 2025, 15 from 2026 (seed
+20261215), and four eligible known items named in the original brief. For R2 we
+continued the \emph{same} random stream to add 8 further 2025 papers and 16
+further 2026 papers, leaving the first-stage sample literally untouched, for 87
+papers read in full. Coding required a clear four-suite table, which left 66
+coded papers from this sample; six out-of-sample known items (SpatialVLA,
+DexVLA, NORA-Long, WorldVLA, RoboFlamingo, DeeR-VLA) were added, giving 72 coded
+papers.
+
+The two sets do not have the same year composition and should not be read as one:
+the 87 read papers split 3 / 26 / 27 / 31 across 2023--2026, the 72 coded papers
+split 1 / 17 / 27 / 27. Because six coded papers come from outside the sampling
+frame, the year-wise difference (2, 9, 0, 4) is \emph{not} an exclusion rate, and
+the released \code{prisma\_final.json} now stores the two splits separately
+(\code{by\_year\_assessed} and \code{by\_year\_coded}) instead of one block under
+the coded total.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig1_prisma_flow.pdf}
+\caption{Identification, screening and inclusion flow. Counts follow the
+released protocol record; each exclusion is attached to the stage at which it
+occurred. The 488 papers with a strictly parsed LIBERO four-suite table are the
+population of the citation audit, a subset of the 695 eligible reports.}
+\label{fig:prisma}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{PRISMA-style flow in tabular form (R2).}
+\label{tab:prisma}
+\small
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Stage & Records & Note \\
+\midrule
+Retrieved from arXiv, raw sum (10 queries) & 7,064 & \code{totalResults}, duplicates included \\
+After within-query de-duplication & 4,919 & Q1--Q5 1,232 + Q6--Q10 3,687 \\
+Unique records screened (title/abstract) & 2,692 & cross-query de-duplication \\
+Excluded at screening & 734 & date, benchmark terms \\
+Full texts retrieved & 1,933 & 25 unavailable \\
+Reports with a target-benchmark table & 695 & 192 not \code{cs.RO}, 2 unreadable, 1,044 without a table \\
+Strict four-suite parse (citation audit) & 488 & 207 tables not column-aligned \\
+Full texts read & 87 & stratified sample, fixed seed (2023--2026: 3/26/27/31) \\
+Excluded after reading & 21 & 4 survey/benchmark, 11 no learned policy, 6 no four-suite numbers, 0 unresolved \\
+Coded from the sample & 66 & \\
+Out-of-sample known items & 6 & \\
+\midrule
+Included in the audit & \textbf{72} & 60 with complete four-suite averages \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two kinds of audit}
+\label{sec:twoaudits}
+
+\paragraph{Table-level audit (488 papers, 5,822 rows, mechanical).} For every
+LIBERO four-suite table we compare the printed ``Average'' with the arithmetic
+mean of the four suite columns, and we compare the values a paper attributes to
+a standard model with the values printed in that model's primary source.
+
+\paragraph{Paper-level coding (72 papers, manual).} Each paper is coded for the
+presence and the value of protocol items. For the 40 newly added papers only
+papers with a four-suite table were eligible, and the printed values of the
+paper's own model are recorded together with the table number.
+
+The parser processes only tables that satisfy four conditions: at least three
+suite names in the header, the four suite columns contiguous and in order,
+absence of a rank column, and matching cell counts between header and body.
+Precision was preferred to recall: a table that is skipped costs sample size,
+whereas a table that is misread corrupts the audit.
+
+\subsection{Coding items}
+\label{sec:items}
+
+Each paper is coded on 36 fields: arXiv ID, publication month, backbone, action
+head, parameter count, chunk size, episodes per task, number of tasks, seeds,
+reporting and value of the maximum episode length, explicit pre-processing,
+explicit simulator version, proprioception, wrist camera, single- versus
+multi-task training, the four LIBERO suite scores and the printed average,
+SIMPLER and CALVIN averages, a citation-accuracy flag, and a primary URL. An
+item that is not stated is left blank and is never inferred.
+
+Three blank-value rules were written down in R2 and applied to the new papers.
+
+\begin{enumerate}
+\item \textbf{Parameter count} is coded only when the paper presents a figure
+for the scale of the model (a backbone size is accepted, with the basis
+recorded in a note). A description such as ``5B video world model plus a 1B
+action DiT'', whose total is unknown, is left blank.
+\item \textbf{Episodes per task} is coded only when the paper states a
+per-task figure. ``500 rollouts per suite'' is not divided by the task count.
+The R1 coding of OpenVLA (500 trials per suite over three seeds, recorded as 50
+per task) was more permissive than this rule.
+\item \textbf{Training regime} is coded only when the paper states per-suite or
+unified training. The regression turns a blank into zero, which keeps
+comparability with the baseline but dilutes the \code{multitask} coefficient
+towards zero when blanks are frequent.
+\end{enumerate}
+
+\subsection{Independent recode by an AI agent}
+\label{sec:blindmethod}
+
+Single-coder measurement is the weakest link in an audit of this kind, so we ran a
+second, independent pass over a random subsample. The second coder is an AI agent
+(the assistant that had run the extraction, working from the frozen rule sheet of
+Section~\ref{sec:items}), \emph{not} a human. Every number below is labelled
+accordingly: the exercise bounds transcription and coverage error in this sheet,
+but it is not an inter-human reliability study and does not replace one.
+
+The sampling frame was the 72 coded papers minus two (2311.01378, 2406.09246)
+whose coded rows had been displayed to the recoder before the sample was drawn,
+leaving 70. From these we drew 20 papers with a fixed seed (20261216) and without
+stratification, because the publication year is itself one of the recoded
+variables and stratifying on it would leak the quantity being measured. For each
+sampled paper the recoder received a digest built only from the arXiv full text
+and the arXiv API record: title, abstract, first and latest version dates, every
+table that mentions LIBERO or two or more suite names, and the sentences that
+mention the action head, the action chunk, proprioception and the evaluation
+protocol. The coding sheet, its notes and its table numbers were not in the
+digest. The recoder recorded the head label and its continuous/discrete flag, the
+chunk size, proprioception, the four suite scores and the publication year, with a
+note and a confidence mark per paper; the record is released as
+\code{blind\_coding/agent\_codes.jsonl} and the digests as
+\code{blind\_coding/digests/}.
+
+Agreement is reported as raw percent agreement and Cohen's $\kappa$ for
+categorical items, and as exact agreement, agreement within $\pm0.5$ pp, mean
+absolute error (MAE) and ICC(2,1) for the four suite scores. Publication time is
+coded from the latest arXiv version, as in the protocol; we also report what the
+first-version date would give.
+
+\subsection{Full re-extraction of all 72 papers}
+\label{sec:reextract}
+
+The blind recode covered 20 papers and was not allowed to touch the sheet. Its
+finding that the sheet under-records what papers print made a further pass
+necessary: a full re-extraction of all 72 papers from the original text, again by
+an AI agent and not by a human second coder.
+
+The pass was run as a scripted audit rather than an open-ended reread, so that
+every check is repeatable. For each paper the audit (\code{scripts/reextract\_audit.py})
+loads the stored full text (69 papers from \code{sources/fulltext/}, the other
+three from \code{sources/evidence/}), parses every table whose header carries at
+least three suite names, and compares the coded value of each of the 36 fields
+with the candidates found in the text. The 4-suite check scores each numeric
+window of each table row against the coded row, which is how a value taken from
+another table of the same paper is detected. Chunk, proprioception, wrist camera,
+action head, seeds, episodes and parameter count are matched with field-specific
+patterns, and every hit is printed with its sentence so that the final decision is
+made on the original wording (the per-paper excerpts are released under
+\code{sources/reextract\_review/}).
+
+The decision rules were fixed before the pass and applied uniformly. (i)
+\emph{Publication time} is the year and month of the latest arXiv version, as
+Section~\ref{sec:items} requires; where a paper was coded from its first version,
+the year is corrected and the change is recorded. (ii) A four-suite cell that is
+blank while the paper's own four-suite table prints a value is filled from that
+table, and a value that came from a different table of the same paper is replaced.
+(iii) \emph{Proprioception} and the wrist camera are coded 1 only when the paper
+lists the state or the wrist image among its inputs, 0 only when it states that
+they are not used (or specifies its input as images and language only), and left
+blank otherwise; this is the rule that the blind recode found to be applied
+unevenly. (iv) The \emph{action head} is the head that emits the action, not a
+planner or a world model elsewhere in the pipeline. (v) A chunk size is filled in
+only when the paper states the horizon of the policy that is evaluated in its
+LIBERO table.
+
+The pass changed 69 cells in 48 of the 72 papers: 27 publication years, 13 chunk
+sizes, 12 proprioception codes, 5 action heads, 2 four-suite rows (5 cells), the
+printed average of those rows, 2 seed counts, 1 episodes-per-task value, 1
+parameter count and 1 wrist-camera code. Every change is listed with its before
+value, after value, and the table number and sentence it rests on in
+\code{sources/reextraction\_changelog.md}. Papers whose coded cells the audit
+could confirm are recorded as confirmed; the audit does not silently rewrite a
+cell it merely failed to find evidence against.
+
+Two consequences are visible before any statistic is refitted. The complete-case
+set grows from 58 to 60 (QAIL 2412.01034 and StructRL 2609.36352 print four-suite
+values the sheet had left blank), and the missingness of the chunk size falls
+from 79.2\% to 61.1\% because 13 papers state a horizon that was previously
+recorded as unstated. Both move the sample in the direction the blind recode
+predicted, which is why we report the post-re-extraction numbers throughout and
+keep the pre-re-extraction values beside them where the size of the change
+matters (Tables~\ref{tab:lmg} and \ref{tab:sens}).
+
+\subsection{Statistics}
+\label{sec:stats}
+
+\paragraph{Outcome.} The outcome is the arithmetic mean of the four LIBERO
+suite success rates in percentage points (pp), available as a complete case for
+60 papers.
+
+\paragraph{Regression.} Ordinary least squares, and weighted least squares with
+episodes per task as a precision weight. The publication-time variable is
+centred on 2024 and measured in years.
+
+\paragraph{Block decomposition.} Three blocks are defined: \emph{protocol}
+(publication time, episodes per task $\geq$ 50, episodes reported, multi-task,
+proprioception, wrist camera), \emph{model} (log parameter count, continuous
+action head), and \emph{reporting completeness} (indicators for a missing
+parameter count, missing proprioception and missing wrist camera). The share of
+each block is computed with LMG (the average of Shapley values over all six
+orderings); individual variables are decomposed with the six-variable subset
+average.
+
+\paragraph{Uncertainty.} Percentile 95\% intervals from 10,000 bootstrap
+resamples.
+
+\paragraph{Robustness.} Cook's distance with the $4/n$ threshold, and a refit of
+the parsimonious model after removing the influential papers.
+
+\paragraph{Variance decomposition.} At the suite level (60 papers $\times$ 4 =
+240 observations) we split total variance into within-paper (between-suite) and
+between-paper components.
+
+% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\subsection{Missingness: half of the protocol cannot be reconstructed}
+\label{sec:missing}
+
+Table~\ref{tab:missing} and Figure~\ref{fig:missing} give the item-level
+reporting rates for the 72 coded papers (2024: 12, 2025: 22, 2026: 38, after
+the 27 publication years were corrected to the latest arXiv version).
+
+\input{tables/tab_missingness.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_missingness.pdf}
+\caption{Missingness by item for the 72 coded papers, sorted by missing rate
+and grouped by the part of the study each item describes. An item counts as
+reported when the paper states it explicitly; an explicit statement that a
+feature was \emph{not} used counts as reported.}
+\label{fig:missing}
+\end{figure}
+
+The signs of the change column must be read as they are. Items whose missing
+rate rose --- CALVIN ($+14.5$ pp), the wrist camera ($+9.7$ pp), seeds
+($+6.2$ pp), proprioception ($+2.1$ pp) and training regime ($+37.5$ pp) ---
+mostly reflect the stricter blank-value rules of R2, not a decline in author
+behaviour (Section~\ref{sec:limits}, item 7). Genuine improvement is visible for
+the action chunk size ($-17.0$ pp, almost all of it the re-extraction of
+Section~\ref{sec:reextract}, which took the rate from 79.2\% to 61.1\%), episodes per task ($-13.1$ pp), pre-processing
+($-10.4$ pp) and the complete case ($-14.6$ pp).
+
+What still demands explanation is the \emph{selectivity} of omission. Authors
+almost always state what they used (backbone: 100\% reported) and omit more than
+half of how it was measured. No paper among the 72 reports the simulator
+version, and exactly one (DiT4DiT) reports the maximum episode length, at 720
+steps --- although R1 established that the field uses 220, 280, 300, 520, 600
+and 720 steps and MuJoCo versions from 3.2.3 to 3.4 and beyond. A reader cannot,
+even in principle, reconstruct the conditions printed in the table.
+
+By year (2024 $n=12$, 2025 $n=22$, 2026 $n=38$) the reported counts
+for episodes per task are 5, 12 and 24, for seeds 4, 5 and 9, for
+parameter count 5, 10 and 18, and for pre-processing 4, 4 and 13. Reporting
+is highest in the 2026 stratum (24 of 38 papers report episodes per task), but
+the strata are not equal in size, so we do not read this as a trend.
+
+\subsection{Citation errors and provenance mismatch}
+\label{sec:citation}
+
+\paragraph{(a) Internal arithmetic.} Of the 5,822 rows in LIBERO four-suite
+tables, 325 (5.6\%) print an ``Average'' that departs from the four-suite mean
+by more than 0.55 pp. That row count is an upper bound on the number of
+\emph{papers} that mistranscribe, in two ways. First, the flagged rows include
+rows whose four numbers are not success rates at all (out of the 0--100 range,
+fraction-versus-percent confusion, $\Delta$-from-baseline rows): in a
+hand-classified sample of 40 flagged rows, 7 (17.5\%) were of this kind, which
+would remove roughly 57 of the 325 and leave about 4.6\%. Second, errors
+propagate: the same 40 rows collapse to 24 distinct four-number combinations, the
+most frequent (87.5/91.6/87.6/69.0, CoT-VLA's printed average) appearing 12
+times, so row-level counting inflates the number of \emph{originators} by up to an
+order of magnitude. We report 325/5,822 because it is mechanical and reproducible;
+it is not 325 independent mistakes.
+Restricted to the 59 hand-coded papers whose four-suite row and printed average
+are both available, the mean absolute
+difference is 0.12 pp, the maximum 2.79 pp, the correlation 0.999, and three
+papers (5.1\%) exceed 0.5 pp. Relative to R1 (22 papers: 0.25 pp, two papers),
+the sample grew by a factor of 2.7 while the transcription-error indicator
+\emph{improved}. A representative case is MDT: its four suites average 76.1,
+while the ``Average'' of 74.3 is the mean of five values that include
+LIBERO-90 (67.2). CoT-VLA prints 81.13 for a four-suite mean of 83.93.
+
+\paragraph{(b) Provenance.} We matched the 1,616 standard-model rows in the
+tables of 488 papers against their primary sources (Table~\ref{tab:prov},
+Figure~\ref{fig:citation}). The corpus and the parser are unchanged from R1, so
+this table is identical to the R1 table.
+
+\begin{table}[t]
+\centering
+\caption{Provenance audit of standard-model citations. ``Distinct value sets''
+counts the different four-suite combinations attributed to the same model with the
+suite columns treated as ordered, so a transposition counts as a new set; for
+$\pi_0$, 164 of the 327 citations are exactly that, and ignoring column order the
+count falls from 125 to 119. Five of the nine models have no LIBERO values in
+their own paper: the values circulate from repository READMEs or from other
+papers' re-evaluations.}
+\label{tab:prov}
+\small
+\begin{tabular}{@{}lrrrp{1.3cm}>{\raggedright\arraybackslash}p{3.95cm}@{}}
+\toprule
+Model & Citations & Match (\%) & Distinct sets & Primary? & Source of the value \\
+\midrule
+$\pi_0$ & 327 & 50.5 & 125 & no & openpi example README \\
+$\pi_{0.5}$ & 287 & 51.9 & 122 & no & openpi example README \\
+OpenVLA & 269 & 77.0 & 55 & yes & OpenVLA Table 12 \\
+OpenVLA-OFT & 234 & 59.0 & 71 & yes & OFT paper (per-suite checkpoints) \\
+GR00T-N1 & 121 & 51.2 & 25 & no & repository example \\
+$\pi_0$-FAST & 109 & 95.4 & 8 & no & openpi example README \\
+SpatialVLA & 106 & 96.2 & 5 & yes & SpatialVLA paper \\
+Octo & 101 & 95.0 & 6 & no & re-evaluation in OpenVLA \\
+SmolVLA & 62 & 22.6 & 15 & yes & SmolVLA Table 2 \\
+\midrule
+Total & \textbf{1,616} & \textbf{64.2} & --- & 4 of 9 & 5 models without primary values \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_citation_audit.pdf}
+\caption{Provenance audit. (a) Share of citations of each standard model whose
+four-suite values equal the primary-source values; red marks models whose
+values do not appear in their own paper. (b) Number of distinct four-suite
+value sets circulating under the same model name (log scale).}
+\label{fig:citation}
+\end{figure}
+
+The interpretation has three layers.
+
+\begin{enumerate}
+\item \textbf{The ``standard'' LIBERO values of $\pi_0$
+\citep{black2024pi0}, $\pi_{0.5}$ \citep{black2025pi05}, GR00T-N1
+\citep{bjorck2025groot} and Octo \citep{octo2023} are absent from those
+models' papers.} ``LIBERO'' appears zero times in the $\pi_0$ and $\pi_{0.5}$
+papers; the values come from example
+READMEs of the openpi repository. GR00T-N1 likewise has no LIBERO table, and its
+values come from a repository example, as do those of $\pi_0$-FAST
+\citep{pertsch2025fast}. Yet 327, 287 and 121 papers respectively cite these
+values as the models' performance. The most cited $\pi_0$
+combination (96.8/98.8/95.8/85.2, 163 citations) is joined by 23 papers quoting
+98.0/96.8/94.4/88.4 and by 6 papers quoting SmolVLA's fine-tuning result
+(90/86/95/73) under the name $\pi_0$.
+\item \textbf{One model, more than a hundred numbers --- but fewer than it looks.}
+$\pi_0$ is quoted with 125 distinct value sets and $\pi_{0.5}$ with 122, on a
+\emph{column-order-sensitive} count. Of the 327 $\pi_0$ citations, 164 (50\%) exactly reproduce the canonical four numbers with the suite columns in a
+different order, and ignoring column order the number of distinct sets falls from
+125 to 119. The honest headline is therefore not 125 but the share of citations
+that differ substantively. A citation counts as differing when the \emph{mean} of
+its four absolute suite deviations from the canonical values exceeds 2 pp (a
+stricter ``any single suite above 2 pp'' reading gives 46.8\%, 46.3\% and 77.4\%
+for the same three models). On that definition 35.8\% of $\pi_0$ citations lie
+more than 2 pp from the canonical values, against 43.8\% for GR00T-N1 and 74.2\%
+for SmolVLA. Exact
+agreement is 50.5\% and agreement within 0.6 pp is 52.3\%, so rounding explains
+only a small part. Cases in which the per-suite ordering flips (OpenVLA-OFT
+97.6/98.4/97.9/94.5 versus 97.7/98.0/96.1/95.3 versus 96.2/98.3/96.2/90.7)
+mean that values measured under different conditions circulate under one name;
+column transposition is a separate, clerical phenomenon that the 125 count was
+also picking up.
+\item \textbf{SmolVLA \citep{shukor2025smolvla}: only 22.6\% agreement.} Its most cited combination
+(93/94/91/77, 31 citations) belongs to the 2.25B model, whereas the paper's
+headline model is the 0.45B variant at 87.3. Citations that omit the model size
+produce the confusion.
+\end{enumerate}
+
+\subsection{Meta-regression: the ordering survives, the magnitude shrinks}
+\label{sec:regression}
+
+For the 60 complete cases the mean reported average is 89.74 pp with a
+between-paper standard deviation of 13.11 pp (R1: 86.27 and 9.45).
+Table~\ref{tab:fits} reports the six fits. The protocol block alone explains
+0.327 of the variance (R1: 0.529), the model block 0.230 (R1: 0.073) and the
+reporting-completeness block 0.059 (R1: 0.260); together they reach
+$\Rtwo = 0.473$ against 0.716 in R1. With episode count as a precision weight
+the full model reaches 0.536 (R1: 0.807). Every block loses explanatory power
+when the sample grows except the model block, which gains 0.157; the total still
+falls by 0.243. The re-extraction alone moves the protocol block from 0.280 to
+0.327 and the model block from 0.212 to 0.230.
+
+\begin{table}[t]
+\centering
+\caption{Model fit. Values in parentheses are the R1 estimates with 22 complete
+cases. M1 protocol: time, $\geq$50 episodes per task, episodes reported,
+multi-task, proprioception, wrist camera. M2 model: log parameter count,
+continuous action head. M3 completeness: indicators for missing parameter count,
+proprioception and wrist camera. M5 is the parsimonious model used below;
+M6 is the WLS version of M4.}
+\label{tab:fits}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & $\Rtwo$ (R1) & Adj.\ $\Rtwo$ (R1) & $k$ & $n$ \\
+\midrule
+M1 protocol & 0.327 (0.529) & 0.250 (0.341) & 6 & 60 \\
+M2 model & 0.230 (0.073) & 0.203 ($-$0.025) & 2 & 60 \\
+M3 completeness & 0.059 (0.260) & 0.009 (0.137) & 3 & 60 \\
+M4 full & 0.473 (0.716) & 0.353 (0.404) & 11 & 60 \\
+M5 parsimonious & 0.265 (0.471) & 0.197 (0.306) & 5 & 60 \\
+M6 WLS full & 0.536 (0.807) & 0.430 (0.595) & 11 & 60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{LMG (Shapley) decomposition of $\Rtwo$ into three blocks, 60 complete
+cases, against the R1 shares. Shares sum to the full-model $\Rtwo=0.473$ up to
+rounding (the three rounded shares add to 0.473), so the last column may not
+sum to exactly 100.}
+\label{tab:lmg}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Block & $\Rtwo$ alone & LMG share & R1 LMG share & Share of total (\%) \\
+\midrule
+Protocol & 0.327 & \textbf{0.235} & 0.449 & 49.7 \\
+Model (size, architecture) & 0.230 & \textbf{0.155} & 0.047 & 32.8 \\
+Reporting completeness & 0.059 & 0.083 & 0.220 & 17.5 \\
+\midrule
+Sum & --- & \textbf{0.473} & 0.716 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lmg} gives the LMG decomposition. Individual Shapley values are
+0.147 for the continuous action head, 0.139 for publication time, 0.043 for
+proprioception, 0.006 for multi-task training, 0.004 for episodes reported and
+0.003 for log parameter count; the six sum to 0.343, the $\Rtwo$ of the
+six-variable model. The model variable that was weakest in R1 (continuous head)
+is again first, and log parameter count remains last, but the margin over time is
+0.008: the re-extraction raised the time share from 0.088 to 0.139 by correcting
+27 publication years, and the first-version rule puts it back at 0.098, behind the
+head's 0.155 (last paragraph of this subsection).
+
+\paragraph{A corrected action-head coding.} An earlier version of this table
+counted four papers with an L1-regression head and one with a discrete-token
+diffusion head as \emph{discrete}: the membership test listed three head labels and quietly
+treated every other label as discrete. The code now maps labels explicitly and
+raises on an unknown one. The full re-extraction then corrected five more head
+labels: F1 (2509.06951) trains a flow-matching objective in continuous action
+space and only its foresight images use VQ tokens; HyT (2510.00600) adopts the
+OFT L1 head; Depth Helps (2408.05107) inherits RoboFlamingo's MSE policy head
+rather than an autoregressive decoder; CLOVER (2409.09016) is an
+inverse-dynamics regressor whose diffusion model is a visual planner, not an
+action head; and CLIP-RT+ (2411.00508) adds a 0.3B action decoder trained with
+an L1 objective to predict continuous actions, so the token-based heads it cites
+in related work are not its own. Continuous heads are now 53 of the 70 labelled
+records. This is a
+change of measurement rather than of interpretation, and all of the corrections
+move the model block the same way, which is itself a finding: the head label is
+where a single coder drifts most.
+
+\paragraph{A weighted individual decomposition.} The single-variable shares
+above are exact Shapley values. The earlier code averaged each variable's
+marginal contribution over coalitions without the Shapley weight
+$|S|!\,(n-|S|-1)!\,/\,n!$, which is a valid attribution order but not a Shapley
+value: the six values did not sum to the joint $\Rtwo$ of the model they described,
+so they did not satisfy the efficiency axiom. With the weights the shares are
+0.147, 0.139, 0.043, 0.006, 0.004 and 0.003 (sum 0.343, the joint $\Rtwo$), and
+the block-level LMG shares are unchanged because those were always weighted.
+
+\begin{table}[t]
+\centering
+\caption{Parsimonious model M5 with percentile bootstrap 95\% intervals (10,000
+resamples, $n=60$), beside the R1 coefficients with 22 cases. The intercept
+refers to a 2024 paper.}
+\label{tab:m5}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Variable & $\beta$ & 95\% CI & R1 $\beta$ (95\% CI) \\
+\midrule
+Intercept & $+67.061$ & $[+56.160, +75.885]$ & $+76.07$ \\
+Publication time (per year) & $\mathbf{+9.952}$ & $\mathbf{[+5.012, +17.010]}$ & $+7.47$ $[+0.82, +19.48]$ \\
+$\log_{10}$ parameters (B) & $-0.472$ & $[-2.689, +1.797]$ & $-2.58$ \\
+Proprioception used & $+2.576$ & $[-8.038, +11.335]$ & $+8.21$ $[+0.07, +14.74]$ \\
+Multi-task training & $+4.629$ & $[+0.072, +10.692]$ & $+2.47$ \\
+Episodes per task reported & $-1.571$ & $[-8.061, +3.757]$ & $-1.71$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:m5} reports the parsimonious model used in the R1--R2
+comparison, and Figure~\ref{fig:regression} shows its coefficients against the
+R1 decomposition. The bootstrap mean of $\Rtwo$ for M5 is 0.359 with a 95\%
+interval of $[0.172, 0.678]$ (R1: 0.612, $[0.341, 0.858]$).
+
+\paragraph{Variance decomposition.} Across the 240 suite-level observations,
+within-paper (between-suite) variance is 23.7\% of the total and between-paper
+variance 76.3\% (R1: 49.5\% and 50.5\%). The mean within-paper standard
+deviation of 5.29 pp (maximum 16.04 pp) is less than half of the 13.11 pp
+standard deviation of paper means. R1's conclusion that variation within a
+suite rivals the difference between papers was a property of the small, early
+sample and does not hold at 60 papers.
+
+\paragraph{Episodes and scores.} Among the 34 papers that report episodes per
+task, the rank correlation with the reported average is $\rho = +0.027$
+($p = 0.880$), that is, essentially zero (R1: 9 papers, $\rho = -0.311$,
+$p = 0.416$). A 3.8-fold increase in sample size leaves no monotone relation
+between episode count and reported score.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_meta_regression.pdf}
+\caption{(a) LMG share of $\Rtwo$ for the three blocks at 22 (R1) and 60 (R2)
+complete cases; the total $\Rtwo$ falls from 0.716 to 0.473 while the ordering
+protocol $>$ model is preserved. (b) Coefficients of the parsimonious model M5
+with bootstrap 95\% intervals; intervals that cross zero are drawn in grey.}
+\label{fig:regression}
+\end{figure}
+
+\paragraph{Does the year rule decide the ordering?} The re-extraction corrected 27
+publication years from the first arXiv version to the latest one, as the protocol
+requires, and publication time is now the largest single variable. That is
+uncomfortable, because the latest version mixes ``newer work'' with ``work revised
+later'', and the two are not the same cause. We therefore refit the decomposition
+with the first-version date and report both rules. Under the latest-version rule
+protocol and model take 0.235 and 0.155 (1.52:1); under the first-version rule they
+take 0.219 and 0.158 (1.39:1). The time share falls from 0.139 to 0.098 and the
+continuous-head share rises from 0.147 to 0.155, so which variable is
+\emph{first} depends on the rule, while the block ordering does not. The two date
+variables correlate at 0.932. We report the decomposition under the protocol's
+rule throughout and treat the size of the gap, not its direction, as the finding.
+
+\subsection{Robustness: one outlier changes the size of the conclusion}
+\label{sec:robust}
+
+The five most influential papers by Cook's distance are 2511.19528 (DLR,
+$y=16.74$, $D=0.314$, standardised residual $-5.98$), 2610.22146 (FastVLA,
+$D=0.112$), 2509.09674 (SimpleVLA-RL, $D=0.070$), 2408.05107 (Depth Helps,
+$D=0.049$) and 2511.18082 (ActDistill, $D=0.025$). Refitting M5 after removing
+the three papers above the $4/n=0.0667$ threshold gives $n=57$ and raises $\Rtwo$
+from 0.265 to 0.554 (time $\beta=+8.678$, log parameters $-0.597$, proprioception
+$4.583$). DLR is a policy pre-trained with reinforcement learning and no
+demonstrations, evaluated on LIBERO-90, whose scale differs from the rest of the
+corpus (four-suite average 16.74). After the re-extraction three papers rather
+than two now pass the threshold, because the threshold itself moved with $n$, and
+the boost to $\Rtwo$ is 29 points rather than 22. We report the statistic with the anchor in place
+rather than without it, because a policy trained without demonstrations entering
+the same benchmark table is the actual condition of this field.
+
+\subsection{Sensitivity: scale, missing-data coding, subsets and ceiling}
+\label{sec:sens}
+
+Four checks decide how much of the decomposition can be read as a property of the
+field rather than of the specification. They are reported here rather than in an
+appendix because two of them change the direction of the main claim.
+
+\paragraph{(a) Bounded outcome: logit scale.} The outcome lives in $[0,100]$ and
+is strongly left-skewed (mean 89.74, median 95.76, skewness $-3.11$, 32 of 60
+papers at or above 95). Fitting the same models to $\operatorname{logit}(y/100)$
+raises every $\Rtwo$ (M1 0.398, M2 0.332, M3 0.074, M4 0.635, M5 0.367) and keeps the
+ordering with a smaller margin: LMG gives 0.290 for protocol, 0.231 for
+model and 0.115 for completeness, i.e.\ 1.26:1. The time effect is larger on this
+scale (11.39 pp per year at the mean outcome, against 9.95 on the level scale),
+which is what a ceiling implies, and the strongest single variables are the
+continuous head (0.215) and publication time (0.209).
+
+\paragraph{(b) No median imputation: three-level coding.} In the median-imputed
+design 32 of 60 papers (53.3\%) carry the median for log parameter count, 21
+(35.0\%) for proprioception, 28 (46.7\%) for the wrist camera and 26 (43.3\%) for
+``episodes per task $\geq$ 50''; 27 papers with a blank training regime are filled
+with zero. Recoding the three protocol items as \emph{yes / no / not reported}
+(two indicators each, missing as its own level) and letting the parameter count
+enter as an observed value plus a missingness indicator gives M7 (protocol) 0.347,
+M8 (model) 0.317 and M9 (both) 0.473, with LMG shares of 0.251 for protocol and
+0.222 for model: the model block is now the smaller of the two by 1.13:1, and
+under this coding the ordering no longer reverses. Among the $n=10$
+papers whose parameter count, proprioception and wrist camera are all observed,
+M5 reaches $\Rtwo=0.556$ with LMG 0.401 / 0.511 / 0.000, but the full model would
+estimate 11 parameters on 10 observations (EPV 0.91, against 5.5 for the full sample), so that fit identifies
+nothing. The only place where a size effect can be estimated is the subgroup that
+reports a parameter count ($n=28$): there the slope is $+1.059$ pp per log unit
+($t=0.88$, $p=0.385$), i.e.\ no detectable effect, which is a weaker statement
+than the earlier ``no explanatory power in any sample''.
+
+\paragraph{(c) Subsets: one paper, five papers, the ceiling.}
+Table~\ref{tab:sens} recomputes the decomposition on three subsets. Protocol's
+share moves from 0.235 to 0.391 when the DLR anchor is removed and to 0.456 when
+the five most influential papers are removed, while model's share stays at 0.159
+and 0.155. Removing the 32 papers at or above 95 pp leaves 28
+papers at a mean of 80.86 and pushes the model block last: protocol 0.176,
+completeness 0.117, model 0.075. On the logit scale the
+same subsets give the gentler pattern in the last two columns of the table.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the decomposition. Each row refits the three blocks on a
+subset and reports the LMG share of protocol and model on the level scale and on
+the logit scale. The ordering is stable across the subsets but not across the
+scale or the missing-data coding: at 1.52:1 (level), 1.26:1 (logit) and 1.13:1
+(three-level, text) the gap is inside the uncertainty of the whole exercise.}
+\label{tab:sens}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Subset & $n$ & mean $y$ & M1 $\Rtwo$ & M4 $\Rtwo$ & \shortstack{LMG\\prot.} & \shortstack{LMG\\model} & \shortstack{LMG prot.\\logit} & \shortstack{LMG model\\logit} \\
+\midrule
+Full sample & 60 & 89.74 & 0.327 & 0.473 & 0.235 & 0.155 & 0.290 & 0.231 \\
+DLR removed & 59 & 90.98 & 0.475 & 0.646 & 0.391 & 0.159 & 0.327 & 0.213 \\
+Cook top-5 removed & 55 & 91.93 & 0.574 & 0.682 & 0.456 & 0.155 & 0.399 & 0.181 \\
+Ceiling removed ($y<95$) & 28 & 80.86 & 0.259 & 0.367 & 0.176 & 0.075 & 0.224 & 0.103 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{(d) Coefficients change sign across specifications.} Proprioception
+enters with $\beta=-2.525$ in M1, $+1.771$ in M4 and $+2.576$ in M5 (logit
+$+0.077$); ``episodes reported'' moves from $+0.824$ to $-1.571$. The bootstrap
+interval for proprioception in M5, $[-8.038, +11.335]$, spans 19.4 pp, wider than
+the wrist-camera contrast the earlier version highlighted. A non-parametric
+check of the same variable gives Spearman $\rho=+0.418$ ($p=0.008$,
+$n=39$), so the loss
+of significance in M5 is a consequence of adjusting for time rather than evidence
+that the variable was noise. The honest summary is that this sample cannot place
+the proprioception effect anywhere between $-8$ and $+11$ pp.
+
+\subsection{How reliable is the coding? A blind recode of 20 papers}
+\label{sec:blind}
+
+Table~\ref{tab:blind} reports the agreement between the coding sheet and the blind
+recode. The four LIBERO suite scores reproduce essentially exactly: 93.1\% of the
+72 jointly reported cells agree to the printed decimal (MAE 1.183 pp, ICC(2,1)
+0.861, Spearman 0.912), and once the two papers whose representative model was
+chosen differently are removed, 100\% of the remaining 67 cells agree (MAE 0.000,
+ICC 1.000). Whatever else is wrong with this sheet, the path that reads a printed
+number and writes it into a cell is not.
+
+The disagreements concentrate in four places, and they are of different kinds.
+
+\paragraph{Omissions (15 disagreements).} The recoder found a stated value that
+the sheet records as absent. Six papers state their chunk size explicitly --- ``we
+use a chunk size of 12'' (2505.06111), ``$H{=}50$'' (2611.30534), ``50-action
+chunk'' (2609.24274, 2611.29096), ``action chunk size of 5'' (2504.19854),
+``eight-action horizon'' (2608.09730) --- and the sheet had them blank; within the
+20 sampled papers the sheet recorded a chunk size for 3 papers and the recode for
+10. Four proprioception entries
+and two papers' suite values were omitted the same way, and the two suite cases are
+consequential: QAIL (2412.01034) prints all four suites in its quantization table
+(84.4/83.6/76.4/50.4, printed average 73.1) while the sheet carried only a
+Long value (47.8) from a different table, and StructRL (2609.36352) prints
+LIBERO-Long as 96.6 in its horizon table while the sheet recorded no Long value.
+
+\paragraph{What the full re-extraction did with them.} All of these were closed
+in the 72-paper pass of Section~\ref{sec:reextract}: the two four-suite rows now
+count, the chunk size is filled for 13 papers (including five of the seven the
+recode named in the sample), and the proprioception codes the recode called
+assertions without a sentence were either given their sentence or left blank. The
+complete-case set is therefore the post-correction 60, not the lower bound of 58
+that the recode could only estimate, and the chunk missingness is 61.1\%, not the
+79.2\% upper bound. The recode's extrapolation was accurate: it predicted 60 from
+2 of 20 papers and the full pass found exactly 60.
+
+\paragraph{Model choice (7 disagreements).} The rule ``the model the paper puts
+forward'' stops being mechanical when a method is evaluated on several backbones.
+FastVLA (2610.22146) is the whole of this category: the sheet codes OpenVLA
+(85.3/87.2/77.6/53.2, chunk 1) and the recode coded OpenVLA-OFT
+(97.8/98.0/97.0/93.1, chunk 8), and because FastVLA is a plug-in, both are
+defensible. Either the rule should name the backbone that carries the paper's
+headline claim, or such add-on papers should be coded once per backbone.
+
+\paragraph{Misreadings (6 disagreements).} F1 (2509.06951) was coded
+\code{discrete\_token} although the paper trains a flow-matching head on
+continuous actions, and HyT (2510.00600) was coded \code{autoregressive} although
+it adopts the OFT L1 head; two proprioception codes were asserted where the paper
+says nothing (2412.01034, 2610.22146). Both head cases sit in the model block of
+the decomposition, which is part of why that block is the least stable of the
+three, and both are corrected in the released sheet.
+
+\paragraph{Definition (4 disagreements).} All four year disagreements are papers
+revised into a later year (first version 2025, latest 2026). Under the
+first-version rule agreement would be 20/20 ($\kappa$ 1.000). The protocol says
+``latest version'', so the sheet was the side that departed from the rule; the
+full pass corrected every such case it found (27 of 72), and the point stands
+either way, that the year variable is partly an artifact of the version policy
+rather than of the field.
+
+Three further label disagreements are the same continuous class written as
+\code{l1\_regression} or \code{regression}. The analysis only uses the flag, but
+the taxonomy carries a redundant category that a reliability study should
+collapse.
+
+Proprioception is the least reproducible item in the recode (65.0\%,
+$\kappa$ 0.361) and it disagrees in both directions: omissions where the input
+list includes the robot state, and one case where the recoder read ``the policy
+observes RGB views and an instruction'' as not using it. That is what a
+``not used'' code means when the rule is ``unstated is blank'': the code depends
+on a sentence that is usually absent, so the 33.3\% missingness of Table~\ref{tab:missing}
+is better read as ``not apparent'' than as ``not used''. The full pass resolved
+12 such cells in one direction or the other; the residual uncertainty is in the
+papers that never describe their inputs at all.
+
+What this exercise can and cannot establish deserves one sentence. The recoder
+read under the same written rules as the first coder, so the agreement figures are
+an upper bound on what a human second coder would reach. But the largest error
+class here --- a stated value left blank --- is a coverage failure rather than a
+reading failure, and it is the class a human second coder would also have caught.
+
+\input{tables/tab_blind_recode.tex}
+
+% ---------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Reading: ranking is manufactured by measurement, but its share
+shrinks with the sample}
+\label{sec:reading}
+
+The summary of R1 (22 papers) was that the model explains 5\% and the protocol
+45\%. At 60 papers that sentence can no longer be used, and after the sensitivity
+analyses of Section~\ref{sec:sens} it cannot be replaced by a simpler one either.
+
+\begin{itemize}
+\item The protocol block falls from 0.449 to \textbf{0.235}, and the model block
+rises from 0.047 to \textbf{0.155}, a factor of 3.3. The
+ordering (protocol $>$ model) holds on the level scale, but the gap narrows from
+roughly 10:1 to 1.52:1, and it does not hold everywhere: on the logit scale it is
+1.26:1, under a three-level coding of the missing protocol items it narrows to
+1.13:1 (0.251 against 0.222), and among the ten fully observed papers it reverses
+(0.401 against 0.511). \emph{The direction of the comparison is not identified at
+this sample size}; what the data do support is that the two blocks are of the
+same order of magnitude.
+\item Total explanatory power falls from 0.716 to \textbf{0.473}. The high
+$\Rtwo$ of R1 was produced by a handful of papers inside a sample of 22.
+\item The strongest single variables are the continuous action head (0.147) and
+publication time (0.139) on the level scale, 0.215 and 0.209 on the logit scale.
+The two are within 0.008 of each other, and under the first-version year rule the
+head leads more clearly (0.155 against 0.098), so their ranking is a property of
+the version policy. Most
+2025--2026 papers use flow-matching or diffusion heads and also report
+higher scores, so both variables carry the same shift; separating them requires
+comparisons within a year and a head family (Section~\ref{sec:future}).
+\item The significance of proprioception disappears ($+8.21$, CI $[0.07, 14.74]$
+in R1; $+2.58$, CI $[-8.04, 11.34]$ now), but the reason is not noise: the
+non-parametric association is positive and significant (Spearman $\rho=+0.418$,
+$p=0.008$), and the coefficient changes sign across specifications
+(Section~\ref{sec:sens}). What disappears is the ability to separate it from
+time.
+\end{itemize}
+
+At the same time, several conclusions survive.
+
+\begin{enumerate}
+\item \textbf{The time effect} is robust to a 2.7-fold increase in sample size
+($+9.952$ pp per year, CI $[+5.012, +17.010]$). Later papers report higher
+numbers, and model improvement is not separated from protocol change in that
+slope; part of the slope is version recency rather than new work, which is why
+Section~\ref{sec:regression} reports it under both date rules.
+\item \textbf{The structure of missingness} is unchanged. Backbone is reported
+by 100\% of papers and the simulator version by none. The asymmetry is a habit
+independent of sample size.
+\item \textbf{Citation contamination} is unchanged. Only 64.2\% of 1,616
+citations reproduce the primary values exactly, and the ``standard'' values of
+five of the nine models are absent from those models' papers.
+\item \textbf{Model size} (log parameters) has no explanatory power that this
+design can detect (Shapley 0.002). That is weaker than the previous wording:
+more than half of the values are the median of the reporting papers, and inside
+the 28 papers that report a parameter count the slope is $+0.685$ pp per log unit
+($p=0.569$). The variable is not measurable here, so neither ``no effect'' nor
+``an effect'' follows.
+\end{enumerate}
+
+\subsection{Proposal: the VLA Reproducibility Card v1.1, re-ranked on 72 papers}
+\label{sec:card}
+
+The items with the highest missingness become the required items of the card.
+We re-ranked the 27 items of v1.1 on the 72-paper data and promoted every item
+with a missing rate of 40\% or more to ``required, to be verified''. The eleven
+items that carry the largest missing rates are listed in Table~\ref{tab:card};
+the remaining required and recommended items of v1.1 keep their previous
+wording.
+
+\begin{table}[t]
+\centering
+\caption{VLA Reproducibility Card v1.1, re-ranked on the 72-paper missingness.
+The last column gives the primary reason the item is required.}
+\label{tab:card}
+\small
+\begin{tabular}{@{}rp{0.33\textwidth}rp{0.40\textwidth}@{}}
+\toprule
+\# & Item & Missing & Why it is required (primary evidence) \\
+\midrule
+1 & Exact MuJoCo/robosuite version & 100.0\% & MuJoCo 3.3.3 floor-colour change; initial-state collapse at $\geq$3.4.0 (user reports) \\
+2 & \code{max\_episode\_steps} per suite & 98.6\% & 220/520 versus 600 versus 720 steps directly changes Long-suite success; 1 of 72 papers reports it \\
+3 & Task set and unit of SIMPLER/CALVIN averages & 87.5 / 83.3\% & four-task versus seven-task sets, completion length versus five-stage success share one column \\
+4 & Action chunk $H$ and executed steps per replan & 61.1\% & executing 5 of $H=50$ steps differs from executing all 10; the re-extraction alone moved this rate by 18.1 pp \\
+5 & Number of seeds (training, evaluation) and seed handling & 75.0\% & the environment seed shifts object placement even from fixed initial states \\
+6 & Render resolution to policy input, resize method & 70.8\% & padded versus centre-cropped input changes field of view and object size by up to 90\% \\
+7 & Total and trainable parameter count & 54.2\% & the SmolVLA citation confusion (0.45B vs 2.25B) is the demonstration \\
+8 & Proprioception dimensions, wrist camera presence & 33.3 / 47.2\% & composition shifts scores by several points and is a precondition of comparability \\
+9 & Episodes per task and number of initial states & 43.1\% & 10 episodes sample 20\% of 50 states; MDE 8.6 pp \\
+10 & Per-suite $k/n$ (not only the ratio) and the averaging formula & 16.7\% & 5.6\% of printed averages disagree with the suite mean \\
+11 & Evaluation stack (python, torch, transformers fork, GPU) & --- & even with identical weights, inference kernels and precision move the score \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We propose five operating rules alongside the card. (i) Replace ``average
+97.1\%'' with ``486 of 500 (97.2\%), Wilson 95\% $[95.4, 98.3]$''. (ii) Attach
+the difference, a test and the minimum detectable effect (MDE) to any SOTA
+claim. (iii) Always print per-suite numbers: between-suite variance is 23.7\% of
+the total at 60 papers, but the largest within-paper standard deviation is
+16.04 pp, so a single paper can move by 16 points across suites. (iv) Put the
+environment version in the reproduction procedure of the main text, not in an
+appendix. (v) State the number of initial states together with the number used.
+
+\subsection{Implications for practice}
+\label{sec:implications}
+
+\paragraph{Authors.} Adding the eleven items of Table~\ref{tab:card} as one line
+each to a table caption would remove most of a three-year dispute.
+
+\paragraph{Reviewers.} A SOTA claim can be asked for an MDE calculation. With 50
+episodes per task over four suites the MDE is about 1.9 pp, so smaller
+differences are undetectable; at 10 episodes per task over four suites it is
+8.6 pp.
+
+\paragraph{Benchmark maintainers.} LIBERO should default to evaluating all 50
+initial states per task and ship an evaluation image with a pinned MuJoCo
+version.
+
+\paragraph{Citation practice.} When quoting the LIBERO values of $\pi_0$,
+$\pi_{0.5}$, GR00T-N1 or Octo, a paper must say that the value comes from a
+repository example or a re-evaluation. As things stand, the values of four
+models circulate without appearing in their own papers and account for a large
+part of the 1,616 citations.
+
+\paragraph{Meta-researchers.} The $\Rtwo$ and the block decomposition of a
+meta-regression with roughly twenty papers are highly sensitive to one or two
+outliers and to sample composition; the R1-to-R2 comparison here is an example.
+We recommend at least 50 papers and the reporting of Cook's distance.
+
+% ---------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limits}
+
+\begin{enumerate}
+\item \textbf{Sample size and power.} The full model estimates eleven parameters
+from 60 complete cases (EPV 5.5) and the parsimonious model five. The adjusted
+$\Rtwo$ of 0.337 and the bootstrap interval for M5, $[0.172, 0.678]$, are still
+wide. We present the analysis as an exploratory
+decomposition, not as confirmatory inference; the difference between R1 (22) and
+R2 (60) shows how sensitive individual coefficients and block shares are.
+\item \textbf{Uneven year composition.} Unlike R1, which was centred on 2024,
+R2 is dominated by 2026 papers (38 of 72, once the latest arXiv version defines
+the year). The slope of $+9.952$ pp per year mixes changes in protocol and changes
+in model generation, and part of it is version recency; it has no causal reading.
+\item \textbf{Ceiling effect.} The mean outcome is 89.74 pp, so the upper range
+is saturated: 32 of the 60 papers lie at or above 95. Removing them changes the
+ranking (protocol 0.176, completeness 0.117, model 0.075, against
+0.235 / 0.155 / 0.083 on the full sample), so the reported ordering is a property
+of the saturated part of the outcome distribution as much as of the field.
+\item \textbf{Sampling.} Of 695 eligible reports, 87 were read and 66 coded, plus
+six out-of-sample known items, for 72. The 2023--2024 stratum is a census, the
+2025 and 2026 strata are random. Known items do not have sampling probability
+one and may lean slightly towards recent, large and highly cited models.
+\item \textbf{Selection effect in the extension block.} Only 20 of the 24
+extension papers were coded (four had no learned policy or no four-suite
+numbers). Papers with a clear four-suite table are the ones that survive into
+coding, so the inclusion rate of 83\% is not an estimate for the field.
+\item \textbf{Structural under-identification.} A 2023--2024 paper whose
+abstract does not name a benchmark is reached only through the model query
+(Q10); the ``early era'' sample is therefore not a complete population.
+\item \textbf{Coding rules changed over time.} R2 tightened the blank-value
+rules for \code{params\_b}, \code{ep\_per\_task} and the training regime, so the
+change column of Table~\ref{tab:missing} mixes real change in practice with
+change in rules. Among the 60 complete cases only 33 report the training regime
+and 15 use multi-task training, which dilutes the \code{multitask} coefficient
+towards zero.
+\item \textbf{Parser recall.} The citation audit processes only the 488 papers
+and 5,822 rows that pass a strict column-alignment test; more papers do have a
+four-suite table. The 5.6\% and 64.2\% figures describe the tables the parser
+confirmed, and we cannot rule out that the skipped tables contain more or fewer
+errors.
+\item \textbf{No human second coder.} The coding was done by one coder. We added
+a blind recode of 20 randomly drawn papers by an AI agent
+(Section~\ref{sec:blind}), which agrees with the sheet on the four suite scores
+(ICC 0.861; 100\% of 67 cells once the representative model is fixed) but only
+moderately on the action-head flag ($\kappa=0.474$), proprioception
+($\kappa=0.361$), chunk reporting ($\kappa=0.300$) and year ($\kappa=0.643$).
+Because the recoder worked under the same written rules, this is an upper bound on
+human agreement, and it is not a substitute for double coding. The recode also
+found 15 values the sheet left blank although the paper states them, among them
+two four-suite values, and those findings are what motivated the full 72-paper
+re-extraction of Section~\ref{sec:reextract}. That pass corrected 69 cells in 47
+papers, which is now the released sheet; it too was done by an AI agent, so the
+sheet still has no human second coder and the correction itself has not been
+independently checked. Two residual limits follow. The re-extraction can only
+confirm what the stored full text contains: for the three papers whose full text
+we hold only as an evidence abstract, a value the abstract does not print remains
+blank. And the reconfirmation of a cell means that the audit found the printed
+number in the paper, not that the number was measured correctly.
+\item \textbf{Anchor outlier.} 2511.19528 (DLR, four-suite 16.74) dominates
+Cook's distance at 0.314; without it the M5 $\Rtwo$ rises from 0.265 to 0.554.
+The complete-case statistics are sensitive to this single paper
+(Section~\ref{sec:robust}).
+\item \textbf{Versioning.} We coded the latest arXiv version at the search date.
+TinyVLA \citep{wen2024tinyvla} is an example where LIBERO disappears from a
+later version, so version choice changes inclusion.
+\item \textbf{Self-reported issues.} The MuJoCo reproduction failures are GitHub
+issue reports by users, not confirmations by the original authors. We excluded
+them from the quantitative analysis and cite them only as motivation in the
+discussion.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Toward a causal follow-up}
+\label{sec:future}
+
+\begin{enumerate}
+\item \textbf{Controlled reproduction (first priority).} Evaluate one public
+checkpoint under (a) 10 versus 50 episodes per task, (b) \code{max\_steps} 520
+versus 720, (c) padded versus centre-cropped input and (d) random augmentation
+on and off, and measure the contribution of each cause in pp. This is the only
+way to turn the correlations of this audit into causes.
+\item \textbf{100-paper sample with balanced years.} Remove the 2026 skew by
+drawing the remaining 2025 pool, and stratify on the low-score range
+(no-pre-training, RL, small models) to avoid the ceiling effect.
+\item \textbf{Double coding by humans.} Two \emph{human} coders on 30 papers with
+Cohen's $\kappa$, starting from the two AI passes of Sections~\ref{sec:blind} and
+\ref{sec:reextract} (which found the omissions a mechanical check cannot find) and
+from recoding the 20 sampled papers the other way (model choice and year rule
+fixed). Recoding is cheap for the 40 new papers because table numbers are recorded.
+\item \textbf{Continuous head $\times$ time design.} A stratified analysis that
+separates flow-matching and diffusion heads from publication year.
+\item \textbf{Citation-chain visualisation.} A provenance graph over the 1,616
+rows that shows which paper spread which value.
+\item \textbf{A benchmark-side proposal.} A pull request that enforces the
+required card items as CI checks in the LIBERO evaluation harness.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section*{AI-Assisted Research \& Verification Disclosure}
+\label{sec:ai}
+
+This research was carried out with the assistance of an LLM agent operating
+under the author's direction. The agent assisted with the PRISMA literature
+search and screening, the coding passes (including the blind recode and the
+full re-extraction of Sections~\ref{sec:blind} and~\ref{sec:reextract}), the
+statistical analysis scripts, the figures and tables, and the drafting of this
+manuscript. All code was executed and checked: the analysis script is covered
+by 41 unit tests, and a static validator recomputes every number quoted in the
+manuscript from the released data files. The author reviewed the results and
+limitations of the AI-assisted work and approved the manuscript, and takes full
+responsibility for its content.
+
+% ---------------------------------------------------------------------------
+\section*{Reproducibility statement}
+
+All code, the search records (2,692), the evidence extracted from 1,933 full
+texts, the coding sheets (72 papers, 37 fields), the blind-recoding sample, digests
+and second coding (20 papers), the full re-extraction (one review excerpt per
+paper and a cell-by-cell change log) and the analysis scripts that produce every
+number,
+table and figure in this paper are released with the submission. Every number in
+the decomposition is checked by a unit-test suite of 41 tests
+(\code{tests/test\_meta\_regression.py}), which asserts, among other invariants,
+that the block LMG shares sum to the $\Rtwo$ of the joint model and that the
+individual Shapley values satisfy the efficiency axiom; the tests found two
+defects in the analysis script that the released numbers had hidden, both since
+corrected. A static validator (\code{latex/validate.py}) recomputes every number
+quoted in this manuscript from the released data files and reports 0 mismatches.
+Table~\ref{tab:files} maps files to claims.
+
+
+
+% ---------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{Coding sheet: all 72 papers}
+\label{app:coding}
+
+Table~\ref{tab:coding} lists every coded paper with the values printed in the
+paper; a dash marks an item the paper does not state. ``S, O, G, L'' are
+LIBERO-Spatial, -Object, -Goal and -Long; ``Avg'' is the average printed in the
+paper (not the arithmetic mean of the four suites, which is used as the
+regression outcome and is stored in \code{avg4\_computed}). SIMPLER values are
+averages over the task set given in the paper; CALVIN values are either average
+completion length or a normalised five-stage success rate, as recorded in the
+\code{calvin\_metric} column of the data file. HaWMPO (2609.09941) carries no
+Long-suite value in its four-suite table and is therefore
+excluded from the 60 complete cases. StructRL (2609.36352) prints Spatial,
+Object and Goal in its four-suite table and LIBERO-Long (96.6) in a separate
+horizon table; the blind recode of Section~\ref{sec:blind} found it and the full
+re-extraction of Section~\ref{sec:reextract} added it, which is one of the two
+papers that move the complete-case set from 58 to 60.
+
+\input{tables/tab_appendix_a.tex}
+
+\section{Verification of the models named in the brief}
+\label{app:brief}
+
+Table~\ref{tab:brief} records, for every model named in the original brief,
+whether an arXiv primary record exists and whether that record contains a number
+for one of the three benchmarks. Of the 30 models, 24 were confirmed as arXiv
+primary papers, and 15 of those report a target-benchmark number in their own
+text and are coded here (12 in R1). The remaining models either have no such
+number in their primary paper --- RDT-1B \citep{liu2024rdt}, HybridVLA
+\citep{zhou2025hybridvla} and WALL-OSS \citep{walloss2026} among them --- or
+have no confirmed arXiv record. That fact is
+itself part of the citation-practice problem this audit documents.
+
+\begin{table}[h]
+\centering
+\caption{Primary-source verification for the models named in the brief.}
+\label{tab:brief}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{5.9cm}l@{}}
+\toprule
+Model & arXiv & Benchmark numbers in the paper & Status here \\
+\midrule
+OpenVLA & 2406.09246 & LIBERO four suites & coded \\
+Octo & 2405.12213 & none (re-evaluated by OpenVLA) & E3 unmet \\
+RDT-1B & 2410.07864 & no LIBERO; CALVIN table disagrees with prose & E3 unmet \\
+$\pi_0$ & 2410.24164 & zero mentions of LIBERO/CALVIN/SIMPLER & E3 unmet \\
+$\pi_0$-FAST & 2501.09747 & none (values from openpi README) & E3 unmet \\
+$\pi_{0.5}$ & 2504.16054 & zero mentions & E3 unmet \\
+SmolVLA & 2506.01844 & LIBERO & coded \\
+BitVLA & 2506.07530 & LIBERO & coded \\
+WALL-OSS & 2605.30877 & one mention, no table & E3 unmet \\
+X-VLA & 2510.10274 & LIBERO, SIMPLER, CALVIN & coded \\
+GR00T N1 & 2503.14734 & no LIBERO table (repository values circulate) & E3 unmet \\
+GR00T N1.5 / N1.7 & --- & no primary arXiv record & unconfirmed \\
+CogACT & 2411.19650 & SIMPLER & coded \\
+SpatialVLA & 2501.15830 & LIBERO & coded \\
+TraceVLA & 2412.10345 & LIBERO, SIMPLER & coded \\
+HybridVLA & 2503.10631 & zero mentions of LIBERO/CALVIN & E3 unmet \\
+UniVLA & 2505.06111 & LIBERO & coded \\
+WorldVLA & 2506.21539 & LIBERO four suites (Table 4) & coded (R2) \\
+DexVLA & 2502.05855 & LIBERO three suites & coded \\
+NORA & 2504.19854 & LIBERO & coded \\
+RoboFlamingo & 2311.01378 & CALVIN ABCD$\rightarrow$D (Table 14) & coded (R2) \\
+DeeR-VLA & 2411.02359 & CALVIN LH-MTLC (Table 20) & coded (R2) \\
+TinyVLA & 2409.12514 & no LIBERO in the latest version & E3 unmet \\
+Emma-VLA & --- & no primary arXiv record & unconfirmed \\
+FastVLA & 2610.22146 & LIBERO, SIMPLER & coded \\
+CoT-VLA & 2503.22020 & LIBERO & coded \\
+$\pi^{*}0.6$ / $\pi 0.7$ & --- & no primary arXiv record & unconfirmed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Released artefacts}
+\label{app:files}
+
+Table~\ref{tab:files} maps the released files to the claims they support.
+
+\begin{table}[h]
+\centering
+\caption{File map of the released artefact.}
+\label{tab:files}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.5cm}@{}}
+\toprule
+File & Contents \\
+\midrule
+\code{prisma\_protocol\_and\_screening.md} & query strings, stage counts, eligibility, deviation log \\
+\code{vla\_60plus\_extraction.csv} & 72 papers $\times$ 37 fields (coded values, both publication dates, derived flags) \\
+\code{sources/reextract\_review/} & one text excerpt per paper (tables, head, chunk and perception sentences) used in the full re-extraction \\
+\code{sources/reextraction\_changelog.md}, \code{.json} & 69 corrected cells in 48 papers with before/after values and the table or sentence each rests on \\
+\code{scripts/reextract\_audit.py}, \code{apply\_reextraction.py} & mechanical audit of all 72 papers, and the scripted application of the confirmed changes \\
+\code{vla\_30plus\_extraction\_baseline.csv} & R1 coding of 32 papers, kept for comparison \\
+\code{meta\_regression.py}, \code{...\_results.json}, \code{...\_results.out} & missingness, citation audit, regression, $\Rtwo$ and variance decomposition, influence diagnostics \\
+\code{meta\_regression\_results\_32papers.json} & R1 results used as the baseline \\
+\code{scripts/} & search, full-text retrieval, digest, citation audit, coding-sheet build \\
+\code{tests/} & 41 pytest tests of the analysis script (LMG sum = $\Rtwo$, imputation, head coding, three-level and logit sensitivity, Cook's distance, determinism) \\
+\code{blind\_coding/}, \code{blind\_recoding\_results.json} & blind-recode sample, per-paper digests, the agent's coding and the agreement statistics \\
+\code{latex/} & this manuscript, figure and table generators, validation script \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

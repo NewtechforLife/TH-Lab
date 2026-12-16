@@ -1,0 +1,32 @@
+{
+ "Q1-Q5": {
+  "identified": 1232
+ },
+ "Q6": {
+  "query": "abstract contains LIBERO",
+  "totalResults": 1340,
+  "retrieved": 1340
+ },
+ "Q7": {
+  "query": "abstract contains CALVIN",
+  "totalResults": 206,
+  "retrieved": 206
+ },
+ "Q9": {
+  "query": "title/abstract VLA, generalist robot policy, robot foundation model",
+  "totalResults": 1477,
+  "retrieved": 1477
+ },
+ "identified_total": 2692,
+ "seeds_verified": 17,
+ "Q8b": {
+  "query": "abstract contains \"SimplerEnv\" (phrase)",
+  "totalResults": 110,
+  "retrieved": 110
+ },
+ "Q10": {
+  "query": "cs.RO VLA/generalist/foundation-model papers submitted 2023-01-01~2025-12-31",
+  "totalResults": 554,
+  "retrieved": 554
+ }
+}

@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Audit item & Value \\
+\midrule
+Grid cells (policy $\times$ scenario $\times H \times d$) & 1053 \\
+Monte-Carlo seeds per cell & 20 \\
+Cells with a starvation interval & 117 \\
+Async/RTC cell pairs & 351 (141 identical) \\
+Numbers emitted as macros and re-checked & 156 \\
+Generated tables re-checked against the JSON & 8 \\
+Max.\ starvation deviation from Eq.~\eqref{eq:duty} & 0.039 \\
+Source hash (sim\_core.py, 12 chars) & \texttt{21b4d36b90a8} \\
+\bottomrule
+\end{tabular}
+\caption{Machine-checked consistency of the reported numbers
+(Sec.~\ref{sec:repro}, script \texttt{check\_numbers.py}). Zero mismatches
+were found between the manuscript, the generated tables and
+\texttt{r3\_results.json}.}
+\label{tab:audit}
+\end{table}

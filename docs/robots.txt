@@ -1,0 +1,11 @@
+# robots.txt — VLA reproducibility research
+# Everything here is meant to be crawled and indexed, including by Google Scholar.
+# Replace NewtechforLife/TH-Lab with the deployed GitHub Pages path before publishing.
+
+User-agent: *
+Allow: /
+
+# Google Scholar has no separate crawler directive; it uses the standard crawler.
+# The paper pages carry Highwire (citation_*) meta tags that Scholar requires.
+
+Sitemap: https://newtechforlife.github.io/TH-Lab/sitemap.xml

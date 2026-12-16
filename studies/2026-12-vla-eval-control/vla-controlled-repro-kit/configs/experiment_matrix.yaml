@@ -1,0 +1,319 @@
+# =============================================================================
+# VLA 통제 재현 실험 매트릭스 (Controlled Reproduction Matrix)
+# -----------------------------------------------------------------------------
+# 목적: "같은 체크포인트, 다른 프로토콜"일 때 LIBERO 성공률이 몇 %p 움직이는가를
+#       요인별로 분리 측정한다. (R1 감사의 [해석]을 [A]로 바꾸는 실험)
+#
+# 근거: ../r1-libero-meta-regression/paper/main.tex §sec:future(1)
+#       (§3 실험 설계 C1~C11, §4 통계, §7.1)
+#
+# 규칙
+#  - 체크포인트는 공식 저장소/모델카드에서 확인된 것만 등록한다(추정 금지).
+#    확인 근거는 각 모델의 source 필드에 URL로 남긴다.
+#  - 값이 공개되지 않은 항목은 null 로 두고 card 에 unknown_reason 을 적는다.
+#  - cost_model 의 시간은 "추정"이다. 실행 로그의 wall_ms 로 재보정한다
+#    (python src/analyze_causal_effects.py --recalibrate).
+# =============================================================================
+
+schema_version: "1.0"
+matrix_id: "vla-controlled-repro-v1"
+title: "LIBERO 프로토콜 민감도 인과 실험 (Controlled reproduction of LIBERO protocol factors)"
+created: "2026-12-15"
+
+# ------------------------------------------------------------------ LIBERO 사실
+libero:
+  repo: "https://github.com/Lifelong-Robot-Learning/LIBERO"
+  # 2026-12-15 기준 master HEAD. 이미지 빌드 시 이 커밋으로 고정한다.
+  commit: "8f1084e3132a39270c3a13ebe37270a43ece2a01"
+  paper: "https://arxiv.org/abs/2306.03310"
+  suites:
+    libero_spatial:
+      n_tasks: 10
+      default_max_steps: 220
+      note: "openpi·OFT 공통 기본값(가장 긴 학습 시연 193 step)"
+    libero_object:
+      n_tasks: 10
+      default_max_steps: 280
+      note: "가장 긴 학습 시연 254 step"
+    libero_goal:
+      n_tasks: 10
+      default_max_steps: 300
+      note: "가장 긴 학습 시연 270 step"
+    libero_10:
+      n_tasks: 10
+      default_max_steps: 520
+      note: "LIBERO-Long. 가장 긴 학습 시연 505 step → 520은 여유 15 step"
+    libero_90:
+      n_tasks: 90
+      default_max_steps: 400
+      note: "본 실험에서는 사용하지 않음(비용)"
+  init_states:
+    per_task: 50
+    source: "공식 .pruned_init, shape (1,50,state_dim). 태스크당 50개가 상한"
+    slicing: "prefix"   # episodes_per_task=10 이면 init_idx 0..9 (=공식 50개 중 앞 10개)
+  settle_steps: 10      # openpi·OFT·X-VLA 클라이언트 공통(더미 액션 10스텝)
+  render_res: 256       # 학습 데이터 렌더 해상도(openpi·OFT 공통). 360은 별도 요인(미포함)
+  dummy_action: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0]
+
+# ------------------------------------------------------------------ 통제 요인
+factors:
+  episodes_per_task:
+    levels: [10, 20, 50]
+    reference: 50
+    rationale: "C1. 50=초기 상태 전수, 10=앞 20%만 표집. MDE(양측 5%, power 80%, p=0.95 기준): 10/task=100 ep → 8.64%p, 20/task=200 ep → 6.11%p, 50/task=500 ep → 3.86%p. 1.93%p는 2,000 ep(200/task)에서 나오는 값이며 이 매트릭스에는 그 수준이 없다"
+  max_steps:
+    levels: ["default", 280, 520, 720]
+    reference: "default"
+    rationale: "C2. suite 기본값(220/280/300/520) vs 600(X-VLA) vs 720(GR00T)"
+  preprocessing:
+    levels: ["resize_with_pad", "jpeg_center_crop_90"]
+    reference: "resize_with_pad"
+    rationale: "C4. openpi=PIL bilinear pad, OFT=JPEG→lanczos3→중앙 90% 크롭"
+  mujoco_version:
+    levels: ["3.2.6", "3.3.3", "3.4.0"]
+    reference: "3.2.6"
+    rationale: "C8. 3.3.3 바닥색 변화(LIBERO #88), >=3.4.0 초기 상태 붕괴(lerobot #4390)"
+    docker_note: "버전별로 이미지를 따로 빌드한다(ARG MUJOCO_VERSION). 한 컨테이너 안에서 섞을 수 없다."
+  seed:
+    levels: [0, 1, 2]
+    reference: 0
+    rationale: "C9. openpi 주석: 초기 상태를 고정해도 env.seed가 물체 위치를 바꾼다"
+
+# ------------------------------------------------------------------ 모델 레지스트리
+# 공식 저장소/모델카드에서 확인된 체크포인트만 등록. source 는 확인 URL.
+models:
+  pi05_libero:
+    display: "π0.5 LIBERO (openpi 예제 체크포인트)"
+    backend: openpi
+    docker_target: openpi
+    repo: "https://github.com/Physical-Intelligence/openpi"
+    eval_script: "examples/libero/main.py"
+    eval_script_url: "https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/main.py"
+    config_name: "pi05_libero"
+    checkpoint: "gs://openpi-assets/checkpoints/pi05_libero"
+    checkpoint_source: "https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md (Results 절) + README.md Fine-Tuned Models 표"
+    paper_arxiv: "2504.16054"
+    reported_by: "openpi examples/libero/README.md — π0.5 논문(2504.16054)에는 LIBERO 표가 없다"
+    params_total_declared: null
+    params_unknown_reason: "openpi README/모델카드에 파라미터 수가 적혀 있지 않다"
+    train_steps_declared: 30000
+    finetune_scope: "combined_suites"
+    trainable_params: null
+    license: "Apache-2.0"
+    official_reported:
+      libero_spatial: 98.8
+      libero_object: 98.2
+      libero_goal: 98.0
+      libero_10: 92.4
+      average: 96.85
+      episodes_per_task: 50
+      max_steps: "suite default (220/280/300/520)"
+      preprocess: "resize_with_pad"
+      note: "공식 README 수치. 이 실험의 V00 셀은 이 값을 재현하는지 확인하는 용도"
+    action_horizon: 10
+    replan_steps: 5
+    policy_input_res: 224
+    official_preprocess: "resize_with_pad"
+    control_mode: "delta EEF (LIBERO 관례)"
+    vram_gb_inference: 8
+    vram_source: "openpi README Requirements 표 (Inference > 8 GB, RTX 4090)"
+    source_grade: "A"
+    upstream_command:
+      server: "uv run scripts/serve_policy.py --env LIBERO policy:checkpoint --policy.config pi05_libero --policy.dir {checkpoint}"
+      client: "python examples/libero/main.py --task-suite-name {suite} --num-trials-per-task {episodes} --num-steps-wait 10 --resize-size 224 --replan-steps 5 --seed {seed}"
+
+  openvla_oft_libero_spatial:
+    display: "OpenVLA-OFT 7B LIBERO-Spatial (suite별 LoRA 체크포인트)"
+    backend: oft
+    docker_target: oft
+    repo: "https://github.com/moojink/openvla-oft"
+    eval_script: "experiments/robot/libero/run_libero_eval.py"
+    eval_script_url: "https://github.com/moojink/openvla-oft/blob/main/experiments/robot/libero/run_libero_eval.py"
+    checkpoint: "moojink/openvla-7b-oft-finetuned-libero-spatial"
+    checkpoint_source: "https://github.com/moojink/openvla-oft/blob/main/LIBERO.md (체크포인트 목록)"
+    paper_arxiv: "2502.19645"
+    reported_by: "OFT 논문 Table + 저장소 LIBERO.md (suite별 체크포인트 97.6)"
+    params_total_declared: "7B (체크포인트 이름 openvla-7b; LoRA r=32로 학습)"
+    train_steps_declared: 150005
+    finetune_scope: "per_suite"
+    trainable_params: null
+    params_unknown_reason: "LoRA r=32 학습 파라미터 수는 공개되지 않음"
+    license: null
+    license_unknown_reason: "openvla-7b 체크포인트 라이선스를 1차 문서에서 확인하지 못함"
+    official_reported:
+      libero_spatial: 97.6
+      episodes_per_task: 50
+      max_steps: "suite default (220)"
+      preprocess: "jpeg_center_crop_90"
+      seeds: 3
+      note: "논문 Table(97.6). A100·py3.10.14·torch 2.2.0·custom transformers v4.40.1 fork"
+    action_horizon: 8
+    replan_steps: 8
+    policy_input_res: 224
+    official_preprocess: "jpeg_center_crop_90"
+    control_mode: "delta EEF"
+    vram_gb_inference: 24
+    vram_source: "7B bf16 가중치(~15GB)+활성값. LIBERO.md는 학습 batch1≈25GB만 명시 → 추론 24GB는 추정"
+    source_grade: "A"
+    upstream_command:
+      client: "python experiments/robot/libero/run_libero_eval.py --pretrained_checkpoint {checkpoint} --task_suite_name {suite} --num_trials_per_task {episodes} --num_steps_wait 10 --seed {seed} --center_crop True --num_open_loop_steps 8"
+
+  smolvla_libero:
+    display: "SmolVLA 450M LIBERO (LeRobot/HuggingFaceVLA 공식 체크포인트)"
+    backend: smolvla
+    docker_target: smolvla
+    repo: "https://github.com/huggingface/lerobot"
+    eval_script: "lerobot-eval --env.type=libero"
+    eval_script_url: "https://github.com/huggingface/lerobot/blob/main/docs/source/libero.mdx"
+    checkpoint: "HuggingFaceVLA/smolvla_libero"
+    checkpoint_source: "https://huggingface.co/HuggingFaceVLA/smolvla_libero (+ lerobot issue #1494 원저자 확인 댓글)"
+    paper_arxiv: "2506.01844"
+    reported_by: "SmolVLA 논문 Table 2. 공개 체크포인트 재현치는 원저자 표현 '80~100'(lerobot #1369)"
+    params_total_declared: "450M (SmolVLA 논문)"
+    train_steps_declared: null
+    finetune_scope: "combined_suites"
+    trainable_params: null
+    license: "apache-2.0"
+    official_reported:
+      libero_spatial: 90.0
+      libero_object: 96.0
+      libero_goal: 92.0
+      libero_10: 71.0
+      average: 87.3
+      episodes_per_task: 10
+      note: "SmolVLA 논문 Table 2. 단, 공개 체크포인트(HuggingFaceVLA/smolvla_libero) 재현치는 원저자 표현 '80~100'(lerobot #1369) → 공식 수치와 동일 취급 금지"
+    action_horizon: 50
+    replan_steps: null
+    replan_source: "체크포인트 config.json n_action_steps 값(현재 1). 실행 시 자동 기록"
+    policy_input_res: 256
+    official_preprocess: "resize_with_pad"
+    control_mode: "relative EEF (lerobot LiberoEnv 기본)"
+    vram_gb_inference: 8
+    vram_source: "0.45B 파라미터 → 8GB면 충분(추정)"
+    source_grade: "A"
+    upstream_command:
+      client: "lerobot-eval --policy.path={checkpoint} --env.type=libero --env.task={suite} --eval.batch_size=1 --eval.n_episodes={episodes} --env.init_states=true --env.hard_reset=true"
+
+  mock:
+    display: "합성(mock) 백엔드 — 파이프라인 검증 전용, 증거 아님"
+    backend: mock
+    docker_target: analysis
+    repo: null
+    eval_script: "src/eval_libero_controlled.py --backend mock"
+    checkpoint: null
+    checkpoint_source: "n/a (합성 데이터)"
+    paper_arxiv: null
+    reported_by: null
+    official_reported: {}
+    action_horizon: 5
+    replan_steps: 5
+    policy_input_res: 32
+    official_preprocess: "resize_with_pad"
+    control_mode: null
+    vram_gb_inference: 0
+    vram_source: "n/a"
+    source_grade: "n/a"
+    license: null
+    synthetic_only: true
+
+# ------------------------------------------------------------------ 비용 모델 (추정)
+# 분석 스크립트가 실행 로그의 wall_ms 로 이 값을 재계산해 보여준다.
+cost_model:
+  note: "ESTIMATE. A100 80GB 1장 기준. 실측 wall_ms 로 재보정할 것."
+  policy_seconds_per_env_step:
+    pi05_libero: 0.06        # replan 5 step → forward 1회/5 step
+    openvla_oft_libero_spatial: 0.10   # 7B, open-loop 8 step
+    smolvla_libero: 0.06
+    mock: 0.001
+  sim_seconds_per_env_step: 0.02
+  episode_overhead_s: 6.0    # reset + set_init_state + 통계 기록
+  env_build_s_per_task: 10.0
+  expected_steps_fraction: 0.55   # 성공/실패 평균 소요 step 비율(최대 step 대비)
+
+# ------------------------------------------------------------------ 핵심 인과 비교(Core Ablation)
+# 17 셀. 기준 셀(anchor)에서 한 요인씩만 바꾼다(OFAT).
+core_ablation:
+  anchor: S00
+  defaults:
+    preprocess: "resize_with_pad"
+    mujoco_version: "3.2.6"
+    seed: 0
+    max_steps: "default"
+    tasks: null
+  grouping: "mujoco_version"   # 컨테이너를 나눠 빌드해야 하는 단위
+  cells:
+    - {id: S00, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, note: "anchor: 공식 프로토콜(50회·suite 기본 step·pad)"}
+    - {id: S01, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 10, note: "C1 에피소드 10회(공식 50개 중 앞 10개)"}
+    - {id: S02, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 20, note: "C1 에피소드 20회"}
+    - {id: S03, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, max_steps: 520, note: "C2 max_steps 520 (X-VLA 클라이언트 값)"}
+    - {id: S04, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, max_steps: 720, note: "C2 max_steps 720 (GR00T 값)"}
+    - {id: S05, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, preprocess: "jpeg_center_crop_90", note: "C4 전처리 교체(OFT 방식)"}
+    - {id: S06, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, seed: 1, note: "C9 시드 1"}
+    - {id: S07, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, seed: 2, note: "C9 시드 2"}
+    - {id: S08, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, mujoco_version: "3.3.3", note: "C8 MuJoCo 3.3.3 (바닥색 변화 보고)"}
+    - {id: S09, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, mujoco_version: "3.4.0", note: "C8 MuJoCo 3.4.0 (초기 상태 붕괴 보고)"}
+    - {id: L00, model: pi05_libero,  suite: libero_10,      episodes_per_task: 50, note: "Long anchor(520 step)"}
+    - {id: L01, model: pi05_libero,  suite: libero_10,      episodes_per_task: 50, max_steps: 720, note: "C2 Long에서 520→720"}
+    - {id: L02, model: pi05_libero,  suite: libero_10,      episodes_per_task: 10, note: "C1 Long에서 10회"}
+    - {id: O00, model: openvla_oft_libero_spatial, suite: libero_spatial, episodes_per_task: 50, preprocess: "jpeg_center_crop_90", note: "OFT anchor(자기 공식 전처리)"}
+    - {id: O01, model: openvla_oft_libero_spatial, suite: libero_spatial, episodes_per_task: 50, preprocess: "resize_with_pad", note: "OFT에 openpi 전처리 적용(교차 검증)"}
+    - {id: M00, model: smolvla_libero, suite: libero_spatial, episodes_per_task: 50, note: "SmolVLA anchor"}
+    - {id: M01, model: smolvla_libero, suite: libero_spatial, episodes_per_task: 50, preprocess: "jpeg_center_crop_90", note: "SmolVLA에 OFT 전처리 적용"}
+    - {id: V00, model: pi05_libero,  suite: libero_spatial, episodes_per_task: 50, mujoco_version: "3.2.3", role: validation, note: "재현 충실도 점검: openpi 공식 pin(mujoco 3.2.3)에서 공식 README 수치(98.8)와 비교"}
+  validation:
+    - cell: V00
+      metric: "libero_spatial success rate"
+      official_value_pct: 98.8
+      tolerance_pp: 3.0
+      interpretation: "관용 범위 안이면 하네스가 공식 프로토콜을 재현했다고 보고, 이후 모든 델타를 같은 자로 읽는다. 벗어나면 요인 효과를 해석하지 말고 먼저 하네스를 고친다."
+
+# ------------------------------------------------------------------ 전체 직교 배열(Full Grid)
+# 실행하지 말 것. 정의와 비용을 계산해 두는 용도다.
+# 전체를 돌리려면 --grid full --i-know-the-cost 를 명시해야 한다.
+full_grid:
+  models: [pi05_libero, openvla_oft_libero_spatial, smolvla_libero]
+  suites: [libero_spatial, libero_10]
+  episodes_per_task: [10, 20, 50]
+  max_steps: ["default", 280, 520, 720]
+  preprocessing: ["resize_with_pad", "jpeg_center_crop_90"]
+  mujoco_version: ["3.2.6", "3.3.3", "3.4.0"]
+  seed: [0, 1, 2]
+  # 위 7개 축의 직교곱 = 3*2*3*4*2*3*3 = 1,296 셀.
+  # 단, libero_10 에서 max_steps "default"(520)와 명시적 520 이 같은 프로토콜이므로 162쌍이 접혀
+  # 실제 셀 수는 1,134 (302,400 에피소드, 약 2,561 GPU·h 추정)이다. 러너가 자동으로 접는다.
+  staged:
+    A:
+      description: "1단계: 프로토콜 2요인(에피소드·전처리) × 3모델 × Spatial. seed0, mujoco 3.2.6, suite 기본 step"
+      models: [pi05_libero, openvla_oft_libero_spatial, smolvla_libero]
+      suites: [libero_spatial]
+      episodes_per_task: [10, 20, 50]
+      max_steps: ["default"]
+      preprocessing: ["resize_with_pad", "jpeg_center_crop_90"]
+      mujoco_version: ["3.2.6"]
+      seed: [0]
+    B:
+      description: "2단계: A + max_steps 축 + Long suite"
+      models: [pi05_libero, openvla_oft_libero_spatial, smolvla_libero]
+      suites: [libero_spatial, libero_10]
+      episodes_per_task: [10, 20, 50]
+      max_steps: ["default", 520, 720]
+      preprocessing: ["resize_with_pad", "jpeg_center_crop_90"]
+      mujoco_version: ["3.2.6"]
+      seed: [0]
+    C:
+      description: "3단계: B + MuJoCo 축 + 시드 축 (= 전체 배열)"
+      models: [pi05_libero, openvla_oft_libero_spatial, smolvla_libero]
+      suites: [libero_spatial, libero_10]
+      episodes_per_task: [10, 20, 50]
+      max_steps: ["default", 280, 520, 720]
+      preprocessing: ["resize_with_pad", "jpeg_center_crop_90"]
+      mujoco_version: ["3.2.6", "3.3.3", "3.4.0"]
+      seed: [0, 1, 2]
+
+# ------------------------------------------------------------------ 스모크(CPU)
+# GPU·시뮬레이터 없이 파이프라인 전체를 검증하는 셀. synthetic=true 로 기록된다.
+smoke:
+  cells:
+    - {id: K00, model: mock, suite: libero_spatial, episodes_per_task: 3, max_steps: 40, tasks: [0]}
+    - {id: K01, model: mock, suite: libero_spatial, episodes_per_task: 3, max_steps: 40, tasks: [0], preprocess: "jpeg_center_crop_90"}
+    - {id: K02, model: mock, suite: libero_spatial, episodes_per_task: 10, max_steps: 40, tasks: [0]}

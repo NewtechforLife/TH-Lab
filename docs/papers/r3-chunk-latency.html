@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R3 · 행동 청킹이 깨지는 지점 (청크·지연 한계) · VLA Reproducibility Research</title>
+<meta name="description" content="추론 지연이 있는 VLA 제어에서 정체·노후·경계 저크의 닫힌 형태 한계와 1,053셀 CPU 실험, 비선형 2링크 로봇팔 검증. H ≥ 2d 정체 절벽, RTC 저크 3배 감소, 적분기 착시 정정. R3 preprint PDF.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Where action chunking breaks: starvation, staleness and boundary smoothness limits of latency-limited VLA control">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="action chunking; vision-language-action; inference latency; real-time chunking; robot control; starvation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/16">
+<!-- After a DOI is issued (OSF Preprints or Zenodo), add one line here:
+     <meta name="citation_doi" content="THE ISSUED DOI"> -->
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="R3 · Where action chunking breaks">
+<meta property="og:description" content="Closed-form starvation, staleness and boundary-jerk limits for latency-limited VLA control, checked on 1,053 CPU cells and a nonlinear two-link arm.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab/assets/figures/r3-fig1-phase-diagram.png">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">VLA 재현성 연구</span><span class="t-en">VLA Reproducibility Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
+      <a href="r3-chunk-latency.html" aria-current="page">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
+      <a href="../kit/repro-kit.html">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="false">
+        <span class="toggle-ko">EN</span><span class="toggle-en" hidden>한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / R3</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">R3 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">행동 청킹이 깨지는 지점</span>
+        <span class="t-en">Where action chunking breaks</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">지연이 있는 추론에서 정체(starvation)·노후(staleness)·경계 저크의 닫힌 형태 한계를 유도하고, 1,053셀×20시드 CPU 실험과 비선형 2링크 로봇팔로 검증했습니다. 결론은 “최고의 스케줄러”가 아니라 계산 가능한 <strong>설계 창</strong>입니다.</span>
+        <span class="t-en">Closed-form limits for starvation, staleness and boundary jerk under inference delay, checked on a 1,053-cell × 20-seed CPU study and a nonlinear two-link arm. The output is not a best scheduler but a computable <strong>design window</strong>.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-16</span><span class="t-en">Preprint · 16 Dec 2026</span></span>
+        <span><span class="t-ko">19쪽 PDF</span><span class="t-en">19-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF</span><span class="t-en">Open PDF</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">수치 감사 0불일치</span><span class="t-en">Number audit: zero mismatch</span></li>
+        <li class="is-warn"><span class="t-ko">학습 정책·물리 시뮬레이터 미사용</span><span class="t-en">No learned policy or physics simulator</span></li>
+        <li><span class="t-ko">arXiv 제출 전</span><span class="t-en">Pre-arXiv</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/r3-chunk-latency.pdf" download>
+          <span class="t-ko">R3 PDF 내려받기 (19쪽, 350 KB)</span><span class="t-en">Download R3 PDF (19 pp, 350 KB)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>VLA 정책은 행동 청크를 출력하지만, 청크 하나를 만드는 추론 호출은 수십~수백 ms가 걸리고 관절 루프는 수십~수백 Hz로 돕니다. 그 청크를 <strong>어떻게 스케줄링하는가</strong>가 로봇이 추종할지, 멈출지, 튈지를 결정합니다. 우리는 현재 쓰이는 세 방식 — 정지-대기(stop-and-wait), 파이프라인(pipelined), RTC식 경계 조건 블렌딩 — 을 내부 PD 루프를 가진 위치 제어 플랜트에 대해 닫힌 형태로 정식화하고 네 가지를 증명합니다.</p>
+        <p>(i) 시뮬레이터가 실제로 구현하는 1스텝 반암시적 오일러 루프의 정확한 안정 한계 Δt* = 2(√(1+ζ²) − ζ)/ω. (ii) 노후 계획의 추종 오차가 관측 나이에 선형으로 커진다는 계획 노후 한계. (iii) 청크 전환의 불연속이 블렌딩 마스크의 최대 1스텝 변화에 비례한다는 경계 저크 한계. (iv) 실행 지평 s와 지연 d에 대해 d &gt; H − s이면 유지(hold) 스텝 비율이 1 − (H − d)/s라는 정확한 정체 법칙.</p>
+        <p>네 가지는 1,053셀×20시드 CPU 몬테카를로(목표 스텝·램프·임펄스 3과제)로 검증했습니다. 정체 비율은 법칙과 절대오차 0.039 안에서 일치하고, 1스텝 적분기는 40~50 ms 사이에서 발산하지만 같은 스케줄을 50 서브스텝으로 적분하면 5~100 ms 전 구간에서 RMSE가 0.193~0.401 rad에 머뭅니다. 경계 블렌딩은 청크 경계 저크를 3.0배 줄이는 대신 추종 RMSE를 0.273~0.321만큼 비용으로 냅니다. 같은 실험을 비선형 2링크 로봇팔에서 반복하면 정체 법칙은 셀 단위로 유지되고 순위(비동기 47.0% &gt; RTC 40.2% &gt; 동기 17.9%)도 유지되지만, <strong>임펄스 통과율 결론은 적분기에 의존</strong>한다는 것이 드러납니다.</p>
+      </div>
+      <div class="only-en">
+        <p>VLA policies emit action chunks, but the inference call that produces a chunk takes tens to hundreds of milliseconds while the joint loop runs at tens to hundreds of hertz. How a controller schedules those chunks decides whether a robot tracks, stalls or jerks. We give a closed-form account of the three scheduling regimes in use today — stop-and-wait, pipelined, and boundary-conditioned blending in the style of real-time chunking (RTC) — for a position-controlled plant with an inner PD loop, and prove four things.</p>
+        <p>(i) The exact stability limit of the sampled PD loop as the simulator implements it (one semi-implicit Euler step per control period), Δt* = 2(√(1+ζ²) − ζ)/ω. (ii) A plan-age bound making the tracking error of a stale plan grow linearly with the age of the observation. (iii) A boundary-jerk bound in which the discontinuity at a chunk switch scales with the largest one-step change of the blending mask. (iv) An exact starvation law: with execution horizon s and delay d, the share of held steps is 1 − (H − d)/s whenever d &gt; H − s.</p>
+        <p>All four are checked against a 1,053-cell Monte-Carlo study (20 seeds per cell, CPU only) on three scenarios: a goal step, a ramp, and an impulse. Measured starvation matches the law to 0.039; the one-step integrator diverges between 40 and 50 ms while the same schedules integrated with 50 sub-steps keep RMSE inside 0.193–0.401 rad from 5 to 100 ms. Boundary conditioning cuts the command jerk at chunk boundaries by a factor 3.0 while costing 0.273–0.321 in tracking RMSE. Repeating the study on a nonlinear two-link arm keeps the starvation law cell for cell and the ranking (asynchronous 47.0% &gt; RTC 40.2% &gt; synchronous 17.9%), but shows that the impulse pass-rate result depends on the integrator rather than on the scheduler.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">1,053</span>
+          <span class="stat-note"><span class="t-ko">실험 셀 (셀당 20시드, CPU 전용)</span><span class="t-en">experimental cells (20 seeds each, CPU only)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.039</span>
+          <span class="stat-note"><span class="t-ko">정체 법칙과 측정값의 최대 절대오차(유지 스텝 비율)</span><span class="t-en">largest absolute deviation between the starvation law and measurement (held-step share)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">6.4×</span>
+          <span class="stat-note"><span class="t-ko">비선형 팔의 램프 성공률: 정체 셀 10.3% 대 여유 셀 65.4%</span><span class="t-en">nonlinear arm ramp success: 10.3% on starving cells vs 65.4% on feasible ones</span></span>
+        </li>
+        <li>
+          <span class="stat-value">3.0×</span>
+          <span class="stat-note"><span class="t-ko">경계 블렌딩의 저크 감소(5,391→1,821 rad/s³, H=30·d=6)</span><span class="t-en">jerk reduction from boundary blending (5,391 → 1,821 rad/s³ at H=30, d=6)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">47.0 / 40.2 / 17.9</span>
+          <span class="stat-note"><span class="t-ko">램프 성공률 % — 비동기 / RTC / 동기</span><span class="t-en">ramp success % — asynchronous / RTC / synchronous</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.517 rad</span>
+          <span class="stat-note"><span class="t-ko">정밀 적분에서 비선형 팔의 임펄스 피크 (허용 0.06 rad)</span><span class="t-en">impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="theory">
+    <div class="wrap">
+      <h2><span class="t-ko">네 가지 정리</span><span class="t-en">Four results</span></h2>
+
+      <h3><span class="t-ko">1. 안정 한계 — 그리고 그것이 적분기의 성질이라는 사실</span><span class="t-en">1. A stability limit — and the fact that it belongs to the integrator</span></h3>
+      <p>
+        <span class="t-ko">내부 PD 루프를 1스텝 반암시적 오일러로 적분하면, 제어 주기가 다음을 넘는 순간 루프가 발산합니다.</span>
+        <span class="t-en">When the inner PD loop is integrated with one semi-implicit Euler step per period, the loop diverges as soon as the control period exceeds</span>
+      </p>
+      <p class="formula">Δt* = 2(√(1 + ζ²) − ζ) / ω</p>
+      <p>
+        <span class="t-ko">측정된 발산 전환은 40~50 ms이고, 두 관절의 예측값은 56.8 ms와 48.0 ms입니다. 그런데 같은 루프를 정확한 영차유지(ZOH)로 이산화하면 <strong>모든 주기에서 안정</strong>합니다(500 ms에서 ρ = 0.0014). 즉 이 “속도 한계”는 플랜트의 한계가 아니라 시뮬레이터 적분 방식의 성질입니다. 실제 하드웨어의 안정성으로 인용하면 안 됩니다.</span>
+        <span class="t-en">The measured transition sits between 40 and 50 ms, against predicted 56.8 ms and 48.0 ms for the two joints. Yet the exact zero-order-hold discretisation of the same loop is <strong>stable at every period</strong> (ρ = 0.0014 at 500 ms). The “rate limit” is a property of the simulator's integrator, not of the plant, and must not be cited as a hardware stability bound.</span>
+      </p>
+
+      <h3><span class="t-ko">2·3. 노후 계획과 경계 저크</span><span class="t-en">2–3. Stale plans and boundary jerk</span></h3>
+      <ul>
+        <li><span class="t-ko">오래된 관측으로 만든 계획의 추종 오차는 관측 나이에 선형으로 증가합니다. H=30에서 지연 τ가 0→200 ms로 가면 RMSE는 파이프라인 0.216→0.330, 정지-대기 0.334→0.540입니다.</span><span class="t-en">The tracking error of a plan built on a stale observation grows linearly in the observation's age: at H=30, going from τ=0 to 200 ms moves RMSE from 0.216 to 0.330 (pipelined) and from 0.334 to 0.540 (stop-and-wait).</span></li>
+        <li><span class="t-ko">청크 전환의 불연속은 블렌딩 마스크의 최대 1스텝 변화에 비례합니다. (H,d)=(30,6)에서 경계 스텝은 13.0→4.4 rad/s, 평균 저크는 5,391→1,821 rad/s³으로 3.0배 줄지만, 추종 RMSE 비용이 붙습니다.</span><span class="t-en">The discontinuity at a chunk switch scales with the largest one-step change of the blending mask. At (H,d)=(30,6) the boundary step falls 13.0 → 4.4 rad/s and mean jerk 5,391 → 1,821 rad/s³ (a factor 3.0), paid for in tracking RMSE.</span></li>
+        <li><span class="t-ko">블렌딩의 이득은 d = H − s에서 정확히 사라집니다. 블렌딩할 구간이 없기 때문입니다.</span><span class="t-en">The benefit vanishes exactly at d = H − s, because no interval is left to blend over.</span></li>
+      </ul>
+
+      <h3><span class="t-ko">4. 정체 법칙과 H ≥ 2d 절벽</span><span class="t-en">4. The starvation law and the H ≥ 2d cliff</span></h3>
+      <p>
+        <span class="t-ko">실행 지평 s, 지연 d에 대해 d &gt; H − s이면 유지 스텝 비율이 정확히 다음과 같습니다.</span>
+        <span class="t-en">With execution horizon s and delay d, whenever d &gt; H − s the share of held steps is exactly</span>
+      </p>
+      <p class="formula">held share = 1 − (H − d) / s</p>
+      <p>
+        <span class="t-ko">이 법칙은 선형 플랜트와 비선형 2링크 팔에서 셀 단위로 유지됩니다. 그 결과가 <strong>H ≥ 2d 절벽</strong>입니다: 예측 지평이 지연의 두 배를 넘는 순간 정체가 시작되고, 비선형 팔의 램프 성공률은 정체 셀에서 10.3%, 여유 셀에서 65.4%로 갈립니다(6.4배).</span>
+        <span class="t-en">The law holds cell for cell on both the linear plant and the nonlinear two-link arm, and it produces the <strong>H ≥ 2d cliff</strong>: starvation begins once the prediction horizon exceeds twice the delay, and ramp success on the nonlinear arm splits into 10.3% on starving cells against 65.4% on feasible ones (6.4×).</span>
+      </p>
+      <div class="figure-pair">
+        <figure>
+          <a href="../assets/figures/r3-fig1-phase-diagram.png">
+            <img src="../assets/figures/r3-fig1-phase-diagram.png" width="2141" height="1630" loading="lazy"
+               alt="H와 d 평면의 상 다이어그램: 정체 구간, 추종 구간, 블렌딩 가능 구간의 경계. / Phase diagram in the (H, d) plane showing starved, tracking and blendable regions.">
+          </a>
+          <figcaption>
+            <span class="t-ko"><strong>그림 1.</strong> (H, d) 평면의 상 다이어그램. 굵은 경계가 H = 2d 정체 절벽이고, d = H − s 선에서 블렌딩 이득이 사라진다.</span>
+            <span class="t-en"><strong>Figure 1.</strong> Phase diagram in the (H, d) plane. The heavy boundary is the H = 2d starvation cliff; the benefit of blending vanishes on d = H − s.</span>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="../assets/figures/r3-fig5-arm.png">
+            <img src="../assets/figures/r3-fig5-arm.png" width="1897" height="825" loading="lazy"
+               alt="비선형 2링크 로봇팔 실험 결과: 정체 절벽과 임펄스 적분기 효과. / Nonlinear two-link arm results: starvation cliff and impulse integrator effect.">
+          </a>
+          <figcaption>
+            <span class="t-ko"><strong>그림 5.</strong> 비선형 2링크 팔에서 같은 실험을 반복한 결과. 정체 절벽과 순위는 유지되지만 임펄스 통과율은 적분 방식에 좌우된다.</span>
+            <span class="t-en"><strong>Figure 5.</strong> The same study repeated on the nonlinear two-link arm. The cliff and the ranking survive; the impulse pass rate follows the integrator.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="correction">
+    <div class="wrap">
+      <h2><span class="t-ko">정정 — 적분기 착시와 hold 버그</span><span class="t-en">Corrections — an integrator illusion and a hold bug</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">철회한 주장</span><span class="t-en">Claims withdrawn</span></h3>
+        <ul>
+          <li>
+            <span class="t-ko"><strong>“임펄스 성공률 94~97%”는 적분기 착시였습니다.</strong> 같은 선형 플랜트를 1스텝 오일러 대신 50 서브스텝으로 적분하면 임펄스 피크가 0.202→0.347 rad, E_kick이 0.057→0.097 rad(허용 0.06)로 커져 <strong>모든 셀이 실패</strong>합니다. 비선형 팔은 0.517 rad입니다. 살아남는 주장은 “d에 대해 평평하다(0.347→0.336 rad)”는 스케줄러 무관성뿐입니다.</span>
+            <span class="t-en"><strong>The “94–97% impulse pass rate” was an integrator artefact.</strong> Integrating the same linear plant with 50 sub-steps instead of one Euler step raises the impulse peak from 0.202 to 0.347 rad and E_kick from 0.057 to 0.097 rad (0.06 allowed), so <strong>every cell fails</strong>; the nonlinear arm reaches 0.517 rad. What survives is only the scheduler-invariance claim — the peak stays flat in d (0.347 → 0.336 rad).</span>
+          </li>
+          <li>
+            <span class="t-ko"><strong>정체 상태는 hold여야 하는데 점프하고 있었습니다.</strong> 도착한 청크의 끝점으로 점프하던 구현을 고쳐 마지막 실행 명령을 유지하도록 바꾸자, 기아 셀의 램프 성공률은 30.8%에서 <strong>15.4%</strong>로 떨어졌습니다. 이전 값은 버그가 만든 낙관치입니다.</span>
+            <span class="t-en"><strong>The starved state was jumping instead of holding.</strong> Fixing the implementation so it holds the last executed command — instead of jumping to the arriving chunk's endpoint — lowers ramp success on the starving cells from 30.8% to <strong>15.4%</strong>. The earlier value was optimism produced by the bug.</span>
+          </li>
+          <li>
+            <span class="t-ko"><strong>정리 1의 적용 범위를 축소했습니다.</strong> 원래 서술은 플랜트의 안정 한계처럼 읽혔으나, 실제로는 1스텝 오일러 적분기의 한계입니다(논문 §4와 한계 절에 반영).</span>
+            <span class="t-en"><strong>Theorem 1 was narrowed.</strong> It originally read as a plant stability limit; it is a limit of the one-step Euler integrator, and the paper's §4 and limitations now say so.</span>
+          </li>
+        </ul>
+      </div>
+      <p class="small">
+        <span class="t-ko">이 정정들은 외부 검증에서 나왔고, 논문·markdown·매크로·그림에 반영한 뒤 수치 감사(<code>check_numbers.py</code>)와 47개 테스트를 다시 통과시켰습니다. 정정 전 수치를 인용한 문서가 있다면 이 페이지를 기준으로 삼아 주십시오.</span>
+        <span class="t-en">These corrections came out of external review; after being folded into the paper, markdown, macros and figures, the number audit (<code>check_numbers.py</code>) and all 47 tests were re-run and pass. If you have a copy quoting the pre-correction values, use this page as the reference.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="design">
+    <div class="wrap">
+      <h2><span class="t-ko">실무용 설계 창</span><span class="t-en">The design window in practice</span></h2>
+      <p><span class="t-ko">세 조건을 동시에 만족하는 (H, s, d, Δt)만이 정체 없이 부드럽게 추종합니다.</span><span class="t-en">Only (H, s, d, Δt) satisfying all three conditions tracks smoothly without starvation:</span></p>
+      <ol>
+        <li><span class="t-ko"><strong>H ≥ 2d</strong> — 예측 지평이 지연의 두 배를 넘어야 한다(정체 회피).</span><span class="t-en"><strong>H ≥ 2d</strong> — the horizon must exceed twice the delay (avoids starvation).</span></li>
+        <li><span class="t-ko"><strong>H &lt; T / Δt</strong> — 지평이 과제 시상수를 제어 주기로 나눈 값보다 짧아야 한다(노후 계획 회피).</span><span class="t-en"><strong>H &lt; T / Δt</strong> — the horizon must stay below the task time constant divided by the control period (avoids stale plans).</span></li>
+        <li><span class="t-ko"><strong>H − s &gt; d</strong> — 블렌딩이 존재하려면 남는 구간이 있어야 한다(경계 저크 완화).</span><span class="t-en"><strong>H − s &gt; d</strong> — blending needs an interval to live in (boundary jerk).</span></li>
+      </ol>
+      <p class="small">
+        <span class="t-ko">계산 예: 공개 하이퍼파라미터가 H=50·s=25·50 Hz인 π0류 구성에서는 d ≤ 25스텝까지 정체가 없고, d가 25를 넘으면 남는 블렌딩 구간이 사라집니다. 이는 논문의 법칙에 공개 값을 넣은 계산이며, 측정값이 아닙니다.</span>
+        <span class="t-en">Worked example: for a π0-like configuration with published H=50, s=25 at 50 Hz, no starvation occurs up to d = 25 steps, and beyond d = 25 no interval remains for blending. This is the paper's law applied to published values, not a measurement.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul>
+        <li><span class="t-ko">플랜트는 해석적 PD 루프입니다. VLA 체크포인트, MuJoCo LIBERO, 실제 로봇은 쓰지 않았습니다. 따라서 결과는 “스케줄링의 수학”이지 “VLA 성능 측정”이 아닙니다.</span><span class="t-en">The plant is an analytic PD loop. No VLA checkpoint, no MuJoCo LIBERO, no physical robot was used, so the results are the mathematics of scheduling, not a measurement of VLA performance.</span></li>
+        <li><span class="t-ko">비선형 팔은 2링크 평면 팔(점질량 말단, RK4 다중 서브스텝)이며 7자유도 매니퓰레이터가 아닙니다.</span><span class="t-en">The nonlinear plant is a planar two-link arm (point-mass tip, RK4 sub-stepping), not a seven-degree-of-freedom manipulator.</span></li>
+        <li><span class="t-ko">모든 통계는 20시드 몬테카를로에서 나왔고, 실제 추론 지연 분포(꼬리·지터)는 단순화했습니다.</span><span class="t-en">All statistics come from 20-seed Monte Carlo runs, and the inference-latency distribution (tails, jitter) is simplified.</span></li>
+        <li><span class="t-ko">논문의 수치 감사는 매크로–JSON–PDF–markdown 사이의 일치만 보증합니다. 모델 자체의 타당성은 별개 문제입니다.</span><span class="t-en">The number audit guarantees consistency across macros, JSON, PDF and markdown; it does not by itself validate the model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="reproduce">
+    <div class="wrap">
+      <h2><span class="t-ko">재현</span><span class="t-en">Reproducibility</span></h2>
+      <p><span class="t-ko">한 코어에서 약 160초면 전체 실험이 재생성됩니다. 패키지에는 소스·테스트·결과·그림 생성 스크립트가 모두 들어 있습니다.</span><span class="t-en">The whole study regenerates in about 160 seconds on one core; the package ships sources, tests, results and figure scripts.</span></p>
+      <pre><code>python3 src/run_experiments.py      # 1,053 cells, ~160 s on one core
+python3 src/make_figures.py         # figures (PDF + 300 dpi PNG)
+python3 src/build_tables.py         # LaTeX tables + macros
+python3 -m pytest tests -q          # 47 tests
+python3 src/check_numbers.py        # audit; exits 0 on zero mismatch</code></pre>
+      <p class="small">
+        <span class="t-ko">리포지토리 경로는 <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-vla-eval-control/r3-chunk-latency"><code>studies/2026-12-vla-eval-control/r3-chunk-latency/</code></a>입니다. 소스·테스트·결과는 이 폴더에 그대로 들어 있고, 논문 PDF는 이 페이지에서 내려받습니다.</span>
+        <span class="t-en">The package lives at <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-vla-eval-control/r3-chunk-latency"><code>studies/2026-12-vla-eval-control/r3-chunk-latency/</code></a>: sources, tests and results are all in that folder, and the PDF is downloadable here.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용</span><span class="t-en">Citation</span></h2>
+      <div class="cite-box">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-r3" data-copied-label="복사됨 / Copied">복사 / Copy</button>
+        <pre id="bibtex-r3"><code>@techreport{techforhuman2026r3chunk,
+  author      = {{TechforHuman (@NewtechforLife)}},
+  title       = {Where action chunking breaks: starvation, staleness and
+                 boundary smoothness limits of latency-limited {VLA} control},
+  institution = {Independent Researcher},
+  year        = {2026},
+  month       = dec,
+  type        = {Preprint},
+  url         = {https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf},
+  note        = {CPU simulation study; AI-assisted. Accessed: 2026-12-16}
+}</code></pre>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="../assets/r3-chunk-latency.pdf" download><span class="t-ko">PDF 내려받기</span><span class="t-en">Download PDF</span></a>
+        <a class="btn btn--ghost" href="r1-libero-audit.html"><span class="t-ko">이전: R1 감사</span><span class="t-en">Back to R1 audit</span></a>
+        <a class="btn btn--ghost" href="../kit/repro-kit.html"><span class="t-ko">GPU 재현 키트</span><span class="t-en">GPU reproduction kit</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="mb-0">
+      <span class="t-ko"><strong>TechforHuman (@NewtechforLife)</strong> · 독립 연구 · 이 페이지는 AI 보조로 제작·검증되었습니다.</span>
+      <span class="t-en"><strong>TechforHuman (@NewtechforLife)</strong> · Independent research · this page was built and verified with AI assistance.</span>
+    </p>
+    <ul class="footer-links">
+      <li><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a></li>
+      <li><a href="r1-libero-audit.html">R1</a></li>
+      <li><a href="r3-chunk-latency.html">R3</a></li>
+      <li><a href="../kit/repro-kit.html">Kit</a></li>
+    </ul>
+    <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife).</p>
+  </div>
+</footer>
+</body>
+</html>

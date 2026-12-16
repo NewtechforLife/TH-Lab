@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Ablation at $H=30$, $d\in\{0,4,10\}$, three policies, on the three
+tasks: which term of the nonlinear plant moves which number. Ramp RMSE (rad) and
+success (\%), step error $E_{\rm step}$ (rad) and success (\%), and the impulse
+column is the mean peak error after the kick (rad) over the nine cells. Dropping
+the Coriolis term changes the ramp RMSE by 0.0001\,rad; dropping gravity
+compensation adds 0.067\,rad of droop to $E_{\rm step}$ and costs three quarters
+of the step task's success, because that droop (up to 0.091\,rad over the
+workspace) is larger than the 0.06\,rad tail tolerance. The impulse column is the
+integrator's: the same linear plant goes from 0.195\,rad with
+one Euler step per period to 0.340\,rad with 50 sub-steps, and
+the coupled arm adds a further 52\% (to 0.518\,rad).
+No torque limit is modelled: $\tau_{\max}$ is the largest joint torque the PD
+law asks for.}
+\label{tab:armabl}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Plant variant & Ramp RMSE & Ramp succ. & $E_{\rm step}$ & Step succ. & Impulse peak & $\tau_{\max}$\\
+\midrule
+Linear, one Euler step ($n_{\rm sub}=1$) & 0.331 & 44.4 & 0.429 & 44.4 & 0.195 & -- \\
+Linear, 50 sub-steps ($n_{\rm sub}=50$) & 0.339 & 44.4 & 0.444 & 44.4 & 0.340 & -- \\
+Arm, full ($M(q)$, $C$, $g$, comp.) & 0.342 & 44.4 & 0.471 & 44.4 & 0.518 & 123 \\
+Arm, frozen inertia, no $C$, no $g$ & 0.362 & 33.3 & 0.389 & 55.6 & 0.376 & 126 \\
+Arm, no Coriolis term & 0.343 & 44.4 & 0.471 & 44.4 & 0.527 & 123 \\
+Arm, PD only (no $g$ compensation) & 0.335 & 44.4 & 0.538 & 11.1 & 0.502 & 123 \\
+\bottomrule
+\end{tabular}
+\end{table}

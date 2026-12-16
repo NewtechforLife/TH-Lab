@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Chunk, horizon and latency budget of published VLA systems. Values are
+taken from the primary papers (arXiv full text), not from secondary summaries;
+the control-rate range used in this study ($10$--$200$\,Hz) brackets the
+$50$\,Hz ($\pi_0$, SmolVLA) and $120$\,Hz (GR00T S1) operating points, and the
+delay range ($0$--$500$\,ms) brackets the $38$--$321$\,ms range of on-board and
+remote inference reported for these models.}
+\label{tab:params}
+\begin{tabular}{@{}p{2.3cm}p{4.9cm}p{3.4cm}p{2.3cm}@{}}
+\toprule
+System & Chunking scheme & Reported latency / rate & Source \\
+\midrule
+$\pi_0$ (3.3B, flow) & $H{=}50$; 25 actions/inference at 50\,Hz, 16 at 20\,Hz & 73\,ms per chunk, RTX 4090 & Black et al.\ 2024 \cite{pi0} \\
+GR00T N1 (2.2B) & 16-action chunk & 63.9\,ms, L40 bf16 & \cite{gr00t} \\
+OpenVLA (7B, AR) & 1 action per inference & 6\,Hz; 15\,GB bf16 & \cite{openvla} \\
+OpenVLA-OFT (7B) & $K{=}8$ and $K{=}25$ chunks & $26\times$/$43\times$ throughput & \cite{oft} \\
+SmolVLA (450M) & chunk $n{=}50$, 10 flow steps & async stack; 13.75$\to$9.70\,s per task & \cite{smolvla} \\
+RTC (inference-time) & $d=\lfloor\delta/\Delta t\rfloor$, $d\le s\le H-d$ & $>$300\,ms delay ($>$30\% of horizon) & \cite{rtc} \\
+Training-time RTC & prefix of $d$ actions, $d\le H-s$ & no inference-time overhead & \cite{rtc_train} \\
+RDT-1B (1.2B) & 6\,Hz chunks / 381\,Hz actions & DPM-Solver++ 5 steps & \cite{rdt} \\
+\bottomrule
+\end{tabular}
+\end{table}

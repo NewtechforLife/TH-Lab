@@ -1,0 +1,11 @@
+# 건드리지 말아야 할 것을 이미지에 넣지 않는다.
+runs/
+analysis/
+*.jsonl
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.git/
+.gitignore
+vla_controlled_repro_kit.zip
+MANIFEST.json

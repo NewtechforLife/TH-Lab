@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Success rate (\%) and mean tracking RMSE (rad) over the full
+$(H,d)$ grid, by scenario and scheduling policy. Success is judged with one
+tolerance set per scenario, as in Eq.~\eqref{eq:tol}: the ramp needs
+RMSE $<0.30$\,rad (tail $<0.60$), the step needs RMSE $<0.60$\,rad with
+$E_{\rm step}<0.40$\,rad, max.\ error $<1.00$\,rad and tail $<0.06$\,rad, and the
+impulse needs RMSE $<0.20$\,rad with $E_{\rm kick}<0.06$\,rad, max.\ error
+$<0.55$\,rad and tail $<0.06$\,rad. The three columns therefore measure three
+different statistics; Appendix~\ref{app:threshold} reports the ramp sweep.}
+\label{tab:success}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Sync} & \multicolumn{2}{c}{Async} & \multicolumn{2}{c}{RTC}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Scenario & succ. & RMSE & succ. & RMSE & succ. & RMSE \\
+\midrule
+Step (regulation) & 19.7\% & 0.432 & 39.3\% & 0.422 & 32.5\% & 0.434 \\
+Ramp (tracking) & 21.4\% & 0.453 & 52.1\% & 0.334 & 44.4\% & 0.352 \\
+Impulse (disturbance) & 59.8\% & 0.048 & 94.0\% & 0.043 & 96.6\% & 0.043 \\
+\bottomrule
+\end{tabular}
+\end{table}

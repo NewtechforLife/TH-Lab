@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Static validator for the VLA reproducibility research site.
+
+Checks, with no third-party dependency except an optional PyMuPDF for PDF page
+counts:
+
+  * every internal href/src resolves to a real file (or an id on the same page)
+  * images carry alt text and intrinsic width/height
+  * each page has <html lang>, charset, viewport, title, stylesheet, site.js,
+    a language toggle, and an equal number of Korean/English text nodes
+  * the two paper pages carry the Google Scholar (Highwire) meta tags and an
+    absolute citation_pdf_url
+  * robots.txt and sitemap.xml exist and agree on four URLs
+  * PDF and zip assets are real files of their type
+  * nothing loads from an external origin (the site must stay zero-cost and
+    dependency-free)
+
+Usage:
+  python3 docs/validate_site.py
+  python3 docs/validate_site.py --strict   # fail on placeholders
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+
+SITE = Path(__file__).resolve().parent
+PAPERS = {
+    "papers/r1-libero-audit.html": {
+        "pdf": "assets/r1-libero-audit.pdf",
+        "title_fragment": "PRISMA-style audit",
+    },
+    "papers/r3-chunk-latency.html": {
+        "pdf": "assets/r3-chunk-latency.pdf",
+        "title_fragment": "action chunking breaks",
+    },
+}
+REQUIRED_SCHOLAR = (
+    "citation_title",
+    "citation_author",
+    "citation_publication_date",
+    "citation_pdf_url",
+)
+SELF_CONTAINED = {"404.html"}  # inline CSS/JS by design
+PLACEHOLDERS = ("REPO_NAME", "USERNAME.github.io", "내아이디", "실제영문이름", "실제소속")
+
+errors: list[str] = []
+warnings: list[str] = []
+checks = 0
+
+
+def ok() -> None:
+    global checks
+    checks += 1
+
+
+def err(msg: str) -> None:
+    errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    warnings.append(msg)
+
+
+class PageParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: list[str] = []
+        self.links: list[tuple[str, str]] = []   # (tag, url)
+        self.images: list[dict] = []
+        self.metas: list[dict] = []
+        self.classes: list[str] = []
+        self.lang = None
+        self.has_title = False  # <title> start tag seen
+        self._in_title = False
+        self.title_text = ""
+        self.has_charset = False
+        self.has_viewport = False
+        self.scripts: list[str] = []
+        self.stylesheets: list[str] = []
+        self.has_lang_toggle = False
+        self.has_site_js = False
+
+    def handle_starttag(self, tag, attrs):
+        a = {k.lower(): (v if v is not None else "") for k, v in attrs}
+        if "id" in a and a["id"]:
+            self.ids.append(a["id"])
+        cls = a.get("class", "")
+        if cls:
+            self.classes.extend(cls.split())
+        if tag == "html":
+            self.lang = a.get("lang")
+        elif tag == "title":
+            self._in_title = True
+            self.has_title = True
+        elif tag == "meta":
+            self.metas.append(a)
+            if a.get("charset"):
+                self.has_charset = True
+            if a.get("name", "").lower() == "viewport":
+                self.has_viewport = True
+        elif tag == "a":
+            href = a.get("href", "")
+            if href:
+                self.links.append(("a", href))
+            if "data-lang-toggle" in a:
+                self.has_lang_toggle = True
+        elif tag in ("link",):
+            href = a.get("href", "")
+            if href:
+                self.links.append(("link", href))
+            if a.get("rel", "").lower() == "stylesheet":
+                self.stylesheets.append(href)
+        elif tag in ("script", "source", "video", "audio", "iframe"):
+            src = a.get("src", "")
+            if src:
+                self.links.append((tag, src))
+                self.scripts.append(src)
+                if "site.js" in src:
+                    self.has_site_js = True
+        elif tag == "img":
+            self.images.append(a)
+            src = a.get("src", "")
+            if src:
+                self.links.append(("img", src))
+        elif tag == "button":
+            if "data-lang-toggle" in a:
+                self.has_lang_toggle = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title_text += data
+
+
+def is_external(url: str) -> bool:
+    return url.startswith(("http://", "https://", "//", "mailto:", "tel:", "javascript:", "data:"))
+
+
+def resolve(target_file: Path, url: str) -> Path | None:
+    path = urlparse(url).path
+    if not path:
+        return None
+    if path.startswith("/"):
+        # root-absolute paths are not used by the pages; treat as site-root
+        candidate = SITE / path.lstrip("/")
+    else:
+        candidate = target_file.parent / path
+    if candidate.is_dir() or url.endswith("/"):
+        candidate = candidate / "index.html"
+    return candidate.resolve()
+
+
+def check_page(rel: str) -> None:
+    path = SITE / rel
+    if not path.exists():
+        err(f"{rel}: 파일이 없습니다")
+        return
+    parser = PageParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    parser.close()
+    ok()
+
+    # --- document basics
+    if not parser.lang:
+        err(f"{rel}: <html lang> 이 없습니다")
+    if not parser.has_charset:
+        err(f"{rel}: meta charset 이 없습니다")
+    if not parser.has_viewport:
+        err(f"{rel}: viewport meta 가 없습니다")
+    if not parser.has_title or not parser.title_text.strip():
+        err(f"{rel}: <title> 이 비어 있습니다")
+    if not parser.stylesheets and "<style" not in path.read_text(encoding="utf-8"):
+        err(f"{rel}: 스타일시트 링크가 없습니다")
+
+    # --- duplicate ids
+    dupes = {i for i in parser.ids if parser.ids.count(i) > 1}
+    if dupes:
+        err(f"{rel}: 중복 id {sorted(dupes)}")
+
+    # --- internal links
+    for tag, url in parser.links:
+        if not url or url.startswith("#"):
+            if url.startswith("#") and len(url) > 1:
+                if url[1:] not in parser.ids:
+                    err(f"{rel}: 앵커 '{url}' 에 해당하는 id 가 없습니다")
+            continue
+        if is_external(url):
+            if tag in ("img", "script", "link") and not url.startswith("//"):
+                host = urlparse(url).netloc
+                if host and host.lower() != "newtechforlife.github.io":
+                    err(f"{rel}: 외부 리소스 로드 '{url}' (0원·무의존 원칙 위반)")
+            continue
+        target = resolve(path, url)
+        if target is None:
+            continue
+        if not target.exists():
+            err(f"{rel}: 깨진 내부 링크 '{url}' -> {target.relative_to(SITE)}")
+    ok()
+
+    # --- images
+    for img in parser.images:
+        src = img.get("src", "")
+        if "alt" not in img:
+            err(f"{rel}: <img src='{src}'> 에 alt 가 없습니다")
+        if not img.get("width") or not img.get("height"):
+            err(f"{rel}: <img src='{src}'> 에 width/height 가 없습니다")
+    ok()
+
+    # --- bilingual parity
+    ko = parser.classes.count("t-ko") + parser.classes.count("only-ko")
+    en = parser.classes.count("t-en") + parser.classes.count("only-en")
+    if rel not in SELF_CONTAINED:
+        if ko == 0 or en == 0:
+            err(f"{rel}: 한/영 문장이 없습니다 (t-ko {ko}, t-en {en})")
+        elif ko != en:
+            err(f"{rel}: 한/영 문장 수 불일치 (t-ko {ko}, t-en {en})")
+        if not parser.has_lang_toggle:
+            err(f"{rel}: 언어 전환 버튼(data-lang-toggle)이 없습니다")
+        if not parser.has_site_js:
+            err(f"{rel}: site.js 가 로드되지 않습니다")
+    ok()
+
+    # --- scholar metadata + AI disclosure
+    meta_by_name = {}
+    for m in parser.metas:
+        name = m.get("name", "") or m.get("property", "")
+        if name:
+            meta_by_name.setdefault(name.lower(), m.get("content", ""))
+
+    if rel in PAPERS:
+        for tag in REQUIRED_SCHOLAR:
+            if tag not in meta_by_name or not meta_by_name[tag].strip():
+                err(f"{rel}: Scholar 메타태그 '{tag}' 가 없습니다")
+        expected = PAPERS[rel]["title_fragment"].lower()
+        if expected not in meta_by_name.get("citation_title", "").lower():
+            err(f"{rel}: citation_title 이 원고 제목과 다릅니다")
+        pdf_url = meta_by_name.get("citation_pdf_url", "")
+        if not pdf_url.startswith("https://"):
+            err(f"{rel}: citation_pdf_url 은 절대 https 주소여야 합니다 ('{pdf_url}')")
+        else:
+            target = SITE / PAPERS[rel]["pdf"]
+            if not target.exists():
+                err(f"{rel}: citation_pdf_url 이 가리키는 {PAPERS[rel]['pdf']} 가 없습니다")
+            elif Path(urlparse(pdf_url).path).name != target.name:
+                err(f"{rel}: citation_pdf_url 파일명이 {target.name} 과 다릅니다")
+        body = path.read_text(encoding="utf-8")
+        if "AI" not in body:
+            err(f"{rel}: AI 활용 공개 문구가 없습니다")
+        ok()
+
+
+def check_assets() -> None:
+    for pdf in ("assets/r1-libero-audit.pdf", "assets/r3-chunk-latency.pdf"):
+        p = SITE / pdf
+        if not p.exists():
+            err(f"{pdf}: 파일이 없습니다")
+            continue
+        head = p.read_bytes()[:5]
+        if head != b"%PDF-":
+            err(f"{pdf}: PDF 매직 바이트가 아닙니다 ({head!r})")
+        try:
+            import pymupdf  # type: ignore
+
+            pages = pymupdf.open(p).page_count
+            if pages <= 0:
+                err(f"{pdf}: 페이지가 0입니다")
+            else:
+                print(f"  · {pdf}: {pages}쪽, {p.stat().st_size:,} 바이트")
+        except ImportError:
+            if p.stat().st_size < 10_000:
+                err(f"{pdf}: 크기가 비정상적으로 작습니다")
+    zip_path = SITE / "assets/vla_controlled_repro_kit.zip"
+    if not zip_path.exists():
+        err("assets/vla_controlled_repro_kit.zip: 파일이 없습니다")
+    elif zip_path.read_bytes()[:2] != b"PK":
+        err("assets/vla_controlled_repro_kit.zip: zip 매직 바이트가 아닙니다")
+    else:
+        print(f"  · assets/vla_controlled_repro_kit.zip: {zip_path.stat().st_size:,} 바이트")
+    ok()
+
+
+def check_crawl_files() -> None:
+    robots = SITE / "robots.txt"
+    if not robots.exists():
+        err("robots.txt 가 없습니다")
+    else:
+        text = robots.read_text(encoding="utf-8")
+        for needle in ("User-agent:", "Allow: /", "Sitemap:"):
+            if needle not in text:
+                err(f"robots.txt: '{needle}' 가 없습니다")
+
+    sitemap = SITE / "sitemap.xml"
+    if not sitemap.exists():
+        err("sitemap.xml 이 없습니다")
+        return
+    try:
+        tree = ET.parse(sitemap)
+    except ET.ParseError as exc:
+        err(f"sitemap.xml: XML 파싱 실패 ({exc})")
+        return
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
+    if len(locs) != 4:
+        err(f"sitemap.xml: URL 4개여야 하는데 {len(locs)}개입니다")
+    for loc in locs:
+        if not loc.startswith("https://"):
+            err(f"sitemap.xml: 절대 https 주소가 아닙니다 ('{loc}')")
+    ok()
+
+
+def check_citations_consistency() -> None:
+    """Every hard number shown on the site should also exist in the source paper
+    or result files; here we spot-check the ones most likely to drift."""
+    facts = {
+        "papers/r1-libero-audit.html": ["98.6", "100%", "64.2", "125", "1.52", "0.473", "2,692", "488", "72"],
+        "papers/r3-chunk-latency.html": ["1,053", "0.039", "6.4", "3.0", "47.0", "40.2", "17.9", "0.517"],
+        "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
+    }
+    for rel, needles in facts.items():
+        body = (SITE / rel).read_text(encoding="utf-8")
+        for n in needles:
+            if n not in body:
+                err(f"{rel}: 기대 수치 '{n}' 가 페이지에 없습니다")
+    ok()
+
+
+def check_placeholders(strict: bool) -> None:
+    hits = []
+    for path in SITE.rglob("*"):
+        if path.suffix.lower() not in {".html", ".xml", ".txt", ".md", ".js", ".css"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for token in PLACEHOLDERS:
+            if token in text:
+                hits.append(f"{path.relative_to(SITE)} → '{token}'")
+                break
+    if hits:
+        if strict:
+            for h in hits:
+                err(f"자리표시자 남음: {h}")
+        else:
+            warn(f"자리표시자 {len(hits)}개 파일에 남아 있음 (배포 전 교체 필요, --strict 로 강제)")
+            for h in hits[:6]:
+                print(f"    - {h}")
+    ok()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--strict", action="store_true", help="자리표시자가 남아 있으면 실패")
+    args = ap.parse_args()
+
+    pages = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob("*.html"))
+    print(f"검사 대상: {SITE}")
+    print(f"HTML 페이지 {len(pages)}개\n")
+    for rel in pages:
+        print(f"  · {rel}")
+        check_page(rel)
+    print()
+    check_assets()
+    check_crawl_files()
+    check_citations_consistency()
+    check_placeholders(args.strict)
+
+    print(f"\n점검 항목 {checks}개 통과, 오류 {len(errors)}건, 경고 {len(warnings)}건")
+    if errors:
+        print("\n오류:")
+        for e in errors:
+            print(f"  ✗ {e}")
+        return 1
+    if warnings:
+        print("\n경고:")
+        for w in warnings:
+            print(f"  ! {w}")
+    print("\n모든 내부 링크·이미지·PDF·메타태그·한영 전환이 정상입니다." if not warnings else "\n구조 검사는 통과했습니다(자리표시자는 배포 전 교체).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

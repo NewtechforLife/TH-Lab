@@ -1,0 +1,650 @@
+{
+ "2410.15959": {
+  "id": "2410.15959",
+  "arxiv_id_version": "2410.15959v6",
+  "version": 6,
+  "published_v1": "2024-10-21T12:43:54Z",
+  "updated_latest": "2025-03-23T05:03:59Z",
+  "title": "Diffusion Transformer Policy",
+  "primary_category": "cs.RO"
+ },
+ "2505.06111": {
+  "id": "2505.06111",
+  "arxiv_id_version": "2505.06111v3",
+  "version": 3,
+  "published_v1": "2025-05-09T15:11:13Z",
+  "updated_latest": "2025-11-03T11:52:57Z",
+  "title": "UniVLA: Learning to Act Anywhere with Task-centric Latent Actions",
+  "primary_category": "cs.RO"
+ },
+ "2509.06951": {
+  "id": "2509.06951",
+  "arxiv_id_version": "2509.06951v2",
+  "version": 2,
+  "published_v1": "2025-09-08T17:58:30Z",
+  "updated_latest": "2025-09-09T09:42:16Z",
+  "title": "F1: A Vision-Language-Action Model Bridging Understanding and Generation to Actions",
+  "primary_category": "cs.RO"
+ },
+ "2510.05580": {
+  "id": "2510.05580",
+  "arxiv_id_version": "2510.05580v3",
+  "version": 3,
+  "published_v1": "2025-10-07T04:54:39Z",
+  "updated_latest": "2026-01-28T03:51:32Z",
+  "title": "MetaVLA: Unified Meta Co-training For Efficient Embodied Adaption",
+  "primary_category": "cs.AI"
+ },
+ "2510.00600": {
+  "id": "2510.00600",
+  "arxiv_id_version": "2510.00600v2",
+  "version": 2,
+  "published_v1": "2025-10-01T07:27:15Z",
+  "updated_latest": "2026-05-19T06:34:03Z",
+  "title": "Hybrid Training for Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2511.18082": {
+  "id": "2511.18082",
+  "arxiv_id_version": "2511.18082v3",
+  "version": 3,
+  "published_v1": "2025-11-22T14:44:03Z",
+  "updated_latest": "2026-04-13T14:33:40Z",
+  "title": "ActDistill: General Action-Guided Self-Derived Distillation for Efficient Vision-Language-Action Models",
+  "primary_category": "cs.CV"
+ },
+ "2602.12062": {
+  "id": "2602.12062",
+  "arxiv_id_version": "2602.12062v1",
+  "version": 1,
+  "published_v1": "2026-02-12T15:21:04Z",
+  "updated_latest": "2026-02-12T15:21:04Z",
+  "title": "HoloBrain-0 Technical Report",
+  "primary_category": "cs.RO"
+ },
+ "2412.10345": {
+  "id": "2412.10345",
+  "arxiv_id_version": "2412.10345v3",
+  "version": 3,
+  "published_v1": "2024-12-13T18:40:51Z",
+  "updated_latest": "2025-06-05T21:26:08Z",
+  "title": "TraceVLA: Visual Trace Prompting Enhances Spatial-Temporal Awareness for Generalist Robotic Policies",
+  "primary_category": "cs.RO"
+ },
+ "2411.00508": {
+  "id": "2411.00508",
+  "arxiv_id_version": "2411.00508v4",
+  "version": 4,
+  "published_v1": "2024-11-01T10:48:03Z",
+  "updated_latest": "2025-05-10T06:10:30Z",
+  "title": "CLIP-RT: Learning Language-Conditioned Robotic Policies from Natural Language Supervision",
+  "primary_category": "cs.RO"
+ },
+ "2406.09246": {
+  "id": "2406.09246",
+  "arxiv_id_version": "2406.09246v3",
+  "version": 3,
+  "published_v1": "2024-06-13T15:46:55Z",
+  "updated_latest": "2024-09-05T19:46:34Z",
+  "title": "OpenVLA: An Open-Source Vision-Language-Action Model",
+  "primary_category": "cs.RO"
+ },
+ "2408.05107": {
+  "id": "2408.05107",
+  "arxiv_id_version": "2408.05107v1",
+  "version": 1,
+  "published_v1": "2024-08-09T14:58:03Z",
+  "updated_latest": "2024-08-09T14:58:03Z",
+  "title": "Depth Helps: Improving Pre-trained RGB-based Policy with Depth Information Injection",
+  "primary_category": "cs.RO"
+ },
+ "2409.09016": {
+  "id": "2409.09016",
+  "arxiv_id_version": "2409.09016v3",
+  "version": 3,
+  "published_v1": "2024-09-13T17:45:07Z",
+  "updated_latest": "2024-10-16T08:38:07Z",
+  "title": "Closed-Loop Visuomotor Control with Generative Expectation for Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2412.01034": {
+  "id": "2412.01034",
+  "arxiv_id_version": "2412.01034v1",
+  "version": 1,
+  "published_v1": "2024-12-02T01:33:49Z",
+  "updated_latest": "2024-12-02T01:33:49Z",
+  "title": "Quantization-Aware Imitation-Learning for Resource-Efficient Robotic Control",
+  "primary_category": "cs.RO"
+ },
+ "2506.07530": {
+  "id": "2506.07530",
+  "arxiv_id_version": "2506.07530v2",
+  "version": 2,
+  "published_v1": "2025-06-09T08:15:11Z",
+  "updated_latest": "2026-03-01T15:12:31Z",
+  "title": "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2501.15830": {
+  "id": "2501.15830",
+  "arxiv_id_version": "2501.15830v5",
+  "version": 5,
+  "published_v1": "2025-01-27T07:34:33Z",
+  "updated_latest": "2025-05-19T02:40:18Z",
+  "title": "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model",
+  "primary_category": "cs.RO"
+ },
+ "2412.14803": {
+  "id": "2412.14803",
+  "arxiv_id_version": "2412.14803v2",
+  "version": 2,
+  "published_v1": "2024-12-19T12:48:40Z",
+  "updated_latest": "2025-05-04T04:28:53Z",
+  "title": "Video Prediction Policy: A Generalist Robot Policy with Predictive Visual Representations",
+  "primary_category": "cs.CV"
+ },
+ "2510.10274": {
+  "id": "2510.10274",
+  "arxiv_id_version": "2510.10274v1",
+  "version": 1,
+  "published_v1": "2025-10-11T16:20:17Z",
+  "updated_latest": "2025-10-11T16:20:17Z",
+  "title": "X-VLA: Soft-Prompted Transformer as Scalable Cross-Embodiment Vision-Language-Action Model",
+  "primary_category": "cs.RO"
+ },
+ "2610.22146": {
+  "id": "2610.22146",
+  "arxiv_id_version": "2610.22146v2",
+  "version": 2,
+  "published_v1": "2026-10-15T16:17:18Z",
+  "updated_latest": "2026-10-19T22:47:22Z",
+  "title": "FastVLA: Task-Conditioned and Temporally Adaptive Visual Token Compression for Efficient Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2611.02600": {
+  "id": "2611.02600",
+  "arxiv_id_version": "2611.02600v1",
+  "version": 1,
+  "published_v1": "2026-11-02T06:25:24Z",
+  "updated_latest": "2026-11-02T06:25:24Z",
+  "title": "W2A: Distilling World Priors into Action Models for Real-Time Robotic Control",
+  "primary_category": "cs.RO"
+ },
+ "2412.12953": {
+  "id": "2412.12953",
+  "arxiv_id_version": "2412.12953v1",
+  "version": 1,
+  "published_v1": "2024-12-17T14:34:51Z",
+  "updated_latest": "2024-12-17T14:34:51Z",
+  "title": "Efficient Diffusion Transformer Policies with Mixture of Expert Denoisers for Multitask Learning",
+  "primary_category": "cs.LG"
+ },
+ "2406.07837": {
+  "id": "2406.07837",
+  "arxiv_id_version": "2406.07837v3",
+  "version": 3,
+  "published_v1": "2024-06-12T03:10:27Z",
+  "updated_latest": "2024-10-14T15:17:14Z",
+  "title": "Scaling Manipulation Learning with Visual Kinematic Chain Prediction",
+  "primary_category": "cs.RO"
+ },
+ "2603.22280": {
+  "id": "2603.22280",
+  "arxiv_id_version": "2603.22280v1",
+  "version": 1,
+  "published_v1": "2026-03-23T17:59:25Z",
+  "updated_latest": "2026-03-23T17:59:25Z",
+  "title": "DualCoT-VLA: Visual-Linguistic Chain of Thought via Parallel Reasoning for Vision-Language-Action Models",
+  "primary_category": "cs.CV"
+ },
+ "2506.08822": {
+  "id": "2506.08822",
+  "arxiv_id_version": "2506.08822v2",
+  "version": 2,
+  "published_v1": "2025-06-10T14:12:53Z",
+  "updated_latest": "2026-02-18T13:54:21Z",
+  "title": "FreqPolicy: Efficient Flow-based Visuomotor Policy via Frequency Consistency",
+  "primary_category": "cs.RO"
+ },
+ "2511.18960": {
+  "id": "2511.18960",
+  "arxiv_id_version": "2511.18960v4",
+  "version": 4,
+  "published_v1": "2025-11-24T10:22:28Z",
+  "updated_latest": "2026-06-14T09:45:21Z",
+  "title": "AVA-VLA: Improving Vision-Language-Action models with Active Visual Attention",
+  "primary_category": "cs.LG"
+ },
+ "2511.14659": {
+  "id": "2511.14659",
+  "arxiv_id_version": "2511.14659v1",
+  "version": 1,
+  "published_v1": "2025-11-18T16:55:48Z",
+  "updated_latest": "2025-11-18T16:55:48Z",
+  "title": "NORA-1.5: A Vision-Language-Action Model Trained using World Model- and Action-based Preference Rewards",
+  "primary_category": "cs.RO"
+ },
+ "2412.15109": {
+  "id": "2412.15109",
+  "arxiv_id_version": "2412.15109v1",
+  "version": 1,
+  "published_v1": "2024-12-19T17:52:50Z",
+  "updated_latest": "2024-12-19T17:52:50Z",
+  "title": "Predictive Inverse Dynamics Models are Scalable Learners for Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2506.01844": {
+  "id": "2506.01844",
+  "arxiv_id_version": "2506.01844v1",
+  "version": 1,
+  "published_v1": "2025-06-02T16:30:19Z",
+  "updated_latest": "2025-06-02T16:30:19Z",
+  "title": "SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics",
+  "primary_category": "cs.LG"
+ },
+ "2504.19854": {
+  "id": "2504.19854",
+  "arxiv_id_version": "2504.19854v1",
+  "version": 1,
+  "published_v1": "2025-04-28T14:47:34Z",
+  "updated_latest": "2025-04-28T14:47:34Z",
+  "title": "NORA: A Small Open-Sourced Generalist Vision Language Action Model for Embodied Tasks",
+  "primary_category": "cs.RO"
+ },
+ "2411.09153": {
+  "id": "2411.09153",
+  "arxiv_id_version": "2411.09153v1",
+  "version": 1,
+  "published_v1": "2024-11-14T03:13:26Z",
+  "updated_latest": "2024-11-14T03:13:26Z",
+  "title": "VidMan: Exploiting Implicit Dynamics from Video Diffusion Model for Effective Robot Manipulation",
+  "primary_category": "cs.CV"
+ },
+ "2503.22020": {
+  "id": "2503.22020",
+  "arxiv_id_version": "2503.22020v1",
+  "version": 1,
+  "published_v1": "2025-03-27T22:23:04Z",
+  "updated_latest": "2025-03-27T22:23:04Z",
+  "title": "CoT-VLA: Visual Chain-of-Thought Reasoning for Vision-Language-Action Models",
+  "primary_category": "cs.CV"
+ },
+ "2511.19859": {
+  "id": "2511.19859",
+  "arxiv_id_version": "2511.19859v2",
+  "version": 2,
+  "published_v1": "2025-11-25T02:43:20Z",
+  "updated_latest": "2026-01-29T05:30:02Z",
+  "title": "Unifying Perception and Action: A Hybrid-Modality Pipeline with Implicit Visual Chain-of-Thought for Robotic Action Generation",
+  "primary_category": "cs.RO"
+ },
+ "2505.18719": {
+  "id": "2505.18719",
+  "arxiv_id_version": "2505.18719v1",
+  "version": 1,
+  "published_v1": "2025-05-24T14:42:51Z",
+  "updated_latest": "2025-05-24T14:42:51Z",
+  "title": "VLA-RL: Towards Masterful and General Robotic Manipulation with Scalable Reinforcement Learning",
+  "primary_category": "cs.RO"
+ },
+ "2412.20451": {
+  "id": "2412.20451",
+  "arxiv_id_version": "2412.20451v2",
+  "version": 2,
+  "published_v1": "2024-12-29T12:24:31Z",
+  "updated_latest": "2025-07-31T14:36:30Z",
+  "title": "CoA-VLA: Improving Vision-Language-Action Models via Visual-Textual Chain-of-Affordance",
+  "primary_category": "cs.RO"
+ },
+ "2502.05855": {
+  "id": "2502.05855",
+  "arxiv_id_version": "2502.05855v3",
+  "version": 3,
+  "published_v1": "2025-02-09T11:25:56Z",
+  "updated_latest": "2025-08-09T10:58:17Z",
+  "title": "DexVLA: Vision-Language Model with Plug-In Diffusion Expert for General Robot Control",
+  "primary_category": "cs.RO"
+ },
+ "2412.07215": {
+  "id": "2412.07215",
+  "arxiv_id_version": "2412.07215v2",
+  "version": 2,
+  "published_v1": "2024-12-10T06:11:59Z",
+  "updated_latest": "2025-11-04T02:22:07Z",
+  "title": "RoboTron-Mani: All-in-One Multimodal Large Model for Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2411.19650": {
+  "id": "2411.19650",
+  "arxiv_id_version": "2411.19650v1",
+  "version": 1,
+  "published_v1": "2024-11-29T12:06:03Z",
+  "updated_latest": "2024-11-29T12:06:03Z",
+  "title": "CogACT: A Foundational Vision-Language-Action Model for Synergizing Cognition and Action in Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2407.05996": {
+  "id": "2407.05996",
+  "arxiv_id_version": "2407.05996v1",
+  "version": 1,
+  "published_v1": "2024-07-08T14:46:44Z",
+  "updated_latest": "2024-07-08T14:46:44Z",
+  "title": "Multimodal Diffusion Transformer: Learning Versatile Behavior from Multimodal Goals",
+  "primary_category": "cs.RO"
+ },
+ "2511.19528": {
+  "id": "2511.19528",
+  "arxiv_id_version": "2511.19528v1",
+  "version": 1,
+  "published_v1": "2025-11-24T07:54:49Z",
+  "updated_latest": "2025-11-24T07:54:49Z",
+  "title": "Discover, Learn, and Reinforce: Scaling Vision-Language-Action Pretraining with Diverse RL-Generated Trajectories",
+  "primary_category": "cs.RO"
+ },
+ "2509.09674": {
+  "id": "2509.09674",
+  "arxiv_id_version": "2509.09674v1",
+  "version": 1,
+  "published_v1": "2025-09-11T17:59:17Z",
+  "updated_latest": "2025-09-11T17:59:17Z",
+  "title": "SimpleVLA-RL: Scaling VLA Training via Reinforcement Learning",
+  "primary_category": "cs.RO"
+ },
+ "2508.20072": {
+  "id": "2508.20072",
+  "arxiv_id_version": "2508.20072v4",
+  "version": 4,
+  "published_v1": "2025-08-27T17:39:11Z",
+  "updated_latest": "2026-05-31T15:50:43Z",
+  "title": "Discrete Diffusion VLA: Bringing Discrete Diffusion to Action Decoding in Vision-Language-Action Policies",
+  "primary_category": "cs.CV"
+ },
+ "2508.18269": {
+  "id": "2508.18269",
+  "arxiv_id_version": "2508.18269v3",
+  "version": 3,
+  "published_v1": "2025-08-25T17:59:21Z",
+  "updated_latest": "2025-10-07T12:30:17Z",
+  "title": "FlowVLA: Visual Chain of Thought-based Motion Reasoning for Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2609.25627": {
+  "id": "2609.25627",
+  "arxiv_id_version": "2609.25627v1",
+  "version": 1,
+  "published_v1": "2026-09-22T03:36:36Z",
+  "updated_latest": "2026-09-22T03:36:36Z",
+  "title": "MachEmbodied-U0: Unified Understanding and Generation Model for Embodied Intelligence",
+  "primary_category": "cs.RO"
+ },
+ "2611.29096": {
+  "id": "2611.29096",
+  "arxiv_id_version": "2611.29096v1",
+  "version": 1,
+  "published_v1": "2026-11-21T23:35:20Z",
+  "updated_latest": "2026-11-21T23:35:20Z",
+  "title": "JEPA-Tuner: From Predictive Fine-Tuning to Asynchronous Execution of Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2609.24274": {
+  "id": "2609.24274",
+  "arxiv_id_version": "2609.24274v1",
+  "version": 1,
+  "published_v1": "2026-09-21T08:39:07Z",
+  "updated_latest": "2026-09-21T08:39:07Z",
+  "title": "vla.simd: Efficient CPU Inference for Language-Conditioned Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2611.20314": {
+  "id": "2611.20314",
+  "arxiv_id_version": "2611.20314v1",
+  "version": 1,
+  "published_v1": "2026-11-15T23:21:29Z",
+  "updated_latest": "2026-11-15T23:21:29Z",
+  "title": "NF-VLA: A Normalizing-Flow Baseline for Vision-Language-Action Learning",
+  "primary_category": "cs.RO"
+ },
+ "2608.25659": {
+  "id": "2608.25659",
+  "arxiv_id_version": "2608.25659v1",
+  "version": 1,
+  "published_v1": "2026-08-26T11:41:55Z",
+  "updated_latest": "2026-08-26T11:41:55Z",
+  "title": "GaussianDream++: Efficient 3D Gaussian World Modeling for Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2610.07961": {
+  "id": "2610.07961",
+  "arxiv_id_version": "2610.07961v1",
+  "version": 1,
+  "published_v1": "2026-10-06T08:30:25Z",
+  "updated_latest": "2026-10-06T08:30:25Z",
+  "title": "IronMan: Information-Constrained Video-Action Learning for Robot Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2609.09941": {
+  "id": "2609.09941",
+  "arxiv_id_version": "2609.09941v1",
+  "version": 1,
+  "published_v1": "2026-09-09T09:33:25Z",
+  "updated_latest": "2026-09-09T09:33:25Z",
+  "title": "HaWMPO: Hallucination-Aware World Model-based Policy Optimization for Generalist Robot Policy",
+  "primary_category": "cs.RO"
+ },
+ "2606.15768": {
+  "id": "2606.15768",
+  "arxiv_id_version": "2606.15768v2",
+  "version": 2,
+  "published_v1": "2026-06-14T12:06:58Z",
+  "updated_latest": "2026-10-25T02:54:12Z",
+  "title": "LaWAM: Latent World Action Models for Efficient Dynamics-Aware Robot Policies",
+  "primary_category": "cs.RO"
+ },
+ "2612.05971": {
+  "id": "2612.05971",
+  "arxiv_id_version": "2612.05971v1",
+  "version": 1,
+  "published_v1": "2026-12-03T15:56:28Z",
+  "updated_latest": "2026-12-03T15:56:28Z",
+  "title": "Next-WAM: Any-to-any World Action Model for Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2603.10448": {
+  "id": "2603.10448",
+  "arxiv_id_version": "2603.10448v2",
+  "version": 2,
+  "published_v1": "2026-03-11T06:03:53Z",
+  "updated_latest": "2026-03-22T07:28:45Z",
+  "title": "DiT4DiT: Jointly Modeling Video Dynamics and Actions for Generalizable Robot Control",
+  "primary_category": "cs.RO"
+ },
+ "2509.25681": {
+  "id": "2509.25681",
+  "arxiv_id_version": "2509.25681v1",
+  "version": 1,
+  "published_v1": "2025-09-30T02:36:11Z",
+  "updated_latest": "2025-09-30T02:36:11Z",
+  "title": "dVLA: Diffusion Vision-Language-Action Model with Multimodal Chain-of-Thought",
+  "primary_category": "cs.RO"
+ },
+ "2311.01378": {
+  "id": "2311.01378",
+  "arxiv_id_version": "2311.01378v3",
+  "version": 3,
+  "published_v1": "2023-11-02T16:34:33Z",
+  "updated_latest": "2024-02-05T03:46:00Z",
+  "title": "Vision-Language Foundation Models as Effective Robot Imitators",
+  "primary_category": "cs.RO"
+ },
+ "2510.09976": {
+  "id": "2510.09976",
+  "arxiv_id_version": "2510.09976v2",
+  "version": 2,
+  "published_v1": "2025-10-11T03:11:18Z",
+  "updated_latest": "2026-06-25T14:25:12Z",
+  "title": "Reinforcement Fine-Tuning of Flow-Matching Policies for Vision-Language-Action Models",
+  "primary_category": "cs.LG"
+ },
+ "2608.29208": {
+  "id": "2608.29208",
+  "arxiv_id_version": "2608.29208v2",
+  "version": 2,
+  "published_v1": "2026-08-29T11:44:18Z",
+  "updated_latest": "2026-09-11T03:11:16Z",
+  "title": "AdaVLA: Adaptive Step Flow Matching for Training-free Acceleration of Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2507.05116": {
+  "id": "2507.05116",
+  "arxiv_id_version": "2507.05116v5",
+  "version": 5,
+  "published_v1": "2025-07-07T15:30:55Z",
+  "updated_latest": "2026-07-08T17:09:24Z",
+  "title": "VOTE: Vision-Language-Action Optimization with Trajectory Ensemble Voting",
+  "primary_category": "cs.CV"
+ },
+ "2609.19796": {
+  "id": "2609.19796",
+  "arxiv_id_version": "2609.19796v2",
+  "version": 2,
+  "published_v1": "2026-09-17T07:07:03Z",
+  "updated_latest": "2026-09-18T16:43:55Z",
+  "title": "LIFD: Anchored Diffusion for 3D-Aware Scene Memory in Robotic Manipulation",
+  "primary_category": "cs.RO"
+ },
+ "2611.30534": {
+  "id": "2611.30534",
+  "arxiv_id_version": "2611.30534v1",
+  "version": 1,
+  "published_v1": "2026-11-23T11:43:32Z",
+  "updated_latest": "2026-11-23T11:43:32Z",
+  "title": "DelayOPSD: On-Policy Self-Distillation from a Synchronous Teacher for Real-time Asynchronous Policies",
+  "primary_category": "cs.RO"
+ },
+ "2411.02359": {
+  "id": "2411.02359",
+  "arxiv_id_version": "2411.02359v1",
+  "version": 1,
+  "published_v1": "2024-11-04T18:26:08Z",
+  "updated_latest": "2024-11-04T18:26:08Z",
+  "title": "DeeR-VLA: Dynamic Inference of Multimodal Large Language Models for Efficient Robot Execution",
+  "primary_category": "cs.RO"
+ },
+ "2506.21539": {
+  "id": "2506.21539",
+  "arxiv_id_version": "2506.21539v1",
+  "version": 1,
+  "published_v1": "2025-06-26T17:55:40Z",
+  "updated_latest": "2025-06-26T17:55:40Z",
+  "title": "WorldVLA: Towards Autoregressive Action World Model",
+  "primary_category": "cs.RO"
+ },
+ "2512.16811": {
+  "id": "2512.16811",
+  "arxiv_id_version": "2512.16811v2",
+  "version": 2,
+  "published_v1": "2025-12-18T17:51:42Z",
+  "updated_latest": "2026-04-07T13:11:17Z",
+  "title": "GeoPredict: Leveraging Predictive Kinematics and 3D Gaussian Geometry for Precise VLA Manipulation",
+  "primary_category": "cs.CV"
+ },
+ "2608.09730": {
+  "id": "2608.09730",
+  "arxiv_id_version": "2608.09730v1",
+  "version": 1,
+  "published_v1": "2026-08-10T15:30:38Z",
+  "updated_latest": "2026-08-10T15:30:38Z",
+  "title": "World Tokens: Enhancing Embodied Policies with Training-Time World Modeling",
+  "primary_category": "cs.CV"
+ },
+ "2609.36352": {
+  "id": "2609.36352",
+  "arxiv_id_version": "2609.36352v1",
+  "version": 1,
+  "published_v1": "2026-09-28T22:34:43Z",
+  "updated_latest": "2026-09-28T22:34:43Z",
+  "title": "StructRL: Online Structured Reinforcement Learning for Long-Horizon Vision-Language-Action Tasks",
+  "primary_category": "cs.CV"
+ },
+ "2611.10443": {
+  "id": "2611.10443",
+  "arxiv_id_version": "2611.10443v1",
+  "version": 1,
+  "published_v1": "2026-11-07T03:43:31Z",
+  "updated_latest": "2026-11-07T03:43:31Z",
+  "title": "Spatial Representation Distillation and Knowledge Routing for Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2605.02739": {
+  "id": "2605.02739",
+  "arxiv_id_version": "2605.02739v1",
+  "version": 1,
+  "published_v1": "2026-05-04T15:37:55Z",
+  "updated_latest": "2026-05-04T15:37:55Z",
+  "title": "Latent Bridge: Feature Delta Prediction for Efficient Dual-System Vision-Language-Action Model Inference",
+  "primary_category": "cs.RO"
+ },
+ "2612.14342": {
+  "id": "2612.14342",
+  "arxiv_id_version": "2612.14342v1",
+  "version": 1,
+  "published_v1": "2026-12-09T05:04:43Z",
+  "updated_latest": "2026-12-09T05:04:43Z",
+  "title": "RayWrist: Geometry-Guided Wrist-Token Completion for Frozen Vision-Language-Action Models",
+  "primary_category": "cs.AI"
+ },
+ "2511.16233": {
+  "id": "2511.16233",
+  "arxiv_id_version": "2511.16233v1",
+  "version": 1,
+  "published_v1": "2025-11-20T11:04:14Z",
+  "updated_latest": "2025-11-20T11:04:14Z",
+  "title": "FT-NCFM: An Influence-Aware Data Distillation Framework for Efficient VLA Models",
+  "primary_category": "cs.RO"
+ },
+ "2610.09509": {
+  "id": "2610.09509",
+  "arxiv_id_version": "2610.09509v1",
+  "version": 1,
+  "published_v1": "2026-10-07T06:07:19Z",
+  "updated_latest": "2026-10-07T06:07:19Z",
+  "title": "TERRA: Learning Transportable Latent Actions through Temporal Effect Representation and Relational Alignment",
+  "primary_category": "cs.CV"
+ },
+ "2610.06090": {
+  "id": "2610.06090",
+  "arxiv_id_version": "2610.06090v1",
+  "version": 1,
+  "published_v1": "2026-10-05T10:24:53Z",
+  "updated_latest": "2026-10-05T10:24:53Z",
+  "title": "Execution-Aligned Progressive Noise for Consistent Asynchronous Replanning in Generative Robot Policies",
+  "primary_category": "cs.RO"
+ },
+ "2610.38661": {
+  "id": "2610.38661",
+  "arxiv_id_version": "2610.38661v1",
+  "version": 1,
+  "published_v1": "2026-10-28T18:46:57Z",
+  "updated_latest": "2026-10-28T18:46:57Z",
+  "title": "Quantize by Doing: Task-Guided Mixed-Precision Quantization of Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ },
+ "2611.23974": {
+  "id": "2611.23974",
+  "arxiv_id_version": "2611.23974v1",
+  "version": 1,
+  "published_v1": "2026-11-18T07:13:27Z",
+  "updated_latest": "2026-11-18T07:13:27Z",
+  "title": "LaST1.0: A Unified Latent World-Action Model with Control-Centric SpatioTemporal Reasoning",
+  "primary_category": "cs.RO"
+ },
+ "2606.22794": {
+  "id": "2606.22794",
+  "arxiv_id_version": "2606.22794v1",
+  "version": 1,
+  "published_v1": "2026-06-22T03:10:19Z",
+  "updated_latest": "2026-06-22T03:10:19Z",
+  "title": "UniFS: Unified Fast-to-Slow Hierarchical Architecture for Vision-Language-Action Models",
+  "primary_category": "cs.RO"
+ }
+}

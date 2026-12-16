@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지를 찾을 수 없습니다 · Page not found</title>
+<meta name="robots" content="noindex">
+<!-- Self-contained on purpose: a 404 is served at an unknown path depth, so this
+     page loads no external asset. The script below derives the site root from the
+     URL (works for both <user>.github.io and <user>.github.io/<repo>/). -->
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #fff; color: #14181f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+    line-height: 1.7; word-break: keep-all;
+  }
+  main { width: min(640px, 100% - 2.5rem); padding: 4rem 0; }
+  .eyebrow { letter-spacing: .14em; font-size: .75rem; font-weight: 700; color: #0f6b5f; text-transform: uppercase; margin: 0 0 .8rem; }
+  h1 { font-family: Georgia, "Nanum Myeongjo", serif; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.25; color: #16243d; margin: 0 0 1rem; font-weight: 600; }
+  p { color: #3d4655; margin: 0 0 1.6rem; }
+  a.btn { display: inline-block; margin: .25rem .5rem .25rem 0; padding: .55rem 1rem; border: 1px solid #16243d; border-radius: 8px; background: #16243d; color: #fff; text-decoration: none; font-size: .92rem; font-weight: 600; }
+  a.btn.secondary { background: #fff; color: #16243d; border-color: #c3cbd6; }
+  .lang { margin-top: 2.4rem; font-size: .82rem; color: #67707f; }
+  .lang a { color: #0f6b5f; }
+  body.en .ko { display: none; }
+  body:not(.en) .en { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">404</p>
+  <h1><span class="ko">이 주소에는 문서가 없습니다</span><span class="en">There is no document at this address</span></h1>
+  <p>
+    <span class="ko">주소가 바뀌었거나 오타일 수 있습니다. 개요 페이지에서 R1·R3·GPU 키트로 이동하십시오.</span>
+    <span class="en">The page may have moved, or the address may be mistyped. Start from the overview page.</span>
+  </p>
+  <p id="links">
+    <a class="btn" href="./" data-path=""> <span class="ko">개요로</span><span class="en">Overview</span></a>
+    <a class="btn secondary" href="papers/r1-libero-audit.html" data-path="papers/r1-libero-audit.html">R1</a>
+    <a class="btn secondary" href="papers/r3-chunk-latency.html" data-path="papers/r3-chunk-latency.html">R3</a>
+    <a class="btn secondary" href="kit/repro-kit.html" data-path="kit/repro-kit.html">Kit</a>
+  </p>
+  <p class="lang"><a href="#" id="lang-toggle">Switch to English / 한국어</a></p>
+</main>
+<script>
+  (function () {
+    var parts = window.location.pathname.split("/").filter(Boolean);
+    var root = parts.length > 1 ? "/" + parts[0] + "/" : "/";
+    var links = document.querySelectorAll("#links a[data-path]");
+    Array.prototype.forEach.call(links, function (a) {
+      a.setAttribute("href", root + a.getAttribute("data-path"));
+    });
+    var toggle = document.getElementById("lang-toggle");
+    toggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      document.body.classList.toggle("en");
+      document.documentElement.lang = document.body.classList.contains("en") ? "en" : "ko";
+    });
+  })();
+</script>
+</body>
+</html>

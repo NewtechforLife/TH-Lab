@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLA 재현성 연구 · VLA Reproducibility Research</title>
+<meta name="description" content="VLA(비전-언어-행동) 벤치마크의 보고 관행 감사(R1), 행동 청킹·지연 스케줄링 이론과 시뮬레이션(R3), GPU 통제 재현 키트. 모든 결과물을 0원으로 공개하는 독립 연구. An independent, zero-cost public record of VLA reproducibility research.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VLA 재현성 연구 · VLA Reproducibility Research">
+<meta property="og:description" content="VLA 벤치마크 보고 관행 감사(R1), 청킹·지연 스케줄링 이론(R3), GPU 통제 재현 키트. 0원 공개, AI 활용 투명 공개.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab/assets/figures/r1-fig4-meta-regression.png">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/favicon.svg" alt="" width="28" height="28">
+      <span>
+        <span class="t-ko">VLA 재현성 연구</span>
+        <span class="t-en">VLA Reproducibility Research</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="index.html" aria-current="page"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="papers/r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
+      <a href="papers/r3-chunk-latency.html">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
+      <a href="kit/repro-kit.html">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="false">
+        <span class="toggle-ko">EN</span><span class="toggle-en" hidden>한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="t-ko">독립 연구 · 2026년 12월</span><span class="t-en">Independent research · December 2026</span></p>
+      <h1>
+        <span class="t-ko">로봇 정책의 점수는 모델이 만드는가, 평가가 만드는가</span>
+        <span class="t-en">Are robot-policy scores made by the model, or by the evaluation?</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">VLA(비전-언어-행동) 모델의 “SOTA” 숫자는 대개 LIBERO 성공률 표 한 줄에서 나옵니다. 이 사이트는 그 표가 어떤 조건에서 측정되었는지 복원 가능한지를 감사하고(R1), 청크와 지연을 어떻게 스케줄링해야 하는지를 이론과 CPU 시뮬레이션으로 계산하며(R3), 실제 GPU에서 프로토콜만 바꿔 재는 통제 실험 키트를 공개합니다.</span>
+        <span class="t-en">The “state of the art” for a vision-language-action (VLA) model is usually one row in a LIBERO success-rate table. This site audits whether that table lets a reader recover the conditions under which it was measured (R1), derives and simulates how action chunks and inference latency must be scheduled (R3), and releases a controlled GPU experiment kit that re-measures one checkpoint while changing only the protocol.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자(소속 없음)</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">공개일 2026-12-16</span><span class="t-en">Published 16 Dec 2026</span></span>
+        <span><span class="t-ko">언어: 한국어 · English</span><span class="t-en">Language: English · 한국어</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">0원 공개</span><span class="t-en">Zero-cost access</span></li>
+        <li><span class="t-ko">AI 활용 투명 공개</span><span class="t-en">AI use disclosed</span></li>
+        <li><span class="t-ko">CPU·문헌 실측</span><span class="t-en">CPU &amp; literature measurements</span></li>
+        <li class="is-warn"><span class="t-ko">GPU 미실행</span><span class="t-en">GPU not yet run</span></li>
+        <li><span class="t-ko">사람 제2 코더 없음</span><span class="t-en">No human second coder</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="question">
+    <div class="wrap">
+      <h2><span class="t-ko">무엇을 묻는 연구인가</span><span class="t-en">What this research asks</span></h2>
+      <p class="section-intro">
+        <span class="t-ko">로봇 조작 정책의 비교는 사실상 세 벤치마크(LIBERO·SIMPLER·CALVIN)의 성공률 표에 의존합니다. 그런데 그 표는 태스크당 에피소드 수, 최대 스텝, 이미지 전처리, 시뮬레이터 버전, 시드 수를 규정하지 않습니다. 그래서 같은 모델의 숫자가 논문마다 다르게 유통됩니다.</span>
+        <span class="t-en">Comparisons of robot manipulation policies rest in practice on the success-rate tables of three benchmarks (LIBERO, SIMPLER, CALVIN). Those tables do not fix episodes per task, maximum steps, image preprocessing, simulator version, or seed count — so the same model's number circulates with different values from paper to paper.</span>
+      </p>
+      <div class="callout callout--navy">
+        <p>
+          <strong><span class="t-ko">연구 질문</span><span class="t-en">Research question</span></strong><br>
+          <span class="t-ko">벤치마크 성공률의 논문 간 분산은 <em>모델 능력</em>(크기·아키텍처) 때문인가, <em>평가 프로토콜과 실행 스케줄링</em> 때문인가? 그리고 그 둘을 구분할 수 있는 신뢰할 만한 비교 기준은 무엇인가?</span>
+          <span class="t-en">Is the between-paper variance of benchmark success rates attributable to <em>model capability</em> (size, architecture) or to <em>evaluation protocol and execution scheduling</em>? And what comparison standard would let a reader tell the two apart?</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">결론은 세 축 모두 “하나의 숫자로 답이 나오지 않는다”입니다. 이 사이트는 확정된 것과 확정되지 않은 것을 구분해 적고, 재현 스크립트와 원자료는 공개 저장소가 준비되는 대로 같은 조건으로 공개합니다(현재 공개: PDF·그림·키트).</span>
+        <span class="t-en">The answer from all three strands is that no single number settles it. This site separates what is established from what is not; the scripts and raw data will be published under the same terms once the public repository exists (public now: PDFs, figures, kit).</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="axes">
+    <div class="wrap">
+      <h2><span class="t-ko">세 축 한눈에 보기</span><span class="t-en">The three strands at a glance</span></h2>
+      <p class="section-intro">
+        <span class="t-ko">R1은 문헌을 감사하고, R3은 수학과 시뮬레이션으로 한계를 계산하며, GPU 키트는 그 계산을 실제 체크포인트에서 측정할 수 있게 준비한 설계도입니다. 앞의 둘은 실측이 끝났고, 키트는 아직 실행 전입니다.</span>
+        <span class="t-en">R1 audits the literature, R3 computes limits analytically and in simulation, and the GPU kit is the design that would measure those effects on real checkpoints. The first two are complete; the kit has not been run yet.</span>
+      </p>
+      <ul class="card-grid">
+        <li class="card">
+          <span class="card-tag">R1 · <span class="t-ko">문헌 감사</span><span class="t-en">Literature audit</span></span>
+          <h3><span class="t-ko">LIBERO 보고 관행 감사와 메타회귀</span><span class="t-en">LIBERO reporting audit and meta-regression</span></h3>
+          <p>
+            <span class="t-ko">arXiv 2,692편을 식별해 1,933편 전문을 확보하고, 4-suite 표를 가진 488편(5,822행)을 기계 감사한 뒤 72편을 항목 코딩했습니다. 결측은 규칙적이고, 인용 사슬은 오염되어 있으며, 프로토콜과 모델 블록의 설명력 차이는 표본에 따라 뒤집힙니다.</span>
+            <span class="t-en">2,692 arXiv records screened, 1,933 full texts retrieved, 488 papers with a four-suite table (5,822 rows) audited mechanically, 72 papers hand-coded. Missingness is systematic, the citation chain is contaminated, and the gap between protocol and model blocks flips with the sample.</span>
+          </p>
+          <a class="card-link" href="papers/r1-libero-audit.html"><span class="t-ko">R1 상세 보기</span><span class="t-en">Read R1</span></a>
+        </li>
+        <li class="card">
+          <span class="card-tag">R3 · <span class="t-ko">이론·시뮬레이션</span><span class="t-en">Theory &amp; simulation</span></span>
+          <h3><span class="t-ko">행동 청킹이 깨지는 지점</span><span class="t-en">Where action chunking breaks</span></h3>
+          <p>
+            <span class="t-ko">추론 지연이 있는 청크 실행에서 정체(starvation)·노후(staleness)·경계 저크의 닫힌 형태 한계를 유도하고, 1,053셀×20시드 CPU 실험으로 검증했습니다. 비선형 2링크 로봇팔에서도 순위가 유지되지만, 임펄스 성공률 결론은 적분기 착시였습니다.</span>
+            <span class="t-en">Closed-form limits for starvation, staleness, and boundary jerk under inference delay, checked on a 1,053-cell × 20-seed CPU study. The ranking survives on a nonlinear two-link arm; the impulse pass-rate claim turned out to be an integrator artefact.</span>
+          </p>
+          <a class="card-link" href="papers/r3-chunk-latency.html"><span class="t-ko">R3 상세 보기</span><span class="t-en">Read R3</span></a>
+        </li>
+        <li class="card">
+          <span class="card-tag">Kit · <span class="t-ko">실험 설계</span><span class="t-en">Experiment design</span></span>
+          <h3><span class="t-ko">GPU 통제 재현 키트</span><span class="t-en">Controlled reproduction kit</span></h3>
+          <p>
+            <span class="t-ko">같은 체크포인트를 두고 프로토콜만 바꿔 성공률이 몇 %p 움직이는지 재는 18셀(7,900 에피소드) 설계입니다. CPU에서 69개 테스트와 mock 실행은 통과했지만, Docker 빌드와 GPU 실측은 아직 하지 않았습니다.</span>
+            <span class="t-en">An 18-cell design (7,900 episodes) that re-measures one checkpoint while changing only the protocol. All 69 CPU tests and the mock pipeline pass; the Docker build and the GPU runs have not been executed.</span>
+          </p>
+          <a class="card-link" href="kit/repro-kit.html"><span class="t-ko">키트 상세 보기</span><span class="t-en">Read the kit</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="findings">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 발견 요약</span><span class="t-en">Headline findings</span></h2>
+      <p class="section-intro">
+        <span class="t-ko">아래 수치는 모두 원고·결과 파일에서 직접 가져왔습니다. 각 숫자의 출처와 재생성 방법은 R1·R3 페이지와 원고에 있습니다.</span>
+        <span class="t-en">Every number below is taken from the manuscripts and result files. Provenance and regeneration steps are on the R1 and R3 pages and in the papers.</span>
+      </p>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">98.6%</span>
+          <span class="stat-note"><span class="t-ko">코딩 72편 중 최대 에피소드 길이를 밝힌 논문은 1편뿐 (시뮬레이터 버전은 0편, 100%)</span><span class="t-en">of 72 coded papers state the maximum episode length (1 paper); simulator version is stated by none (100% missing)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">64.2%</span>
+          <span class="stat-note"><span class="t-ko">표준 모델 인용 1,616건 중 1차 출처 값과 정확히 일치하는 비율</span><span class="t-en">of 1,616 citations of standard models match the primary source exactly</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.52 : 1</span>
+          <span class="stat-note"><span class="t-ko">완전사례 60편에서 프로토콜 대 모델 블록의 설명력 비(LMG). 로짓 1.26:1, 3수준 1.13:1, 완전관측 10편 0.78:1로 뒤집힘</span><span class="t-en">protocol-to-model explanatory ratio (LMG) on 60 complete cases; flips to 1.26:1 (logit), 1.13:1 (3-level), 0.78:1 (10 fully observed)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">6.4×</span>
+          <span class="stat-note"><span class="t-ko">R3 비선형 로봇팔에서 예측 지평 H ≥ 2d를 넘으면 램프 성공률이 65.4%에서 10.3%로 급락</span><span class="t-en">R3 nonlinear arm: ramp success falls from 65.4% to 10.3% once the horizon crosses H ≥ 2d</span></span>
+        </li>
+        <li>
+          <span class="stat-value">3.0×</span>
+          <span class="stat-note"><span class="t-ko">RTC식 경계 블렌딩이 청크 경계 저크를 5,391→1,821 rad/s³로 줄임(추종 오차 비용 발생)</span><span class="t-en">RTC-style boundary blending cuts chunk-boundary jerk from 5,391 to 1,821 rad/s³, at a tracking-error cost</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0</span>
+          <span class="stat-note"><span class="t-ko">지금까지 실행한 GPU 실험 수. 키트는 설계와 CPU 검증까지만 완료</span><span class="t-en">GPU experiments run so far; the kit is complete as a design and CPU validation only</span></span>
+        </li>
+      </ul>
+
+      <h3><span class="t-ko">네 문장으로 요약하면</span><span class="t-en">In four sentences</span></h3>
+      <ol>
+        <li>
+          <span class="t-ko"><strong>결측은 무작위가 아니다.</strong> 평가 조건 가운데 시뮬레이터 버전(100% 누락)과 최대 스텝(98.6%)이 거의 보고되지 않아, 표만으로는 측정 조건을 복원할 수 없다.</span>
+          <span class="t-en"><strong>Missingness is not random.</strong> The two conditions that matter most — simulator version (100% missing) and maximum steps (98.6%) — are almost never reported, so the table alone cannot restore the measurement conditions.</span>
+        </li>
+        <li>
+          <span class="t-ko"><strong>같은 모델의 숫자가 논문마다 다르다.</strong> π0 인용 327건에는 서로 다른 값 조합이 125가지 붙고, 그중 절반은 열 순서만 다른 같은 네 값이다. π0·π0.5·GR00T-N1·Octo의 “표준” LIBERO 값은 1차 논문에 존재하지 않는다.</span>
+          <span class="t-en"><strong>The same model carries different numbers.</strong> 327 π0 citations use 125 distinct value sets, and half of those are the same four numbers in a different column order. The “standard” LIBERO values for π0, π0.5, GR00T-N1 and Octo do not appear in their primary papers.</span>
+        </li>
+        <li>
+          <span class="t-ko"><strong>설명력의 순서는 이 표본에서 식별되지 않는다.</strong> 프로토콜과 모델 블록은 같은 자릿수이고(1.52:1), 변환·코딩 규칙·완전관측 표본에서는 방향이 뒤집힌다. “프로토콜이 모델보다 10배 중요하다”는 초기 결론은 철회되었다.</span>
+          <span class="t-en"><strong>The ordering is not identified in this sample.</strong> Protocol and model blocks are the same order of magnitude (1.52:1), and the direction flips under transformation, coding rule, and the fully observed subset. The earlier “protocol matters ten times more than the model” conclusion is withdrawn.</span>
+        </li>
+        <li>
+          <span class="t-ko"><strong>스케줄링에는 계산 가능한 설계 창이 있다.</strong> 예측 지평은 지연의 두 배를 넘어야 하고(H ≥ 2d), 블렌딩이 존재하려면 H − s &gt; d여야 한다. 이 경계 밖에서는 어떤 스케줄러도 정체를 피하지 못한다.</span>
+          <span class="t-en"><strong>Scheduling has a computable design window.</strong> The prediction horizon must exceed twice the delay (H ≥ 2d), and blending can only exist when H − s &gt; d. Outside that window no scheduler avoids starvation.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태: 실측한 것과 하지 않은 것</span><span class="t-en">Verification status: what was measured, what was not</span></h2>
+      <p class="section-intro">
+        <span class="t-ko">이 프로젝트는 “실행한 것”과 “설계만 한 것”을 같은 문장에 섞지 않습니다. 아래 표가 그 경계입니다.</span>
+        <span class="t-en">This project never mixes “executed” and “designed-only” in the same sentence. The table below is that boundary.</span>
+      </p>
+      <div class="table-scroll">
+        <table>
+          <caption><span class="t-ko">표 1. 축별 검증 상태 (2026-12-16 기준)</span><span class="t-en">Table 1. Verification status by strand, as of 16 Dec 2026</span></caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="t-ko">항목</span><span class="t-en">Item</span></th>
+              <th scope="col"><span class="t-ko">상태</span><span class="t-en">Status</span></th>
+              <th scope="col"><span class="t-ko">근거</span><span class="t-en">Evidence</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="t-ko">R1 문헌 감사·메타회귀</span><span class="t-en">R1 literature audit and meta-regression</span></td>
+              <td><span class="tag-ok">실측</span></td>
+              <td><span class="t-ko">2,692편 식별, 488편 기계 감사, 72편 코딩, 회귀 재실행·검증 스크립트</span><span class="t-en">2,692 records, 488 papers audited, 72 coded, regression re-run with validation scripts</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">R1 사람 이중 코딩(κ)</span><span class="t-en">R1 human double coding (κ)</span></td>
+              <td><span class="tag-no">미실행</span></td>
+              <td><span class="t-ko">AI 에이전트의 블라인드 재코딩·전수 재추출로 대체. 사람 제2 코더는 아직 없음</span><span class="t-en">Replaced by an AI-agent blind recode and a full re-extraction; no human second coder yet</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">R3 CPU 시뮬레이션·이론 대조</span><span class="t-en">R3 CPU simulation vs closed forms</span></td>
+              <td><span class="tag-ok">실측</span></td>
+              <td><span class="t-ko">1,053셀×20시드, 47개 테스트, 수치 감사 0불일치</span><span class="t-en">1,053 cells × 20 seeds, 47 tests, number audit with zero mismatches</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">R3 학습 정책·물리 시뮬레이터</span><span class="t-en">R3 learned policy / physics simulator</span></td>
+              <td><span class="tag-no">미실행</span></td>
+              <td><span class="t-ko">플랜트는 해석적 PD 루프(선형 2관절·비선형 2링크 팔). VLA 체크포인트나 MuJoCo LIBERO는 쓰지 않음</span><span class="t-en">The plant is an analytic PD loop (linear two-joint, nonlinear two-link arm). No VLA checkpoint and no MuJoCo LIBERO was used.</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">GPU 키트 CPU 검증</span><span class="t-en">GPU kit, CPU validation</span></td>
+              <td><span class="tag-ok">통과</span></td>
+              <td><span class="t-ko">pytest 69/69, <code>--dry-run</code>·<code>--backend mock</code> 전 구간</span><span class="t-en">pytest 69/69, full <code>--dry-run</code> and <code>--backend mock</code> path</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">GPU 키트 Docker 빌드·GPU 실행</span><span class="t-en">GPU kit Docker build and GPU runs</span></td>
+              <td><span class="tag-no">미실행</span></td>
+              <td><span class="t-ko">이 환경에는 GPU가 없음. 46.8 GPU·h는 비용 모델에 의한 추정치이며 측정치가 아님</span><span class="t-en">No GPU in this environment. The 46.8 GPU·h figure is a cost-model estimate, not a measurement.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="wrap">
+      <h2><span class="t-ko">공개 원칙</span><span class="t-en">Publication principles</span></h2>
+      <div class="figure-pair">
+        <div class="callout">
+          <h3><span class="t-ko">0원 공개 원칙</span><span class="t-en">Zero-cost access</span></h3>
+          <ul>
+            <li><span class="t-ko">유료 도메인·유료 호스팅·광고·추적 스크립트를 쓰지 않습니다. 이 사이트는 GitHub Pages 무료 티어로 배포하도록 만든 정적 파일입니다.</span><span class="t-en">No paid domain, paid hosting, advertising, or tracking scripts. The site is a set of static files built for the GitHub Pages free tier.</span></li>
+            <li><span class="t-ko">외부 CDN·웹폰트를 불러오지 않습니다. 내려받는 것은 시스템 글꼴과 이 저장소의 파일뿐입니다.</span><span class="t-en">No external CDN or web fonts. Only system fonts and files from this repository are loaded.</span></li>
+            <li><span class="t-ko">PDF·그림·재현 키트를 지금 공개하고, 코드·원자료도 같은 조건으로 공개할 예정입니다(공개 저장소 준비 중). DOI는 무료 발급 경로(OSF Preprints·Zenodo)만 씁니다.</span><span class="t-en">The PDFs, figures and reproduction kit are public now; code and raw data will follow under the same terms once the public repository exists. DOIs will use free routes only (OSF Preprints, Zenodo).</span></li>
+            <li><span class="t-ko">쿠키·분석 도구·댓글 플러그인이 없어 방문 기록을 수집하지 않습니다.</span><span class="t-en">No cookies, analytics, or comment plugins, so no visitor data is collected.</span></li>
+          </ul>
+        </div>
+        <div class="callout callout--honest">
+          <h3><span class="t-ko">AI 활용 투명 공개</span><span class="t-en">AI use disclosure</span></h3>
+          <ul>
+            <li><span class="t-ko">문헌 검색·스크리닝·1차 코딩·재추출·회귀 실행·원고 작성·검증을 <strong>AI 에이전트</strong>가 수행했고, 사람이 방향과 승인을 맡았습니다.</span><span class="t-en">Literature search, screening, first-pass coding, re-extraction, regression runs, drafting and verification were carried out by <strong>AI agents</strong>, with a human setting direction and approving releases.</span></li>
+            <li><span class="t-ko">사람 제2 코더에 의한 이중 코딩은 <strong>아직 없습니다</strong>. R1의 신뢰도 수치는 AI 재코딩에서 나온 값이며, 사람 κ로 읽으면 안 됩니다.</span><span class="t-en">There is <strong>no human double coding yet</strong>. R1's reliability figures come from an AI recode and must not be read as human κ.</span></li>
+            <li><span class="t-ko">적대적 검증(다각도 비판 검토, 독립 검증 에이전트)도 AI가 수행했고, 발견된 오류는 원고에 반영해 철회·수정했습니다.</span><span class="t-en">Adversarial review and an independent verification agent were also AI-run; the errors they found were folded back into the manuscripts, with the affected claims withdrawn or corrected.</span></li>
+            <li><span class="t-ko">따라서 이 사이트의 결과는 “AI가 수행하고 AI가 검증한 감사”로 인용해야 하며, 사람 검토를 거치기 전의 preprint로 취급해야 합니다.</span><span class="t-en">Cite these results as an audit performed and verified by AI, and treat them as preprints that have not yet passed human review.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 방법</span><span class="t-en">How to cite</span></h2>
+      <p>
+        <span class="t-ko">저장소 URL·DOI는 발급 후 채워집니다. 그 전까지는 아래 BibTeX의 <code>note</code> 필드처럼 이 사이트 주소와 접속 날짜를 적어 주십시오.</span>
+        <span class="t-en">Repository URL and DOI will be filled in once issued. Until then, cite this site and an access date as in the <code>note</code> field below.</span>
+      </p>
+      <div class="cite-box">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-home" data-copied-label="복사됨 / Copied">복사 / Copy</button>
+        <pre id="bibtex-home"><code>@misc{techforhuman2026vlaRepro,
+  author       = {{TechforHuman (@NewtechforLife)}},
+  title        = {{VLA} Reproducibility Research: Benchmark Reporting Audit,
+                  Chunk/Latency Limits, and a Controlled Reproduction Kit},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://newtechforlife.github.io/TH-Lab/}},
+  note         = {Independent research; AI-assisted. Accessed: 2026-12-16}
+}</code></pre>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="papers/r1-libero-audit.html"><span class="t-ko">R1 논문 보기</span><span class="t-en">Open the R1 paper page</span></a>
+        <a class="btn btn--ghost" href="papers/r3-chunk-latency.html"><span class="t-ko">R3 논문 보기</span><span class="t-en">Open the R3 paper page</span></a>
+        <a class="btn btn--ghost" href="kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU kit</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="mb-0">
+      <span class="t-ko"><strong>TechforHuman (@NewtechforLife)</strong> · 독립 연구 · 2026. 이 사이트는 AI 보조로 제작·검증되었습니다. 내용 오류는 저장소 이슈로 알려 주십시오.</span>
+      <span class="t-en"><strong>TechforHuman (@NewtechforLife)</strong> · Independent research · 2026. This site was built and verified with AI assistance. Please report errors through the repository issues.</span>
+    </p>
+    <ul class="footer-links">
+      <li><a href="papers/r1-libero-audit.html">R1</a></li>
+      <li><a href="papers/r3-chunk-latency.html">R3</a></li>
+      <li><a href="kit/repro-kit.html">Kit</a></li>
+      <li><a href="assets/r1-libero-audit.pdf">R1 PDF</a></li>
+      <li><a href="assets/r3-chunk-latency.pdf">R3 PDF</a></li>
+      <li><a href="sitemap.xml">sitemap.xml</a></li>
+    </ul>
+    <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife). <span class="t-ko">그림·PDF의 재사용 조건은 아직 정해지지 않았습니다.</span><span class="t-en">Reuse terms for figures and PDFs are not yet set.</span></p>
+  </div>
+</footer>
+</body>
+</html>

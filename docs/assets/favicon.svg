@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="VLA reproducibility research mark">
+  <rect width="32" height="32" rx="7" fill="#16243d"/>
+  <path d="M8 22.5V13.2l4.6-3.1 4.6 3.1v9.3" fill="none" stroke="#8fd4c6" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="12.6" cy="17.4" r="1.7" fill="#8fd4c6"/>
+  <path d="M19.6 9.5h5.2M22.2 9.5v13" stroke="#f3c777" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="10.1" cy="24" r="1.4" fill="#fff"/>
+  <circle cx="21.9" cy="24" r="1.4" fill="#fff"/>
+</svg>

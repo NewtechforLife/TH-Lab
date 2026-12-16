@@ -1,0 +1,160 @@
+{
+ "base": {
+  "T_p": 0.06,
+  "sigma_mode": 0.02,
+  "sigma_step": 0.004,
+  "obs_noise": 0.002
+ },
+ "scenarios": {
+  "static": {
+   "q0": [
+    0.2,
+    0.15
+   ],
+   "T_end": 2.0
+  },
+  "moving": {
+   "q0": [
+    0.0,
+    0.0
+   ],
+   "T_end": 4.0,
+   "freq": 0.25,
+   "amp": [
+    0.6,
+    0.45
+   ]
+  },
+  "impulse": {
+   "q0": [
+    0.8,
+    0.6
+   ],
+   "T_end": 2.0,
+   "kick_vel": 12.0,
+   "kick_time": 1.0
+  }
+ },
+ "H_grid": [
+  4,
+  8,
+  12,
+  16,
+  20,
+  25,
+  30,
+  40,
+  50
+ ],
+ "d_grid": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  8,
+  10,
+  12,
+  15,
+  20,
+  25
+ ],
+ "tau_grid_ms": [
+  0.0,
+  20.0,
+  40.0,
+  60.0,
+  80.0,
+  100.0,
+  120.0,
+  160.0,
+  200.0,
+  240.0,
+  300.0,
+  400.0,
+  500.0
+ ],
+ "strategies": [
+  "sync",
+  "async",
+  "rtc"
+ ],
+ "plant": {
+  "M": [
+   0.9,
+   0.5
+  ],
+  "omega": [
+   17.59291886010284,
+   22.61946710584651
+  ],
+  "zeta": [
+   0.75,
+   0.65
+  ],
+  "Kp": [
+   278.559714616346,
+   255.82014607623614
+  ],
+  "Kd": [
+   23.750440461138837,
+   14.702653618800232
+  ]
+ },
+ "success_tolerance": {
+  "static": {
+   "rms": 0.6,
+   "max": 1.0,
+   "tail": 0.06,
+   "e_step": 0.4,
+   "settle_tol": 0.06
+  },
+  "moving": {
+   "rms": 0.3,
+   "max": 99.0,
+   "tail": 0.6
+  },
+  "impulse": {
+   "rms": 0.2,
+   "max": 0.55,
+   "tail": 0.06,
+   "e_kick": 0.06
+  }
+ },
+ "integrator": {
+  "linear": "semi-implicit Euler, n_sub sub-steps per control period",
+  "default_n_sub": 1,
+  "substep_check_n_sub": 50,
+  "starvation_hold_mode": "hold (last executed command)",
+  "legacy_hold_mode": "chunk_end (A_cur[H-1]), contrast only"
+ },
+ "arm": {
+  "l": [
+   0.35,
+   0.3
+  ],
+  "m": [
+   1.2,
+   0.6
+  ],
+  "g": 9.81,
+  "q_ref": [
+   0.5,
+   0.35
+  ],
+  "Kp": [
+   121.59470823126634,
+   27.628575776233504
+  ],
+  "Kd": [
+   10.367356536869364,
+   1.5878865908304252
+  ],
+  "n_sub_grid": 4,
+  "n_sub_ablation": 8,
+  "integrator": "classical RK4, command held over the sub-step"
+ },
+ "kick_vel": 12.0
+}

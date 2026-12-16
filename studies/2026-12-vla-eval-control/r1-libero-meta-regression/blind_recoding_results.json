@@ -1,0 +1,706 @@
+{
+ "sample": {
+  "n": 20,
+  "seed": 20261216,
+  "frame_size": 70,
+  "excluded_before_sampling": [
+   "2311.01378",
+   "2406.09246"
+  ],
+  "design": "simple random sample, not stratified (year is a recoded variable)"
+ },
+ "head_continuous": {
+  "n": 20,
+  "agree": 16,
+  "agree_pct": 80.0,
+  "cohen_kappa": 0.474,
+  "p_observed": 0.8,
+  "agent_continuous": 16,
+  "coded_continuous": 14,
+  "disagreements": [
+   {
+    "id": "2505.06111",
+    "agent": "discrete_token",
+    "coded": "regression"
+   },
+   {
+    "id": "2509.06951",
+    "agent": "flow_matching",
+    "coded": "discrete_token"
+   },
+   {
+    "id": "2510.00600",
+    "agent": "l1_regression",
+    "coded": "autoregressive"
+   },
+   {
+    "id": "2610.22146",
+    "agent": "l1_regression",
+    "coded": "discrete_token"
+   }
+  ],
+  "disagreement_causes": [
+   {
+    "id": "2505.06111",
+    "agent": "discrete_token",
+    "coded": "regression",
+    "cause": "recoder-ambiguity",
+    "cause_detail": "잠재 액션 토큰을 자가회귀 생성한 뒤 L1 디코더로 연속 액션을 냄. 토큰 측/디코더 측 중 무엇을 헤드로 볼지 원문이 갈린다(원 코딩 regression도 방어 가능)."
+   },
+   {
+    "id": "2509.06951",
+    "agent": "flow_matching",
+    "coded": "discrete_token",
+    "cause": "coder-misread",
+    "cause_detail": "원문: 'a flow-matching objective in continuous action space', 표에도 Denoise Steps=10. 원 코딩 discrete_token은 VQ 토큰을 쓰는 생성 전문가(월드모델)와 액션 전문가를 혼동한 것으로 보인다."
+   },
+   {
+    "id": "2510.00600",
+    "agent": "l1_regression",
+    "coded": "autoregressive",
+    "cause": "coder-misread",
+    "cause_detail": "원문: 'we chose to implement HyT in combination with the OFT fine-tuning recipe, which employs action chunking and continuous actions prediction (L1 head)'. 256-bin 문장은 일반 VLA(OpenVLA) 서술이다."
+   },
+   {
+    "id": "2610.22146",
+    "agent": "l1_regression",
+    "coded": "discrete_token",
+    "cause": "model-choice",
+    "cause_detail": "논문이 OpenVLA와 OpenVLA-OFT 두 백본에서 평가. 원 코딩은 OpenVLA(H=1·토큰), 재코딩은 OFT(L1·H=8)를 대표로 삼았다."
+   }
+  ]
+ },
+ "head_label": {
+  "n": 20,
+  "levels": [
+   "autoregressive",
+   "diffusion",
+   "discrete_token",
+   "flow_matching",
+   "l1_regression",
+   "regression"
+  ],
+  "agree": 13,
+  "agree_pct": 65.0,
+  "cohen_kappa": 0.504,
+  "agent_counts": {
+   "autoregressive": 0,
+   "diffusion": 0,
+   "discrete_token": 4,
+   "flow_matching": 10,
+   "l1_regression": 4,
+   "regression": 2
+  },
+  "coded_counts": {
+   "autoregressive": 1,
+   "diffusion": 1,
+   "discrete_token": 5,
+   "flow_matching": 9,
+   "l1_regression": 0,
+   "regression": 4
+  },
+  "disagreements": [
+   {
+    "id": "2409.09016",
+    "agent": "regression",
+    "coded": "diffusion"
+   },
+   {
+    "id": "2505.06111",
+    "agent": "discrete_token",
+    "coded": "regression"
+   },
+   {
+    "id": "2509.06951",
+    "agent": "flow_matching",
+    "coded": "discrete_token"
+   },
+   {
+    "id": "2510.00600",
+    "agent": "l1_regression",
+    "coded": "autoregressive"
+   },
+   {
+    "id": "2609.24274",
+    "agent": "l1_regression",
+    "coded": "regression"
+   },
+   {
+    "id": "2610.22146",
+    "agent": "l1_regression",
+    "coded": "discrete_token"
+   },
+   {
+    "id": "2611.10443",
+    "agent": "l1_regression",
+    "coded": "regression"
+   }
+  ],
+  "disagreement_causes": [
+   {
+    "id": "2409.09016",
+    "agent": "regression",
+    "coded": "diffusion",
+    "cause": "label-granularity",
+    "cause_detail": "액션 헤드는 MSE 회귀(연속)이고 diffusion은 시각 플래너(월드모델)다. 원 코딩은 diffusion으로 적었다."
+   },
+   {
+    "id": "2505.06111",
+    "agent": "discrete_token",
+    "coded": "regression",
+    "cause": "recoder-ambiguity",
+    "cause_detail": "잠재 액션 토큰을 자가회귀 생성한 뒤 L1 디코더로 연속 액션을 냄. 토큰 측/디코더 측 중 무엇을 헤드로 볼지 원문이 갈린다(원 코딩 regression도 방어 가능)."
+   },
+   {
+    "id": "2509.06951",
+    "agent": "flow_matching",
+    "coded": "discrete_token",
+    "cause": "coder-misread",
+    "cause_detail": "원문: 'a flow-matching objective in continuous action space', 표에도 Denoise Steps=10. 원 코딩 discrete_token은 VQ 토큰을 쓰는 생성 전문가(월드모델)와 액션 전문가를 혼동한 것으로 보인다."
+   },
+   {
+    "id": "2510.00600",
+    "agent": "l1_regression",
+    "coded": "autoregressive",
+    "cause": "coder-misread",
+    "cause_detail": "원문: 'we chose to implement HyT in combination with the OFT fine-tuning recipe, which employs action chunking and continuous actions prediction (L1 head)'. 256-bin 문장은 일반 VLA(OpenVLA) 서술이다."
+   },
+   {
+    "id": "2609.24274",
+    "agent": "l1_regression",
+    "coded": "regression",
+    "cause": "label-granularity",
+    "cause_detail": "l1_regression과 regression은 같은 연속 클래스다(연속/이산 플래그는 일치)."
+   },
+   {
+    "id": "2610.22146",
+    "agent": "l1_regression",
+    "coded": "discrete_token",
+    "cause": "model-choice",
+    "cause_detail": "논문이 OpenVLA와 OpenVLA-OFT 두 백본에서 평가. 원 코딩은 OpenVLA(H=1·토큰), 재코딩은 OFT(L1·H=8)를 대표로 삼았다."
+   },
+   {
+    "id": "2611.10443",
+    "agent": "l1_regression",
+    "coded": "regression",
+    "cause": "label-granularity",
+    "cause_detail": "원문은 'ℓ1 regression' — 연속/이산 플래그는 일치하고 라벨 표기만 다르다."
+   }
+  ]
+ },
+ "chunk": {
+  "n": 20,
+  "agent_reported": 10,
+  "coded_reported": 3,
+  "reported_agree": 13,
+  "reported_agree_pct": 65.0,
+  "kappa_reported": 0.3,
+  "p_observed": 0.65,
+  "both_reported": 3,
+  "value_exact": 2,
+  "value_pairs": [
+   [
+    8,
+    8.0
+   ],
+   [
+    8,
+    8.0
+   ],
+   [
+    8,
+    1.0
+   ]
+  ],
+  "disagreements": [
+   {
+    "id": "2504.19854",
+    "agent": 5,
+    "coded": null
+   },
+   {
+    "id": "2505.06111",
+    "agent": 12,
+    "coded": null
+   },
+   {
+    "id": "2509.06951",
+    "agent": 30,
+    "coded": null
+   },
+   {
+    "id": "2511.14659",
+    "agent": 5,
+    "coded": null
+   },
+   {
+    "id": "2609.24274",
+    "agent": 50,
+    "coded": null
+   },
+   {
+    "id": "2610.22146",
+    "agent": 8,
+    "coded": 1.0
+   },
+   {
+    "id": "2611.29096",
+    "agent": 50,
+    "coded": null
+   },
+   {
+    "id": "2611.30534",
+    "agent": 50,
+    "coded": null
+   }
+  ],
+  "disagreement_causes": [
+   {
+    "id": "2504.19854",
+    "agent": 5,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'NORA-Long ... action chunk size of 5'(NORA는 1)."
+   },
+   {
+    "id": "2505.06111",
+    "agent": 12,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'we use a chunk size of 12 in practice'."
+   },
+   {
+    "id": "2509.06951",
+    "agent": 30,
+    "coded": null,
+    "cause": "recoder-ambiguity",
+    "cause_detail": "표 13 'Action Chunk Size' 행이 평탄화되어 LIBERO 열 값(30)을 확신하기 어렵다. 재코딩도 low confidence."
+   },
+   {
+    "id": "2511.14659",
+    "agent": 5,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'we use the exact same horizon length as NORA-Long, i.e N=5'."
+   },
+   {
+    "id": "2609.24274",
+    "agent": 50,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'maps two camera views, robot state, and an instruction to a 50-action chunk'."
+   },
+   {
+    "id": "2610.22146",
+    "agent": 8,
+    "coded": 1.0,
+    "cause": "model-choice",
+    "cause_detail": "원 코딩 OpenVLA(H=1), 재코딩 OFT(H=8). 위 head 항목과 같은 원인."
+   },
+   {
+    "id": "2611.29096",
+    "agent": 50,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'SmolVLA and π0.5 generate 50-action chunks'."
+   },
+   {
+    "id": "2611.30534",
+    "agent": 50,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "원문: 'π0.5 ... predicts chunks of H=50 actions'."
+   }
+  ]
+ },
+ "proprio": {
+  "n": 20,
+  "three_level": {
+   "agent": {
+    "yes": 7,
+    "no": 2,
+    "unreported": 11
+   },
+   "coded": {
+    "yes": 3,
+    "no": 3,
+    "unreported": 14
+   },
+   "agree": 13,
+   "agree_pct": 65.0,
+   "cohen_kappa": 0.361,
+   "p_observed": 0.65
+  },
+  "both_reported": {
+   "n": 4,
+   "agree": 4,
+   "cohen_kappa": 1.0
+  },
+  "disagreements": [
+   {
+    "id": "2412.01034",
+    "agent": "unreported",
+    "coded": "no"
+   },
+   {
+    "id": "2509.06951",
+    "agent": "yes",
+    "coded": "unreported"
+   },
+   {
+    "id": "2608.09730",
+    "agent": "no",
+    "coded": "unreported"
+   },
+   {
+    "id": "2609.24274",
+    "agent": "yes",
+    "coded": "unreported"
+   },
+   {
+    "id": "2610.22146",
+    "agent": "unreported",
+    "coded": "no"
+   },
+   {
+    "id": "2611.29096",
+    "agent": "yes",
+    "coded": "unreported"
+   },
+   {
+    "id": "2611.30534",
+    "agent": "yes",
+    "coded": "unreported"
+   }
+  ],
+  "disagreement_causes": [
+   {
+    "id": "2412.01034",
+    "agent": "unreported",
+    "coded": "no",
+    "cause": "coder-misread",
+    "cause_detail": "원 코딩 0(미사용)이지만 해당 문장은 없다. 기저 OpenVLA 입장도 아님 — 무언급이 정확."
+   },
+   {
+    "id": "2509.06951",
+    "agent": "yes",
+    "coded": "unreported",
+    "cause": "coder-omission",
+    "cause_detail": "모델식에 proprioception q_t가 입력으로 들어간다."
+   },
+   {
+    "id": "2608.09730",
+    "agent": "no",
+    "coded": "unreported",
+    "cause": "recoder-ambiguity",
+    "cause_detail": "입력은 'RGB views + language'로만 서술 — 미사용으로 읽었으나 명시적 부정은 아니다."
+   },
+   {
+    "id": "2609.24274",
+    "agent": "yes",
+    "coded": "unreported",
+    "cause": "coder-omission",
+    "cause_detail": "'robot state'/'end-effector state'가 입력에 포함된다."
+   },
+   {
+    "id": "2610.22146",
+    "agent": "unreported",
+    "coded": "no",
+    "cause": "coder-misread",
+    "cause_detail": "압축 기법 논문이라 proprio를 '향후 방향'으로만 언급 — 0으로 적을 근거는 없다."
+   },
+   {
+    "id": "2611.29096",
+    "agent": "yes",
+    "coded": "unreported",
+    "cause": "coder-omission",
+    "cause_detail": "proprioceptive state가 조건 입력에 포함된다."
+   },
+   {
+    "id": "2611.30534",
+    "agent": "yes",
+    "coded": "unreported",
+    "cause": "coder-omission",
+    "cause_detail": "문맥 c_t=(o_t,p_t)에 상태 p_t가 들어간다."
+   }
+  ]
+ },
+ "year": {
+  "n": 20,
+  "latest_version": {
+   "agent_counts": {
+    "2024": 2,
+    "2025": 4,
+    "2026": 14
+   },
+   "coded_counts": {
+    "2024": 2,
+    "2025": 8,
+    "2026": 10
+   },
+   "agree": 16,
+   "agree_pct": 80.0,
+   "cohen_kappa": 0.643,
+   "p_observed": 0.8
+  },
+  "first_version": {
+   "agree": 20,
+   "agree_pct": 100.0,
+   "cohen_kappa": 1.0
+  },
+  "disagreements": [
+   {
+    "id": "2507.05116",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025"
+   },
+   {
+    "id": "2510.00600",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025"
+   },
+   {
+    "id": "2511.18082",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025"
+   },
+   {
+    "id": "2512.16811",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025"
+   }
+  ],
+  "disagreement_causes": [
+   {
+    "id": "2507.05116",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025",
+    "cause": "rule-difference",
+    "cause_detail": "v5가 2026-07 갱신. 프로토콜은 '최신 버전' 기준인데 원 코딩은 v1 연도(2025)를 썼다."
+   },
+   {
+    "id": "2510.00600",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025",
+    "cause": "rule-difference",
+    "cause_detail": "v2 2026-05. 원 코딩 v1(2025-10)."
+   },
+   {
+    "id": "2511.18082",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025",
+    "cause": "rule-difference",
+    "cause_detail": "v3 2026-04. 원 코딩 v1(2025-11)."
+   },
+   {
+    "id": "2512.16811",
+    "agent_latest": "2026",
+    "agent_v1": "2025",
+    "coded": "2025",
+    "cause": "rule-difference",
+    "cause_detail": "v2 2026-04. 원 코딩 v1(2025-12)."
+   }
+  ]
+ },
+ "suite_scores": {
+  "cells": 72,
+  "per_suite": {
+   "spatial": {
+    "agent_reported": 19,
+    "coded_reported": 18,
+    "both": 18,
+    "exact": 17,
+    "within_0_5": 17,
+    "within_1_0": 17,
+    "mae": 0.694,
+    "max_abs": 12.5,
+    "icc_2_1": 0.851
+   },
+   "object": {
+    "agent_reported": 19,
+    "coded_reported": 18,
+    "both": 18,
+    "exact": 17,
+    "within_0_5": 17,
+    "within_1_0": 17,
+    "mae": 0.6,
+    "max_abs": 10.8,
+    "icc_2_1": 0.857
+   },
+   "goal": {
+    "agent_reported": 19,
+    "coded_reported": 18,
+    "both": 18,
+    "exact": 17,
+    "within_0_5": 17,
+    "within_1_0": 17,
+    "mae": 1.078,
+    "max_abs": 19.4,
+    "icc_2_1": 0.78
+   },
+   "long": {
+    "agent_reported": 19,
+    "coded_reported": 18,
+    "both": 18,
+    "exact": 16,
+    "within_0_5": 16,
+    "within_1_0": 16,
+    "mae": 2.361,
+    "max_abs": 39.9,
+    "icc_2_1": 0.841
+   }
+  },
+  "exact": 67,
+  "exact_pct": 93.1,
+  "within_0_5": 67,
+  "within_0_5_pct": 93.1,
+  "within_1_0": 67,
+  "within_1_0_pct": 93.1,
+  "mae": 1.183,
+  "icc_2_1": 0.861,
+  "spearman": 0.912,
+  "disagreements": [
+   {
+    "id": "2412.01034",
+    "suite": "spatial",
+    "agent": 84.4,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "표 3이 4 suite를 모두 인쇄한다(QAIL+QBC 84.4/83.6/76.4/50.4, 평균 73.1). 원 코딩은 다른 표의 LIBERO-Long 한 값(47.8)만 기록했다."
+   },
+   {
+    "id": "2412.01034",
+    "suite": "object",
+    "agent": 83.6,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "같은 원인(표 3 미확인)."
+   },
+   {
+    "id": "2412.01034",
+    "suite": "goal",
+    "agent": 76.4,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "같은 원인(표 3 미확인)."
+   },
+   {
+    "id": "2412.01034",
+    "suite": "long",
+    "agent": 50.4,
+    "coded": 47.8,
+    "cause": "coder-omission",
+    "cause_detail": "원 코딩 값 47.8은 다른 표의 QAIL+QBC 행이다. 표 3의 같은 행은 50.4다."
+   },
+   {
+    "id": "2609.36352",
+    "suite": "long",
+    "agent": 96.6,
+    "coded": null,
+    "cause": "coder-omission",
+    "cause_detail": "LIBERO-Long 전체(Overall) 성공률 96.6이 표 1에 인쇄되어 있다. 원 코딩은 4-suite 표에 없다는 이유로 Long을 공란 처리했다."
+   },
+   {
+    "id": "2610.22146",
+    "suite": "spatial",
+    "agent": 97.8,
+    "coded": 85.3,
+    "cause": "model-choice",
+    "cause_detail": "원 코딩 OpenVLA 백본, 재코딩 OpenVLA-OFT 백본."
+   },
+   {
+    "id": "2610.22146",
+    "suite": "object",
+    "agent": 98.0,
+    "coded": 87.2,
+    "cause": "model-choice",
+    "cause_detail": "같은 원인."
+   },
+   {
+    "id": "2610.22146",
+    "suite": "goal",
+    "agent": 97.0,
+    "coded": 77.6,
+    "cause": "model-choice",
+    "cause_detail": "같은 원인."
+   },
+   {
+    "id": "2610.22146",
+    "suite": "long",
+    "agent": 93.1,
+    "coded": 53.2,
+    "cause": "model-choice",
+    "cause_detail": "같은 원인."
+   }
+  ]
+ },
+ "summary": {
+  "fields": [
+   {
+    "item": "head (continuous/discrete)",
+    "agreement_pct": 80.0,
+    "kappa": 0.474,
+    "n": 20
+   },
+   {
+    "item": "head (raw label, 3-4 levels)",
+    "agreement_pct": 65.0,
+    "kappa": 0.504,
+    "n": 20
+   },
+   {
+    "item": "chunk size reported",
+    "agreement_pct": 65.0,
+    "kappa": 0.3,
+    "n": 20
+   },
+   {
+    "item": "proprioception (yes/no/unreported)",
+    "agreement_pct": 65.0,
+    "kappa": 0.361,
+    "n": 20
+   },
+   {
+    "item": "year (latest version)",
+    "agreement_pct": 80.0,
+    "kappa": 0.643,
+    "n": 20
+   }
+  ]
+ },
+ "discrepancy_cause_counts": {
+  "recoder-ambiguity": 4,
+  "coder-misread": 6,
+  "model-choice": 7,
+  "label-granularity": 3,
+  "coder-omission": 15,
+  "rule-difference": 4
+ },
+ "suite_scores_sensitivity": {
+  "excluded": [
+   "2412.01034",
+   "2610.22146"
+  ],
+  "cells": 67,
+  "exact_pct": 100.0,
+  "within_0_5_pct": 100.0,
+  "mae": 0.0,
+  "icc_2_1": 1.0
+ },
+ "complete_case_impact": {
+  "coded_complete_cases": 58,
+  "papers_with_missing_suite_values": [
+   "2412.01034",
+   "2609.36352"
+  ],
+  "upper_bound_complete_cases": 60,
+  "note": "표본 20편 중 2편(QAIL 2412.01034, StructRL 2609.36352)은 원 코딩이 공란으로 둔 4-suite 값을 논문이 실제로 인쇄하고 있다. 표본 비율(2/20)을 전체로 외삽하면 완전사례 58편은 하한이고 실제는 60편 안팎일 수 있다."
+ }
+}

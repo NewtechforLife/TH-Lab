@@ -1,1 +1,123 @@
 # TH-Lab
+
+**VLA(비전-언어-행동) 모델의 재현성 문제를 다루는 공개 연구 아카이브.**
+
+같은 모델, 같은 벤치마크인데 논문마다 성공률이 다른 이유를 문헌·이론·실험 설계 세 방향에서
+추적합니다. 이 저장소는 (1) 공개 웹사이트와 (2) 연구별 소스·데이터·논문 원본을 함께 담습니다.
+
+- 라이브 사이트: **<https://newtechforlife.github.io/TH-Lab/>**
+- 운영: TechforHuman (@NewtechforLife) · Independent Researcher
+- 언어: 한국어/영어 (사이트는 상단 `EN` 버튼으로 전환)
+
+---
+
+## 저장소 구조
+
+```
+TH-Lab/
+├── docs/                                  # GitHub Pages 사이트 루트 (main 브랜치 /docs)
+│   ├── index.html                         # 허브
+│   ├── papers/                            # 논문 랜딩 페이지 (Scholar 메타태그 포함)
+│   ├── kit/                               # 실험 키트 안내
+│   ├── assets/                            # CSS·JS·PDF·zip·그림
+│   ├── robots.txt · sitemap.xml · 404.html
+│   ├── validate_site.py                   # 사이트 자체 검증 (외부 의존성 없음)
+│   └── README_DEPLOY.md                   # 배포·갱신·DOI 절차
+└── studies/
+    └── 2026-12-vla-eval-control/          # 연구 1건 = 폴더 1개 (YYYY-MM-slug)
+        ├── README.md                      # 이 연구의 질문·산출물·검증 상태
+        ├── r1-libero-meta-regression/     # R1: 문헌 감사 + 메타회귀
+        ├── r3-chunk-latency/              # R3: 이론 + CPU 시뮬레이션
+        └── vla-controlled-repro-kit/      # GPU 통제 재현 실험 키트
+```
+
+`studies/`의 각 연구 폴더는 **자기완결적**입니다. 스크립트·테스트·결과·논문 원본(LaTeX/PDF)을
+그 폴더 안에 두고, 다른 연구를 import하지 않습니다. (키트 README가 R1 논문을 인용하는 것은
+문서 참조일 뿐 코드 의존이 아닙니다.)
+
+---
+
+## 현재 연구 — `2026-12-vla-eval-control`
+
+| 축 | 폴더 | 무엇을 하는가 | 공개 산출물 |
+|---|---|---|---|
+| **R1** | [`r1-libero-meta-regression/`](studies/2026-12-vla-eval-control/r1-libero-meta-regression/) | arXiv 2,692편 식별 → 488편(5,822행) 기계 감사 → 72편 항목 코딩 → 결측·회귀·LMG 분해 | [32쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/r1-libero-audit.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/r1-libero-audit.html) |
+| **R3** | [`r3-chunk-latency/`](studies/2026-12-vla-eval-control/r3-chunk-latency/) | 추론 지연 하 청크 실행의 정체·노후·경계 저크 한계를 닫힌 형태로 유도, 1,053셀×20시드 CPU로 검증 | [19쪽 PDF](https://newtechforlife.github.io/TH-Lab/assets/r3-chunk-latency.pdf) · [랜딩](https://newtechforlife.github.io/TH-Lab/papers/r3-chunk-latency.html) |
+| **Kit** | [`vla-controlled-repro-kit/`](studies/2026-12-vla-eval-control/vla-controlled-repro-kit/) | 같은 체크포인트에서 프로토콜만 바꿔 성공률 이동을 분리 측정하는 18셀(7,900 에피소드) 설계 + Docker·테스트 | [zip](https://newtechforlife.github.io/TH-Lab/assets/vla_controlled_repro_kit.zip) · [안내](https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html) |
+
+### 검증 범위 (2026-12-16 기준)
+
+**실측 완료**
+- R1: 2,692편 식별, 1,933편 전문 확보, 488편 기계 감사, 72편 코딩, 회귀 재실행, pytest 41개
+- R1 보조: AI 에이전트 블라인드 재코딩(20편)과 72편 전수 재추출 — *사람 제2 코더 아님*
+- R3: 닫힌 형태 유도 + 1,053셀×20시드 CPU 실험, pytest 47개, 수치 감사 0불일치
+- Kit: CPU에서 pytest 69/69, `--dry-run`·`--backend mock` 전 구간 통과
+
+**미실행 (설계만)**
+- R1 **사람 이중 코딩 Cohen's κ** — 제2 코더 없음. AI 재코딩으로 대체한 것은 최소 검증이지 사람 κ가 아님
+- R3 **학습 정책·물리 시뮬레이터** — 플랜트는 해석적 PD 루프. VLA 체크포인트·MuJoCo LIBERO 미사용
+- Kit **Docker 빌드·GPU 실측** — 이 환경에 GPU 없음. 46.8 GPU·h는 비용 모델 추정치이며 측정치 아님
+
+> 이 구분은 사이트 허브의 "검증 상태" 표와 같은 내용입니다. **실행한 것과 설계만 한 것을 같은
+> 문장에 섞지 않는 것**이 이 저장소의 기본 규칙입니다.
+
+---
+
+## 저장소 규칙 (모든 기여자·에이전트 공통)
+
+### 1. 개인정보·내부 경로 금지
+공개 저장소입니다. 커밋 전에 아래를 저장소 전체에서 검사해 **0건**으로 만드십시오.
+
+```bash
+# 실명·개인 이메일·전화번호·로컬 절대경로 패턴 검사
+grep -rn -E "[/]workspace|[/]Users|[/]home|C:.{0,2}Users|@(gmail|naver)[.]com|010-[0-9]{4}-[0-9]{4}" .
+```
+
+- 실명·개인 이메일·전화번호·집 주소·로컬 절대경로를 넣지 않습니다.
+- 저자 표기는 `TechforHuman (@NewtechforLife)` · `Independent Researcher`로 통일합니다.
+- 비밀값(토큰·쿠키·비밀번호)과 서드파티 전문(full text PDF 등)은 올리지 않습니다. 링크로 대신합니다.
+
+### 2. 새 연구 추가 (`Adding New Studies`)
+
+1. **폴더 생성** — `studies/<YYYY-MM-slug>/` (예: `studies/2027-01-simpler-audit/`)
+2. **`studies/<...>/README.md` 필수 항목**
+   - 연구 질문 한 문장
+   - 산출물 목록(논문 PDF, 데이터, 코드)과 각 파일의 역할
+   - **검증 상태 표**: 실행 완료 / 미실행(설계만) / 추정치를 명시적으로 구분
+   - 재현 명령(그 폴더에서 바로 실행되는 형태)과 예상 소요
+   - 알려진 한계
+3. **코드 규약**
+   - `src/`(또는 `scripts/`), `tests/`, `results/`, `paper/` 하위 구조
+   - 결과는 스크립트가 **재생성**할 수 있어야 하고, 결과 JSON/CSV를 함께 커밋합니다
+   - `__pycache__`, `.pytest_cache`, LaTeX 보조 파일은 커밋하지 않습니다(`.gitignore` 참고)
+   - 가능하면 무거운 의존성 없이 CPU에서 `pytest`가 도는 테스트를 남깁니다
+4. **사이트에 카드 추가**
+   - `docs/index.html`의 `#axes` 섹션 `<ul class="card-grid">`에 `<li class="card">` 하나 추가
+     (`card-tag`, `h3`, `p`, `card-link` — 기존 카드를 복사해 문구만 교체)
+   - 논문이면 `docs/papers/<slug>.html`을 만들고 Scholar 메타태그 4종을 넣습니다
+     (`citation_title`, `citation_author`, `citation_publication_date`, `citation_pdf_url` — **절대 https 주소**)
+   - `docs/sitemap.xml`에 URL 추가, `docs/robots.txt`의 Sitemap 줄은 유지
+   - **한/영 문장을 짝으로** 넣습니다(`t-ko`/`t-en` 개수가 같아야 검증을 통과)
+5. **검증 후 커밋**
+
+   ```bash
+   python3 docs/validate_site.py --strict     # 깨진 링크·메타태그·한영 균형·외부 로드 검사
+   git add -A && git commit -m "study(<slug>): add <short title>"
+   git push
+   ```
+
+   Pages는 `main`의 `/docs`를 그대로 서빙합니다. 빌드 단계는 없고 반영에 1~2분 걸립니다.
+
+### 3. 커밋 메시지
+`study(<slug>): ...`, `docs: ...`, `site: ...` 형태로 무엇을 어디에 넣었는지 남깁니다.
+
+### 4. 출처·검증 등급
+수치에는 근거 등급을 붙입니다. `[A]` 1차 원문·저장소에서 직접 확인, `[B]` 공식 문서의 서술,
+`[해석]` 추론, `미확인` 확인 불가. **추정치를 측정치로 쓰지 않습니다.**
+
+---
+
+## 라이선스
+
+별도 `LICENSE` 파일이 없는 한 모든 권리는 저자에게 있습니다(© TechforHuman).
+공개 라이선스(예: 텍스트 CC BY 4.0, 코드 MIT)는 추후 정해지면 이 절과 `LICENSE`를 함께 갱신합니다.

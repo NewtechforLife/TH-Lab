@@ -1,0 +1,44 @@
+{
+ "search_date": "2026-12-15",
+ "window": [
+  "2023-01-01",
+  "2026-12-15"
+ ],
+ "queries": {
+  "Q1": {
+   "query": "abstract contains \"vision-language-action\" AND (LIBERO OR CALVIN OR SIMPLER)",
+   "encoded": "abs:%22vision-language-action%22+AND+(abs:LIBERO+OR+abs:CALVIN+OR+abs:SIMPLER)",
+   "totalResults": 869,
+   "retrieved": 869
+  },
+  "Q2": {
+   "query": "abstract contains \"VLA\" AND (LIBERO OR CALVIN OR SIMPLER)",
+   "encoded": "abs:VLA+AND+(abs:LIBERO+OR+abs:CALVIN+OR+abs:SIMPLER)",
+   "totalResults": 868,
+   "retrieved": 868
+  },
+  "Q3": {
+   "query": "robot foundation model / generalist policy AND (LIBERO OR CALVIN OR SIMPLER)",
+   "encoded": "(abs:%22robot+foundation+model%22+OR+abs:%22generalist+robot+policy%22+OR+abs:%22generalist+manipulation+policy%22)+AND+(abs:LIBERO+OR+abs:CALVIN+OR+abs:SIMPLER)",
+   "totalResults": 36,
+   "retrieved": 36
+  },
+  "Q4": {
+   "query": "cs.RO AND \"vision language action\" AND benchmark",
+   "encoded": "cat:cs.RO+AND+(abs:%22vision+language+action%22)+AND+(abs:LIBERO+OR+abs:CALVIN+OR+abs:SIMPLER)",
+   "totalResults": 762,
+   "retrieved": 762
+  },
+  "Q5": {
+   "query": "LIBERO/SimplerEnv AND policy in cs.RO/cs.CV/cs.LG",
+   "encoded": "(abs:LIBERO+OR+abs:%22SimplerEnv%22)+AND+(abs:%22policy%22)+AND+(cat:cs.RO+OR+cat:cs.CV+OR+cat:cs.LG)",
+   "totalResults": 842,
+   "retrieved": 842
+  }
+ },
+ "identified_total": 1232,
+ "retrieved_total": 3377,
+ "after_dedup": 1234,
+ "after_date_filter": 1232,
+ "screen_pass": 932
+}

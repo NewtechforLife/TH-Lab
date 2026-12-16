@@ -1,0 +1,209 @@
+# =============================================================================
+# VLA 재현성 카드 v1.1 — 템플릿 (사람이 직접 채우는 판)
+# -----------------------------------------------------------------------------
+# v1.0(research/reproducibility-card-template.yaml)의 11개 블록을 유지하고,
+# v1.1(논문 main.tex §sec:card, Table tab:card)에서 "필수, 검증 대상"으로 승격한
+# 11개 항목을 card_v11_required 블록에 명시했다.
+#
+# 규칙
+#  - 값은 측정값, 체크포인트 공개자가 선언한 값, 이 실행에서 계산한 값 셋 중 하나만 넣는다.
+#  - 모르면 null 로 두고 unknown_reason 을 적는다. 추정값을 넣지 않는다.
+#  - results.per_task 는 비율이 아니라 k/n 으로 적는다.
+#  - 이 키트는 같은 형식을 runs/<run_id>/cards/<cell>.reproducibility_card.yaml 로
+#    자동 생성한다(src/reprokit/card.py).
+# =============================================================================
+
+schema_version: "1.1"
+card_id: "vla-repro/<run_id>/<cell_id>"
+generated_at: null
+generator: "vla-controlled-repro-kit"
+
+# ---------------------------------------------------------------- 논문/산출물
+paper:
+  title: null
+  arxiv_id: null
+  arxiv_version: null
+  venue: null
+  claims_url: null
+  reported_by: null          # 이 수치를 실제로 보고한 문서(논문이 아닐 수 있다)
+
+# ---------------------------------------------------------------- 코드/체크포인트
+code:
+  repo: null
+  commit: null               # 40자 SHA (필수)
+  eval_script: null
+  eval_script_commit: null
+  license: null
+
+checkpoint:
+  hf_or_uri: null
+  revision: null             # 태그가 아니라 커밋 SHA
+  train_steps: null
+  finetune_scope: null
+  selection_rule: null
+  public: null
+  provenance: null           # 체크포인트를 공개한 문서 URL
+
+# ---------------------------------------------------------------- 모델/추론
+model:
+  params_total: null
+  params_trainable: null
+  backbone: null
+  action_head: null
+  action_dim: null
+  action_horizon: null
+  denoising_steps: null
+  replan_or_open_loop_steps: null
+  action_space: null
+  rotation_repr: null
+  gripper_convention: null
+  normalization: null
+
+# ---------------------------------------------------------------- 관측/전처리
+observation:
+  cameras: null
+  n_images: null
+  render_resolution: null
+  policy_input_resolution: null
+  resize_method: null
+  resize_detail: null
+  crop: null
+  jpeg_roundtrip: null
+  flip_180: null
+  proprio_dim: null
+  proprio_fields: null
+  state_discretized: null
+  official_preprocess_of_checkpoint: null
+  preprocess_matches_official: null
+
+# ---------------------------------------------------------------- 학습 데이터
+data:
+  dataset_id: null
+  dataset_revision: null
+  n_episodes_total: null
+  n_tasks: null
+  filtering: null
+  augmentation: null
+  image_aug_nondeterministic: null
+
+# ---------------------------------------------------------------- 평가 프로토콜
+evaluation:
+  benchmark: "LIBERO"
+  task_suite: null
+  task_subset: null
+  n_tasks: null
+  episodes_per_task: null
+  init_states: null
+  init_state_count_available: 50
+  seeds: null
+  n_runs: null
+  max_episode_steps: null
+  max_episode_steps_source: null    # "suite_default" | "explicit"
+  settle_or_noop_steps: 10
+  control_freq_hz: 20
+  sim_freq_hz: null
+  success_metric: null
+  aggregation: null
+  per_task_table: []                # [{task_id, k, n}]
+
+# ---------------------------------------------------------------- 환경
+environment:
+  python: null
+  torch: null
+  transformers: null
+  jax: null
+  robosuite: null
+  mujoco: null
+  gpu: null
+  cuda_driver: null
+  mujoco_gl: "egl"
+  container: null
+
+# ---------------------------------------------------------------- 결과
+results:
+  reported_average_pct: null
+  per_suite_pct: null
+  per_task: []
+  k: null
+  n: null
+  ci_method: null
+  ci95: null
+  cluster_se_pp: null
+  mde_pp: null
+  mean_wall_ms: null
+  synthetic: false
+
+# ---------------------------------------------------------------- 주장/검정
+claim:
+  claimed_sota_margin_pp: null
+  significance_test: null
+  p_value: null
+  multiple_comparison_correction: null
+  note: null
+
+# ---------------------------------------------------------------- 재현 기록
+reproduction:
+  attempted: null
+  command: null
+  hardware: null
+  date: null
+  outcome_avg_pct: null
+  log_path: null
+  deviations: []
+  known_failure_modes: []
+
+# ---------------------------------------------------------------- 실험 설계(이 키트 확장)
+experiment:
+  cell_id: null
+  run_id: null
+  matrix_id: null
+  grid: null
+  factors:
+    episodes_per_task: null
+    max_steps: null
+    preprocessing: null
+    mujoco_version: null
+    seed: null
+  note: null
+
+# ---------------------------------------------------------------- v1.1 필수 11항목
+# 논문 Table tab:card 의 순서. value 는 측정값/선언값/계산값만.
+card_v11_required:
+  mujoco_robosuite_version:
+    value: {mujoco: null, robosuite: null}
+    source: null            # "measured in this run" | "declared by checkpoint owner" | "unknown"
+  max_episode_steps_per_suite:
+    value: {}               # {libero_spatial: 220, ...}
+    source: null
+  task_set_and_unit:
+    value: {benchmark: null, suite: null, tasks: null, unit: null}
+    source: null
+  action_horizon_and_replan:
+    value: {action_horizon: null, executed_steps_per_replan: null}
+    source: null
+  seeds:
+    value: {evaluation_seeds: null, training_seeds: null}
+    source: null
+  resolution_and_resize:
+    value: {render: null, policy_input: null, resize: null, jpeg_roundtrip: null}
+    source: null
+  parameter_count:
+    value: {total: null, trainable: null}
+    source: null
+  proprio_and_wrist_camera:
+    value: {proprio_dim: null, wrist_camera: null, n_images: null}
+    source: null
+  episodes_and_init_states:
+    value: {episodes_per_task: null, available_init_states: null, slicing: null}
+    source: null
+  per_suite_k_over_n:
+    value: {per_task: [], suite: {}, average: null}
+    source: null
+  evaluation_stack:
+    value: {python: null, torch: null, transformers: null, jax: null, gpu: null}
+    source: null
+
+# ---------------------------------------------------------------- 미확인 사유
+unknowns:
+  - field: null
+    reason: null

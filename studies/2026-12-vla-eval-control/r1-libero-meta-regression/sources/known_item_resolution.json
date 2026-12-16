@@ -1,0 +1,476 @@
+{
+ "OpenVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2406.09246",
+    "OpenVLA: An Open-Source Vision-Language-Action Model",
+    "2024-06-13"
+   ]
+  ],
+  "chosen": [
+   "2406.09246",
+   "OpenVLA: An Open-Source Vision-Language-Action Model",
+   "2024-06-13"
+  ]
+ },
+ "Octo": {
+  "exists": true,
+  "candidates": [
+   [
+    "2405.12213",
+    "Octo: An Open-Source Generalist Robot Policy",
+    "2024-05-20"
+   ]
+  ],
+  "chosen": [
+   "2405.12213",
+   "Octo: An Open-Source Generalist Robot Policy",
+   "2024-05-20"
+  ]
+ },
+ "RDT-1B": {
+  "exists": true,
+  "candidates": [
+   [
+    "2410.07864",
+    "RDT-1B: a Diffusion Foundation Model for Bimanual Manipulation",
+    "2024-10-10"
+   ]
+  ],
+  "chosen": [
+   "2410.07864",
+   "RDT-1B: a Diffusion Foundation Model for Bimanual Manipulation",
+   "2024-10-10"
+  ]
+ },
+ "pi0": {
+  "exists": true,
+  "candidates": [
+   [
+    "2410.24164",
+    "$π_0$: A Vision-Language-Action Flow Model for General Robot Control",
+    "2024-10-31"
+   ]
+  ],
+  "chosen": [
+   "2410.24164",
+   "$π_0$: A Vision-Language-Action Flow Model for General Robot Control",
+   "2024-10-31"
+  ]
+ },
+ "pi0-FAST": {
+  "exists": true,
+  "candidates": [
+   [
+    "2501.09747",
+    "FAST: Efficient Action Tokenization for Vision-Language-Action Models",
+    "2025-01-16"
+   ]
+  ],
+  "chosen": [
+   "2501.09747",
+   "FAST: Efficient Action Tokenization for Vision-Language-Action Models",
+   "2025-01-16"
+  ]
+ },
+ "pi0.5": {
+  "exists": true,
+  "candidates": [
+   [
+    "2504.16054",
+    "$π_{0.5}$: a Vision-Language-Action Model with Open-World Generalization",
+    "2025-04-22"
+   ]
+  ],
+  "chosen": [
+   "2504.16054",
+   "$π_{0.5}$: a Vision-Language-Action Model with Open-World Generalization",
+   "2025-04-22"
+  ]
+ },
+ "SmolVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2506.01844",
+    "SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics",
+    "2025-06-02"
+   ]
+  ],
+  "chosen": [
+   "2506.01844",
+   "SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics",
+   "2025-06-02"
+  ]
+ },
+ "BitVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2506.07530",
+    "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation",
+    "2025-06-09"
+   ]
+  ],
+  "chosen": [
+   "2506.07530",
+   "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation",
+   "2025-06-09"
+  ]
+ },
+ "WALL-OSS": {
+  "exists": true,
+  "candidates": [
+   [
+    "2605.30877",
+    "Wall-OSS-0.5 Technical Report",
+    "2026-05-29"
+   ]
+  ],
+  "chosen": [
+   "2605.30877",
+   "Wall-OSS-0.5 Technical Report",
+   "2026-05-29"
+  ]
+ },
+ "X-VLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2510.10274",
+    "X-VLA: Soft-Prompted Transformer as Scalable Cross-Embodiment Vision-Language-Action Model",
+    "2025-10-11"
+   ]
+  ],
+  "chosen": [
+   "2510.10274",
+   "X-VLA: Soft-Prompted Transformer as Scalable Cross-Embodiment Vision-Language-Action Model",
+   "2025-10-11"
+  ]
+ },
+ "GR00T N1": {
+  "exists": true,
+  "candidates": [
+   [
+    "2503.14734",
+    "GR00T N1: An Open Foundation Model for Generalist Humanoid Robots",
+    "2025-03-18"
+   ]
+  ],
+  "chosen": [
+   "2503.14734",
+   "GR00T N1: An Open Foundation Model for Generalist Humanoid Robots",
+   "2025-03-18"
+  ]
+ },
+ "GR00T N1.5": {
+  "exists": null,
+  "note": "제목 기반 arXiv 레코드 없음(기술보고서/블로그 단계)"
+ },
+ "GR00T N1.7": {
+  "exists": null,
+  "note": "제목 기반 arXiv 레코드 없음(기술보고서/블로그 단계)"
+ },
+ "CogACT": {
+  "exists": true,
+  "candidates": [
+   [
+    "2411.19650",
+    "CogACT: A Foundational Vision-Language-Action Model for Synergizing Cognition and Action in Robotic Manipulation",
+    "2024-11-29"
+   ]
+  ],
+  "chosen": [
+   "2411.19650",
+   "CogACT: A Foundational Vision-Language-Action Model for Synergizing Cognition and Action in Robotic Manipulation",
+   "2024-11-29"
+  ]
+ },
+ "SpatialVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2501.15830",
+    "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model",
+    "2025-01-27"
+   ]
+  ],
+  "chosen": [
+   "2501.15830",
+   "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model",
+   "2025-01-27"
+  ]
+ },
+ "TraceVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2412.10345",
+    "TraceVLA: Visual Trace Prompting Enhances Spatial-Temporal Awareness for Generalist Robotic Policies",
+    "2024-12-13"
+   ]
+  ],
+  "chosen": [
+   "2412.10345",
+   "TraceVLA: Visual Trace Prompting Enhances Spatial-Temporal Awareness for Generalist Robotic Policies",
+   "2024-12-13"
+  ]
+ },
+ "HybridVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2503.10631",
+    "HybridVLA: Collaborative Diffusion and Autoregression in a Unified Vision-Language-Action Model",
+    "2025-03-13"
+   ]
+  ],
+  "chosen": [
+   "2503.10631",
+   "HybridVLA: Collaborative Diffusion and Autoregression in a Unified Vision-Language-Action Model",
+   "2025-03-13"
+  ]
+ },
+ "UniVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2505.06111",
+    "UniVLA: Learning to Act Anywhere with Task-centric Latent Actions",
+    "2025-05-09"
+   ]
+  ],
+  "chosen": [
+   "2505.06111",
+   "UniVLA: Learning to Act Anywhere with Task-centric Latent Actions",
+   "2025-05-09"
+  ]
+ },
+ "WorldVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2506.21539",
+    "WorldVLA: Towards Autoregressive Action World Model",
+    "2025-06-26"
+   ],
+   [
+    "2612.12818",
+    "RoboAct-WorldVLA: Reinforcing Action Generation with a Latent Action-Understanding World Model",
+    "2026-12-08"
+   ]
+  ],
+  "chosen": [
+   "2506.21539",
+   "WorldVLA: Towards Autoregressive Action World Model",
+   "2025-06-26"
+  ]
+ },
+ "DexVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2502.05855",
+    "DexVLA: Vision-Language Model with Plug-In Diffusion Expert for General Robot Control",
+    "2025-02-09"
+   ]
+  ],
+  "chosen": [
+   "2502.05855",
+   "DexVLA: Vision-Language Model with Plug-In Diffusion Expert for General Robot Control",
+   "2025-02-09"
+  ]
+ },
+ "NorA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2106.00410",
+    "Nora: The Well-Being Coach",
+    "2021-06-01"
+   ],
+   [
+    "1705.01235",
+    "Non-Orthogonal Random Access (NORA) for 5G Networks",
+    "2017-05-03"
+   ],
+   [
+    "2605.03769",
+    "Nora: Normalized Orthogonal Row Alignment for Scalable Matrix Optimizer",
+    "2026-05-05"
+   ],
+   [
+    "2408.10280",
+    "NoRA: Nested Low-Rank Adaptation for Efficient Fine-Tuning Large Models",
+    "2024-08-18"
+   ]
+  ],
+  "chosen": [
+   "2106.00410",
+   "Nora: The Well-Being Coach",
+   "2021-06-01"
+  ]
+ },
+ "RoboFlamingo": {
+  "exists": true,
+  "candidates": [
+   [
+    "2503.19510",
+    "RoboFlamingo-Plus: Fusion of Depth and RGB Perception with Vision-Language Models for Enhanced Robotic Manipulation",
+    "2025-03-25"
+   ]
+  ],
+  "chosen": [
+   "2503.19510",
+   "RoboFlamingo-Plus: Fusion of Depth and RGB Perception with Vision-Language Models for Enhanced Robotic Manipulation",
+   "2025-03-25"
+  ]
+ },
+ "DeeR-VLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2411.02359",
+    "DeeR-VLA: Dynamic Inference of Multimodal Large Language Models for Efficient Robot Execution",
+    "2024-11-04"
+   ]
+  ],
+  "chosen": [
+   "2411.02359",
+   "DeeR-VLA: Dynamic Inference of Multimodal Large Language Models for Efficient Robot Execution",
+   "2024-11-04"
+  ]
+ },
+ "TinyVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2409.12514",
+    "TinyVLA: Towards Fast, Data-Efficient Vision-Language-Action Models for Robotic Manipulation",
+    "2024-09-19"
+   ]
+  ],
+  "chosen": [
+   "2409.12514",
+   "TinyVLA: Towards Fast, Data-Efficient Vision-Language-Action Models for Robotic Manipulation",
+   "2024-09-19"
+  ]
+ },
+ "Emma-VLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "1812.11423",
+    "EMMA: An Emotion-Aware Wellbeing Chatbot",
+    "2018-12-29"
+   ],
+   [
+    "astro-ph/0512398",
+    "EMMA - A New Underground Cosmic-Ray Experiment",
+    "2005-12-15"
+   ],
+   [
+    "2605.24047",
+    "EMMA: Extracting Multiple physical parameters from Multimodal Data",
+    "2026-05-21"
+   ],
+   [
+    "2509.04443",
+    "EMMA: Scaling Mobile Manipulation via Egocentric Human Data",
+    "2025-09-04"
+   ]
+  ],
+  "chosen": [
+   "1812.11423",
+   "EMMA: An Emotion-Aware Wellbeing Chatbot",
+   "2018-12-29"
+  ]
+ },
+ "FastVLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2610.22146",
+    "FastVLA: Task-Conditioned and Temporally Adaptive Visual Token Compression for Efficient Vision-Language-Action Models",
+    "2026-10-15"
+   ]
+  ],
+  "chosen": [
+   "2610.22146",
+   "FastVLA: Task-Conditioned and Temporally Adaptive Visual Token Compression for Efficient Vision-Language-Action Models",
+   "2026-10-15"
+  ]
+ },
+ "CoT-VLA": {
+  "exists": true,
+  "candidates": [
+   [
+    "2503.22020",
+    "CoT-VLA: Visual Chain-of-Thought Reasoning for Vision-Language-Action Models",
+    "2025-03-27"
+   ]
+  ],
+  "chosen": [
+   "2503.22020",
+   "CoT-VLA: Visual Chain-of-Thought Reasoning for Vision-Language-Action Models",
+   "2025-03-27"
+  ]
+ },
+ "pi*0.6": {
+  "exists": false,
+  "candidates": [
+   [
+    "0711.0611",
+    "First detection of a minor merger a z~0.6",
+    "2007-11-05"
+   ],
+   [
+    "1905.12448",
+    "Photoinduced nematic state in FeSe$_{0.4}$Te$_{0.6}$",
+    "2019-05-29"
+   ],
+   [
+    "2508.04603",
+    "Square packing with $O(x^{0.6})$ wasted area",
+    "2025-08-06"
+   ],
+   [
+    "0710.0901",
+    "Diffuse Interstellar Bands in z &lt; 0.6 CaII Absorbers",
+    "2007-10-03"
+   ]
+  ],
+  "chosen": null
+ },
+ "pi0.7": {
+  "exists": true,
+  "candidates": [
+   [
+    "cond-mat/0601135",
+    "Phenomenology of the 0.7 conductance feature",
+    "2006-01-07"
+   ],
+   [
+    "1109.6159",
+    "Statistics of interacting galaxies at z~0.7",
+    "2011-09-28"
+   ],
+   [
+    "astro-ph/0412041",
+    "The mass-metallicity relation at z~0.7",
+    "2004-12-01"
+   ],
+   [
+    "1003.3458",
+    "The Opacity of Galactic Disks at z~0.7",
+    "2010-03-17"
+   ]
+  ],
+  "chosen": [
+   "cond-mat/0601135",
+   "Phenomenology of the 0.7 conductance feature",
+   "2006-01-07"
+  ]
+ }
+}

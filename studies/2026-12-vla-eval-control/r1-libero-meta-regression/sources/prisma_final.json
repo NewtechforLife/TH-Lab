@@ -1,0 +1,125 @@
+{
+ "search_date": "2026-12-15",
+ "window": "2023-01-01 ~ 2026-12-15 (arXiv 최신 버전 기준)",
+ "queries": {
+  "Q1-Q5": {
+   "identified": 1232
+  },
+  "Q6": {
+   "query": "abstract contains LIBERO",
+   "totalResults": 1340,
+   "retrieved": 1340
+  },
+  "Q7": {
+   "query": "abstract contains CALVIN",
+   "totalResults": 206,
+   "retrieved": 206
+  },
+  "Q9": {
+   "query": "title/abstract VLA, generalist robot policy, robot foundation model",
+   "totalResults": 1477,
+   "retrieved": 1477
+  },
+  "identified_total": 2692,
+  "seeds_verified": 17,
+  "Q8b": {
+   "query": "abstract contains \"SimplerEnv\" (phrase)",
+   "totalResults": 110,
+   "retrieved": 110
+  },
+  "Q10": {
+   "query": "cs.RO VLA/generalist/foundation-model papers submitted 2023-01-01~2025-12-31",
+   "totalResults": 554,
+   "retrieved": 554
+  }
+ },
+ "identification": {
+  "queries_q1_q5_after_within_query_dedup": 1232,
+  "queries_q6_q10_retrieved": 3687,
+  "records_retrieved_raw_sum": 7064,
+  "records_retrieved_after_within_query_dedup": 4919,
+  "records_retrieved_across_queries": 4919,
+  "records_unique_after_dedup": 2692,
+  "seeds_verified": 17,
+  "note": "records_retrieved_raw_sum = sum of the ten queries' totalResults (duplicates included); _after_within_query_dedup = Q1-Q5 deduplicated block + Q6-Q10 per-query counts; records_unique_after_dedup is the PRISMA identification line."
+ },
+ "screening": {
+  "in_window_with_benchmark_term_or_model_query": 1958,
+  "fulltext_retrieved": 1933,
+  "excluded_not_robotics": 192,
+  "excluded_no_benchmark_table": 1044,
+  "excluded_no_fulltext": 2,
+  "eligible_robotics_with_benchmark_table": 695,
+  "eligible_by_year": {
+   "2026": 506,
+   "2025": 160,
+   "2024": 26,
+   "2023": 3
+  },
+  "strictly_aligned_libero_suite_tables": 488
+ },
+ "assessment": {
+  "assessed_fulltext": 87,
+  "first_round_assessed": 63,
+  "extension_added": 24,
+  "sampling": "1차: 2023–2024 전수(29) + 2025 무작위 15 + 2026 무작위 15(seed 20261215) + known-item 4편. 2차 확장: 같은 seed·같은 절차를 이어 2025 잔여 8 + 2026 잔여 16",
+  "known_item_added": [
+   [
+    "2506.01844",
+    "SmolVLA"
+   ],
+   [
+    "2506.07530",
+    "BitVLA"
+   ],
+   [
+    "2510.10274",
+    "X-VLA"
+   ],
+   [
+    "2503.22020",
+    "CoT-VLA"
+   ]
+  ],
+  "known_item_coded_outside_sample": [
+   "2501.15830",
+   "2502.05855",
+   "2504.19854",
+   "2506.21539",
+   "2411.02359",
+   "2311.01378"
+  ],
+  "excluded": {
+   "서베이·벤치마크 논문": 4,
+   "정책 모델을 제안하지 않는 논문(에이전트·계획·공격·분석)": 9,
+   "대상 벤치마크(LIBERO 4-suite) 수치를 보고하지 않음": 4,
+   "이번 추출 단계에서 수치 표를 확정하지 못함": 0
+  },
+  "excluded_ext": {
+   "정책 모델을 제안하지 않는 논문(에이전트·계획·공격·분석)": 2,
+   "대상 벤치마크(LIBERO 4-suite) 수치를 보고하지 않음": 2
+  },
+  "excluded_total": 21,
+  "included_coded": 72,
+  "by_year_assessed": {
+   "2023": 3,
+   "2024": 26,
+   "2025": 27,
+   "2026": 31
+  },
+  "by_year_coded": {
+   "2024": 12,
+   "2025": 22,
+   "2026": 38
+  },
+  "accounting": {
+   "assessed_fulltext": 87,
+   "excluded_total": 21,
+   "coded_from_sample": 66,
+   "known_items_coded_outside_sample": 6,
+   "included_coded": 72,
+   "check": true,
+   "note": "87 assessed - 21 excluded = 66 from the frame; + 6 out-of-frame known items = 72."
+  }
+ }
+}

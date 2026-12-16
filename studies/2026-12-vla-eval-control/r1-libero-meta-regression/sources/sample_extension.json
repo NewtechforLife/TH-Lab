@@ -1,0 +1,417 @@
+{
+ "seed": 20261215,
+ "rule": "원 표본 재현 후 같은 RNG 스트림에서 잔여 풀 무작위 표본(연도 층화)",
+ "add_by_year": {
+  "2025": 8,
+  "2026": 16
+ },
+ "added": [
+  {
+   "id": "2507.05116",
+   "published": "2025-07-07",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": true,
+   "queries": [
+    "Q10",
+    "Q9"
+   ],
+   "title": "VOTE: Vision-Language-Action Optimization with Trajectory Ensemble Voting",
+   "stratum": "2025"
+  },
+  {
+   "id": "2511.16233",
+   "published": "2025-11-20",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q10"
+   ],
+   "title": "FT-NCFM: An Influence-Aware Data Distillation Framework for Efficient VLA Models",
+   "stratum": "2025"
+  },
+  {
+   "id": "2510.09976",
+   "published": "2025-10-11",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q10",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q9"
+   ],
+   "title": "Reinforcement Fine-Tuning of Flow-Matching Policies for Vision-Language-Action Models",
+   "stratum": "2025"
+  },
+  {
+   "id": "2509.25681",
+   "published": "2025-09-30",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q10",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q9"
+   ],
+   "title": "dVLA: Diffusion Vision-Language-Action Model with Multimodal Chain-of-Thought",
+   "stratum": "2025"
+  },
+  {
+   "id": "2505.13144",
+   "published": "2025-05-19",
+   "year": "2025",
+   "lib": false,
+   "cal": true,
+   "sim": false,
+   "queries": [
+    "Q7"
+   ],
+   "title": "Temporal Distance-aware Transition Augmentation for Offline Model-based Reinforcement Learning",
+   "stratum": "2025"
+  },
+  {
+   "id": "2512.16811",
+   "published": "2025-12-18",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q10",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6"
+   ],
+   "title": "GeoPredict: Leveraging Predictive Kinematics and 3D Gaussian Geometry for Precise VLA Manipulation",
+   "stratum": "2025"
+  },
+  {
+   "id": "2505.07395",
+   "published": "2025-05-12",
+   "year": "2025",
+   "lib": false,
+   "cal": true,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q10",
+    "Q2",
+    "Q4",
+    "Q7"
+   ],
+   "title": "ReinboT: Amplifying Robot Visual-Language Manipulation with Reinforcement Learning",
+   "stratum": "2025"
+  },
+  {
+   "id": "2508.18269",
+   "published": "2025-08-25",
+   "year": "2025",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q10",
+    "Q9"
+   ],
+   "title": "FlowVLA: Visual Chain of Thought-based Motion Reasoning for Vision-Language-Action Models",
+   "stratum": "2025"
+  },
+  {
+   "id": "2606.22794",
+   "published": "2026-06-22",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q6",
+    "Q9"
+   ],
+   "title": "UniFS: Unified Fast-to-Slow Hierarchical Architecture for Vision-Language-Action Models",
+   "stratum": "2026"
+  },
+  {
+   "id": "2611.10443",
+   "published": "2026-11-07",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q6",
+    "Q7",
+    "Q9"
+   ],
+   "title": "Spatial Representation Distillation and Knowledge Routing for Vision-Language-Action Models",
+   "stratum": "2026"
+  },
+  {
+   "id": "2609.24274",
+   "published": "2026-09-21",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q5",
+    "Q6"
+   ],
+   "title": "vla.simd: Efficient CPU Inference for Language-Conditioned Manipulation",
+   "stratum": "2026"
+  },
+  {
+   "id": "2608.25659",
+   "published": "2026-08-26",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6"
+   ],
+   "title": "GaussianDream++: Efficient 3D Gaussian World Modeling for Robotic Manipulation",
+   "stratum": "2026"
+  },
+  {
+   "id": "2610.38661",
+   "published": "2026-10-28",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q6",
+    "Q8",
+    "Q9"
+   ],
+   "title": "Quantize by Doing: Task-Guided Mixed-Precision Quantization of Vision-Language-Action Models",
+   "stratum": "2026"
+  },
+  {
+   "id": "2605.02739",
+   "published": "2026-05-04",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q6",
+    "Q9"
+   ],
+   "title": "Latent Bridge: Feature Delta Prediction for Efficient Dual-System Vision-Language-Action Model Inference",
+   "stratum": "2026"
+  },
+  {
+   "id": "2610.09509",
+   "published": "2026-10-07",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q5",
+    "Q6"
+   ],
+   "title": "TERRA: Learning Transportable Latent Actions through Temporal Effect Representation and Relational Alignment",
+   "stratum": "2026"
+  },
+  {
+   "id": "2612.14342",
+   "published": "2026-12-09",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q9"
+   ],
+   "title": "RayWrist: Geometry-Guided Wrist-Token Completion for Frozen Vision-Language-Action Models",
+   "stratum": "2026"
+  },
+  {
+   "id": "2609.19796",
+   "published": "2026-09-17",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q5",
+    "Q6"
+   ],
+   "title": "LIFD: Anchored Diffusion for 3D-Aware Scene Memory in Robotic Manipulation",
+   "stratum": "2026"
+  },
+  {
+   "id": "2608.09730",
+   "published": "2026-08-10",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q8"
+   ],
+   "title": "World Tokens: Enhancing Embodied Policies with Training-Time World Modeling",
+   "stratum": "2026"
+  },
+  {
+   "id": "2612.05971",
+   "published": "2026-12-03",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q6"
+   ],
+   "title": "Next-WAM: Any-to-any World Action Model for Robotic Manipulation",
+   "stratum": "2026"
+  },
+  {
+   "id": "2603.10448",
+   "published": "2026-03-11",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6"
+   ],
+   "title": "DiT4DiT: Jointly Modeling Video Dynamics and Actions for Generalizable Robot Control",
+   "stratum": "2026"
+  },
+  {
+   "id": "2611.32093",
+   "published": "2026-11-24",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q5",
+    "Q6"
+   ],
+   "title": "MARGIN: A Risk-Aware Agent for Robot Program Refinement",
+   "stratum": "2026"
+  },
+  {
+   "id": "2609.09941",
+   "published": "2026-09-09",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q2",
+    "Q3",
+    "Q5",
+    "Q6",
+    "Q9"
+   ],
+   "title": "HaWMPO: Hallucination-Aware World Model-based Policy Optimization for Generalist Robot Policy",
+   "stratum": "2026"
+  },
+  {
+   "id": "2610.06090",
+   "published": "2026-10-05",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1-Q5",
+    "Q5",
+    "Q6"
+   ],
+   "title": "Execution-Aligned Progressive Noise for Consistent Asynchronous Replanning in Generative Robot Policies",
+   "stratum": "2026"
+  },
+  {
+   "id": "2612.22199",
+   "published": "2026-12-14",
+   "year": "2026",
+   "lib": true,
+   "cal": false,
+   "sim": false,
+   "queries": [
+    "Q1",
+    "Q1-Q5",
+    "Q2",
+    "Q4",
+    "Q5",
+    "Q6"
+   ],
+   "title": "Emerge-ICL: A Unified Interaction Context for Robot Use Agent System",
+   "stratum": "2026"
+  }
+ ]
+}

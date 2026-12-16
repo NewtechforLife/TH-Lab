@@ -1,0 +1,1151 @@
+% ---------------------------------------------------------------------------
+%  R3 - chunk / latency limits of action-chunked VLA control
+%  CPU-only numerical study (numpy/scipy), no GPU, no learned policy.
+%
+%  Build:  tectonic -X compile main.tex
+%  Tables and macros are generated:  python3 ../src/build_tables.py
+%  Figures:                         python3 ../src/make_figures.py
+%  Number audit:                    python3 ../src/check_numbers.py
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,top=1in,bottom=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.08}
+
+\input{macros}
+% --- aliases to the generated macros (lower-case names used in the text) ------
+\newcommand{\dtmls}{\DtMs}
+\newcommand{\ratehz}{\RateHz}
+\newcommand{\numcells}{\NCells}
+\newcommand{\numseeds}{\NSeeds}
+\newcommand{\dtstarone}{\DtStarOne}
+\newcommand{\dtstartwo}{\DtStarTwo}
+\newcommand{\fstarone}{\FStarOne}
+\newcommand{\rstarone}{\RatioStarOne}
+\newcommand{\rstarterm}{\RatioStarTwo}
+\newcommand{\starveerr}{\StarveErr}
+\newcommand{\ratiorampasync}{\RatioRampAsync}
+\newcommand{\ratiorampsync}{\RatioRampSync}
+\newcommand{\kickvel}{\KickVel}
+\newcommand{\ratestablems}{\RateStableMs}
+\newcommand{\rateunstablems}{\RateUnstableMs}
+\newcommand{\ratestablerho}{\RateStableRho}
+\newcommand{\ratestablerms}{\RateStableRms}
+\newcommand{\rmmasynczero}{\RMmAsyncZero}
+\newcommand{\rmmasynten}{\RMmAsyncTen}
+\newcommand{\rmmrtcten}{\RMmRtcTen}
+\newcommand{\rmmsynczero}{\RMmSyncZero}
+\newcommand{\rmmsyncten}{\RMmSyncTen}
+\newcommand{\jpasync}{\JpAsync}
+\newcommand{\jprtc}{\JpRtc}
+\newcommand{\jrasync}{\JrAsync}
+\newcommand{\jrrtc}{\JrRtc}
+\newcommand{\jpratio}{\JpRatio}
+\newcommand{\jrratio}{\JrRatio}
+\newcommand{\succstepasync}{\SuccStepAsync}
+\newcommand{\succstepsync}{\SuccStepSync}
+\newcommand{\succsteprtc}{\SuccStepRtc}
+\newcommand{\succrampasync}{\SuccRampAsync}
+\newcommand{\succrampsync}{\SuccRampSync}
+\newcommand{\succramprtc}{\SuccRampRtc}
+\newcommand{\succimpasync}{\SuccImpAsync}
+\newcommand{\succimpsync}{\SuccImpSync}
+\newcommand{\succimprtc}{\SuccImpRtc}
+\newcommand{\succallasync}{\SuccAllAsync}
+\newcommand{\succallsync}{\SuccAllSync}
+\newcommand{\succallrtc}{\SuccAllRtc}
+\newcommand{\blendrmszero}{\BlendRmsZero}
+\newcommand{\blendrmslast}{\BlendRmsLast}
+\newcommand{\blendjerkzero}{\BlendJerkZero}
+\newcommand{\blendjerklast}{\BlendJerkLast}
+\newcommand{\blendnlast}{\BlendNLast}
+\newcommand{\rampsyncworst}{\RampSyncWorst}
+\newcommand{\rampasyncworst}{\RampAsyncWorst}
+\newcommand{\thmref}[1]{Theorem~\ref{thm:#1}}
+\newcommand{\propref}[1]{Proposition~\ref{prop:#1}}
+\newcommand{\numbcond}{1.6}
+\newcommand{\numscond}{1.9}
+
+
+\title{\vspace{-1.4em}\textbf{Where action chunking breaks: starvation, staleness and
+boundary smoothness limits of latency-limited VLA control}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vision-language-action (VLA) policies emit action chunks, but the inference call
+that produces a chunk takes tens to hundreds of milliseconds while the joint loop
+runs at tens to hundreds of hertz. How a controller schedules those chunks
+therefore decides whether a robot tracks, stalls or jerks. We give a closed-form
+account of the three scheduling regimes in use today --- stop-and-wait execution,
+pipelined execution, and boundary-conditioned blending in the style of real-time
+chunking (RTC) --- for a position-controlled plant with an inner PD loop. We prove
+(i) the exact stability limit of the sampled PD loop as the simulator implements
+it (one semi-implicit Euler step per control period),
+$\Delta t^\ast = 2(\sqrt{1+\zeta^2}-\zeta)/\omega$, and show that this limit
+belongs to that integrator rather than to the plant: the exact zero-order-hold
+discretisation of the same loop is stable at every period ($\rho=\ZohRhoFiveHundred$ at
+500\,ms), and sub-stepping the integration removes the divergence entirely,
+(ii) a plan-age bound that
+makes the tracking error of a stale plan grow linearly with the age of the
+observation, (iii) a boundary-jerk bound in which the discontinuity at a chunk
+switch scales with the largest one-step change of the blending mask, and (iv) an
+exact starvation law: with execution horizon $s$ and delay $d$, the share of held
+steps is $1-(H-d)/s$ whenever $d>H-s$. All four are then checked against a
+\numcells-cell Monte-Carlo study ($\numseeds$ seeds per cell, CPU only)
+on three scenarios: a goal step, a ramp, and an impulse. Measured
+starvation matches the law to \starveerr{} (absolute, held-step share); the
+one-step integrator diverges between \ratestablems{} and \rateunstablems\,ms
+while the same schedules integrated with 50 sub-steps keep the RMSE inside
+[\RateSubMin, \RateSubMax]\,rad from 5 to 100\,ms. Defining the starved state
+as the hold it is claimed to be lowers ramp success on the cells that starve from
+\StarveLegacyMoving\% to \StarveHoldMoving\%, and boundary conditioning cuts the
+command jerk at chunk boundaries by a factor \jpratio{} while costing
+\blendrmszero{} to \blendrmslast{} in tracking RMSE as the crossfade of the
+execution-level blend policy grows. The cost is not universal: on the disturbance
+task the same blending is never worse than the hard switch
+(\ARtcImpBetter{} of \ARtcImpPairs{} cells better, \ARtcImpWorse{} worse). The
+whole study is then repeated on a nonlinear 2-link arm: the starvation law holds
+cell for cell, the ranking survives (\ArmSuccRampAsync\% against \ArmSuccRampRtc{}
+and \ArmSuccRampSync\% on the ramp), and the one result that does not survive ---
+the impulse pass rate --- turns out to depend on the integrator rather than on the
+scheduler. The
+resulting picture is a two-sided design window rather than a single best policy:
+the prediction horizon must exceed twice the delay, stay below the task time
+constant divided by the control period, and leave room ($H-s>d$) for blending to
+exist at all.
+\end{abstract}
+
+\section{Introduction}
+
+Action chunking --- predicting a short sequence of future actions and executing it
+open-loop --- is the standard interface between large robot policies and fast joint
+control \citep{act,diffusionpolicy}. Current VLAs are built around it: $\pi_0$
+predicts $H=50$ actions and executes 25 of them per inference at 50\,Hz
+\citep{pi0}, GR00T N1 predicts 16 actions in 63.9\,ms \citep{gr00t}, OpenVLA-OFT
+uses chunks of 8 or 25 steps \citep{oft}, and SmolVLA chunks 50 actions in 10 flow
+steps \citep{smolvla}. The reason is not convenience but latency: a chunk amortises
+one expensive forward pass over many control steps.
+
+It also creates a scheduling problem that has no textbook answer. A model that
+takes 100\,ms to produce 50 actions at 50\,Hz cannot simply be asked again every
+50\,ms. Three families of answers exist in practice. \emph{Stop-and-wait}
+execution runs the chunk to its end and then waits, holding the last executed
+command while the next chunk is inferred. \emph{Pipelined} execution starts inference early,
+executes only the first $s$ actions of each chunk, and switches to the next chunk
+at index $d$; this is the asynchronous stack of SmolVLA
+\citep{smolvla}. \emph{Boundary-conditioned} execution goes further: the next chunk
+is generated while the current one runs, conditioned on the actions that are
+already committed, as in real-time chunking (RTC) \citep{rtc} and its training-time
+variant \citep{rtc_train}. RTC reports success under delays above 300\,ms,
+corresponding to more than 30\% of its prediction horizon.
+
+What is missing is a quantitative account of \emph{when} each of these works. The
+empirical literature reports task success on benchmarks; the scheduling rules that
+determine it are described algorithmically but not as boundaries in the design
+parameters $(H, s, d, \Delta t)$. This paper supplies those boundaries and then
+tests them numerically on the one platform we can afford: a CPU.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A formal closed-loop model of an action-chunked, latency-limited joint loop
+  (Sec.~\ref{sec:model}) with three schedulers on a common plant
+  (Sec.~\ref{sec:sched}).
+\item Four closed-form results (Sec.~\ref{sec:theory}): the stability limit of
+  the one-step sampled PD loop (\thmref{t1}) together with the proof that the
+exact zero-order-hold loop is stable at every period (Remark~\ref{rem:int}), a
+  plan-age error bound
+  (\propref{p2}), a boundary-jerk bound tied to the blending mask
+  (\propref{p3}), and an exact starvation/throughput law (\thmref{t4}).
+\item A \numcells-cell Monte-Carlo study with \numseeds{} seeds per cell, three
+  scenarios, five figures and a number audit that mechanically ties every figure,
+  table and macro in this manuscript to \code{r3\_results.json}
+  (Sec.~\ref{sec:protocol}--\ref{sec:results}, Sec.~\ref{sec:repro}), and its
+  replication on a nonlinear 2-link arm with configuration-dependent inertia,
+  Coriolis terms and gravity (Sec.~\ref{sec:arm}).
+\item A design recipe (Sec.~\ref{sec:recipe}) stating the four inequalities a
+  chunking configuration must satisfy and the measurable quantity that decides
+  each one.
+\end{enumerate}
+
+\paragraph{Scope.} We study scheduling, not learning. The policy is an explicit
+abstraction that reproduces the three properties a learned chunk generator adds to
+the loop --- delayed feedback, open-loop execution and chunk-to-chunk mode
+inconsistency --- without requiring a GPU, a dataset or a simulator of a
+benchmark. This makes every claim reproducible on a laptop, and it bounds the
+claims: we say nothing about how often a learned policy would pick a different
+mode, only about what the loop does when it does.
+
+\section{Related work}
+
+\input{tables/tab_params}
+
+\paragraph{Chunking and latency.} Chunked execution was introduced to reduce
+compounding error and inference cost \citep{act,diffusionpolicy}. VLA systems
+inherited it and pushed the latency budget to the edge of the control period:
+$\pi_0$ needs 73\,ms for a chunk on an RTX\,4090 \citep{pi0}, GR00T N1 needs
+63.9\,ms for 16 actions on an L40 \citep{gr00t}, and server-side OpenVLA runs at
+6\,Hz \citep{openvla}. SmolVLA's asynchronous stack reports the same success rate
+(78.3\% versus 73.3\%) at 13.75\,s versus 9.70\,s per task \citep{smolvla}, and
+RTC reports a 20\% speed-up with smoother trajectories \citep{rtc}. Our work
+isolates the mechanism behind those numbers.
+
+\paragraph{Boundary-conditioned generation.} RTC poses asynchronous execution as
+inpainting: given an inference delay $d=\lfloor\delta/\Delta t\rfloor$, the first
+$d$ actions of the new chunk cannot be executed, so they are frozen to the values
+that will be executed, and the rest is generated under a soft mask that decays
+from 1 to 0 over the overlap \citep{rtc}. Feasibility requires $d \le s \le H-d$.
+Training-time RTC replaces inference-time inpainting with prefix conditioning over
+the first $d$ actions ($d \le H-s$) \citep{rtc_train}. We take the soft mask as an
+execution-level abstraction (Sec.~\ref{sec:sched}) and quantify what it buys and
+what it costs.
+
+\paragraph{Sampled-data control.} The inner loop is a digital controller; its
+stability is governed by the Jury criterion applied to the discretised loop
+transfer matrix \citep{astrom}. Our Theorem~\ref{thm:t1} specialises that
+criterion to the PD-on-double-integrator case in closed form for the one-step
+Euler integrator, and Remark~\ref{rem:int} separates the resulting rate condition
+from the sampling theorem itself: an exact zero-order-hold loop is stable at every
+period, so the condition is an integration-accuracy constraint.
+
+\section{System model}
+\label{sec:model}
+
+\subsection{Plant and inner loop}
+
+Each joint $j\in\{1,2\}$ is a damped second-order system of inertia $M_j$ driven
+by a position command $a_{j,k}$ through a PD law. With control period $\Delta t$,
+the standard digital update (semi-implicit Euler, i.e.\ the velocity is updated
+before the position) is
+\begin{equation}
+v_{j,k+1} = v_{j,k} + \frac{\Delta t}{M_j}\Big[K^p_j\,(a_{j,k}-q_{j,k})
+          - K^d_j\, v_{j,k} + w_{j,k}\Big],\qquad
+q_{j,k+1} = q_{j,k} + \Delta t\, v_{j,k+1},
+\label{eq:plant}
+\end{equation}
+with $K^p_j = M_j\omega_j^2$ and $K^d_j = 2\zeta_j\omega_j M_j$, so that $\omega_j$
+and $\zeta_j$ are the natural frequency and damping ratio of the closed loop. The
+robot is therefore a two-input, decoupled second-order system whose only
+nonlinearity is the scheduler. A nonlinear 2-link arm with RK4 integration and
+exact gravity compensation is used as a robustness check
+(Sec.~\ref{sec:arm}).
+
+\paragraph{Integrator.} The default configuration takes one Euler step per control
+period ($n_{\rm sub}=1$); that is the object Theorem~\ref{thm:t1} analyses, and it
+is also the update a hand-written digital PD loop often uses. Section~\ref{sec:results}
+repeats the control-rate sweep with the period divided into $n_{\rm sub}=50$
+sub-steps, which is the exact zero-order-hold regime that a sub-stepped physics
+engine (MuJoCo advances its constraint solver at 0.002\,s) actually implements.
+The command is held constant over the whole period in both cases, so the only
+difference between the two runs is the accuracy of the integration.
+
+\subsection{The chunking policy}
+\label{sec:policy}
+
+At observation step $t_0$ the policy receives the joint state
+$\hat q(t_0)=q(t_0)+\eta$ (noise $\eta\sim\mathcal N(0,\sigma_{\rm obs}^2 I)$) and
+a goal $g(t_0)$, and returns a chunk of $H$ commanded positions
+\begin{equation}
+A_j = g(t_0) + e^{-(j+1)\Delta t/T_p}\big(\hat q(t_0)-g(t_0)\big) + b^{(m)} + e_j,
+\qquad j=0,\dots,H-1,
+\label{eq:policy}
+\end{equation}
+where $T_p$ is the planned error-decay time constant, $b^{(m)}\sim\mathcal
+N(0,\sigma_m^2 I)$ is a per-chunk mode offset drawn independently for every chunk,
+and $e_j$ is a stationary AR(1) process with innovation $\sigma_a$ and coefficient
+$0.85$. Equation~\eqref{eq:policy} is the minimal model of a learned chunk
+generator that keeps the three properties that matter to the loop:
+the plan is computed from a \emph{stale} observation (the chunk is only available
+$d$ steps later), it is executed \emph{open-loop} within the chunk, and
+independent chunks are \emph{not} mutually consistent ($b^{(m)}$).
+
+The parameters are set from the operating points in Table~\ref{tab:params}:
+$\Delta t = \dtmls$\,ms (\ratehz\,Hz), $T_p = 60$\,ms (about three control steps,
+comparable to the 5--10 flow-matching steps of current policies),
+$\omega_1=2\pi\cdot2.8$\,rad/s and $\omega_2=2\pi\cdot3.6$\,rad/s with
+$\zeta=\{0.75,0.65\}$ (joint bandwidths of a few hertz, consistent with the
+50\,Hz servo loops reported for these robots), $\sigma_m=20$\,mrad (about
+$1.1^\circ$ of chunk-to-chunk disagreement) and $\sigma_a=4$\,mrad.
+
+\subsection{Scheduling policies}
+\label{sec:sched}
+
+Let $d=\lfloor \tau/\Delta t\rfloor$ be the inference delay in steps and
+$s=\min\big(H,\max(d,\lceil H/2\rceil)\big)$ the execution horizon. The three
+policies share the same timeline structure and differ only in what is executed
+during a switch:
+\begin{align}
+t_k &= k\,s, \qquad B_k = t_k+d, \qquad \text{execute } [B_k,\,B_k+s)
+\quad\text{(pipelined)},\label{eq:timeline}\\
+t_k &= k\,(H+d), \qquad B_k = t_k+d, \qquad \text{execute } [B_k,\,B_k+H)
+\quad\text{(stop-and-wait)}.\label{eq:timeline_sync}
+\end{align}
+Here $t_k$ is the observation time of chunk $k$, so the chunk arrives exactly when
+the $s$ actions of chunk $k-1$ run out if $d \le s$. At a switch the executed
+command is
+\begin{equation}
+a_k(j) = \big(1-W_j\big)\,A^{(k)}_j + W_j\,A^{(k-1)}_{j-d+s},
+\label{eq:mask}
+\end{equation}
+where $W_j$ is the weight kept on the previous chunk. The three policies are three
+masks: \emph{stop-and-wait} uses $W\equiv 0$ and executes all $H$ actions of a
+chunk (execution horizon $H$, the freeze happening before the switch);
+\emph{pipelined} uses a hard mask, $W_j=1$ for $j<d$ and $0$ afterwards, i.e.\ it
+skips the $d$ stale actions and jumps; \emph{RTC-style} uses the soft mask of
+\citet{rtc},
+\begin{equation}
+W_j=\begin{cases}
+1 & j<d,\\[2pt]
+c_j\dfrac{e^{c_j}-1}{e-1},\quad c_j=\dfrac{H-s-j}{H-s-d+1} & d\le j<H-s,\\[2pt]
+0 & j\ge H-s .
+\end{cases}
+\label{eq:softmask}
+\end{equation}
+Equation~\eqref{eq:softmask} is the execution-level image of RTC's inpainting
+guidance: instead of running a denoising loop under a guidance term, we execute the
+convex combination whose weight is the same mask. It preserves the two properties
+we measure --- the committed prefix is honoured exactly ($W=1$ for $j<d$) and the
+handover is spread over the overlap --- but it is not RTC; it is the most
+favourable interpretation of RTC that can be simulated without a policy network.
+Section~\ref{sec:limit} states what this abstraction cannot capture.
+
+\subsection{Scenarios, metrics and success}
+
+Three scenarios isolate the three error sources:
+\begin{itemize}
+\item \textbf{Step (regulation).} The robot rests at $g_0=(0.2,0.15)$\,rad and at
+  $t=0.5$\,s the goal jumps to $(0.8,0.6)$\,rad. Metrics: the mean position error
+  over the 0.6\,s after the step ($E_{\rm step}$), the settling time (to 0.06\,rad,
+  held for 8 steps) and the tail RMSE.
+\item \textbf{Ramp (tracking).} The goal follows a sinusoid of amplitude
+  $(0.6,0.45)$\,rad at 0.25\,Hz for 4\,s. Metric: RMSE against the goal path.
+\item \textbf{Impulse (disturbance).} The robot regulates at $(0.8,0.6)$\,rad and
+  receives a velocity kick of \kickvel\,rad/s at $t=1$\,s, applied to the velocity
+  state only (never to the command or to the observation). Metric: peak error
+after the impact and the error energy $E_{\rm kick}$ over the following 0.5\,s.
+\end{itemize}
+Success is judged with one tolerance set per scenario, fixed before the sweep:
+\begin{equation}
+\text{success}\;=\;[\text{no divergence}]\;\wedge\;[\text{RMSE}<r_{\rm sc}]
+\;\wedge\;[\text{tail}<t_{\rm sc}]\;\wedge\;[\text{max}<m_{\rm sc}]
+\;\wedge\;[E_{\rm sc}<e_{\rm sc}],
+\label{eq:tol}
+\end{equation}
+with $(r,t,m,e)=(0.30,0.60,99,{-})$ for the ramp, $(0.60,0.06,1.00,0.40)$ for the
+step and $(0.20,0.06,0.55,0.06)$ for the impulse, where $E_{\rm sc}$ is $E_{\rm step}$
+or $E_{\rm kick}$ as appropriate. The three columns of Table~\ref{tab:success}
+therefore measure three different statistics, and none of them is a single common
+``RMSE threshold''; Appendix~\ref{app:threshold} reports what happens when the ramp
+tolerance alone is moved.
+The reported smoothness metrics are the command's step response
+$\max|\Delta a|/\Delta t$ (rad/s), its third difference (jerk, rad/s$^3$), and the
+share of steps executed without a fresh chunk (held steps).
+
+\section{Theory}
+\label{sec:theory}
+
+\subsection{The stability limit of the one-step sampled loop}
+
+Hold the command at $a_k\equiv a$ and write $z_k=[q_k-a,\,v_k]^\top$. Then
+\eqref{eq:plant} is linear and autonomous, $z_{k+1}=\Phi z_k$ with
+\begin{equation}
+\Phi=\begin{pmatrix}1-h^2\omega^2 & h\,(1-2h\zeta\omega)\\[2pt]
+-h\omega^2 & 1-2h\zeta\omega\end{pmatrix},\qquad h=\Delta t .
+\label{eq:phi}
+\end{equation}
+
+\begin{theorem}[stability of the one-step sampled loop]
+\label{thm:t1}
+The sampled PD loop \eqref{eq:plant} integrated with one step per control period
+($n_{\rm sub}=1$) and a held setpoint is asymptotically stable
+if and only if $h\,\omega < s^\ast(\zeta) := 2\big(\sqrt{1+\zeta^2}-\zeta\big)$.
+Inside that region the spectral radius of $\Phi$ is strictly below one; outside it
+the loop diverges geometrically.
+\end{theorem}
+
+The proof is a direct application of the Jury criterion and is given in
+Appendix~\ref{app:proofs}. The quantity $s^\ast(\zeta)$ has a clean interpretation:
+it is the number of radians of natural frequency that one control period may span
+\emph{at the accuracy of this integrator}. For $\zeta\to0$ it tends to 2 (two
+samples per radian, the classical limit of explicit integration of an oscillator),
+and for $\zeta\gg1$ it tends to $1/\zeta$.
+
+\begin{remark}[the limit belongs to the integrator, not to the plant]
+\label{rem:int}
+The exact zero-order-hold discretisation of the same continuous loop is
+$\Phi_{\rm ZOH}=\exp(A\Delta t)$ with
+$A=\begin{pmatrix}0&1\\-\omega^2&-2\zeta\omega\end{pmatrix}$. Its eigenvalues are
+$e^{\lambda_i\Delta t}$ with $\mathrm{Re}\,\lambda_i<0$, so
+$\rho(\Phi_{\rm ZOH})<1$ for \emph{every} $\Delta t>0$, and the numbers are far
+from marginal: $\rho=\ZohRhoHalf$ at 50\,ms, $\ZohRhoHundred$ at 100\,ms and
+$\ZohRhoFiveHundred$ at 500\,ms for joint 1. Theorem~\ref{thm:t1} therefore bounds the
+integration step of Eq.~\eqref{eq:plant} rather than the control rate a real joint
+needs. Section~\ref{sec:results} confirms both sides: the sweep with
+$n_{\rm sub}=1$ diverges at \rateunstablems\,ms, and the same schedules
+integrated with $n_{\rm sub}=50$ produce \RateSubDiv{} diverged rows and an RMSE
+in [\RateSubMin, \RateSubMax]\,rad from 5 to 100\,ms.
+\end{remark}
+
+\begin{corollary}[critical period of the one-step integrator]
+\label{cor:c1}
+The one-step loop is stable if and only if
+\begin{equation}
+\Delta t < \Delta t^\ast = \frac{2\big(\sqrt{1+\zeta^2}-\zeta\big)}{\omega}
+\qquad\Longleftrightarrow\qquad
+f_{\rm ctrl} > \frac{\omega}{2\big(\sqrt{1+\zeta^2}-\zeta\big)} .
+\label{eq:dtstar}
+\end{equation}
+\end{corollary}
+
+For the joints of this study \eqref{eq:dtstar} gives $\Delta t^\ast=\dtstarone$\,ms
+(joint 1) and $\dtstartwo$\,ms (joint 2), i.e.\ a minimum control rate of
+$\fstarone$\,Hz \emph{if} the loop is integrated with one Euler step per period;
+the dimensionless threshold takes the values $s^\ast=\rstarone$
+and $s^\ast=\rstarterm$ for the two damping ratios. By
+Remark~\ref{rem:int} this is not a property of the plant: it says that an explicit
+integrator of this order must not span more than about one radian of natural
+frequency per step. The boundary that is a property of the plant alone is the
+plan-age bound of the next section, which no scheduler can escape either.
+
+\subsection{Staleness: the plan-age bound}
+
+Consider a reference $g(t)$ with bounded speed $\|\dot g\|\le \bar v$ and
+acceleration $\|\ddot g\|\le\bar a$. Suppose the executed setpoint at step $k$ is
+the reference sampled $L$ steps earlier, and that the inner loop settles onto that
+setpoint within the chunk (which Theorem~\ref{thm:t1} guarantees for the held
+setpoint). Then $q_k\to g(t_k-L\Delta t)$ and the error against the true reference
+satisfies
+\begin{equation}
+\|q_k-g(t_k)\| \;\le\; \underbrace{L\Delta t\,\bar v}_{\text{staleness}}
+ \;+\; \underbrace{\tfrac12\bar a (L\Delta t)^2}_{\text{curvature}} \;+\; O(\Delta t^2).
+\label{eq:age}
+\end{equation}
+
+\begin{proposition}[plan-age bound]
+\label{prop:p2}
+Under the assumptions above, \eqref{eq:age} holds for every $k$ after the transient,
+with equality in the first term for a constant-velocity reference. In particular the
+tracking error is first-order in the age of the observation, and the age of the
+executed plan at index $i$ of a chunk is $d+i$ steps, so within one chunk the error
+grows linearly from $d\Delta t$ to $(d+s)\Delta t$ of plan age.
+\end{proposition}
+
+Equation~\eqref{eq:age} is what makes the latency budget a design parameter: a
+tracking tolerance $\varepsilon$ and a reference speed $\bar v$ together imply a
+maximum admissible plan age $L_{\max}=\varepsilon/(\bar v\Delta t)$, hence a maximum
+delay $d\le L_{\max}$. In the ramp scenario of Sec.~\ref{sec:results} this
+corresponds to the vertical success boundary of Fig.~\ref{fig:phase}(b), and it is
+the reason a longer execution horizon $s$ hurts a dynamic task while barely
+affecting a static one: $s$ increases the plan age of the last executed action.
+
+\subsection{Discontinuity: what a chunk boundary costs}
+
+Two chunks generated from observations $s$ steps apart carry independent mode
+offsets, so their predictions for the same future instant differ by
+$\Delta a := A^{(k)}_j - A^{(k-1)}_{j+s-d}$. For $b^{(m)}\sim\mathcal
+N(0,\sigma_m^2I)$ the expected magnitude is
+\begin{equation}
+\E|\Delta a| = \frac{2\sigma_m}{\sqrt{\pi}} \approx 1.128\,\sigma_m ,
+\label{eq:jump}
+\end{equation}
+and a step of size $\Delta a$ in the command produces a third difference (jerk) of
+$\Delta a/\Delta t^3$ at that step.
+
+\begin{proposition}[boundary jerk under blending]
+\label{prop:p3}
+Let $\kappa(W)=\max_j|W_j-W_{j-1}|$ be the largest one-step change of the mask in
+\eqref{eq:mask}. Then the boundary jerk of the executed command obeys
+\begin{equation}
+J_{\rm b}\;\le\;\frac{\kappa(W)\,\E|\Delta a|}{\Delta t^{3}} ,
+\label{eq:jerkbound}
+\end{equation}
+with $\kappa=1$ for the hard (pipelined) mask and $\kappa<1$ whenever the soft
+region is non-empty, i.e.\ whenever $H-s>d$. For \eqref{eq:softmask} with
+$H-s-d=n\ge1$ blending steps one finds $\kappa\le 3/(n+1)$ in the range of $n$
+used here, so the benefit of RTC-style masking is bounded by the blend room and
+vanishes exactly at $d=H-s$.
+\end{proposition}
+
+Proposition~\ref{prop:p3} makes the trade-off explicit. Blending lowers
+$\kappa$, but the executed command is a convex combination of the new plan and a
+plan that is $s$ steps older, so it inherits part of that staleness: the bias is
+$(W_j)$ times the plan change over $s$ steps, which by
+Proposition~\ref{prop:p2} grows with $s\Delta t\,\bar v$. A crossfade of length
+$n$ therefore buys smoothness at a price in tracking error, and the price is paid
+in proportion to the reference speed.
+
+\subsection{Throughput and starvation}
+
+\begin{theorem}[duty of the three policies]
+\label{thm:t4}
+With the timelines \eqref{eq:timeline}--\eqref{eq:timeline_sync}:
+\begin{enumerate}
+\item stop-and-wait executes $H$ steps per $H+d$ steps of wall clock, so its duty
+  is $H/(H+d)$ and it is never starved;
+\item the pipelined policy executes $s$ steps per $s$ steps of wall clock --- duty
+  $1$ --- if and only if $d\le H-s$; if $d>H-s$ the new chunk has no index $d$ to
+  execute, the controller holds the last action, and the duty falls to
+  $(H-d)/s$;
+\item for $s=\lceil H/2\rceil$ the feasibility condition of (2) is exactly
+  $H\ge 2d$, and the soft mask has a non-empty blend region exactly when
+  $H>2d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{equation}
+\mathrm{duty}_{\rm async}(H,d,s)=
+\begin{cases}1 & d\le H-s,\\[2pt] (H-d)/s & d>H-s,\end{cases}
+\qquad
+\mathrm{duty}_{\rm sync}(H,d)=\frac{H}{H+d}.
+\label{eq:duty}
+\end{equation}
+The proof is one line of bookkeeping and is given in Appendix~\ref{app:proofs}. The
+practical consequence is that a pipelined policy has a hard feasibility boundary at
+$d=H-s$ --- the same inequality RTC states for its own algorithm
+\citep{rtc} --- and that a stop-and-wait policy never stalls but always pays
+$d/(H+d)$ of its time, a factor $1+d/H$ on task duration.
+
+\subsection{The four boundaries}
+
+Table~\ref{tab:boundaries} collects the results. They are independent: a
+configuration can be stable but starved ($\Delta t$ small, $H<2d$), feasible but
+jumping (blend room zero), or smooth but inaccurate (long crossfade). The
+experiments in Sec.~\ref{sec:results} are organised around this table.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{1.8cm}p{4.4cm}p{3.9cm}p{3.0cm}@{}}
+\toprule
+Boundary & Inequality & Decided by & Measured in \\
+\midrule
+Stability & $\Delta t<\Delta t^\ast(\omega,\zeta)$ for $n_{\rm sub}=1$; none for the exact ZOH loop & integrator order, loop rate & Fig.~\ref{fig:tradeoff}c, Rem.~\ref{rem:int} \\
+Starvation & $H\ge 2d$ (with $s=\lceil H/2\rceil$) & scheduler arithmetic & Fig.~\ref{fig:phase}a, Tab.~\ref{tab:cells} \\
+Blend room & $H-s>d$ & horizon, execution horizon, delay & Fig.~\ref{fig:boundary}b \\
+Latency budget & $d\Delta t\lesssim\varepsilon/\bar v$ & task speed, tolerance & Fig.~\ref{fig:phase}b \\
+\bottomrule
+\end{tabular}
+\caption{The four boundaries implied by Sec.~\ref{sec:theory}. Only the third is
+specific to RTC-style blending; the first three apply to any chunked policy.}
+\label{tab:boundaries}
+\end{table}
+
+\section{Simulation protocol}
+\label{sec:protocol}
+
+\paragraph{Grid.} Prediction horizons $H\in\{4,8,12,16,20,25,30,40,50\}$ steps and
+delays $d\in\{0,\dots,25\}$ steps, i.e.\ $\tau\in[0,500]$\,ms at
+$\Delta t=\dtmls$\,ms; three policies; three scenarios. That is \numcells{}
+configurations, each averaged over $\numseeds$ independent seeds (more than
+twenty thousand episodes in total), all on CPU with numpy. Every cell is
+reproduced bit-exactly from its seed.
+
+\paragraph{Reproducibility.} \code{src/sim\_core.py} contains the plant, policy and
+schedulers; \code{src/theory.py} the closed forms used by both the simulator and
+the tests; \code{src/run\_experiments.py} writes \code{results/r3\_results.json}
+and \code{r3\_results.csv}; \code{src/make\_figures.py} regenerates
+Figs.~\ref{fig:phase}--\ref{fig:boundary}; \code{src/build\_tables.py} regenerates
+every table and the \LaTeX{} macros of this manuscript from the JSON.
+\code{tests/test\_sim.py} holds 31 tests, including one per theorem, the
+zero-order-hold check of Remark~\ref{rem:int}, the hold-vs-jump contrast of
+the starvation state and the NaN/divergence guard, \code{tests/test\_arm.py} adds
+16 checks of the arm (mass matrix, Christoffel form, passivity, energy
+conservation, fourth-order convergence, agreement with the exact zero-order-hold
+solution, gravity droop and the scheduling laws on the nonlinear plant), and
+\code{src/check\_numbers.py} re-derives every macro and table and compares them with
+the compiled PDF text. The complete study runs in seconds on one CPU core.
+
+\paragraph{The nonlinear replication.} The same grid, seeds, tolerances and
+schedulers are then run on the planar 2-link arm of Sec.~\ref{sec:arm}, and a
+reduced set of cells is run on five plant variants (one Euler step, fifty
+sub-steps, the full arm and three ablations of it) to attribute the differences.
+The arm study is the same 1053 cells; nothing is re-tuned for it.
+
+\paragraph{Metrics on the ensemble.} RMSE, peak and error energy are computed over
+all seeds and steps; settling and recovery times are read from the seed-averaged
+trajectory so that a single unlucky replicate cannot flip a threshold.
+
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_tradeoff.pdf}
+\caption{(a) Tracking RMSE against the boundary command step over the whole
+$(H,d)$ grid for the three policies; the dotted line is the success limit used in
+Table~\ref{tab:success}. (b) Crossfade length at $(H,d)=(30,6)$: longer crossfades
+lower the boundary step monotonically and raise RMSE monotonically. (c) Control
+period sweep at a fixed physical schedule (400\,ms horizon, 100\,ms delay), with
+one integration step per control period. The one-step loop diverges between
+\ratestablems\,ms and \rateunstablems\,ms, bracketing the closed-form
+$\Delta t^\ast$ of Theorem~\ref{thm:t1} for both joints; the same schedules
+integrated with 50 sub-steps do not diverge (Remark~\ref{rem:int}).}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{The one-step integrator's limit is exactly predicted --- and it is the
+integrator's}
+
+Figure~\ref{fig:tradeoff}c sweeps the control period at a fixed physical schedule
+(400\,ms horizon, 100\,ms delay), with the plant integrated once per control
+period. The RMSE stays between \RateOneMin{} and \RateOneMax\,rad up to
+\ratestablems\,ms and then diverges. Theorem~\ref{thm:t1} predicts $56.8$\,ms for joint 1 and $48.0$\,ms for
+joint 2, so the observed transition lies exactly between the last stable
+(\ratestablems\,ms, $\rho_2=\ratestablerho$) and the first unstable
+(\rateunstablems\,ms) period. No scheduler survives the transition: stop-and-wait,
+pipelined and RTC all diverge in the same step, which is the expected result ---
+the boundary belongs to the schedule's integrator, not to the policy.
+
+The same experiment with $n_{\rm sub}=50$ sub-steps per period changes the
+conclusion, and that is the point of Remark~\ref{rem:int}: \RateSubDiv{} of the
+27 rows diverge, the RMSE stays inside [\RateSubMin, \RateSubMax]\,rad from 5 to
+100\,ms, and the exact-ZOH radius of the same loop at 100\,ms is \ZohRhoHundred{} for
+joint 1. What remains true in both runs is the ordering of the policies, and what
+disappears with an accurate integrator is the stability cliff itself. A design
+rule that says ``this joint must be sampled at 18\,Hz'' is therefore a statement
+about a one-step Euler loop, not about the robot.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_phase_diagram.pdf}
+\caption{Phase diagrams over the $(H,d)$ grid for the ramp task. (a) Measured
+share of held (starved) steps for the pipelined policy, with the level sets of the
+duty law \eqref{eq:duty} drawn as dashed contours; the coincidence is the content
+of Theorem~\ref{thm:t4}. (b) Tracking RMSE of the pipelined policy with the
+$0.30$\,rad success contour. (c) Difference between the RTC-style and pipelined
+RMSE: blending costs accuracy at every delay $d\ge1$ where it is active, and only
+the two smallest-horizon cells at $d=0$ are reversed. (d) Tracking RMSE of
+stop-and-wait, which grows with $H$ at every delay.}
+\label{fig:phase}
+\end{figure}
+
+\input{tables/tab_theory}
+
+\subsection{Starvation follows the arithmetic exactly}
+
+Figure~\ref{fig:phase}a shows the measured share of held steps over the $(H,d)$
+grid, with the level sets of Eq.~\eqref{eq:duty} drawn on top. The two agree cell
+by cell: the maximum absolute deviation over all asynchronous cells is
+\starveerr, which is one grid cell's worth of transition. Two features are worth
+stating. First, the boundary is a straight line, $d=H-s$, and with $s=\lceil
+H/2\rceil$ that is the diagonal $H=2d$ that RTC's feasibility condition predicts
+\citep{rtc}. Second, starvation is not a soft degradation: once $d>H-s$, the chunk
+has no executable index and the controller simply holds, so the held share jumps
+from $0$ to $(1-(H-d))/s$ in a single cell.
+
+\paragraph{What ``hold'' means, and what it costs.} The starved step applies the
+last command that was actually executed, which is what the policy descriptions in
+this literature say. An earlier version of the simulator applied
+$A^{(k)}_{H-1}$, the endpoint of the chunk that had just arrived, which is a
+one-step jump to the plan's goal rather than a hold. The difference is large on
+the cells where it occurs (\StarvedCells{} of the asynchronous cells have a
+starvation interval): ramp success falls from \StarveLegacyMoving\% under the jump
+to \StarveHoldMoving\% under the hold, and step success from
+\StarveLegacyStatic\% to \StarveHoldStatic\%, while on the impulse task the hold
+is slightly better (\StarveHoldImpulse\% versus \StarveLegacyImpulse\%). The
+average RMSE of the hold is \StarveDrms\,rad higher per starved cell (worst
+\StarveMaxDrms), so the legacy behaviour was not a harmless bug --- it made
+starvation look like a bang-bang controller that reaches the goal. All numbers
+reported here use the hold; the contrast is reproducible with
+\code{hold\_mode=\"chunk\_end\"}.
+
+\input{tables/tab_success}
+\input{tables/tab_cells}
+
+\subsection{Tracking: the price of a stale plan}
+
+Table~\ref{tab:cells} and Fig.~\ref{fig:phase}b report ramp-tracking RMSE at
+$H=30$. The pipelined policy degrades from \rmmasynczero{} (no delay) to
+\rmmasynten{} at $\tau=200$\,ms, a factor \ratiorampasync, while stop-and-wait
+degrades from \rmmsynczero{} to \rmmsyncten{} at the same delay --- a factor
+\ratiorampsync{} from a worse starting point. The reason is structural: stop-and-wait executes the whole $H=30$
+chunk, so the median age of the executed plan is $H/2=15$ steps, while the
+pipelined policy re-observes every $s=15$ steps and therefore never exceeds
+$s+d$ steps of age. This is Proposition~\ref{prop:p2} read as a design rule:
+shortening the execution horizon is the cheapest way to buy back tracking accuracy,
+at the price of more inference calls per second.
+
+The consequence is visible over the whole grid in Fig.~\ref{fig:phase}d: the
+stop-and-wait error grows with $H$ for every delay, reaching
+\rampsyncworst{} at $(H,d)=(50,25)$ against \rampasyncworst{} for the pipelined
+policy. Success rates over the grid (Table~\ref{tab:success}) reflect this
+ordering: \succrampasync\% for the pipelined policy versus \succrampsync\% for
+stop-and-wait on the ramp task. On the step task the ordering is preserved
+(\succstepasync\% versus \succstepsync\%) but the gap closes, because a regulation
+task tolerates a stale plan as long as it eventually converges. Averaged over the
+three scenarios the success rates are \succallsync\% (stop-and-wait),
+\succallasync\% (pipelined) and \succallrtc\% (RTC-style). The small aggregate gap
+between the last two hides a sign change that the next two paragraphs analyse: on
+the ramp and the step the blend costs accuracy, on the disturbance it never does.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_boundary.pdf}
+\caption{(a) Command across a chunk boundary at $(H,d)=(30,6)$: the hard switch
+steps, the RTC-style mask ramps. (b) Boundary step against delay at $H=30$: the RTC
+curve crosses the pipelined curve exactly at $d=H-s=15$, where the blend region
+vanishes. (c) Distribution of the mean command jerk per grid cell.}
+\label{fig:boundary}
+\end{figure}
+
+\subsection{Smoothness: what blending buys and what it costs}
+
+At $(H,d)=(30,6)$ the RTC-style mask reduces the boundary step from
+$\jpasync$\,rad/s to $\jprtc$\,rad/s and the mean jerk from \jrasync{} to
+\jrrtc\,rad/s$^3$, a factor $\jpratio$ in both metrics
+(Figs.~\ref{fig:boundary}a,c). Note that this factor is close to the ratio of mask
+steps $\kappa_{\rm hard}/\kappa_{\rm rtc}$, as Proposition~\ref{prop:p3}
+predicts, and that it vanishes at $d=H-s$: Fig.~\ref{fig:boundary}b shows the RTC
+curve rising and crossing the hard-switch curve exactly at $d=15$, where the blend
+region is empty and \eqref{eq:softmask} degenerates to the hard mask.
+
+The cost is visible in two places. On the ramp task the blended policy is slightly
+worse than the pipelined one at every delay $d\ge1$ where blending is active
+(Fig.~\ref{fig:phase}c: positive $\Delta$RMSE for $H\le20$ and every $1\le d<H-s$),
+because part of the command is a plan that is $s$ steps old. The one exception is
+$d=0$: with no stale plan to inherit, the blend only averages the mode offset and
+is marginally better in the two smallest ramp cells, $(H,d)=(4,0)$ and $(8,0)$ ---
+the same \ARtcRampBetter{} cells counted in the split below --- by $0.010$ and
+$0.001$\,rad RMSE, while from $H\ge12$ at $d=0$ the stale-plan term returns and the
+blend is worse again. And the crossfade length is a
+tunable tension: sweeping $n_b$ from 0 to \blendnlast{} steps at $(H,d)=(30,6)$
+lowers the boundary step monotonically while raising RMSE from \blendrmszero{} to
+\blendrmslast{} and the mean jerk from \blendjerkzero{} to
+\blendjerklast\,rad/s$^3$ (Fig.~\ref{fig:tradeoff}b). The first two points of that
+sweep coincide ($n_b=0$ and $n_b=1$ give the same command, because a crossfade of
+one step ends before it starts), which is visible in the figure and worth stating
+rather than averaging away. Note that this sweep is a property of the
+execution-level \emph{blend} policy: RTC itself fixes its crossfade from $(H,s,d)$
+and is not parameterised by $n_b$, so the cost \blendrmszero--\blendrmslast{}
+is not RTC's cost. The efficient frontier of
+Fig.~\ref{fig:tradeoff}a shows the same trade over the full grid: the pipelined
+family occupies the low-error, high-jerk corner, the RTC-style family the
+low-jerk, higher-error corner, and stop-and-wait sits above both.
+
+\subsection{Blending is costly on tracking and free on disturbance}
+
+Reporting only the ramp would misrepresent the blend, so we count all
+\ARtcPairs{} asynchronous/RTC cell pairs. \ARtcSame{} of them are identical by
+construction: with $s=\max(d,\lceil H/2\rceil)$ the blend region $H-s$ is at most
+$d$, so the soft mask degenerates to the hard one and the two policies run the
+same experiment. That leaves \ARtcBetter{} cells where RTC-style blending has the
+lower RMSE and \ARtcWorse{} where it has the higher one, and the split is
+determined by the scenario rather than by the delay: on the ramp RTC is worse in
+\ARtcRampWorse{} cells and better in \ARtcRampBetter, on the step worse in
+\ARtcStepWorse{} and better in \ARtcStepBetter, but on the impulse it is better in
+\ARtcImpBetter{} of \ARtcImpPairs{} cells and worse in \ARtcImpWorse. The
+asymmetry is interpretable: blending averages out the mode offset between chunks,
+which is what dominates a regulation error after a perturbation, and it inherits
+the staleness of the previous plan, which is what dominates a moving target. The
+one-sided claim ``RTC costs accuracy'' would have hidden the only regime in which
+the operator helps.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_behaviour.pdf}
+\caption{Pipeline behaviour in time. (a) Ramp tracking error without delay and
+(b) at $d=12$; stop-and-wait oscillates because it executes the whole chunk
+open-loop, while the pipelined and blended policies keep the error bounded by the
+plan-age bound. (c) Peak error after an impulse: the kick enters the velocity state, so
+the inner PD loop rejects it and the scheduling choice barely matters.}
+\label{fig:behaviour}
+\end{figure}
+
+\subsection{Disturbances bypass the scheduler}
+
+Figure~\ref{fig:behaviour}c answers a question the scheduling literature leaves
+implicit. For an impulsive disturbance the peak error after impact varies little
+across the grid --- from \ImpPeakMin{} to \ImpPeakMax\,rad over every policy and
+every delay --- because the kick is injected into the velocity state and never
+enters the command, the goal or the observation. The scheduler therefore has no
+signal with which to react, and the PD loop rejects the impulse on its own. This
+is a property of the model rather than a negative result about scheduling: in a
+contact task, where the disturbance acts through the command path and stale targets
+can destabilise a force loop, the conclusion may reverse, and nothing here tests
+that. What the impulse task does show is that the blend is free there
+(\ARtcImpBetter{} of \ARtcImpPairs{} cells better, \ARtcImpWorse{} worse), which is
+consistent with the mode-offset argument of Proposition~\ref{prop:p3}.
+
+One qualification, which the nonlinear replication of Sec.~\ref{sec:arm} forced on
+us: the \emph{pass rate} of this task is a property of the integrator, not of the
+scheduler. The same linear plant integrated with $n_{\rm sub}=50$ instead of one
+Euler step per period reaches a peak of \ArmImpPeakAcc\,rad and $E_{\rm kick}=$
+\ArmImpKickAcc\,rad, which fails the $0.06$\,rad tolerance in every cell. What
+survives --- and what this paragraph claims --- is the flatness in $d$: the peak
+moves from \ArmImpPeakAcc{} to \ArmImpPeakAccTen\,rad between $d=0$ and $d=10$
+once the integrator is accurate, and from \ArmPeakMin{} to \ArmPeakMax\,rad over
+the whole nonlinear grid. A scheduler that cannot see the disturbance cannot schedule around it, on
+either plant.
+
+\subsection{The scheduler laws survive a nonlinear plant}
+\label{sec:arm}
+
+\paragraph{Plant and gains.} The argument of Sec.~\ref{sec:model} is that the
+starvation and boundary structure comes from the \emph{schedule}, not from the
+plant. To test it where it is most likely to fail, we replace the two decoupled
+joints by a planar 2-link arm with configuration-dependent inertia $M(q)$,
+Coriolis and centrifugal terms $C(q,\dot q)\dot q$ and gravity $g(q)$ --- point
+masses at the distal ends, $l=(0.35,0.30)$\,m and $m=(1.2,0.6)$\,kg, so
+$q=0$ is the horizontal pose where the gravity torque peaks at \ArmGravMax\,
+N$\cdot$m. The arm is integrated with classical RK4 at $n_{\rm sub}=\ArmNSub$
+sub-steps per control period, which is converged: the ensemble ramp RMSE differs
+from $n_{\rm sub}=32$ by \ArmConvPpm{} parts per million. It is driven by the same
+PD law and, by default, by exact gravity compensation. The gains come from the
+diagonal inertia at a reference pose, $K^p_j=M_{jj}(q_{\rm ref})\omega_j^2$ with
+$q_{\rm ref}=(0.5,0.35)$, so the decoupled bandwidth estimate is the linear
+plant's; the true modal frequencies are not, and that difference is part of what
+we measure below. The whole \ArmCells-cell grid of Sec.~\ref{sec:protocol} is then
+repeated with the same seeds, tolerances and schedulers. No cell diverges.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_arm.pdf}
+\caption{The nonlinear 2-link plant. (a) Ramp RMSE of the pipelined policy over the
+whole grid, with the starvation boundary $d=H-s$ (here $H=2d$) dotted. (b) Every
+asynchronous cell binned by $H/(2d)$: the arm (solid) and the linear plant (grey)
+rise together and only leave the zero level above the predicted ratio. (c) Peak
+error after the velocity kick at $(H,d)$ for $d\in\{0,10\}$: the one-step Euler
+loop of Eq.~\eqref{eq:plant} damps the kick numerically, an accurately integrated
+linear plant does not, and the coupled arm amplifies it further. The scheduler is
+absent from this panel, as it should be.}
+\label{fig:arm}
+\end{figure}
+
+\paragraph{The scheduler arithmetic is plant-independent.} The measured share of
+held steps equals the linear value in every cell, to \ArmIdleMatch{} (largest
+absolute difference over the grid), because Theorem~\ref{thm:t4} is bookkeeping
+about the timeline and knows nothing about the plant. The cliff of $H\ge2d$ is
+therefore the same cliff: on the ramp the pipelined policy succeeds in
+\ArmStarveHold\% of the \ArmStarveCells{} starving cells against \ArmStarveFeas\%
+of the feasible ones, a factor \ArmStarveFactor{} (the linear plant gives
+\LinStarveHold\% against \LinStarveFeas\%), and on the step task
+\ArmStarveStepHold\% against \ArmStarveStepFeas\%. Fig.~\ref{fig:arm}a,b shows the
+same boundary from the other side: the error map follows the dotted diagonal, and
+binned by $H/(2d)$ the two plants are indistinguishable below the boundary.
+
+\paragraph{The ranking is unchanged.} Table~\ref{tab:arm} reports success over the
+grid: the ramp gives \ArmSuccRampAsync\% for the pipelined policy,
+\ArmSuccRampRtc\% for RTC-style blending and \ArmSuccRampSync\% for stop-and-wait;
+the step gives \ArmSuccStepAsync, \ArmSuccStepRtc{} and \ArmSuccStepSync\%; and
+averaged over the three tasks \ArmSuccAllAsync, \ArmSuccAllRtc{} and
+\ArmSuccAllSync\%. The ordering
+$\text{async}>\text{RTC}>\text{sync}$ survives on both tracking tasks, with rates
+3--12 points below the linear plant's (\LinSuccRampAsync, \LinSuccRampRtc{} and
+\LinSuccRampSync\% on the ramp). Tracking itself moves by a few percent:
+\ArmRatioRamp$\times$ the linear ensemble RMSE on the ramp and
+\ArmRatioStep$\times$ on the step, and at $H=30$, $d\in\{0,4,10\}$ the arm gives
+\ArmRmsRamp\,rad against \ArmLinRmsRamp\,rad for an accurately integrated linear
+plant. The blend's cell-by-cell split keeps its linear shape too:
+\ArmRtcIdentical{} of the pairs are identical by construction, \ArmRtcRampBetter{}
+ramp cells favour the blend and \ArmRtcRampWorse{} do not, and at $(H,d)=(30,4)$
+the boundary step falls by a factor \ArmRtcJump{} while the mean jerk falls by
+\ArmRtcJerk.
+
+\paragraph{What the nonlinearity does change.} Three differences are worth stating
+quantitatively (Table~\ref{tab:armabl}). (i) \emph{Coupling.} The off-diagonal
+inertia reaches \ArmCouplingMax{} of $\sqrt{M_{11}M_{22}}$ over the workspace and
+the mass matrix is conditioned up to \ArmCondMax, so the two joints are far from
+decoupled. The modal frequencies sit at \ArmModalRefLow{} and \ArmModalRefHigh\,Hz
+at the reference pose --- the diagonal estimate being 2.8 and 3.6\,Hz --- and move
+with configuration to \ArmModalLowMax{} and \ArmModalHighMin\,Hz. The scheduler
+never sees this: the plan is a joint-space trajectory, and the loop's bandwidth
+only sets how fast it is followed, which is why the tracking numbers move by
+percent rather than by factors. (ii) \emph{Gravity.} Without the compensation
+feedforward the loop settles at the quasi-static offset $K_p^{-1}g(q)$, up to
+\ArmDroopMax\,rad here, comparable to the $0.06$\,rad tail tolerance of the step
+task: step success falls from \ArmStepSuccFull\% to \ArmStepSuccPdonly\% and
+$E_{\rm step}$ rises from \ArmStepErrFull{} to \ArmStepErrPdonly\,rad, while ramp
+success is unchanged. A body-fixed gravity term of this size is what a chunked
+controller must compensate before its scheduling choices matter. (iii)
+\emph{Coriolis.} At $0.25$\,Hz the Coriolis torque reaches \ArmCorRatio{} of the
+gravity torque, and deleting it leaves the ramp RMSE at \ArmCorRms\,rad against
+\ArmRmsRamp, so the coupling that matters here is static, through $M(q)$, not
+velocity-dependent.
+
+\paragraph{The impulse row is an integrator artefact, and we found it only here.}
+The one place where the nonlinear run contradicts Sec.~\ref{sec:results} is the
+impulse task: every arm cell fails, for every policy, where the linear grid passes
+\LinSuccImpAsync--\LinSuccImpRtc\% of them with the pipelined policies. The peak
+error is still policy-independent --- \ArmPeakMin{} to \ArmPeakMax\,rad over all
+351 impulse cells, against \ImpPeakMin--\ImpPeakMax{} on the linear grid --- so
+the scheduler-invisibility argument survives. What does not survive is the pass
+rate. The one-step semi-implicit Euler loop of Eq.~\eqref{eq:plant} damps a
+velocity kick numerically: at $(H,d)=(30,0)$ integrating the \emph{same linear
+plant} with $n_{\rm sub}=50$ raises the peak from \ArmImpPeakEuler{} to
+\ArmImpPeakAcc\,rad
+and the error energy $E_{\rm kick}$ from \ArmImpKickEuler{} to \ArmImpKickAcc\,rad,
+above the $0.06$\,rad tolerance, so those cells passed because of their integrator
+and not because the PD loop rejects the kick. The coupled arm adds a further step,
+to \ArmImpPeakArm\,rad and \ArmImpKickFull\,rad, because a kick launched into
+joint~1 is transmitted to joint~2 through the coupling (Fig.~\ref{fig:arm}c). We
+report this as a correction to the linear result rather than as a scheduling
+finding: the disturbance response is flat in $d$ on all three plants, which is the
+claim the section makes, while its absolute pass rate belongs to the plant and the
+integrator.
+
+\input{tables/tab_arm}
+\input{tables/tab_armabl}
+
+\subsection{Design recipe}
+\label{sec:recipe}
+
+The results condense into four checks, in order of importance:
+\begin{enumerate}
+\item \textbf{Loop rate (integrator accuracy).} The bound
+  $\omega/(2(\sqrt{1+\zeta^2}-\zeta))$ applies to a loop integrated with one Euler
+  step per control period; for a 3\,Hz joint with $\zeta=0.7$ that is 18\,Hz. With an
+  exact zero-order-hold discretisation, or any sub-stepped integration, no finite
+  rate is required for stability ($\rho=\ZohRhoFiveHundred$ at 500\,ms), so the check is an
+  accuracy requirement rather than a stability one, and the error it costs is
+  covered by the plan-age bound of item 4.
+\item \textbf{Feasibility.} Choose the execution horizon so that $s\le H-d$. With
+  the common choice $s\approx H/2$ this is $H\ge2d$: the prediction horizon must be
+  at least twice the delay in steps, i.e.\ $H\Delta t\ge2\tau$.
+\item \textbf{Blend room.} For boundary conditioning to do anything, $H-s>d$;
+  otherwise the mask of Eq.~\eqref{eq:softmask} degenerates and the policy is a
+  hard switch with extra bookkeeping.
+\item \textbf{Latency budget.} From Proposition~\ref{prop:p2}, the plan age
+  $d\Delta t$ must stay below $\varepsilon/\bar v$ for the task's speed and the
+  tolerance it needs. A task that moves at $1$\,rad/s and tolerates $0.3$\,rad
+  tolerates about 300\,ms of plan age; the same robot on a static task tolerates
+  much more, which is exactly the difference between the success rates of
+  Table~\ref{tab:success}.
+\end{enumerate}
+Applied to $\pi_0$'s published configuration ($H=50$, 50\,Hz, 25 actions per
+inference, 73\,ms per chunk), the recipe predicts $d=4$, $H\ge8$ and
+$H-s=25>4$: the three scheduling conditions hold with a wide margin, which is
+consistent with a system that is deployed rather than prototyped. Holding them is
+necessary but not sufficient: on the ramp task the same $(H,d)=(50,4)$ cell still
+misses the tracking tolerance for all three policies
+(\PiZeroAsync, \PiZeroRtc{} and \PiZeroSync\,rad against $0.30$), because
+executing 25 actions open-loop puts the plan age of the last executed action far
+beyond what a $0.25$\,Hz reference tolerates. Applied to a
+remote-inference setup at 321\,ms \citep{openvla}, $d=16$ at 50\,Hz and $H\ge32$ is
+required; RTC's reported robustness above 300\,ms is the empirical counterpart.
+
+\section{Discussion and limitations}
+\label{sec:limit}
+
+\paragraph{The policy is an abstraction.} Equation~\eqref{eq:policy} is not a
+learned policy. It reproduces delayed feedback, open-loop chunk execution and
+mode inconsistency, but it does not model how a network's prediction depends on
+the image, nor how mode-switching probability scales with task ambiguity. Our
+claims are therefore statements about the loop given those properties, not
+predictions of benchmark success rates.
+
+\paragraph{The RTC abstraction is execution-level.} Equation~\eqref{eq:mask} blends
+the executed command instead of guiding a denoising process. RTC conditions the
+\emph{generation} so that the new chunk itself is consistent with the committed
+prefix, whereas a convex combination always drags the command toward the old plan.
+The measured cost of blending (Fig.~\ref{fig:phase}c) should therefore be read as
+an upper bound on RTC's cost, and the smoothness gain \emph{not} as a lower bound
+on its benefit: averaging two independent plans need not remove jerk as well as
+conditioning the generation does, so the benefit measured here is the value of a
+different operator. A policy-level implementation is the natural follow-up and
+needs a GPU, which this study deliberately does not.
+
+\paragraph{Tolerances are engineering choices.} The success thresholds of
+Sec.~\ref{sec:protocol} were fixed before the sweep and are stated explicitly, but
+they are not derived from a task. Changing them moves the latency-budget boundary
+of Fig.~\ref{fig:phase}b without touching the other three, which are exact.
+
+\paragraph{No hardware.} Nothing here models friction, backlash, torque saturation
+or the discretisation of a real drive. The nonlinear-arm check bounds the risk that
+the linear plant drives the ranking, but a real robot could still differ. It also
+shows its own limit: the peak PD torque over the arm grid reaches \ArmTauPeak\,
+N$\cdot$m, which no actuator of that size could deliver, so the arm is a test of
+the dynamics and of the scheduler, not of actuator feasibility. A torque-limited
+joint would clip exactly the transients that the starvation regime produces, and
+that regime deserves its own study.
+
+\section*{AI-Assisted Research \& Verification Disclosure}
+
+This research was carried out with the assistance of an LLM agent operating
+under the author's direction. The agent assisted with the derivation of the
+closed-form results, the implementation of the simulator and the schedulers,
+the design and execution of the numerical study, the statistical and
+figure-generation scripts, the tables, and the drafting of this manuscript.
+Every number in the manuscript is emitted by a generator script from the
+released results file and verified by a number audit that reads the compiled
+PDF, and the theoretical results are checked against the simulator by 47 unit
+tests. The author reviewed the results and limitations of the AI-assisted work
+and approved the manuscript, and takes full responsibility for its content.
+
+\section{Reproducibility statement}
+\label{sec:repro}
+
+The package \code{vla\_chunk\_latency\_r3\_package.zip} contains the code, the
+results, the figures, the \LaTeX{} sources and the compiled PDF. The nonlinear
+plant lives in \code{src/arm\_dynamics.py} (mass matrix, Christoffel matrix,
+gravity, RK4, gains, modal frequencies, coupling) and is tested by
+\code{tests/test\_arm.py}. Every number in
+this manuscript is either a \LaTeX{} macro emitted by \code{build\_tables.py} from
+\code{r3\_results.json} or a cell of a generated table; \code{check\_numbers.py}
+re-runs the generator, compares the outputs, and extracts the text of the compiled
+PDF to confirm that each value appears as stated (Table~\ref{tab:audit}). The
+tests cover the four theorems against the same simulator that produced the numbers,
+and the study is deterministic given the seeds recorded in the results file.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\subsection*{Theorem~\ref{thm:t1}}
+Let $\Phi$ have trace $T$ and determinant $D$. From \eqref{eq:phi},
+\begin{equation}
+T = 2 - h^2\omega^2 - 2h\zeta\omega, \qquad D = 1 - 2h\zeta\omega .
+\end{equation}
+The Jury criteria for a real $2\times2$ matrix require
+\begin{equation}
+1+T+D>0,\qquad 1-T+D>0,\qquad |D|<1 .
+\end{equation}
+The third gives $0<2h\zeta\omega<2$, i.e.\ $0<h\omega<1/\zeta$ for $\zeta>0$. The
+second gives $1-T+D = h^2\omega^2>0$, which holds for every $h>0$. The first gives
+$2-2h\zeta\omega-\tfrac12 h^2\omega^2>0$; writing $u=h\omega$ and multiplying by
+$1/2$,
+\begin{equation}
+u^2+4\zeta u-4<0 \iff u< -2\zeta+2\sqrt{\zeta^2+1} = s^\ast(\zeta).
+\end{equation}
+Finally $s^\ast(\zeta)<1/\zeta$ for all $\zeta>0$ because
+$2\zeta(\sqrt{1+\zeta^2}-\zeta)<1 \iff 4\zeta^2(1+\zeta^2)<(1+2\zeta^2)^2 \iff 0<1$,
+so the first condition is the binding one. Stability is equivalent to both
+eigenvalues inside the unit disc, and for a real matrix that is exactly $|D|<1$
+together with the two trace conditions; the displayed inequalities are therefore
+necessary and sufficient. \hfill$\square$
+
+\subsection*{Proposition~\ref{prop:p2}}
+Write $e_k = q_k - g(t_k)$ and split
+$e_k = \big(q_k - g(t_k-L\Delta t)\big) + \big(g(t_k-L\Delta t)-g(t_k)\big)$.
+The first bracket is the tracking error of the inner loop against the delayed
+setpoint; by the hypothesis it converges to zero exponentially at the rate of
+Theorem~\ref{thm:t1}, and in the quasi-static regime of a chunk it is negligible
+against the second. Taylor-expanding the reference,
+$g(t-L\Delta t)-g(t) = -L\Delta t\,\dot g(t) + \tfrac12(L\Delta t)^2\ddot g(t-\theta L\Delta t)$,
+so $\|e_k\|\le L\Delta t\,\bar v + \tfrac12\bar a(L\Delta t)^2$ after the transient.
+For a constant-velocity reference the curvature term vanishes and the bound is
+attained. \hfill$\square$
+
+\subsection*{Proposition~\ref{prop:p3}}
+At the switch the executed command changes by
+$a(j{+}1)-a(j) = (1-W_{j+1})A^{(k)}_{j+1}+W_{j+1}A^{(k-1)}_{j+1-s+d}
+-(1-W_j)A^{(k)}_j - W_j A^{(k-1)}_{j-s+d}$. Grouping the new and old terms gives a
+change bounded by $|A^{(k)}_{j+1}-A^{(k)}_j| + \kappa(W)\,|\Delta a|$; the first
+term is the ordinary within-chunk motion and is of order $\bar v\Delta t$, while
+the second is the mode discontinuity. The third difference of a step of amplitude
+$\Delta$ at one sample is $\Delta/\Delta t^3$, hence \eqref{eq:jerkbound} up to the
+within-chunk term. For the hard mask $\kappa=1$; for \eqref{eq:softmask} the
+largest increment occurs at the first blended index, where
+$W_d=c(e^{c}-1)/(e-1)$ with $c=(n)/(n+1)$, giving $\kappa\to0$ as $n\to\infty$ and
+$\kappa=1$ at $n=0$. \hfill$\square$
+
+\subsection*{Theorem~\ref{thm:t4}}
+In the pipelined timeline the observation of chunk $k$ is taken at $t_k=ks$ and the
+chunk is available at $t_k+d$. Chunk $k-1$ supplies indices up to $H-1$, i.e.\
+times up to $t_{k-1}+H-1$; the controller needs index $d$ of chunk $k$ at time
+$B_k=t_k+d$, which is available by construction. A fresh action for index
+$j\ge d$ exists while $j\le H-1$, i.e.\ while $d+i\le H-1$ for $i\le s-1$, which is
+$d\le H-s$. When $d>H-s$ the last $s-(H-d)$ executed steps have no index and the
+controller holds the final action of the previous chunk, so the duty is
+$(H-d)/s$. Stop-and-wait starts inference only at the end of a chunk, so each cycle
+costs $H+d$ steps for $H$ executed ones. With $s=\lceil H/2\rceil$, $d\le H-s$ is
+$d\le\lfloor H/2\rfloor$, i.e.\ $H\ge2d$, and the blend region $H-s>d$ is
+$H>2d$. \hfill$\square$
+
+\section{Simulation parameters}
+\label{app:params}
+
+\begin{table}[!ht]
+\centering
+\small
+\caption{All simulation parameters. Values are fixed across the study; only $H$,
+$d$, the policy and the scenario vary.}
+\label{tab:appparams}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Note \\
+\midrule
+Control period $\Delta t$ & 20\,ms (50\,Hz) & $\pi_0$, SmolVLA operating point \\
+Joint inertia $M$ & $(0.9,\,0.5)$ & arbitrary units; sets $\omega$ through $K^p$ \\
+Natural frequency $\omega/2\pi$ & $(2.8,\,3.6)$\,Hz & a few-hertz servo bandwidth \\
+Damping ratio $\zeta$ & $(0.75,\,0.65)$ & mildly underdamped \\
+Planned decay $T_p$ & 60\,ms & three control steps \\
+Mode offset $\sigma_m$ & 20\,mrad & chunk-to-chunk disagreement \\
+AR(1) innovation $\sigma_a$ & 4\,mrad & coefficient 0.85 \\
+Observation noise $\sigma_{\rm obs}$ & 2\,mrad & encoder + perception \\
+Grid $H$ & $\{4,8,12,16,20,25,30,40,50\}$ & steps \\
+Grid $d$ & $\{0,\dots,25\}$ & steps, $\tau\le500$\,ms \\
+Seeds & \numseeds & per cell \\
+\midrule
+Arm links \& masses $l$, $m$ & $(0.35,\,0.30)$\,m, $(1.2,\,0.6)$\,kg & point masses at the distal ends \\
+Arm reference pose $q_{\rm ref}$ & $(0.5,\,0.35)$\,rad & gains from $M_{jj}(q_{\rm ref})$ \\
+Arm PD gains $K^p$, $K^d$ & $(121.6,\,27.6)$, $(10.4,\,1.6)$ & N$\cdot$m/rad, N$\cdot$m$\cdot$s/rad \\
+Arm RK4 sub-steps $n_{\rm sub}$ & 4 (grid), 8 (ablation) & converged (\ArmConvPpm\,ppm) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{tables/tab_threshold}
+
+\section{Threshold sensitivity}
+\label{app:threshold}
+
+Table~\ref{tab:threshold} moves the ramp tolerance and leaves every other
+condition of Eq.~\eqref{eq:tol} in place. The ordering of the three policies is
+stable across the whole sweep --- the pipelined policy is best and stop-and-wait
+is worst at every tolerance --- but the absolute rates move by a factor of about
+four: at $0.25$\,rad the pipelined policy succeeds in \SweepRampAsyncTight\% of the
+cells against \SweepRampSyncTight\% for stop-and-wait, at $0.35$\,rad in
+\SweepRampAsyncLoose\% against \SweepRampSyncLoose\%, and RTC-style blending sits
+between the two (\SweepRampRtcTight\% and \SweepRampRtcLoose\%). A success rate is
+therefore a function of the tolerance and is quoted as such; the ranking, not the
+number, is the result. For the same reason the step and impulse columns of
+Table~\ref{tab:success} use their own tolerances, which measure $E_{\rm step}$
+and $E_{\rm kick}$ in practice: most step cells fail on $E_{\rm step}$ and most
+impulse cells on $E_{\rm kick}$, not on RMSE.
+
+\input{tables/tab_audit}
+
+\section{Number audit}
+\label{app:audit}
+
+Table~\ref{tab:audit} summarises the consistency check. The audit has three parts.
+(i) \emph{Regeneration}: \code{build\_tables.py} is re-run and its outputs are
+compared byte for byte with the committed tables and \code{macros.tex}; any
+hand-edited number in a table is caught. (ii) \emph{Claims}: each macro is resolved
+against the JSON path recorded when it was emitted, so a value can only change by
+re-running the experiments. (iii) \emph{PDF extraction}: the text of
+\code{main.pdf} is extracted and every macro value is searched for in it, which
+confirms that what the reader sees is what the JSON contains. The audit reports
+zero mismatches.
+
+\end{document}

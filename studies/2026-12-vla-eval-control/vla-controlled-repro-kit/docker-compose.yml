@@ -1,0 +1,140 @@
+# =============================================================================
+# VLA 통제 재현 실험 — docker compose
+# -----------------------------------------------------------------------------
+# MuJoCo 는 통제 요인이라 이미지에 박혀 있다. 그래서 실행 스크립트(run_matrix.sh)가
+#   MUJOCO_VERSION=3.3.3 docker compose --profile openpi build eval-openpi
+# 처럼 버전별로 빌드하고, 같은 버전의 셀만 그 이미지에서 돌린다.
+#
+# 예)
+#   docker compose --profile openpi up -d openpi-server
+#   MUJOCO_VERSION=3.2.6 docker compose run --rm eval-openpi \
+#       python src/eval_libero_controlled.py --grid core --model pi05_libero
+#   docker compose run --rm analysis python -m pytest -q tests
+# =============================================================================
+
+name: vla-controlled-repro
+
+x-gpu: &gpu
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+x-common-env: &common-env
+  MUJOCO_GL: egl
+  PYOPENGL_PLATFORM: egl
+  PYTHONPATH: /kit/src:/opt/LIBERO
+  NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+  NVIDIA_VISIBLE_DEVICES: all
+  OMP_NUM_THREADS: "4"
+
+x-run-volumes: &run-volumes
+  - ./runs:/kit/runs
+  - ./configs:/kit/configs:ro
+  - hf-cache:/cache/huggingface
+
+services:
+  # ---------------------------------------------------------------- policy server (π0.5, JAX)
+  openpi-server:
+    profiles: ["openpi"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: openpi-server
+      args:
+        OPENPI_REF: ${OPENPI_REF:-main}
+    image: vla-repro/openpi-server:${OPENPI_TAG:-latest}
+    environment:
+      # 비워 두면 `--env LIBERO` 의 기본 정책(pi05_libero @ gs://openpi-assets/checkpoints/pi05_libero)을 쓴다.
+      # 다른 체크포인트를 서빙하려면 두 플래그를 함께 준다:
+      #   OPENPI_SERVER_ARGS="policy:checkpoint --policy.config pi05_libero --policy.dir /cache/mine"
+      OPENPI_SERVER_ARGS: ${OPENPI_SERVER_ARGS:-}
+      XLA_PYTHON_CLIENT_MEM_FRACTION: "0.9"
+    ports:
+      - "8000:8000"
+    volumes:
+      - openpi-cache:/cache/openpi
+      - hf-cache:/cache/huggingface
+    shm_size: "8gb"
+    <<: *gpu
+
+  # ---------------------------------------------------------------- π0.5 evaluation (LIBERO client)
+  eval-openpi:
+    profiles: ["openpi"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: openpi
+      args:
+        MUJOCO_VERSION: ${MUJOCO_VERSION:-3.2.6}
+        LIBERO_COMMIT: ${LIBERO_COMMIT:-8f1084e3132a39270c3a13ebe37270a43ece2a01}
+    image: vla-repro/sim-mj${MUJOCO_VERSION:-3.2.6}-openpi:${KIT_TAG:-latest}
+    depends_on:
+      - openpi-server
+    environment:
+      <<: *common-env
+      OPENPI_HOST: openpi-server
+      OPENPI_PORT: "8000"
+    volumes: *run-volumes
+    shm_size: "8gb"
+    <<: *gpu
+
+  # ---------------------------------------------------------------- OpenVLA-OFT
+  eval-oft:
+    profiles: ["oft"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: oft
+      args:
+        MUJOCO_VERSION: ${MUJOCO_VERSION:-3.2.6}
+        LIBERO_COMMIT: ${LIBERO_COMMIT:-8f1084e3132a39270c3a13ebe37270a43ece2a01}
+        OPENVLA_OFT_REF: ${OPENVLA_OFT_REF:-main}
+    image: vla-repro/sim-mj${MUJOCO_VERSION:-3.2.6}-oft:${KIT_TAG:-latest}
+    environment:
+      <<: *common-env
+      OPENVLA_OFT_ROOT: /opt/openvla-oft
+      TRANSFORMERS_OFFLINE: "0"
+    volumes: *run-volumes
+    shm_size: "8gb"
+    <<: *gpu
+
+  # ---------------------------------------------------------------- SmolVLA (LeRobot)
+  eval-smolvla:
+    profiles: ["smolvla"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: smolvla
+      args:
+        MUJOCO_VERSION: ${MUJOCO_VERSION:-3.2.6}
+        LIBERO_COMMIT: ${LIBERO_COMMIT:-8f1084e3132a39270c3a13ebe37270a43ece2a01}
+        LEROBOT_REF: ${LEROBOT_REF:-main}
+    image: vla-repro/sim-mj${MUJOCO_VERSION:-3.2.6}-smolvla:${KIT_TAG:-latest}
+    environment:
+      <<: *common-env
+    volumes: *run-volumes
+    shm_size: "8gb"
+    <<: *gpu
+
+  # ---------------------------------------------------------------- CPU analysis / tests
+  analysis:
+    profiles: ["analysis"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: analysis
+    image: vla-repro/analysis:${KIT_TAG:-latest}
+    environment:
+      PYTHONPATH: /kit/src
+    volumes:
+      - ./runs:/kit/runs
+      - ./configs:/kit/configs:ro
+    command: ["python", "-m", "pytest", "-q", "tests"]
+
+volumes:
+  hf-cache:
+  openpi-cache:

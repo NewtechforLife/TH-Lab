@@ -1,0 +1,554 @@
+[
+ {
+  "id": "2311.01378",
+  "model": "RoboFlamingo (M-3B)",
+  "field": "pub",
+  "before": "2023-11",
+  "after": "2024-02",
+  "evidence": "arXiv 2311.01378v3 updated 2024-02-05 (v1 2023-11-02); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2406.07837",
+  "model": "VKT",
+  "field": "pub",
+  "before": "2024-06",
+  "after": "2024-10",
+  "evidence": "arXiv 2406.07837v3 updated 2024-10-14 (v1 2024-06-12); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2406.09246",
+  "model": "OpenVLA",
+  "field": "pub",
+  "before": "2024-06",
+  "after": "2024-09",
+  "evidence": "arXiv 2406.09246v3 updated 2024-09-05 (v1 2024-06-13); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2409.09016",
+  "model": "CLOVER",
+  "field": "pub",
+  "before": "2024-09",
+  "after": "2024-10",
+  "evidence": "arXiv 2409.09016v3 updated 2024-10-16 (v1 2024-09-13); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2410.15959",
+  "model": "DiT-Policy (Dita)",
+  "field": "pub",
+  "before": "2024-10",
+  "after": "2025-03",
+  "evidence": "arXiv 2410.15959v6 updated 2025-03-23 (v1 2024-10-21); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2411.00508",
+  "model": "CLIP-RT+",
+  "field": "pub",
+  "before": "2024-11",
+  "after": "2025-05",
+  "evidence": "arXiv 2411.00508v4 updated 2025-05-10 (v1 2024-11-01); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2412.07215",
+  "model": "RoboTron-Mani",
+  "field": "pub",
+  "before": "2024-12",
+  "after": "2025-11",
+  "evidence": "arXiv 2412.07215v2 updated 2025-11-04 (v1 2024-12-10); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2412.10345",
+  "model": "TraceVLA",
+  "field": "pub",
+  "before": "2024-12",
+  "after": "2025-06",
+  "evidence": "arXiv 2412.10345v3 updated 2025-06-05 (v1 2024-12-13); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2412.14803",
+  "model": "VPP",
+  "field": "pub",
+  "before": "2024-12",
+  "after": "2025-05",
+  "evidence": "arXiv 2412.14803v2 updated 2025-05-04 (v1 2024-12-19); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2412.20451",
+  "model": "CoA-VLA",
+  "field": "pub",
+  "before": "2024-12",
+  "after": "2025-07",
+  "evidence": "arXiv 2412.20451v2 updated 2025-07-31 (v1 2024-12-29); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2501.15830",
+  "model": "SpatialVLA",
+  "field": "pub",
+  "before": "2025-01",
+  "after": "2025-05",
+  "evidence": "arXiv 2501.15830v5 updated 2025-05-19 (v1 2025-01-27); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2502.05855",
+  "model": "DexVLA",
+  "field": "pub",
+  "before": "2025-02",
+  "after": "2025-08",
+  "evidence": "arXiv 2502.05855v3 updated 2025-08-09 (v1 2025-02-09); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2505.06111",
+  "model": "UniVLA",
+  "field": "pub",
+  "before": "2025-05",
+  "after": "2025-11",
+  "evidence": "arXiv 2505.06111v3 updated 2025-11-03 (v1 2025-05-09); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2506.07530",
+  "model": "BitVLA",
+  "field": "pub",
+  "before": "2025-06",
+  "after": "2026-03",
+  "evidence": "arXiv 2506.07530v2 updated 2026-03-01 (v1 2025-06-09); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2506.08822",
+  "model": "FreqPolicy (OpenVLA-FreqPolicy)",
+  "field": "pub",
+  "before": "2025-06",
+  "after": "2026-02",
+  "evidence": "arXiv 2506.08822v2 updated 2026-02-18 (v1 2025-06-10); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2507.05116",
+  "model": "VOTE (Bottleneck, Chunk=8)",
+  "field": "pub",
+  "before": "2025-07",
+  "after": "2026-07",
+  "evidence": "arXiv 2507.05116v5 updated 2026-07-08 (v1 2025-07-07); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2508.18269",
+  "model": "FlowVLA",
+  "field": "pub",
+  "before": "2025-08",
+  "after": "2025-10",
+  "evidence": "arXiv 2508.18269v3 updated 2025-10-07 (v1 2025-08-25); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2508.20072",
+  "model": "Discrete Diffusion VLA",
+  "field": "pub",
+  "before": "2025-08",
+  "after": "2026-05",
+  "evidence": "arXiv 2508.20072v4 updated 2026-05-31 (v1 2025-08-27); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2510.00600",
+  "model": "HyT",
+  "field": "pub",
+  "before": "2025-10",
+  "after": "2026-05",
+  "evidence": "arXiv 2510.00600v2 updated 2026-05-19 (v1 2025-10-01); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2510.05580",
+  "model": "MetaVLA (NORA-Long)",
+  "field": "pub",
+  "before": "2025-10",
+  "after": "2026-01",
+  "evidence": "arXiv 2510.05580v3 updated 2026-01-28 (v1 2025-10-07); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2510.09976",
+  "model": "π0-FPO",
+  "field": "pub",
+  "before": "2025-10",
+  "after": "2026-06",
+  "evidence": "arXiv 2510.09976v2 updated 2026-06-25 (v1 2025-10-11); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2511.18082",
+  "model": "ActDistill (on OpenVLA)",
+  "field": "pub",
+  "before": "2025-11",
+  "after": "2026-04",
+  "evidence": "arXiv 2511.18082v3 updated 2026-04-13 (v1 2025-11-22); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2511.18960",
+  "model": "AVA-VLA",
+  "field": "pub",
+  "before": "2025-11",
+  "after": "2026-06",
+  "evidence": "arXiv 2511.18960v4 updated 2026-06-14 (v1 2025-11-24); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2511.19859",
+  "model": "VITA",
+  "field": "pub",
+  "before": "2025-11",
+  "after": "2026-01",
+  "evidence": "arXiv 2511.19859v2 updated 2026-01-29 (v1 2025-11-25); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2512.16811",
+  "model": "GeoPredict",
+  "field": "pub",
+  "before": "2025-12",
+  "after": "2026-04",
+  "evidence": "arXiv 2512.16811v2 updated 2026-04-07 (v1 2025-12-18); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2606.15768",
+  "model": "LaWAM",
+  "field": "pub",
+  "before": "2026-06",
+  "after": "2026-10",
+  "evidence": "arXiv 2606.15768v2 updated 2026-10-25 (v1 2026-06-14); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2608.29208",
+  "model": "AdaVLA (on π0.5)",
+  "field": "pub",
+  "before": "2026-08",
+  "after": "2026-09",
+  "evidence": "arXiv 2608.29208v2 updated 2026-09-11 (v1 2026-08-29); 프로토콜 4.1 '최신 버전 기준 게재 연·월'"
+ },
+ {
+  "id": "2412.07215",
+  "model": "RoboTron-Mani",
+  "field": "params_b",
+  "before": null,
+  "after": 4.0,
+  "evidence": "'The RoboTron-Mani model, with 4 billion parameters in bf16 precision'"
+ },
+ {
+  "id": "2408.05107",
+  "model": "Depth Helps (RoboFlamingo+Depth)",
+  "field": "head",
+  "before": "autoregressive",
+  "after": "regression",
+  "evidence": "RoboFlamingo 정책 헤드: 'the desired relative pose is optimized via regression loss (MSE)' — 2311.01378 원문"
+ },
+ {
+  "id": "2409.09016",
+  "model": "CLOVER",
+  "field": "head",
+  "before": "diffusion",
+  "after": "regression",
+  "evidence": "'The controller is optimized via an inverse dynamics objective' — diffusion은 시각 플래너(액션 헤드 아님)"
+ },
+ {
+  "id": "2411.00508",
+  "model": "CLIP-RT+",
+  "field": "head",
+  "before": "discrete_token",
+  "after": "regression",
+  "evidence": "'we simply add a 0.3B-parameter action decoder ... to predict continuous actions' 및 'We use the L1 regression-based objective to optimize the model' — 인용된 VLA들의 토큰 방식을 논문 자신의 헤드로 오독"
+ },
+ {
+  "id": "2509.06951",
+  "model": "F1",
+  "field": "head",
+  "before": "discrete_token",
+  "after": "flow_matching",
+  "evidence": "'we employ a chunked action prediction ... and a flow-matching objective in continuous action space.' (VQ 토큰은 foresight 이미지용)"
+ },
+ {
+  "id": "2510.00600",
+  "model": "HyT",
+  "field": "head",
+  "before": "autoregressive",
+  "after": "l1_regression",
+  "evidence": "'we chose to implement HyT in combination with the OFT fine-tuning recipe, which employs action chunking and continuous actions prediction (L1 head).' 256-bin 문장은 일반 VLA 서술"
+ },
+ {
+  "id": "2411.00508",
+  "model": "CLIP-RT+",
+  "field": "chunk",
+  "before": null,
+  "after": 8,
+  "evidence": "(근거 미기록)"
+ },
+ {
+  "id": "2503.22020",
+  "model": "CoT-VLA-7B",
+  "field": "chunk",
+  "before": null,
+  "after": 10,
+  "evidence": "'We use an action chunk size of 10.'"
+ },
+ {
+  "id": "2504.19854",
+  "model": "NORA-Long",
+  "field": "chunk",
+  "before": null,
+  "after": 5,
+  "evidence": "'NORA-Long ... uses an action chunk size of 5.'"
+ },
+ {
+  "id": "2505.06111",
+  "model": "UniVLA",
+  "field": "chunk",
+  "before": null,
+  "after": 12,
+  "evidence": "'allowing efficient action chunk prediction (we use a chunk size of 12 in practice).'"
+ },
+ {
+  "id": "2506.07530",
+  "model": "BitVLA",
+  "field": "chunk",
+  "before": null,
+  "after": 10,
+  "evidence": "'utilizing a batch size of 64 and action chunk size of 10.'"
+ },
+ {
+  "id": "2511.14659",
+  "model": "NORA-1.5 (DPO)",
+  "field": "chunk",
+  "before": null,
+  "after": 5,
+  "evidence": "'In NORA-1.5, we use the exact same horizon length as NORA-Long, i.e N=5.'"
+ },
+ {
+  "id": "2511.18960",
+  "model": "AVA-VLA",
+  "field": "chunk",
+  "before": null,
+  "after": 8,
+  "evidence": "'The action chunk size is set to Lc=8.' (LIBERO 설정; RoboCasa·실기 설정은 25)"
+ },
+ {
+  "id": "2512.16811",
+  "model": "GeoPredict",
+  "field": "chunk",
+  "before": null,
+  "after": 50,
+  "evidence": "'... an action chunk A_t=[a_t,...,a_t+H-1], where we set H=50.'"
+ },
+ {
+  "id": "2611.20314",
+  "model": "NF-VLA",
+  "field": "chunk",
+  "before": null,
+  "after": 10,
+  "evidence": "'We used action chunks with H=10 and da=7.'"
+ },
+ {
+  "id": "2611.23974",
+  "model": "LaST1.0",
+  "field": "chunk",
+  "before": null,
+  "after": 8,
+  "evidence": "'By default, the action-chunk horizon is H=8.'"
+ },
+ {
+  "id": "2611.29096",
+  "model": "JEPA-Tuner (π0.5)",
+  "field": "chunk",
+  "before": null,
+  "after": 50,
+  "evidence": "'We use chunk size H=50 and a nominal execution horizon of E=10.'"
+ },
+ {
+  "id": "2611.30534",
+  "model": "DelayOPSD",
+  "field": "chunk",
+  "before": null,
+  "after": 50,
+  "evidence": "'π0.5 is fine-tuned ... and predicts chunks of H=50 actions.'"
+ },
+ {
+  "id": "2612.05971",
+  "model": "Next-WAM",
+  "field": "chunk",
+  "before": null,
+  "after": 16,
+  "evidence": "T21 'H=16, E=10 | 98.60 | 99.80 | 98.00 | 96.40 | 98.20' 및 'At H=16, executing 10 actions ...'"
+ },
+ {
+  "id": "2411.09153",
+  "model": "VidMan",
+  "field": "ep_per_task",
+  "before": null,
+  "after": 25,
+  "evidence": "'We report average success rates on 25 evaluation episodes per task'"
+ },
+ {
+  "id": "2407.05996",
+  "model": "MDT",
+  "field": "seeds",
+  "before": null,
+  "after": 3,
+  "evidence": "'we test all models on all tasks with 20 rollouts each and average the results over 3 seeds'"
+ },
+ {
+  "id": "2508.20072",
+  "model": "Discrete Diffusion VLA",
+  "field": "seeds",
+  "before": null,
+  "after": 3,
+  "evidence": "'All experiments are run with 3 random seeds and the mean is reported'"
+ },
+ {
+  "id": "2311.01378",
+  "model": "RoboFlamingo (M-3B)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'the agent ... does not have access to the ground-truth state of the environment, but visual observations ... and its own proprioception states'"
+ },
+ {
+  "id": "2505.06111",
+  "model": "UniVLA",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'we use 2 multi-head attention blocks to process the latent action and visual embeddings, with a MLP layer to process proprioceptive states' (사전학습에서는 제외, 정책 디코더는 사용)"
+ },
+ {
+  "id": "2506.01844",
+  "model": "SmolVLA (0.45B)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'The model ... accepts three RGB images, sensorimotor states, and a language instruction as inputs.'"
+ },
+ {
+  "id": "2509.06951",
+  "model": "F1",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'where q_t denotes the proprioception information at time t' (모델 입력식)"
+ },
+ {
+  "id": "2509.25681",
+  "model": "dVLA",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'The input sequence combines M images, language instructions, and robot state'"
+ },
+ {
+  "id": "2511.19859",
+  "model": "VITA",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'Given the language instruction x, initial observation I_0 and robot state s'"
+ },
+ {
+  "id": "2608.25659",
+  "model": "GaussianDream++",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'Let o_t denote the current multi-view observation, l the language instruction, and r_t the robot state.'"
+ },
+ {
+  "id": "2608.29208",
+  "model": "AdaVLA (on π0.5)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'The observation o_t is a multimodal input consisting of images ..., a language instruction, and the current robot state q_t'"
+ },
+ {
+  "id": "2609.24274",
+  "model": "IMPACT (vla.simd)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'it maps two camera views, robot state, and an instruction to a 50-action chunk'"
+ },
+ {
+  "id": "2609.25627",
+  "model": "ME-U0",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'Conditioned on task instructions, visual observations, and robot states, the two experts ...'"
+ },
+ {
+  "id": "2611.29096",
+  "model": "JEPA-Tuner (π0.5)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'The policy receives two 640x480 overhead views, one 320x240 wrist view, the instruction, and six state coordinates.'"
+ },
+ {
+  "id": "2612.14342",
+  "model": "RayWrist (on pi0.5)",
+  "field": "proprio",
+  "before": null,
+  "after": 1,
+  "evidence": "'VLAs generate robot actions from camera observations, language instructions, and robot state'"
+ },
+ {
+  "id": "2611.29096",
+  "model": "JEPA-Tuner (π0.5)",
+  "field": "wrist",
+  "before": null,
+  "after": 1,
+  "evidence": "같은 문장의 'one 320x240 wrist view'"
+ },
+ {
+  "id": "2412.01034",
+  "model": "QAIL (quantization-aware IL)",
+  "field": "spatial",
+  "before": null,
+  "after": 84.4,
+  "evidence": "논문 Table 3 (=파서 T10) 'QAIL + QBC | INT4 | 84.4% | 83.6% | 76.4% | *50.4% | 73.1%'"
+ },
+ {
+  "id": "2412.01034",
+  "model": "QAIL (quantization-aware IL)",
+  "field": "object",
+  "before": null,
+  "after": 83.6,
+  "evidence": "같은 표·같은 행"
+ },
+ {
+  "id": "2412.01034",
+  "model": "QAIL (quantization-aware IL)",
+  "field": "goal",
+  "before": null,
+  "after": 76.4,
+  "evidence": "같은 표·같은 행"
+ },
+ {
+  "id": "2412.01034",
+  "model": "QAIL (quantization-aware IL)",
+  "field": "long",
+  "before": 47.8,
+  "after": 50.4,
+  "evidence": "같은 표·같은 행의 *50.4%. 이전 값 47.8은 Table 2(파서 T7) 'QAIL+QBC 47.8%'(wQBC 절제 실험)에서 온 것"
+ },
+ {
+  "id": "2609.36352",
+  "model": "StructRL (GR00T-N1.5)",
+  "field": "long",
+  "before": null,
+  "after": 96.6,
+  "evidence": "LIBERO-Long 표(파서 T6) 'StructRL (ours) | 96.6' (GR00T-N1.5). 4-suite 표(T9)는 Spatial/Object/Goal만 인쇄"
+ },
+ {
+  "id": "2412.01034",
+  "model": "QAIL (quantization-aware IL)",
+  "field": "avg",
+  "before": null,
+  "after": 73.1,
+  "evidence": "같은 표의 Average 열 73.1%"
+ },
+ {
+  "id": "2609.36352",
+  "model": "StructRL (GR00T-N1.5)",
+  "field": "avg",
+  "before": 95.7,
+  "after": null,
+  "evidence": "T9의 95.7은 3-suite 평균이라 4-suite 평균 열에서 제외"
+ }
+]

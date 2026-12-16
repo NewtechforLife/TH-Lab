@@ -1,0 +1,10 @@
+# 분석·테스트만 돌릴 때 필요한 것 (GPU·시뮬레이터 없음)
+#   pip install -r requirements-analysis.txt
+#   python -m pytest -q tests
+#
+# 실험 실행에 필요한 스택은 Dockerfile 의 타깃이 각자 설치한다.
+numpy==1.26.4
+scipy==1.11.4
+PyYAML==6.0.1
+Pillow==10.3.0
+pytest==8.2.2

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU 통제 재현 키트 · vla-controlled-repro-kit · VLA Reproducibility Research</title>
+<meta name="description" content="같은 체크포인트를 프로토콜만 바꿔 다시 재는 18셀(7,900 에피소드) GPU 재현 키트. Docker 실행법, CPU 테스트 69/69, 비용 추정 46.8 GPU·h. GPU 실측은 아직 실행하지 않았습니다.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU 통제 재현 키트 · vla-controlled-repro-kit">
+<meta property="og:description" content="18 cells, 7,900 episodes, 46.8 GPU-hours estimated. All 69 CPU tests pass; the GPU runs have not been executed.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/kit/repro-kit.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">VLA 재현성 연구</span><span class="t-en">VLA Reproducibility Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="../papers/r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
+      <a href="../papers/r3-chunk-latency.html">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
+      <a href="repro-kit.html" aria-current="page">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="false">
+        <span class="toggle-ko">EN</span><span class="toggle-en" hidden>한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / <span class="t-ko">GPU 키트</span><span class="t-en">GPU kit</span></p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Kit · <span class="t-ko">외부 GPU용 실험 설계</span><span class="t-en">Experiment design for an external GPU</span></p>
+      <h1>
+        <span class="t-ko">같은 체크포인트를, 프로토콜만 바꿔 다시 잰다</span>
+        <span class="t-en">One checkpoint, re-measured with only the protocol changed</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">R1은 “프로토콜이 점수를 움직인다”를 문헌으로 보였습니다. 이 키트는 그것을 인과적으로 측정하기 위한 18셀 설계입니다 — 에피소드 수, 최대 스텝, 전처리, MuJoCo 버전, 시드 중 하나만 바꾼 짝지은 셀로 성공률이 몇 %p 움직이는지 잽니다.</span>
+        <span class="t-en">R1 showed from the literature that the protocol moves the score. This kit is the 18-cell design that would measure it causally — paired cells that change exactly one of episodes per task, maximum steps, preprocessing, MuJoCo version and seed, and record how many percentage points success moves.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">키트 v1 · 2026-12-15</span><span class="t-en">Kit v1 · 15 Dec 2026</span></span>
+        <span><span class="t-ko">zip 103 KB · 31개 파일</span><span class="t-en">103 KB zip · 31 files</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">CPU 검증 완료 69/69</span><span class="t-en">CPU validation 69/69</span></li>
+        <li class="is-warn"><span class="t-ko">GPU 실행 0시간</span><span class="t-en">Zero GPU hours run</span></li>
+        <li class="is-warn"><span class="t-ko">Docker 빌드 미검증</span><span class="t-en">Docker build unverified</span></li>
+        <li><span class="t-ko">비용은 추정치</span><span class="t-en">Cost figures are estimates</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/vla_controlled_repro_kit.zip" download>
+          <span class="t-ko">키트 내려받기 (zip, 103 KB)</span><span class="t-en">Download the kit (zip, 103 KB)</span>
+        </a>
+        <a class="btn btn--ghost" href="#run"><span class="t-ko">실행법 보기</span><span class="t-en">How to run</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">먼저 읽어야 할 상태</span><span class="t-en">Read this status first</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">이 키트는 결과가 아니라 설계도입니다</span><span class="t-en">This kit is a design, not a result</span></h3>
+        <ul>
+          <li><span class="t-ko"><strong>GPU 실측은 아직 없습니다.</strong> 이 환경에는 GPU가 없고, 지금까지 실행한 세포는 0개입니다. 아래 46.8 GPU·h는 비용 모델에 의한 <em>추정</em>입니다.</span><span class="t-en"><strong>No GPU measurement exists yet.</strong> This environment has no GPU and zero cells have been run. The 46.8 GPU·h figure below is an <em>estimate</em> from a cost model.</span></li>
+          <li><span class="t-ko"><strong>Docker 빌드는 검증되지 않았습니다.</strong> 감사에서 Dockerfile 결함이 적출되어 패치했지만, 실제 이미지 빌드로 다시 확인하지는 못했습니다.</span><span class="t-en"><strong>The Docker build is unverified.</strong> An audit found a Dockerfile defect and it was patched, but no real image build has re-confirmed it.</span></li>
+          <li><span class="t-ko"><strong>CPU에서 확인된 것</strong>: <code>pytest</code> 69/69 통과, <code>--dry-run</code> 18셀 계획, <code>--backend mock</code>으로 러너 → JSONL → 재현성 카드 → 분석 → LaTeX 전 구간 관통. mock 결과는 <code>synthetic: true</code>로 표시되며 증거로 쓰지 않습니다.</span><span class="t-en"><strong>Verified on CPU</strong>: 69/69 pytest, the 18-cell plan under <code>--dry-run</code>, and the full runner → JSONL → reproducibility card → analysis → LaTeX path under <code>--backend mock</code>. Mock output is tagged <code>synthetic: true</code> and is never used as evidence.</span></li>
+          <li><span class="t-ko"><strong>기준 모델은 π0.5(<code>pi05_libero</code>)입니다.</strong> π0의 LIBERO 공개 체크포인트가 없어, 공식 문서로 확인되는 공개본 중 가장 가까운 것을 기준으로 삼았습니다.</span><span class="t-en"><strong>The anchor model is π0.5 (<code>pi05_libero</code>)</strong>, because no public LIBERO checkpoint exists for π0; it is the closest publicly documented checkpoint.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="design">
+    <div class="wrap">
+      <h2><span class="t-ko">설계 — 18셀 통제 실험</span><span class="t-en">Design — 18 controlled cells</span></h2>
+      <p>
+        <span class="t-ko">기준 셀에서 <strong>한 요인만</strong> 바꾼 셀을 만들어 짝지어 비교합니다. 그래야 차이가 요인 하나에 귀속됩니다. 에피소드는 항상 공식 초기 상태 50개의 앞 n개를 쓰므로, 10회·50회 셀이 중첩되어 paired 비교가 성립합니다.</span>
+        <span class="t-en">Each cell changes <strong>exactly one factor</strong> away from an anchor, so a difference is attributable to that factor. Episodes always use the first n of the official 50 initial states, so the 10- and 50-episode cells nest and can be paired.</span>
+      </p>
+      <div class="table-scroll">
+        <table>
+          <caption><span class="t-ko">표 1. Core Ablation 18셀 (7,900 에피소드)</span><span class="t-en">Table 1. The 18 core-ablation cells (7,900 episodes)</span></caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="t-ko">셀</span><span class="t-en">Cell</span></th>
+              <th scope="col"><span class="t-ko">모델 · suite</span><span class="t-en">Model · suite</span></th>
+              <th class="num" scope="col">E/task</th>
+              <th scope="col">max_steps</th>
+              <th scope="col"><span class="t-ko">전처리</span><span class="t-en">Preprocessing</span></th>
+              <th scope="col">MuJoCo</th>
+              <th class="num" scope="col">seed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>S00</strong></td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S01</td><td>π0.5 · spatial</td><td class="num">10</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S02</td><td>π0.5 · spatial</td><td class="num">20</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S03</td><td>π0.5 · spatial</td><td class="num">50</td><td>520</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S04</td><td>π0.5 · spatial</td><td class="num">50</td><td>720</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S05</td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>crop90</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>S06</td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">1</td></tr>
+            <tr><td>S07</td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">2</td></tr>
+            <tr><td>S08</td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.3.3</td><td class="num">0</td></tr>
+            <tr><td>S09</td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.4.0</td><td class="num">0</td></tr>
+            <tr><td><strong>L00</strong></td><td>π0.5 · long</td><td class="num">50</td><td>520</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>L01</td><td>π0.5 · long</td><td class="num">50</td><td>720</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>L02</td><td>π0.5 · long</td><td class="num">10</td><td>520</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>O00</td><td>OFT 7B · spatial</td><td class="num">50</td><td>220</td><td>crop90</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>O01</td><td>OFT 7B · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>M00</td><td>SmolVLA · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td>M01</td><td>SmolVLA · spatial</td><td class="num">50</td><td>220</td><td>crop90</td><td>3.2.6</td><td class="num">0</td></tr>
+            <tr><td><strong>V00</strong></td><td>π0.5 · spatial</td><td class="num">50</td><td>220</td><td>pad</td><td>3.2.3</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">
+        <span class="t-ko">굵은 셀은 기준(anchor)입니다. V00은 openpi가 공식으로 고정한 3.2.3 환경에서의 재현 충실도 점검용입니다.</span>
+        <span class="t-en">Bold cells are anchors; V00 checks reproduction fidelity against openpi's officially pinned 3.2.3 environment.</span>
+      </p>
+
+      <h3><span class="t-ko">비용과 검출 가능한 최소 차이</span><span class="t-en">Cost and minimum detectable difference</span></h3>
+      <ul class="stats">
+        <li><span class="stat-value">18</span><span class="stat-note"><span class="t-ko">핵심 셀</span><span class="t-en">core cells</span></span></li>
+        <li><span class="stat-value">7,900</span><span class="stat-note"><span class="t-ko">에피소드</span><span class="t-en">episodes</span></span></li>
+        <li><span class="stat-value">46.8</span><span class="stat-note"><span class="t-ko">GPU·h 추정 (1×A100)</span><span class="t-en">estimated GPU·h (1× A100)</span></span></li>
+        <li><span class="stat-value">8.6 / 6.1 / 3.9</span><span class="stat-note"><span class="t-ko">%p 단위 MDE (10·20·50 에피소드/태스크)</span><span class="t-en">MDE in %p (10, 20, 50 episodes per task)</span></span></li>
+      </ul>
+      <p class="small">
+        <span class="t-ko">양측 α=0.05, 검정력 0.8, 기준 성공률 0.95 가정입니다. 10/task 셀은 8.6 %p보다 작은 차이를 판정할 수 없고, 기준 셀(500 에피소드)도 3.9 %p 미만은 “차이 없음”이 아니라 “모름”입니다. 흔히 인용되는 1.93 %p는 2,000 에피소드 기준이며 이 매트릭스에는 없습니다.</span>
+        <span class="t-en">Two-sided α=0.05, power 0.8, baseline success 0.95. A 10-per-task cell cannot resolve differences below 8.6 %p, and for the anchor (500 episodes) anything under 3.9 %p is “unknown”, not “no difference”. The commonly cited 1.93 %p belongs to 2,000 episodes and is not on this matrix.</span>
+      </p>
+      <p class="small">
+        <span class="t-ko">참고로 전체 직교 배열은 1,134셀·약 2,561 GPU·h로 <em>정의만</em> 해 두었습니다. <code>--grid full</code>은 <code>--i-know-the-cost</code> 없이는 거부합니다.</span>
+        <span class="t-en">The full orthogonal array (1,134 cells, ≈2,561 GPU·h) is <em>defined only</em>; <code>--grid full</code> refuses to run without <code>--i-know-the-cost</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="wrap">
+      <h2><span class="t-ko">실행법</span><span class="t-en">How to run</span></h2>
+      <h3><span class="t-ko">1. GPU 없이 지금 확인 (CPU)</span><span class="t-en">1. Check it now, without a GPU (CPU)</span></h3>
+      <pre><code>pip install -r requirements-analysis.txt
+
+python -m pytest -q tests                                      # 69 passed
+python src/eval_libero_controlled.py --grid core --dry-run      # 18-cell plan, paths, cost
+python src/eval_libero_controlled.py --grid smoke --backend mock --out runs/smoke
+python src/analyze_causal_effects.py runs/smoke --recalibrate</code></pre>
+      <h3><span class="t-ko">2. GPU 서버에서 (1-command)</span><span class="t-en">2. On a GPU server (one command)</span></h3>
+      <pre><code># 0) environment check, inside the image
+python scripts/check_env.py --expect-mujoco 3.2.6 --render --checkpoints
+
+# 1) plan only
+./src/run_matrix.sh --dry-run
+
+# 2) full run: per-version image build -> cells -> analysis
+./src/run_matrix.sh
+
+# 3) a subset
+./src/run_matrix.sh --cells S00,S05,S08
+./src/run_matrix.sh --mujoco 3.3.3 --cells S08</code></pre>
+      <p>
+        <span class="t-ko"><code>run_matrix.sh</code>는 MuJoCo 버전별로 이미지를 한 번씩만 빌드하고, π0.5 셀이 있으면 정책 서버를 먼저 띄워 포트가 열릴 때까지 기다린 뒤 셀을 돌리고, 마지막에 분석·LaTeX까지 만듭니다. 한 번의 run은 <strong>같은 GPU 모델</strong>에서 끝내야 합니다 — GPU 교체 자체가 기록되지 않은 요인이 됩니다.</span>
+        <span class="t-en"><code>run_matrix.sh</code> builds each MuJoCo image once, starts the π0.5 policy server first and waits for its port, runs the cells, then produces the analysis and LaTeX. A run must finish on <strong>one GPU model</strong>; swapping GPUs is itself an unrecorded factor.</span>
+      </p>
+      <div class="callout">
+        <h3><span class="t-ko">산출물</span><span class="t-en">What a run produces</span></h3>
+        <p class="mb-0 small">
+          <span class="t-ko">에피소드 단위 JSONL(flush+fsync), 셀별 Reproducibility Card v1.1, <code>summary.json</code>, <code>cells.csv</code>·<code>comparisons.csv</code>·<code>main_effects.csv</code>·<code>mde.csv</code>, <code>report.md</code>, 그리고 논문에 바로 넣을 LaTeX 표 4종. 모르는 값은 <code>null</code> + 사유로 남기고, 합성 데이터는 증거로 쓰지 않습니다.</span>
+          <span class="t-en">Per-episode JSONL (flush+fsync), a Reproducibility Card v1.1 per cell, <code>summary.json</code>, <code>cells.csv</code>, <code>comparisons.csv</code>, <code>main_effects.csv</code>, <code>mde.csv</code>, <code>report.md</code>, and four LaTeX tables ready for a paper. Unknown values stay <code>null</code> with a reason, and synthetic data is never used as evidence.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="files">
+    <div class="wrap">
+      <h2><span class="t-ko">패키지 구성</span><span class="t-en">Package contents</span></h2>
+      <div class="table-scroll">
+        <table>
+          <caption><span class="t-ko">표 2. zip에 든 주요 파일 (전체 31개)</span><span class="t-en">Table 2. Main files in the zip (31 in total)</span></caption>
+          <thead>
+            <tr><th scope="col"><span class="t-ko">경로</span><span class="t-en">Path</span></th><th scope="col"><span class="t-ko">역할</span><span class="t-en">Role</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Dockerfile</code> · <code>docker-compose.yml</code></td><td><span class="t-ko">MuJoCo 버전별 이미지, openpi 정책 서버·OFT·SmolVLA 프로파일</span><span class="t-en">per-MuJoCo-version images; openpi policy server, OFT and SmolVLA profiles</span></td></tr>
+            <tr><td><code>configs/experiment_matrix.yaml</code></td><td><span class="t-ko">18셀 정의, 비용 모델, 게이트 규칙</span><span class="t-en">the 18 cells, cost model, gate rules</span></td></tr>
+            <tr><td><code>src/eval_libero_controlled.py</code></td><td><span class="t-ko">계획·실행 진입점 (<code>--dry-run</code>, <code>--backend mock</code>)</span><span class="t-en">plan/run entry point (<code>--dry-run</code>, <code>--backend mock</code>)</span></td></tr>
+            <tr><td><code>src/reprokit/</code></td><td><span class="t-ko">러너, 백엔드, 전처리, 통계, 카드, 스키마, 리포트</span><span class="t-en">runner, backends, preprocessing, statistics, cards, schema, report</span></td></tr>
+            <tr><td><code>src/analyze_causal_effects.py</code></td><td><span class="t-ko">짝지은 비교·주효과·MDE·LaTeX 표</span><span class="t-en">paired comparisons, main effects, MDE, LaTeX tables</span></td></tr>
+            <tr><td><code>schema/</code></td><td><span class="t-ko">에피소드 로그 스키마, Reproducibility Card v1.1</span><span class="t-en">episode-log schema, Reproducibility Card v1.1</span></td></tr>
+            <tr><td><code>tests/</code></td><td><span class="t-ko">CPU 69개 테스트 (회귀 포함)</span><span class="t-en">69 CPU tests, including regression guards</span></td></tr>
+            <tr><td><code>MANIFEST.json</code></td><td><span class="t-ko">31개 파일의 SHA-256 목록</span><span class="t-en">SHA-256 of all 31 files</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">
+        <span class="t-ko">소스는 공개 저장소의 <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-vla-eval-control/vla-controlled-repro-kit"><code>studies/2026-12-vla-eval-control/vla-controlled-repro-kit/</code></a>에 있고, 이 페이지의 zip은 그 폴더의 <code>vla_controlled_repro_kit.zip</code>과 같은 파일입니다.</span>
+        <span class="t-en">The source lives in the public repository at <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-vla-eval-control/vla-controlled-repro-kit"><code>studies/2026-12-vla-eval-control/vla-controlled-repro-kit/</code></a>; the zip linked here is that folder's <code>vla_controlled_repro_kit.zip</code>.</span>
+      </p>
+      <div class="btn-row">
+        <a class="btn" href="../assets/vla_controlled_repro_kit.zip" download><span class="t-ko">zip 내려받기</span><span class="t-en">Download the zip</span></a>
+        <a class="btn btn--ghost" href="../papers/r1-libero-audit.html"><span class="t-ko">R1 감사 (이 키트의 근거)</span><span class="t-en">R1 audit (the basis)</span></a>
+        <a class="btn btn--ghost" href="../papers/r3-chunk-latency.html"><span class="t-ko">R3 청킹·지연</span><span class="t-en">R3 chunking &amp; latency</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="honest">
+    <div class="wrap">
+      <h2><span class="t-ko">이 페이지가 주장하지 않는 것</span><span class="t-en">What this page does not claim</span></h2>
+      <ul>
+        <li><span class="t-ko">“프로토콜이 성공률을 몇 %p 움직인다”는 <strong>측정값이 없습니다</strong>. 그것이 이 키트의 목적이며, 아직 실행 전입니다.</span><span class="t-en">No measured value exists for “the protocol moves success by N percentage points”. That is the kit's purpose, and it has not been run.</span></li>
+        <li><span class="t-ko">46.8 GPU·h와 MDE는 <strong>계산과 가정</strong>에서 나온 값입니다. 실행 로그의 <code>wall_ms</code>로 재보정해야 합니다.</span><span class="t-en">The 46.8 GPU·h and the MDE figures come from arithmetic and assumptions; they need recalibration against <code>wall_ms</code> in a real run log.</span></li>
+        <li><span class="t-ko">Docker 이미지는 <strong>빌드된 적이 없습니다</strong>. 첫 빌드는 실패할 수 있으며, 그 경우 수정할 지점은 <code>Dockerfile</code>의 MuJoCo·robosuite 핀입니다.</span><span class="t-en">The Docker images have <strong>never been built</strong>. The first build may fail; the places to fix are the MuJoCo and robosuite pins in the <code>Dockerfile</code>.</span></li>
+        <li><span class="t-ko">이 키트는 AI가 설계·구현·검증했습니다. 외부 GPU에서 처음 돌리는 사람의 피드백이 다음 버전의 근거가 됩니다.</span><span class="t-en">The kit was designed, implemented and verified by AI. Feedback from the first person to run it on a real GPU becomes the basis for the next version.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="mb-0">
+      <span class="t-ko"><strong>TechforHuman (@NewtechforLife)</strong> · 독립 연구 · 이 페이지는 AI 보조로 제작·검증되었습니다.</span>
+      <span class="t-en"><strong>TechforHuman (@NewtechforLife)</strong> · Independent research · this page was built and verified with AI assistance.</span>
+    </p>
+    <ul class="footer-links">
+      <li><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a></li>
+      <li><a href="../papers/r1-libero-audit.html">R1</a></li>
+      <li><a href="../papers/r3-chunk-latency.html">R3</a></li>
+      <li><a href="repro-kit.html">Kit</a></li>
+    </ul>
+    <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife).</p>
+  </div>
+</footer>
+</body>
+</html>

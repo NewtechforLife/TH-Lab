@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Ramp-tracking sweep at $H=30$ steps ($s=15$). $\tau=d\Delta t$ is the
+inference delay in milliseconds. The last two columns give the share of control
+steps without a fresh action (starvation); it rises exactly when $d>H-s=15$, as
+predicted by Eq.~\eqref{eq:duty}.}
+\label{tab:cells}
+\begin{tabular}{@{}rrccc rr rr@{}}
+\toprule
+$d$ & $\tau$\,ms & RMSE sync & RMSE async & RMSE RTC & step async & step RTC & held sync & held async\\
+\midrule
+0 & 0 & 0.334 & 0.216 & 0.255 & 5.0 & 2.0 & 0 & 0 \\
+3 & 60 & 0.409 & 0.238 & 0.278 & 10.8 & 3.3 & 9 & 0 \\
+6 & 120 & 0.468 & 0.273 & 0.306 & 13.0 & 4.4 & 15 & 0 \\
+10 & 200 & 0.540 & 0.330 & 0.349 & 14.1 & 6.3 & 21 & 0 \\
+15 & 300 & 0.636 & 0.405 & 0.405 & 14.2 & 14.2 & 32 & 0 \\
+20 & 400 & 0.688 & 0.505 & 0.505 & 17.3 & 17.3 & 33 & 50 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Success rate (\%) over the full $(H,d)$ grid, nonlinear 2-link arm against
+the linear joints of Sec.~\ref{sec:model}. The arm repeats the same 1053 cells
+with the same seeds, tolerances and schedulers; only the plant changes. The
+ordering $\text{async}>\text{RTC}>\text{sync}$ is preserved on the two tracking
+tasks, with the absolute rates 3--12 points lower. The impulse row reverses
+completely, and that is not the scheduler: the one-step Euler loop of
+Eq.~\eqref{eq:plant} damps a velocity kick numerically, so the linear cells pass
+the $E_{\rm kick}<0.06$ test only because of their integrator. On an accurately
+integrated plant \emph{every} policy fails it, including the linear one
+(Table~\ref{tab:armabl}).}
+\label{tab:arm}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{2-link arm (RK4, $M(q)$, $C$, $g$)} & \multicolumn{3}{c}{linear joints}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task & Sync & Async & RTC & Sync & Async & RTC\\
+\midrule
+Ramp (tracking) & 17.9 & 47.0 & 40.2 & 21.4 & 52.1 & 44.4 \\
+Step (regulation) & 14.5 & 30.8 & 20.5 & 19.7 & 39.3 & 32.5 \\
+Impulse (disturbance) & 0.0 & 0.0 & 0.0 & 59.8 & 94.0 & 96.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Theory & Simulator \\
+\midrule
+Euler stability limit, joint 1 & $\Delta t^\ast=s^\ast(\zeta_1)/\omega_1=56.8$\,ms & 40\,ms last stable, 50\,ms first unstable\\
+Euler stability limit, joint 2 & $\Delta t^\ast=48.0$\,ms & same sweep, one step per period\\
+Exact-ZOH radius, $\Delta t=100$\,ms & $\rho=0.2673$ (joint 1) & 0 diverged rows with 50 sub-steps\\
+Exact-ZOH radius, $\Delta t=500$\,ms & $\rho=0.0014$ (joint 1) & RMSE 0.193--0.401 over 5--100\,ms\\
+Duty, stop-and-wait & $H/(H+d)$ & see Tab.~\ref{tab:cells}\\
+Starvation share, pipelined & $1-\mathrm{duty}$ of Eq.~\eqref{eq:duty} & max.\ error 0.039\\
+\bottomrule
+\end{tabular}
+\caption{Closed-form predictions against the simulator. The two Euler rows are
+the content of Theorem~\ref{thm:t1}, which bounds the \emph{one-step} integrator
+of Eq.~\eqref{eq:plant}; the exact zero-order-hold discretisation of the same
+continuous loop has $\rho=\exp(\lambda\Delta t)<1$ at every period, and the
+simulator reproduces that once the period is sub-stepped (third column). The
+starvation share is compared cell by cell over every asynchronous $(H,d)$ pair
+(max.\ absolute deviation 0.039).}
+\label{tab:theory}
+\end{table}

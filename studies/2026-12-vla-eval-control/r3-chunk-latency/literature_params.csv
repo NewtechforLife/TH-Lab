@@ -1,0 +1,19 @@
+system,value,unit,source_id,where_verified
+pi0_horizon,50,steps,arXiv:2410.24164,"Sec. V (H=50), Table I"
+pi0_exec_50hz,25,steps,arXiv:2410.24164,Sec. V (0.5 s per inference)
+pi0_exec_20hz,16,steps,arXiv:2410.24164,Sec. V (0.8 s per inference)
+pi0_latency,73,ms,arXiv:2410.24164,Table I (RTX 4090)
+groot_chunk,16,actions,arXiv:2503.14734,Sec. I
+groot_latency,63.9,ms,arXiv:2503.14734,"Sec. I (L40, bf16)"
+groot_s2s1,10/120,Hz,arXiv:2503.14734,Sec. I
+openvla_rate,6,Hz,arXiv:2406.09246,abstract
+oft_chunk,"8,25",steps,arXiv:2502.19645,Sec. I
+oft_speedup,"26,43",x,arXiv:2502.19645,Sec. I
+smolvla_chunk,50,actions,arXiv:2506.01844,Sec. IV
+smolvla_async,13.75->9.70,s,arXiv:2506.01844,Fig. 5(b)
+smolvla_success,78.3/73.3,%,arXiv:2506.01844,Fig. 5(a)
+rtc_delay,300,ms,arXiv:2506.07339,Fig. 1 (>30% of horizon)
+rtc_speedup,20,%,arXiv:2506.07339,Fig. 1
+rtc_constraint,d<=s<=H-d,-,arXiv:2506.07339,"Sec. 2, Fig. 3"
+rtc_train_prefix,d<=H-s,-,arXiv:2512.05964,Sec. III
+rdt,6/381,Hz,arXiv:2410.07864,abstract
