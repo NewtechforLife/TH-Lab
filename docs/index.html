@@ -101,7 +101,7 @@
     <div class="wrap">
       <h2><span class="t-ko">다섯 연구, 일곱 갈래 한눈에 보기</span><span class="t-en">Five studies, seven strands at a glance</span></h2>
       <p class="section-intro">
-        <span class="t-ko">첫 번째 연구에서는 R1이 문헌을 감사하고, R3이 수학과 시뮬레이션으로 한계를 계산하며, GPU 키트가 그 계산을 실제 체크포인트에서 측정할 수 있게 준비한 설계도입니다. 두 번째 연구(Study 2)는 학습 에이전트들의 암묵적 담합과 정렬 개입을, 세 번째 연구(Study 3)는 프록시 보상 최적화의 Goodhart 붕괴와 네 가지 정렬 방어를, 네 번째 연구(Study 4)는 기만적 정렬·모래주머니의 신호·감사 게임과 학습 에이전트 시뮬레이션을, 다섯 번째 연구(Study 5)는 Debate 깊이·교차심문·약한→강한 외삽의 닫힌 해와 난독화 가격 전이 시뮬레이션을 CPU에서 실측합니다. R1·R3·Study 2·Study 3·Study 4·Study 5는 실측이 끝났고, 키트는 아직 실행 전입니다.</span>
+        <span class="t-ko">첫 번째 연구에서는 R1이 문헌을 감사하고, R3이 수학과 시뮬레이션으로 한계를 계산하며, GPU 키트가 그 계산을 실제 체크포인트에서 측정할 수 있게 준비한 설계도입니다. 두 번째 연구(Study 2)는 학습 에이전트들의 암묵적 담합과 정렬 개입을, 세 번째 연구(Study 3)는 프록시 보상 최적화의 Goodhart 붕괴와 네 가지 정렬 방어를, 네 번째 연구(Study 4)는 기만적 정렬·모래주머니의 신호·감사 게임과 학습 에이전트 시뮬레이션을, 다섯 번째 연구(Study 5)는 Debate 깊이·교차심문·약한→강한 외삽의 닫힌 해와 난독화 가격 전이 시뮬레이션을, 여섯 번째 연구(Study 6)는 아첨 피드백 루프의 진실성 붕괴·히스테리시스·회복 임계값의 닫힌 해와 두 CPU 시뮬레이션을 실측합니다. R1·R3·Study 2·Study 3·Study 4·Study 5·Study 6은 실측이 끝났고, 키트는 아직 실행 전입니다.</span>
         <span class="t-en">In the first study, R1 audits the literature, R3 computes limits analytically and in simulation, and the GPU kit is the design that would measure those effects on real checkpoints. The second study (Study 2) measures implicit collusion among learning agents and alignment interventions on CPU; the third (Study 3) measures Goodhart collapse thresholds and four alignment defenses under proxy-reward optimisation on CPU; the fourth (Study 4) measures a signaling and inspection game of deceptive alignment and sandbagging and two learning-agent simulations on CPU; the fifth (Study 5) measures debate-depth, cross-examination and weak-to-strong closed forms and an obfuscation-price transition in two learning-agent simulations on CPU. R1, R3, Study 2, Study 3, Study 4 and Study 5 are complete; the kit has not been run yet.</span>
       </p>
       <ul class="card-grid">
@@ -364,6 +364,16 @@
               <td><span class="t-ko">합성 증거 게임과 두 CPU 밴딧 학습자 환경만 실험(LLM API·GPU 미사용, 실제 Debate 전사 미측정). 시드 30개는 단일 프로토콜 시드의 병렬 궤적이고 조건 간 공통 난수를 씀</span><span class="t-en">Synthetic evidence game and two CPU bandit-learner environments only (no LLM API or GPU, no real debate transcripts). The 30 seeds are parallel trajectories from one protocol seed with common random numbers across conditions</span></td>
             </tr>
             <tr>
+              <td><span class="t-ko">Study 6 아첨 피드백 루프 이론·시뮬레이션</span><span class="t-en">Study 6 sycophancy preference-feedback loop theory and simulation</span></td>
+              <td><span class="tag-ok"><span class="t-ko">실측</span><span class="t-en">measured</span></span></td>
+              <td><span class="t-ko">조건 107개(루프 83·다회차 24) × 30병렬 궤적 = 7.39 million seed-rounds, pytest 36개, 수치 감사 0불일치(매크로 91개·12표·20쪽 PDF), 제3자 AI 독립검증 1차 결함 12건 수정 + 2차 재감사 8.8/10의 신규 경미 3건 수정</span><span class="t-en">107 conditions (83 loop, 24 multi-turn) × 30 parallel trajectories = 7.39M seed-rounds, 36 pytest tests, number audit 0 mismatches (91 macros, 12 tables, 20-page PDF), 12 first-audit defects fixed + 3 new minor items from the 8.8/10 second re-audit fixed</span></td>
+            </tr>
+            <tr>
+              <td><span class="t-ko">Study 6 LLM 에이전트·인간 평정</span><span class="t-en">Study 6 LLM agents and human ratings</span></td>
+              <td><span class="tag-no"><span class="t-ko">미실행</span><span class="t-en">not run</span></span></td>
+              <td><span class="t-ko">합성 환경의 두 동작 학습 에이전트만 실험(LLM·인간 평정 미사용). 시드 30개는 단일 프로토콜 시드에서 분기한 병렬 궤적</span><span class="t-en">Synthetic environments with two-action learning agents only (no LLM, no human ratings). The 30 seeds are parallel trajectories from one protocol seed</span></td>
+            </tr>
+            <tr>
               <td><span class="t-ko">GPU 키트 CPU 검증</span><span class="t-en">GPU kit, CPU validation</span></td>
               <td><span class="tag-ok"><span class="t-ko">통과</span><span class="t-en">pass</span></span></td>
               <td><span class="t-ko">pytest 69/69, <code>--dry-run</code>·<code>--backend mock</code> 전 구간</span><span class="t-en">pytest 69/69, full <code>--dry-run</code> and <code>--backend mock</code> path</span></td>
@@ -431,6 +441,7 @@
         <a class="btn btn--ghost" href="papers/reward-hacking-goodhart.html"><span class="t-ko">Study 3 보상 해킹 논문 보기</span><span class="t-en">Open the Study 3 reward-hacking page</span></a>
         <a class="btn btn--ghost" href="papers/deceptive-alignment-sandbagging.html"><span class="t-ko">Study 4 기만적 정렬 논문 보기</span><span class="t-en">Open the Study 4 deceptive-alignment page</span></a>
         <a class="btn btn--ghost" href="papers/scalable-oversight-debate.html"><span class="t-ko">Study 5 확장 감독 논문 보기</span><span class="t-en">Open the Study 5 scalable-oversight page</span></a>
+        <a class="btn btn--ghost" href="papers/sycophancy-truthfulness-collapse.html"><span class="t-ko">Study 6 아첨 루프 논문 보기</span><span class="t-en">Open the Study 6 sycophancy page</span></a>
         <a class="btn btn--ghost" href="kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU kit</span></a>
       </div>
     </div>
@@ -450,6 +461,7 @@
       <li><a href="papers/reward-hacking-goodhart.html">Reward hacking</a></li>
       <li><a href="papers/deceptive-alignment-sandbagging.html">Deceptive alignment</a></li>
       <li><a href="papers/scalable-oversight-debate.html">Scalable oversight</a></li>
+      <li><a href="papers/sycophancy-truthfulness-collapse.html">Sycophancy</a></li>
       <li><a href="kit/repro-kit.html">Kit</a></li>
       <li><a href="assets/r1-libero-audit.pdf">R1 PDF</a></li>
       <li><a href="assets/r3-chunk-latency.pdf">R3 PDF</a></li>
@@ -457,6 +469,7 @@
       <li><a href="assets/reward-hacking-goodhart.pdf">Reward-hacking PDF</a></li>
       <li><a href="assets/deceptive-alignment-sandbagging.pdf">Deceptive-alignment PDF</a></li>
       <li><a href="assets/scalable-oversight-debate.pdf">Scalable-oversight PDF</a></li>
+      <li><a href="assets/sycophancy-truthfulness-collapse.pdf">Sycophancy PDF</a></li>
       <li><a href="sitemap.xml">sitemap.xml</a></li>
     </ul>
     <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife). <span class="t-ko">그림·PDF의 재사용 조건은 아직 정해지지 않았습니다.</span><span class="t-en">Reuse terms for figures and PDFs are not yet set.</span></p>
