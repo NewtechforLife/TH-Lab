@@ -5,7 +5,7 @@
 - 사이트 루트: `docs/` (저장소 기준)
 - 저장소: `https://github.com/NewtechforLife/TH-Lab`
 - 라이브 주소: `https://newtechforlife.github.io/TH-Lab/`
-- 공개 산출물: `assets/r1-libero-audit.pdf`(32쪽), `assets/r3-chunk-latency.pdf`(19쪽), `assets/vla_controlled_repro_kit.zip`
+- 공개 산출물: `assets/r1-libero-audit.pdf`(32쪽), `assets/r3-chunk-latency.pdf`(19쪽), `assets/vla_controlled_repro_kit.zip`, `assets/multi-agent-collusion.pdf`(17쪽), `assets/multi_agent_collusion_package.zip`
 - 저자 표기: `TechforHuman (@NewtechforLife)` · `Independent Researcher`
 - 배포 전 확인: `python3 docs/validate_site.py --strict` (아래 4절)
 
@@ -43,7 +43,8 @@ docs/
 ├── 404.html
 ├── papers/
 │   ├── r1-libero-audit.html      # R1 랜딩 (Scholar 메타태그, fig1·fig4, PDF)
-│   └── r3-chunk-latency.html     # R3 랜딩 (Scholar 메타태그, fig1·fig5, PDF)
+│   ├── r3-chunk-latency.html     # R3 랜딩 (Scholar 메타태그, fig1·fig5, PDF)
+│   └── multi-agent-collusion.html # Study 2 랜딩 (Scholar 메타태그, fig2·fig5, PDF·ZIP)
 ├── kit/
 │   └── repro-kit.html            # GPU 키트 안내 (18셀, Docker, CPU 69/69, GPU 미실행)
 ├── assets/
@@ -53,7 +54,9 @@ docs/
 │   ├── r1-libero-audit.pdf
 │   ├── r3-chunk-latency.pdf
 │   ├── vla_controlled_repro_kit.zip
-│   └── figures/                  # r1-fig1·fig2·fig4, r3-fig1·fig5 (PNG)
+│   ├── multi-agent-collusion.pdf
+│   ├── multi_agent_collusion_package.zip
+│   └── figures/                  # r1-fig1·fig2·fig4, r3-fig1·fig5, collusion-fig2·fig5 (PNG)
 ├── robots.txt
 ├── sitemap.xml
 ├── validate_site.py              # 자체 검증 스크립트 (의존성 없음)
@@ -66,9 +69,9 @@ docs/
 
 ## 3. 배포 후 3분 점검
 
-- [ ] `/`, `/papers/r1-libero-audit.html`, `/papers/r3-chunk-latency.html`, `/kit/repro-kit.html` 네 페이지가 열린다
+- [ ] `/`, `/papers/r1-libero-audit.html`, `/papers/r3-chunk-latency.html`, `/papers/multi-agent-collusion.html`, `/kit/repro-kit.html` 다섯 페이지가 열린다
 - [ ] 처음 열면 영문이 기본으로 보이고, 상단 `한국어` 버튼을 누르면 국문으로 바뀌며 새로 고침해도 유지된다(`?lang=ko`로도 진입된다)
-- [ ] PDF 두 개와 zip이 내려받아진다
+- [ ] PDF 세 개와 zip 두 개가 내려받아진다
 - [ ] `/sitemap.xml`, `/robots.txt`가 보이고 주소가 실제 도메인이다
 - [ ] 논문 페이지 소스에서 `citation_pdf_url`이 **절대 주소**이고 그 주소로 PDF가 실제 열린다
 

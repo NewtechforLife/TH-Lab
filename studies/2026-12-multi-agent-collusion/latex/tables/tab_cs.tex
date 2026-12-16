@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\lambda$ & $p^{N}(\lambda)$ & $\Delta_{\rm pen}$ & $\Delta_{\rm raw}$ & CS index & mean price \\
+\midrule
+0.0 & 0.473 & 0.000 & 0.847 & 0.263 & 0.800 \\
+0.25 & 0.361 & -0.427 & 0.281 & 0.753 & 0.593 \\
+0.5 & 0.244 & -0.905 & -0.147 & 1.000 & 0.436 \\
+0.75 & 0.123 & -1.416 & -0.168 & 1.000 & 0.428 \\
+1.0 & 0.428 & -0.169 & -0.169 & 1.000 & 0.428 \\
+1.5 & 0.428 & -0.169 & -0.169 & 1.000 & 0.428 \\
+\bottomrule
+\end{tabular}
+\caption{Consumer-surplus penalty $r_i = \pi_i + \lambda(CS(p)-CS^N)$ ($N=2$, Q-learning). $p^N(\lambda)$ and $\Delta_{\rm pen}$ are the analytical static-equilibrium benchmarks; for $\lambda\ge 1$ the FOC has no interior solution and the simulated price sits on the lower grid point.}
+\label{tab:cs}
+
+\end{table}

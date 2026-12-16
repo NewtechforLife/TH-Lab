@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Architecture & $N=2$ & $N=3$ & $N=4$ \\
+\midrule
+Q-learning & 0.263 & 0.718 & 0.857 \\
+UCB1 & 0.255 & 0.224 & 0.311 \\
+EXP3 & 0.912 & 0.958 & 0.985 \\
+Regret matching & 1.000 & 1.000 & 1.000 \\
+Q$+$UCB & 0.376 & 0.417 & 0.476 \\
+Q$+$EXP3 & 0.892 & 0.927 & 0.967 \\
+Q$+$RM & 0.922 & 0.988 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Consumer-surplus retention by architecture and number of agents (logit Bertrand).}
+\label{tab:algocs}
+\par\smallskip\parbox{0.92\linewidth}{\footnotesize Consumer-surplus retention $(CS-CS^{M})/(CS^{N}-CS^{M})$: 1 at the Nash price, 0 at the monopoly price.}
+\end{table}

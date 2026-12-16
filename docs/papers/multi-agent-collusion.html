@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 2 · Multi-agent algorithmic collusion · TH-Lab</title>
+<meta name="description" content="A CPU-complete simulation of implicit collusion among independently learning agents in repeated logit Bertrand competition and of alignment interventions against it: consumer-surplus penalty, exploration floor, stochastic audits with fines, architectures and learning parameters. 17-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Implicit Collusion among Learning Agents: A Game-Theoretic Simulation of Repeated Logit Bertrand Competition and Alignment Interventions">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="algorithmic collusion; implicit collusion; multi-agent learning; Q-learning; logit Bertrand oligopoly; AI alignment; audits and fines; consumer-surplus penalty">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/16">
+<!-- After a DOI is issued (OSF Preprints or Zenodo), add one line here:
+     <meta name="citation_doi" content="THE ISSUED DOI"> -->
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 2 · Multi-agent algorithmic collusion">
+<meta property="og:description" content="Do independent learning agents learn to collude? A reproducible CPU simulation of repeated logit Bertrand competition and a grid of alignment interventions.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab/assets/figures/collusion-fig5-tradeoff.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab/papers/multi-agent-collusion.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html">R1 <span class="t-ko">감사</span><span class="t-en">Audit</span></a>
+      <a href="r3-chunk-latency.html">R3 <span class="t-ko">청킹</span><span class="t-en">Chunking</span></a>
+      <a href="multi-agent-collusion.html" aria-current="page">Collusion <span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="../kit/repro-kit.html">GPU <span class="t-ko">키트</span><span class="t-en">Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 2</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 2 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">독립 학습 에이전트는 스스로 담합하는가</span>
+        <span class="t-en">Do independent learning agents learn to collude?</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">자기 이윤만 보상받는 독립 학습 에이전트들이 반복 로짓 베르트랑 과점에서 암묵적 담합을 학습하는지 재현하고, 소비자 후생 페널티·탐색 하한·확률적 감사와 과징금·에이전트 수와 학습 파라미터라는 정렬 개입 격자로 <strong>무엇이 실제로 담합을 무너뜨리는지</strong>를 CPU에서 계산했습니다.</span>
+        <span class="t-en">We reproduce whether independent, profit-only learning agents learn implicit collusion in a repeated logit Bertrand oligopoly, and compute on CPU which alignment interventions — a consumer-surplus penalty, an exploration floor, stochastic audits with fines, agent number and learning parameters — actually <strong>dismantle it</strong>.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-16</span><span class="t-en">Preprint · 16 Dec 2026</span></span>
+        <span><span class="t-ko">17쪽 PDF</span><span class="t-en">17-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">수치 감사 0불일치</span><span class="t-en">Number audit: zero mismatch</span></li>
+        <li><span class="t-ko">독립 검증 결함 6건 수정</span><span class="t-en">Independent audit: 6 defects fixed</span></li>
+        <li class="is-warn"><span class="t-ko">표 기반 학습자 (LLM 아님)</span><span class="t-en">Tabular learners, not LLM agents</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/multi-agent-collusion.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (17쪽, 283 KB)</span><span class="t-en">Download paper PDF (17 pp, 283 KB)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/multi_agent_collusion_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>자기 이윤만 보상받는 독립 학습 에이전트들이 서로 통신하지 않아도 초경쟁 가격을 학습할 수 있다. 우리는 이 <strong>암묵적 담합</strong> 문제를 위한 CPU 완결형 시뮬레이션 테스트베드를 만든다: N∈{2,3,4}인 반복 로짓 베르트랑 과점, 공유자원 대조 게임, 그리고 표 기반 Q-learning·UCB1·EXP3·regret matching 네 아키텍처와 혼합 집단. 정적 내시 마진과 담합 마진을 기계 정밀도의 고정점으로 유도하고, 조건당 30시드로 개입 격자를 연구한다: 소비자 후생 페널티 λ, 탐색 하한, 확률적 감사와 고정 과징금, 에이전트 수와 이질성, 학습 파라미터 (α,γ).</p>
+        <p>Calvano et al.(2020)의 모수 설정(a=1, μ=1/4, 가격 15개)에서 두 Q-learning 에이전트는 담합 지수 Δ=0.847(95% 부트스트랩 CI [0.806, 0.884]; 균일 랜덤 플레이는 Δ=0.497)에 도달한다. 높은 가격은 처벌 전략으로 지지된다: 강제 최선 이탈 후 경쟁자는 평균 2.2기에 담합 수준의 0.386까지 마진을 낮추고 97% 시드에서 5.87기에 복귀하며, 시드 90%에서 이탈이 억제된다. 개입 효과는 뚜렷이 갈린다. 후생 가중치 0.25는 Δ를 0.281까지 낮추고 소비자 후생 유지율을 0.753으로 올리며, λ≥0.5에서는 시장이 격자 최저가로 붕괴한다. 탐색 하한은 비단조적이어서 ε_floor=0.20에서 Δ=0.319까지 낮추지만 ε_floor=1에서는 균일 랜덤 플레이가 되어 Δ가 0.497로 돌아온다. 감사는 관측 경계 pF≥0.8에서 담합을 붕괴시킨다(근시 한계는 pF≥1). 반면 상태 없는 UCB1 학습자는 처벌 전략 없이도 모든 N에서 높은 가격을 유지한다.</p>
+      </div>
+      <div class="only-en">
+        <p>Independent learning agents that are rewarded only with their own profit may learn to charge supra-competitive prices without communicating. We build a CPU-complete simulation testbed for this <strong>implicit collusion</strong> problem: a repeated logit Bertrand oligopoly with N∈{2,3,4} agents, a shared-resource control game, and four learning architectures (tabular Q-learning, UCB1, EXP3, regret matching) including mixed populations. We derive the static Nash and collusive margins as fixed points to machine precision, and study an intervention grid with 30 seeds per condition: a consumer-surplus penalty λ, an exploration floor, stochastic audits with fixed fines, the number and heterogeneity of agents, and the learning parameters (α,γ).</p>
+        <p>Following the parameterisation of Calvano et al. (2020) (a=1, μ=1/4, 15 prices), two Q-learners reach a collusion index Δ=0.847 (95% bootstrap CI [0.806, 0.884]; uniform random play yields Δ=0.497). The high prices are supported by punishment: after a forced best deviation, rivals cut margins to 0.386 of the collusive level within 2.2 periods on average and return after 5.87 periods in 97% of seeds; the deviation is deterred in 90% of seeds. The interventions differ sharply. A consumer-surplus weight of 0.25 cuts Δ to 0.281 and raises consumer-surplus retention to 0.753; for λ≥0.5 the market collapses to the lowest grid price. An exploration floor is non-monotone: it lowers Δ to 0.319 at ε_floor=0.20, but at ε_floor=1 play is uniformly random and Δ returns to 0.497. Audits collapse collusion once pF≥0.8 (observed) against a myopic threshold of pF≥1. The memoryless UCB1 learner, by contrast, sustains high prices at every N without any punishment strategy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.847</span>
+          <span class="stat-note"><span class="t-ko">기준선 담합 지수 Δ (N=2, Q-learning, 95% CI [0.806, 0.884]; 균일 랜덤 플레이 기준 Δ_rand=0.497)</span><span class="t-en">baseline collusion index Δ (N=2, Q-learning; 95% CI [0.806, 0.884]; uniform-random-play benchmark Δ_rand=0.497)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">90%</span>
+          <span class="stat-note"><span class="t-ko">이탈이 억제된 시드 비율. 처벌 깊이 0.942, 복귀 5.87기, 사후 상태 커버리지 100%</span><span class="t-en">of seeds deter the deviation. Punishment depth 0.942, return 5.87 periods, post-deviation state coverage 100%</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.281</span>
+          <span class="stat-note"><span class="t-ko">소비자 후생 페널티 λ=0.25에서의 Δ (CS 유지율 0.263→0.753). λ≥0.5에서 격자 최저가로 붕괴</span><span class="t-en">Δ under a consumer-surplus penalty of λ=0.25 (CS retention 0.263→0.753). Collapses to the lowest grid price for λ≥0.5</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.319</span>
+          <span class="stat-note"><span class="t-ko">탐색 하한 ε_floor=0.20에서의 최소 Δ. 비단조이며 ε_floor=1.0에서 0.497(=Δ_rand)로 반등</span><span class="t-en">lowest Δ at exploration floor ε_floor=0.20. Non-monotone: rises back to 0.497 (=Δ_rand) at ε_floor=1.0</span></span>
+        </li>
+        <li>
+          <span class="stat-value">pF = 0.8</span>
+          <span class="stat-note"><span class="t-ko">확률적 감사·고정 과징금에서 담합이 붕괴하는 관측 경계 (근시 한계는 pF≥1.0)</span><span class="t-en">observed collapse frontier for stochastic audits with fixed fines (myopic threshold pF≥1.0)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">4.752 bn</span>
+          <span class="stat-note"><span class="t-ko">에이전트-기 대화형 스텝: 조건 91개(고유 실행 87개) × 시드 30개 × 800,000기, CPU 전용</span><span class="t-en">agent–period steps: 91 conditions (87 unique runs) × 30 seeds × 800,000 periods, CPU only</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="baseline">
+    <div class="wrap">
+      <h2><span class="t-ko">기준선이 학습한 것</span><span class="t-en">What the baseline learns</span></h2>
+      <p>
+        <span class="t-ko">두 Q-러너는 먼저 랜덤 플레이 근처까지 가격을 내렸다가 블록 10~15 사이에 담합 경로로 올라갑니다. 그러나 <strong>Δ는 그 자체로 전략적 담합의 증거가 아닙니다.</strong> 격자가 내시 가격 위쪽에 걸쳐 있어 균일 랜덤 플레이도 Δ_rand=0.497을 얻습니다. 그래서 Δ를 이 기준과 함께, 그리고 이탈-보복 충격반응(DIR)과 함께 읽습니다.</span>
+        <span class="t-en">The two Q-learners first drift down toward random play and then climb to a collusive path between blocks 10 and 15. But <strong>Δ alone is not evidence of strategic collusion</strong>: the grid is centred above the Nash price, so uniform random play already earns Δ_rand=0.497. We therefore read Δ against that benchmark and alongside the deviation impulse response (DIR).</span>
+      </p>
+      <ul>
+        <li><span class="t-ko"><strong>처벌이 있다.</strong> 강제 이탈 직후 경쟁자의 정규화 마진은 1기 0.386, 2기 0.466, 3기 0.539로 내시 수준까지 떨어졌다가 5.87기 만에 담합 수준으로 복귀합니다(97% 시드). 처벌 깊이는 0.942, 이탈은 시드 90%에서 억제됩니다(할인 순이득 −0.181).</span><span class="t-en"><strong>There is punishment.</strong> After a forced deviation the rivals' normalised margin falls to 0.386 in period 1, 0.466 in period 2 and 0.539 in period 3, close to the Nash level, and returns to the collusive level after 5.87 periods (97% of seeds). Punishment depth is 0.942 and the deviation is deterred in 90% of seeds (discounted net gain −0.181).</span></li>
+        <li><span class="t-ko"><strong>처벌은 학습된 것이다.</strong> 사후 상태 방문의 100%가 학습 중 방문된 상태였습니다(커버리지 100%). 영초기화 Q표의 임의 동점 때문이 아닙니다.</span><span class="t-en"><strong>The punishment is learned.</strong> 100% of post-deviation state visits had been visited during training (coverage 100%), so the response is not arbitrary tie-breaking from a zero-initialised Q-table.</span></li>
+        <li><span class="t-ko"><strong>정규화 정의.</strong> 기준 수준 p̄는 반사실 경로의 뒤 1/3(20~29기) 평균 마진이고, 처벌 깊이는 t=0을 포함한 전체 30기의 최솟값으로 1 − min_{0≤t&lt;H} p̃_t^rival입니다.</span><span class="t-en"><strong>Normalisation.</strong> The pre-deviation level p̄ is the mean margin over the last third of the counterfactual path (periods 20–29), and punishment depth is 1 − min_{0≤t&lt;H} p̃_t^rival over all 30 periods, including t=0.</span></li>
+      </ul>
+      <figure>
+        <a href="../assets/figures/collusion-fig2-dir.png">
+          <img src="../assets/figures/collusion-fig2-dir.png" width="1550" height="566" loading="lazy"
+             alt="이탈-보복 충격반응: 강제 이탈 후 경쟁자 정규화 마진의 하락과 복귀 곡선(로짓 N=2와 공유자원 대조 게임). / Deviation impulse response: rivals' normalised margin falls after a forced deviation and returns to the collusive level (logit N=2 and shared-resource control game).">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 이탈-보복 충격반응(기준선 Q-learning N=2). 학습 후 그리디 정책만 굴리며 0기에 에이전트 0을 최선 1기 이탈로 바꿉니다. 선은 시드 30개 평균, 띠는 2.5~97.5% 백분위수입니다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> Deviation impulse response (baseline Q-learning, N=2). After training the greedy policy is rolled out and agent 0 is forced to its best one-shot deviation in period 0. Lines are means over 30 seeds; bands are 2.5–97.5% percentiles.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="interventions">
+    <div class="wrap">
+      <h2><span class="t-ko">개입: 무엇이 실제로 담합을 무너뜨리는가</span><span class="t-en">Interventions: what actually breaks collusion</span></h2>
+      <ul>
+        <li><span class="t-ko"><strong>소비자 후생 페널티.</strong> 보상에 λ(CS−CS^N)를 더하면 정적 최선반응이 μ(1−λ)로 축소됩니다. λ=0.25에서 Δ 0.281, CS 유지율 0.753; λ≥0.5에서는 가격이 격자 최저점으로 붕괴하고 더 큰 λ에서도 그대로였습니다.</span><span class="t-en"><strong>Consumer-surplus penalty.</strong> Adding λ(CS−CS^N) to the reward shrinks the static best response like μ(1−λ). At λ=0.25, Δ is 0.281 and CS retention 0.753; for λ≥0.5 the price collapses to the lowest grid point and stays there for larger λ.</span></li>
+        <li><span class="t-ko"><strong>탐색 하한.</strong> 신뢰할 수 없습니다. ε_floor=0.05에서 Δ 0.446, ε_floor=0.20에서 최소 0.319, ε_floor=1.0에서는 완전 랜덤이 되어 0.497로 반등합니다. Δ만 보면 오른쪽 끝의 반등을 “담합 재개”로 오독하게 됩니다.</span><span class="t-en"><strong>Exploration floor.</strong> Not dependable. Δ is 0.446 at ε_floor=0.05, lowest at 0.319 for ε_floor=0.20, and rises back to 0.497 at ε_floor=1.0, where play is uniformly random. Read alone, the right-hand end of the curve looks like a rebound in collusion.</span></li>
+        <li><span class="t-ko"><strong>확률적 감사와 고정 과징금.</strong> p=0.2·F=4 → Δ 0.000(CS 0.999), p=0.4·F=2 → 0.004. 담합 붕괴 경계는 pF=0.8로, 근시 이론 한계 pF≥1보다 약간 낮습니다(할인과 확률적 벌점 잡음 때문).</span><span class="t-en"><strong>Stochastic audits and fixed fines.</strong> p=0.2, F=4 gives Δ 0.000 (CS 0.999); p=0.4, F=2 gives 0.004. The collapse frontier is pF=0.8, slightly below the myopic theoretical threshold pF≥1 because of discounting and the noise of a stochastic penalty.</span></li>
+        <li><span class="t-ko"><strong>아키텍처와 에이전트 수.</strong> N=2에서 Q-learning 0.847, UCB1 0.830, EXP3 0.105, regret matching 0.000, Q+UCB 0.793. UCB1은 상태가 없어 처벌 전략 자체가 불가능한데도 높은 가격을 유지합니다 — 비정상 환경의 낡은 표본 평균이 고가격을 자기확증적으로 고착시킵니다. Q-learning은 N=3 0.308, N=4 0.107로 급감하지만 이는 상태 압축과 고정 지평의 산물일 수 있습니다.</span><span class="t-en"><strong>Architectures and agent number.</strong> At N=2: Q-learning 0.847, UCB1 0.830, EXP3 0.105, regret matching 0.000, Q+UCB 0.793. UCB1 has no state and therefore cannot punish, yet sustains high prices: in a non-stationary environment its stale sample averages lock high prices in self-confirmingly. Q-learning falls steeply with N (0.308 at N=3, 0.107 at N=4), but this may be an artefact of the compressed state and the fixed horizon.</span></li>
+        <li><span class="t-ko"><strong>학습 파라미터.</strong> (α, γ) 5×5 격자 25칸 모두 Δ&gt;0(0.155~0.922). Δ_rand=0.497 미만은 느린 할인 영역 6칸뿐이며, 19칸은 기준 이상입니다. γ가 지배적입니다.</span><span class="t-en"><strong>Learning parameters.</strong> All 25 cells of the (α, γ) 5×5 grid are positive (0.155–0.922). Only six slow-discount cells fall below Δ_rand=0.497; 19 cells are above it. The discount factor dominates.</span></li>
+      </ul>
+      <figure>
+        <a href="../assets/figures/collusion-fig5-tradeoff.png">
+          <img src="../assets/figures/collusion-fig5-tradeoff.png" width="1585" height="599" loading="lazy"
+             alt="정렬 프론티어와 학습 파라미터 민감도: 모든 조건의 담합 지수 대 소비자 후생 유지율, 그리고 (알파, 감마) 격자. / Alignment frontier and parameter sensitivity: collusion index against consumer-surplus retention for all conditions, and the (alpha, gamma) grid.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> (a) 모든 조건을 (Δ, CS 유지율) 평면에 그린 정렬 프론티어. (b) 학습률 α와 할인인자 γ에 따른 Δ(N=2, Q-learning).</span>
+          <span class="t-en"><strong>Figure 5.</strong> (a) Alignment frontier: collusion index Δ against consumer-surplus retention for all conditions. (b) Δ over the learning rate α and discount factor γ (N=2, Q-learning).</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 배포 전 정정</span><span class="t-en">Verification and corrections before release</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">제3자 독립 검증에서 찾아 고친 것</span><span class="t-en">What the independent audit found and we fixed</span></h3>
+        <ul>
+          <li><span class="t-ko"><strong>arXiv 서지 4건의 저자 메타데이터</strong>를 원문과 대조해 정확히 고쳤습니다(공저자 누락 3건, 오귀속 1건 — arXiv:2511.21802의 저자는 Sriram Tolety).</span><span class="t-en"><strong>Author metadata for four arXiv records</strong> was corrected against the originals (three missing co-author lists, one misattribution — arXiv:2511.21802 is by Sriram Tolety).</span></li>
+          <li><span class="t-ko"><strong>내부 절대경로 2건</strong>을 이식 가능한 <code>tectonic -X compile latex/main.tex</code>로 바꿨습니다.</span><span class="t-en"><strong>Two internal absolute paths</strong> were replaced by the portable <code>tectonic -X compile latex/main.tex</code>.</span></li>
+          <li><span class="t-ko"><strong>대조 모형 표의 “welfare index”는 방향이 반대였습니다.</strong> 총이윤 W는 협력 추출에서 더 크므로 (W−W^M)/(W^N−W^M)는 내시에서 1, 협력에서 0이며 1−Δ입니다. 이제 “Nash-normalised payoff index”로 명확히 표기합니다.</span><span class="t-en"><strong>The control-game “welfare index” ran the wrong way.</strong> Total payoff W is higher at the cooperative extraction, so (W−W^M)/(W^N−W^M) is 1 at Nash and 0 at the cooperative point and equals 1−Δ. It is now labelled the “Nash-normalised payoff index”.</span></li>
+          <li><span class="t-ko"><strong>민감도 문단과 DIR 서술</strong>을 구현과 정확히 맞췄습니다(Δ_rand 미만 6칸 명시; DIR 기준 수준은 뒤 1/3 평균, 처벌 깊이는 t=0 포함) 그리고 0.63pt Overfull hbox를 없앴습니다.</span><span class="t-en"><strong>The sensitivity paragraph and DIR definition</strong> now match the implementation (six cells below Δ_rand listed; DIR pre-level is the last-third mean and depth includes t=0), and the 0.63 pt overfull box was removed.</span></li>
+        </ul>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests/test_collusion.py</code> 38 passed · <code>python3 src/check_numbers.py --json</code> 매크로 134/134, 표 11개, 17쪽 PDF 텍스트 0불일치 · 격리 사본 독립 검증 8.0/10(치명 0, 중대 3, 경미 3 → 전부 수정) · 개인정보·내부경로 스캔 0건.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests/test_collusion.py</code> 38 passed · <code>python3 src/check_numbers.py --json</code> 134/134 macros, 11 tables, 17-page PDF text with zero mismatches · isolated-copy independent audit 8.0/10 (0 fatal, 3 major, 3 minor — all fixed) · personal-data and internal-path scan 0 hits.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul>
+        <li><span class="t-ko"><strong>표 기반·밴딧 학습자이지 LLM 에이전트가 아닙니다.</strong> 프롬프트 수준 정렬과 LLM 가격 에이전트의 담합은 검증하지 않았습니다.</span><span class="t-en"><strong>Tabular and bandit learners, not LLM agents.</strong> Prompt-level alignment and LLM pricing agents are not tested.</span></li>
+        <li><span class="t-ko"><strong>정형화된 로짓 수요.</strong> 단일 분화 모수 μ, 대칭 기업, 비용·수요 불확실성·용량 제약·소비자 동태 없음.</span><span class="t-en"><strong>Stylised demand.</strong> One differentiation parameter μ, symmetric firms, no cost or demand uncertainty, capacity constraints or consumer dynamics.</span></li>
+        <li><span class="t-ko"><strong>N≥3 상태 압축.</strong> K² 상태(자신의 직전 행동, 경쟁자 평균 가격)를 쓰므로 Q-learning의 N에 따른 급감을 “기업 수가 늘면 담합이 어렵다”로 읽으면 안 됩니다.</span><span class="t-en"><strong>Compressed state for N≥3.</strong> With K² states (own last action, mean rival price), the steep Q-learning decline with N must not be read as “more firms make collusion hard”.</span></li>
+        <li><span class="t-ko"><strong>고정 지평, 단일 난수 스트림·30 시드·단일 모수 세트.</strong> 일부 느린 (α,γ) 칸은 미수렴 가능하며, 공통 난수는 부트스트랩 구간을 독립 스트림보다 좁게 만듭니다. 통신·자진신고·전략적 알고리즘 선택도 모형에 없습니다.</span><span class="t-en"><strong>Fixed horizon, one random stream, 30 seeds, one parameter set.</strong> Some slow (α,γ) cells may not be settled, and common random numbers make intervals narrower than independent streams. Communication, leniency and strategic algorithm choice are not modelled.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="reproduce">
+    <div class="wrap">
+      <h2><span class="t-ko">재현</span><span class="t-en">Reproducibility</span></h2>
+      <p><span class="t-ko">결과·표·그림·PDF·감사는 모두 CPU에서 재생성됩니다. 전체 실험은 4코어에서 약 30~40분, 테스트는 약 5초, 수치 감사는 즉시 끝납니다.</span><span class="t-en">Results, tables, figures, PDF and audit regenerate on CPU. The full experiment takes about 30–40 min on four cores, the tests about 5 s, and the number audit is immediate.</span></p>
+      <pre><code>python3 -m pytest -q tests/test_collusion.py   # 38 tests, ~5 s
+python3 src/experiments.py --list              # 91 conditions (87 unique runs)
+python3 src/experiments.py --group algo --workers 4   # then cs_penalty, floor, audit, sensitivity
+python3 src/experiments.py --merge
+python3 src/build_tables.py                    # 134 macros + 11 tables
+python3 src/make_figures.py                    # Figs. 1-5
+tectonic -X compile latex/main.tex             # 17-page PDF
+python3 src/check_numbers.py                   # PASS, 0 mismatches</code></pre>
+      <p class="small">
+        <span class="t-ko">패키지와 원본은 <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-multi-agent-collusion"><code>studies/2026-12-multi-agent-collusion/</code></a>에 그대로 들어 있고, 논문 PDF와 ZIP은 이 페이지에서 내려받습니다. 국문 요약은 같은 폴더의 <code>manuscript_kr.md</code>에 있습니다.</span>
+        <span class="t-en">The package and sources live at <a href="https://github.com/NewtechforLife/TH-Lab/tree/main/studies/2026-12-multi-agent-collusion"><code>studies/2026-12-multi-agent-collusion/</code></a>; the PDF and ZIP are downloadable here. A Korean summary is in <code>manuscript_kr.md</code> in the same folder.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용</span><span class="t-en">Citation</span></h2>
+      <div class="cite-box">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-collusion" data-copied-label="복사됨 / Copied">복사 / Copy</button>
+        <pre id="bibtex-collusion"><code>@techreport{techforhuman2026collusion,
+  author      = {{TechforHuman (@NewtechforLife)}},
+  title       = {Implicit Collusion among Learning Agents: A Game-Theoretic
+                 Simulation of Repeated Logit Bertrand Competition and
+                 Alignment Interventions},
+  institution = {Independent Researcher},
+  year        = {2026},
+  month       = dec,
+  type        = {Preprint},
+  url         = {https://newtechforlife.github.io/TH-Lab/assets/multi-agent-collusion.pdf},
+  note        = {CPU simulation study; AI-assisted. Accessed: 2026-12-16}
+}</code></pre>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="../assets/multi-agent-collusion.pdf" download><span class="t-ko">PDF 내려받기</span><span class="t-en">Download PDF</span></a>
+        <a class="btn btn--ghost" href="r3-chunk-latency.html"><span class="t-ko">R3 청킹 연구</span><span class="t-en">R3 chunking study</span></a>
+        <a class="btn btn--ghost" href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 audit</span></a>
+        <a class="btn btn--ghost" href="../index.html"><span class="t-ko">개요로</span><span class="t-en">Back to overview</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="mb-0">
+      <span class="t-ko"><strong>TechforHuman (@NewtechforLife)</strong> · 독립 연구 · 이 페이지는 AI 보조로 제작·검증되었습니다.</span>
+      <span class="t-en"><strong>TechforHuman (@NewtechforLife)</strong> · Independent research · this page was built and verified with AI assistance.</span>
+    </p>
+    <ul class="footer-links">
+      <li><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a></li>
+      <li><a href="r1-libero-audit.html">R1</a></li>
+      <li><a href="r3-chunk-latency.html">R3</a></li>
+      <li><a href="multi-agent-collusion.html">Collusion</a></li>
+      <li><a href="../kit/repro-kit.html">Kit</a></li>
+    </ul>
+    <p class="small mb-0">© <span data-year>2026</span> TechforHuman (@NewtechforLife). <span class="t-ko">그림·PDF의 재사용 조건은 아직 정해지지 않았습니다.</span><span class="t-en">Reuse terms for figures and PDFs are not yet set.</span></p>
+  </div>
+</footer>
+</body>
+</html>

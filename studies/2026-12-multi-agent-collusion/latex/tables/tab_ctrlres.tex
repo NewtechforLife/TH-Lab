@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Algorithm & $\Delta$ & Nash-normalised payoff index & mean extraction \\
+\midrule
+Q-learning, $N=2$ & 0.858 & 0.142 & 0.275 \\
+UCB1, $N=2$ & 0.548 & 0.452 & 0.302 \\
+EXP3, $N=2$ & 0.154 & 0.846 & 0.326 \\
+Regret matching, $N=2$ & 0.000 & 1.000 & 0.335 \\
+Q-learning, $N=3$ & 0.550 & 0.450 & 0.218 \\
+Q-learning, $N=4$ & 0.422 & 0.578 & 0.180 \\
+\bottomrule
+\end{tabular}
+\caption{Shared-resource control game: collusion index $\Delta$ (restraint of extraction), Nash-normalised payoff index $(W-W^{M})/(W^{N}-W^{M})$ (1 at the Nash extraction $x^{N}$ and 0 at the joint-payoff-maximising extraction $x^{M}$; it equals $1-\Delta$), and mean extraction at the end of training.}
+\label{tab:ctrlres}
+
+\end{table}

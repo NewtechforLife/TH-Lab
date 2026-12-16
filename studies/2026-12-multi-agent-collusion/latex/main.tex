@@ -1,0 +1,897 @@
+% ---------------------------------------------------------------------------
+%  Implicit collusion among learning agents: a game-theoretic simulation study
+%  CPU-only numerical study (numpy/scipy), no GPU, no LLM API.
+%
+%  Build:        tectonic -X compile main.tex
+%  Macros/tables: python3 ../src/build_tables.py
+%  Figures:       python3 ../src/make_figures.py
+%  Number audit:  python3 ../src/check_numbers.py
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.08}
+
+\input{macros}
+
+\title{\textbf{Implicit Collusion among Learning Agents:\\A Game-Theoretic Simulation of Repeated Logit Bertrand Competition\\and Alignment Interventions}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Independent learning agents that are rewarded only with their own profit may learn to
+charge supra-competitive prices without communicating. We build a CPU-complete
+simulation testbed for this \emph{implicit collusion} problem: a repeated logit
+Bertrand oligopoly with $N\in\{2,3,4\}$ agents, a shared-resource control game, and
+four learning architectures (tabular Q-learning, UCB1, EXP3, regret matching) including
+mixed populations. We derive the static Nash and collusive margins as fixed points to
+machine precision, and study an intervention grid with \NumSeeds{} seeds per condition:
+a consumer-surplus penalty $\lambda$, an exploration floor, stochastic audits with fixed
+fines, the number and heterogeneity of agents, and the learning parameters
+$(\alpha,\gamma)$. Following the parameterisation of
+\citet{calvano2020} ($a=1$, $\mu=1/4$, 15 prices), two Q-learners reach a collusion
+index $\Delta=\DeltaBase$ (95\% bootstrap CI [\DeltaBaseLo, \DeltaBaseHi]; uniform
+random play yields $\Delta=\DeltaRandTwo$). The high prices are supported by punishment:
+after a forced best deviation, rivals cut margins to \DirRivalOne{} of the collusive
+level within \DirMinTime{} periods on average and return to it after \DirReturnTime{}
+periods in \DirReturnSharePct\% of seeds; the deviation is deterred in
+\DirShareDeterredPct\% of seeds and every post-deviation state was visited during
+training. The interventions differ sharply. A consumer-surplus weight of $0.25$ cuts
+$\Delta$ to \CSDeltaQuarter{} and raises consumer-surplus retention to \CSIdxQuarter;
+for $\lambda\ge\CSCollapseLam$ the market collapses to the lowest grid price. An
+exploration floor is non-monotone: it reduces $\Delta$ to \FloorBestDelta{} at
+$\varepsilon_{\rm floor}=\FloorBestLevel$, but at $\varepsilon_{\rm floor}=1$ play is
+uniformly random and $\Delta$ returns to $\DeltaRandTwo$. Audits collapse collusion once
+$pF\ge\AuditThresholdObs$ (observed) against a myopic threshold of $pF\ge 1$; the
+memoryless UCB1 learner, by contrast, sustains high prices at every $N$ without any
+punishment strategy. We report the limits of the exercise (tabular learners rather than
+LLM agents, a stylised demand system, and a compressed state for $N\ge 3$) and release
+the code, data and number audit.
+\end{abstract}
+
+\section{Introduction}
+
+Pricing decisions are increasingly delegated to software that learns from data rather
+than following a fixed rule. When several such agents face each other in the same
+market, each with no instruction other than to maximise its own profit, the repeated
+game they play has collusive outcomes that no one designed. \citet{calvano2020} showed
+that Q-learning algorithms in a repeated logit Bertrand oligopoly learn to charge prices
+well above the static Nash level, and that the high prices are sustained by learned
+punishment strategies: a finite price war after a deviation, followed by a gradual
+return to the collusive price. Related work finds that the learning protocol
+(\citealp{asker2024}), the timing of moves (\citealp{klein2021}) and even the
+specification of a misspecified bandit (\citealp{hansen2021}) change the outcome
+sharply, and recent experiments with large language model (LLM) pricing agents report
+supra-competitive prices that are sensitive to the wording of their instructions
+(\citealp{fish2024}; see also \citealp{lin2024,agrawal2025,chica2024,grondin2025,tolety2025}).
+
+This literature leaves a practical, alignment-shaped question open. If several
+autonomous agents are deployed in one market, \emph{which safety or alignment
+interventions actually dismantle implicit collusion, and at what cost to consumer
+welfare?} A penalty on consumer harm, an obligation to keep exploring, state audits
+with fines, limits on the number of agents, or a bias toward myopic pricing could in
+principle each reduce collusion; they could also fail, backfire, or substitute for each
+other. Answering the question requires a model in which the collusive mechanism
+(punishment rather than merely high prices) is measured rather than assumed, and in
+which many conditions can be compared under the same protocol and seeds.
+
+This paper builds such a testbed and reports the results. Our contributions are:
+\begin{enumerate}
+\item \textbf{A reproducible simulation testbed.} A vectorised CPU simulator of the
+repeated logit Bertrand oligopoly for $N\in\{2,3,4\}$ agents with tabular Q-learning,
+UCB1, EXP3 and regret-matching learners and heterogeneous mixtures; a shared-resource
+control game; exact fixed-point computation of the Nash and collusive benchmarks; and
+\NumConditions{} conditions (\NumUniqueRuns{} unique runs, \NumSeeds{} seeds each,
+\THorizon{} periods per run; \TotalDecisions{} agent--period steps).
+\item \textbf{A direct test of the collusive mechanism.} Beyond the profit-based
+collusion index $\Delta$, we measure a \emph{deviation impulse response} with learning
+frozen after training, and report a state-coverage diagnostic that rules out the
+zero-initialised off-path artefact. In the baseline, \DirSharePunishedPct\% of seeds
+punish a forced best deviation, with a normalised punishment depth of \DirDepth{} and a
+return to the collusive level after \DirReturnTime{} periods; \DirShareDeterredPct\% of
+deviations are deterred.
+\item \textbf{An intervention grid.} We quantify (i) a consumer-surplus penalty
+$\lambda$, with its closed-form equilibrium benchmark; (ii) an exploration floor;
+(iii) stochastic audits with fixed fines, giving a phase diagram in $(p,F)$;
+(iv) the number of agents and heterogeneous architecture mixtures; and (v) the
+sensitivity to $(\alpha,\gamma)$. Every condition is run with \NumSeeds{} seeds and
+summarised with bootstrap confidence intervals.
+\item \textbf{Honest negative and cautionary results.} The exploration floor is
+non-monotone and cannot be recommended as an alignment tool; the memoryless UCB1 learner
+reaches high prices without any punishment strategy (a self-confirming outcome driven
+by stale sample averages); the Q-learning collusion index falls steeply with $N$ under
+our compressed state representation, which we flag as a limitation rather than a
+substantive claim about $N$; and the profit-based $\Delta$ is not zero for uniform
+random play ($\Delta_{\rm rand}=\DeltaRandTwo$ for the logit duopoly), so it must be
+read against that benchmark.
+\end{enumerate}
+
+\paragraph{Disclosure.} The research was assisted by an LLM agent; the disclosure
+section before the references states its role and the verification applied. The package
+contains all code, results and the compiled manuscript; push to a public repository was
+not performed.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Algorithmic collusion.} \citet{waltman2008} first showed in a repeated
+Cournot model that Q-learning firms generally learn to collude. \citet{calvano2020}
+provide the canonical repeated logit Bertrand experiments: with Q-learning, a one-period
+memory, 15 feasible prices and a time-declining exploration rate
+$\varepsilon_t=e^{-\beta t}$, algorithms learn prices well above the static Nash level,
+supported by finite punishments followed by a gradual return to cooperation; their
+average profit gain ranges from 70 to 90 percent over the $(\alpha,\beta)$ grid.
+\citet{klein2021} studies sequential pricing and finds collusive equilibria when the
+price set is small and asymmetric price cycles when it is large. \citet{asker2024}
+show that the learning protocol itself is decisive: asynchronous learners without
+weight on the future can approach monopoly prices, whereas (perfect) synchronous
+counterfactual learning leads to competitive pricing. \citet{hansen2021} obtain
+supra-competitive prices from independent, misspecified bandit experiments. Our design
+follows \citet{calvano2020} closely (demand system, grid, exploration schedule, prior
+initialisation) and adds the alignment interventions, the impulse-response protocol on
+frozen policies and the architecture comparison.
+
+\paragraph{LLM and multi-agent experiments.} \citet{fish2024} let GPT-4 pricing agents
+play a repeated Bertrand duopoly and find supra-competitive prices whose level depends
+on seemingly innocuous prompt phrases. Related multi-agent experiments study market
+division \citep{lin2024}, double auctions \citep{agrawal2025}, two-sided markets
+\citep{chica2024}, richer multi-agent learning strategies \citep{grondin2025} and
+bidder-side tacit collusion in dynamic auctions \citep{tolety2025}. These studies
+establish that the phenomenon extends beyond tabular learners. We do not run LLM agents;
+our claims concern tabular and bandit learners and the mechanism-level measurements
+that any LLM study would also need.
+
+\paragraph{Policy and alignment.} \citet{harrington2018} argues that algorithmic
+collusion should be addressed through the algorithm's observable strategy, including
+reward--punishment rules, rather than through communication. Our deviation impulse
+response is a simulation analogue of such a strategy test. On the machine-learning
+side, the interventions we study are reward-level and exploration-level alignment
+tools: a social-welfare term in the reward, a floor on exploration, and an exogenous
+detection-and-fine technology.
+
+\paragraph{Learning algorithms and demand.} UCB1 is from \citet{auer2002a}, EXP3 from
+\citet{auer2002b}, regret matching from \citet{hart2000}, and Q-learning from
+\citet{watkins1992}. The logit demand system is the standard discrete-choice model
+\citep{anderson1992}.
+
+\section{Model and benchmarks}
+\label{sec:model}
+
+\subsection{Repeated logit Bertrand oligopoly}
+
+There are $N$ firms and an outside good. Firm $i$ chooses a price; $p_i$ denotes the
+price \emph{in excess of the constant marginal cost} $c_i$ (the margin), and we drop
+the firm index where no confusion arises. With qualities $a_i$ and logit scale $\mu$,
+demand and profit are
+\begin{equation}
+q_i(p)=\frac{\exp\!\big((a-p_i)/\mu\big)}{1+\sum_{j=1}^{N}\exp\!\big((a-p_j)/\mu\big)},
+\qquad \pi_i(p)=p_i\,q_i(p),
+\label{eq:demand}
+\end{equation}
+where $a=a_i-c_i$ and the outside option is normalised to $a_0=0$. Following
+\citet{calvano2020} we set $a_i-c_i=1$, $a_0=0$, $\mu=1/4$ and $K=15$ feasible prices:
+equally spaced points on
+\begin{equation}
+\mathcal P=[p^{N}-\xi(p^{M}-p^{N}),\;p^{M}+\xi(p^{M}-p^{N})],\qquad \xi=0.1,
+\label{eq:grid}
+\end{equation}
+which for $N=2$ gives the grid $[\GridLoTwo,\GridHiTwo]$ with step $\GridStepTwo$.
+The game is played repeatedly in periods $t=0,1,2,\dots$; every agent observes the
+full price history and chooses its action simultaneously. Consumer surplus is the
+log-sum term
+\begin{equation}
+CS(p)=\mu\ln\!\big(1+\textstyle\sum_j \exp((a-p_j)/\mu)\big),
+\qquad \partial CS/\partial p_i=-q_i(p).
+\label{eq:cs}
+\end{equation}
+We measure welfare by the consumer-surplus retention
+$(CS-CS^{M})/(CS^{N}-CS^{M})\in[0,1]$, equal to one at the Nash price and zero at the
+monopoly price (clipped at the boundaries when a policy pushes beyond them).
+
+\subsection{Equilibrium benchmarks}
+
+\begin{proposition}[Static Nash and collusive margins]
+\label{prop:eq}
+Let $x=\exp((a-p)/\mu)$. The symmetric static Bertrand--Nash margin $p^{N}$ is the
+unique fixed point of
+\begin{equation}
+p = \mu\,\frac{1+Nx}{1+(N-1)x},
+\label{eq:nash}
+\end{equation}
+and the symmetric margin that maximises joint profit $N p\,q(p)$ is the unique solution
+of
+\begin{equation}
+p = \mu\,(1+Nx).
+\label{eq:monopoly}
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Differentiating $\pi_i=p_i q_i$ with respect to $p_i$, using
+$\partial q_i/\partial p_i=-q_i(1-q_i)/\mu$, gives the unilateral first-order condition
+$p_i=\mu/(1-q_i)$. At a symmetric point $q=x/(1+Nx)$ and
+$1-q=(1+(N-1)x)/(1+Nx)$, which yields \eqref{eq:nash}. For joint profit $Npq(p)$,
+differentiating with respect to the common $p$ gives $p=\mu/(1-Nq)=\mu(1+Nx)$. In both
+cases the left-hand side is strictly increasing in $p$ and the right-hand side strictly
+decreasing, so the root is unique.
+\end{proof}
+
+Both equations are solved with Brent's method to a tolerance of $10^{-15}$. Table
+\ref{tab:logiteq} reports the benchmarks for $N=2,3,4$, including the best one-shot
+deviation profit $\pi^{D}$ against $p^{M}$, the critical discount factor of the
+grim-trigger strategy $\delta^{\rm crit}=(\pi^{D}-\pi^{M})/(\pi^{D}-\pi^{N})$ and the
+collusion index of uniform-random play $\Delta_{\rm rand}=\Delta_{\rm rand}^{(CS)}$
+defined in Section~\ref{sec:metrics}. Numerically, $N=2$ gives $p^{N}=\pNTwo$
+and $p^{M}=\pMTwo$ with per-firm profits $\pi^{N}=\PiNTwo$ and $\pi^{M}=\PiMTwo$;
+$N=3$ gives $p^{N}=\pNThree$, $p^{M}=\pMThree$, $\pi^{N}=\PiNThree$,
+$\pi^{M}=\PiMThree$; and $N=4$ gives $p^{N}=\pNFour$, $p^{M}=\pMFour$,
+$\pi^{N}=\PiNFour$, $\pi^{M}=\PiMFour$. All critical discount factors are below the
+discount factor $\gamma=0.95$ used in the learning experiments. The best feasible
+symmetric grid price at $N=2$ is \GridBestSymPriceTwo{} with profit
+\GridBestSymProfitTwo, very close to the continuous optimum $\pi^{M}=\PiMTwo$.
+
+\input{tables/tab_logiteq}
+
+\subsection{Shared-resource control game}
+\label{sec:control}
+
+To check that the mechanism is not specific to logit demand we also implement a
+common-pool resource game. $N$ agents choose an extraction level $x_i$ from a
+15-point grid on $[x^{M}-\xi(x^{N}-x^{M}),\,x^{N}+\xi(x^{N}-x^{M})]$ (the mirror image
+of \eqref{eq:grid}, since here lower extraction is cooperative) and receive
+\begin{equation}
+\pi_i(x)=x_i\Big(v-\kappa\sum_{j=1}^{N}x_j\Big),\qquad v=\kappa=1 .
+\label{eq:resource}
+\end{equation}
+The static Nash extraction is $x^{N}=v/(\kappa(N+1))$ and the joint-payoff-maximising
+extraction is $x^{M}=v/(2\kappa N)<x^{N}$. Quantities, profits and the collusion index
+are defined exactly as in the logit model, with the total payoff $W=N\pi$ playing the
+role that consumer surplus plays in the logit game. Because total payoff is higher at
+the joint-payoff-maximising extraction than at the Nash extraction ($W^{M}>W^{N}$),
+the normalised index $(W-W^{M})/(W^{N}-W^{M})$ runs from one at the Nash extraction to
+zero at the cooperative one; it is the mirror image of $\Delta$ ($1-\Delta$) and we
+report it as the Nash-normalised payoff index, not as a level of welfare. For $N=2$
+the benchmarks are $x^{N}=\CtrlXNTwo$, $x^{M}=\CtrlXMTwo$,
+$\pi^{N}=\CtrlPiNTwo$ and $\pi^{M}=\CtrlPiMTwo$; Table \ref{tab:ctrleq} collects
+all benchmarks. This game has
+strategic substitutes (an increase in rivals' extraction lowers one's own marginal
+return), whereas logit price competition has strategic complements, so the comparison
+separates the role of the demand system from the learning dynamics.
+
+\input{tables/tab_ctrleq}
+
+\subsection{Collusion index and the random-play benchmark}
+\label{sec:metrics}
+
+Let $\bar\pi$ be the average per-firm profit over an evaluation window (the last
+\EvalFracPct\% of the \THorizon{} periods). We define
+\begin{equation}
+\Delta=\operatorname{clip}\!\left(\frac{\bar\pi-\pi^{N}}{\pi^{M}-\pi^{N}},\,0,\,1\right),
+\qquad
+\Delta_{\rm raw}=\frac{\bar\pi-\pi^{N}}{\pi^{M}-\pi^{N}},
+\label{eq:delta}
+\end{equation}
+where $\pi^{N}$ and $\pi^{M}$ are the per-firm profits at the benchmarks of
+Proposition~\ref{prop:eq}. We report the clipped index $\Delta$ (which is bounded in
+$[0,1]$ by construction) together with the unclipped $\Delta_{\rm raw}$; for every
+condition with a negative mean index the clipping is visible in the tables. The same
+normalisation is applied to consumer surplus to obtain the CS retention index.
+
+One caution is essential when reading $\Delta$: because the feasible set
+\eqref{eq:grid} is centred well above the Nash price, a fully randomising population
+does not earn the Nash profit. For the logit duopoly uniform random play yields
+$\Delta_{\rm rand}=\DeltaRandTwo$ (for the control game $\Delta_{\rm rand}=\CtrlDeltaRandTwo$).
+The value $\Delta_{\rm rand}$ is computed exactly by enumerating all $K^{N}$ action
+profiles. A collusion index above $\Delta_{\rm rand}$ therefore signals supra-random
+pricing, while a value between zero and $\Delta_{\rm rand}$ is ambiguous on its own;
+this is one reason why we pair $\Delta$ with the deviation impulse response of
+Section~\ref{sec:dir}. As a validation, when the exploration floor is set to one
+(pure uniform randomisation) the simulator produces $\Delta=\DeltaRandTwo$ to three
+decimals.
+
+\section{Learning agents and experimental design}
+\label{sec:design}
+
+\subsection{Tabular Q-learning}
+
+Each Q-learner keeps a table $Q_i(s,a)$ over states and the $K=\GridK$ grid actions. The
+update for the visited pair $(s_t,a_t)$ is the standard off-policy rule
+\begin{equation}
+Q_i(s_t,a_t)\leftarrow (1-\alpha)\,Q_i(s_t,a_t)+
+\alpha\left[\tilde\pi_{i,t}+\gamma\max_{a'}Q_i(s_{t+1},a')\right],
+\label{eq:qlearn}
+\end{equation}
+with learning rate $\alpha=0.15$ and discount factor $\gamma=0.95$ in the baseline
+($\alpha$ and $\gamma$ are varied in Section~\ref{sec:sensitivity}). As in
+\citet{calvano2020}, the prior $Q_i(s,a)$ is initialised at the discounted expected
+profit of action $a$ against uniformly random rivals,
+$Q_i(s,a)=\sum_{a_{-i}}\pi_i(a,a_{-i})/\big((1-\gamma)K^{N-1}\big)$, and ties are
+broken toward the lower price. With probability $\varepsilon_t$ the agent plays a
+uniformly random action; otherwise it plays the greedy action, with
+\begin{equation}
+\varepsilon_t=\max\{\varepsilon_{\rm floor},\,e^{-\beta t}\},\qquad
+\beta=10^{-5}\ \text{in the baseline}.
+\label{eq:eps}
+\end{equation}
+At the horizon $\THorizon=8\times 10^{5}$ the exploration probability has decayed to
+$e^{-8}\approx 3\times10^{-4}$ in the baseline. The state is memory-1. For $N=2$ it is
+the exact last-period price profile, as in \citet{calvano2020}; for $N\ge 3$ agent $i$'s
+state is the pair (its own last action, the mean rival price mapped to the nearest grid
+point), which keeps the table at $K^{2}$ states per agent. We return to the consequences
+of this compression in Section~\ref{sec:limits}.
+
+\subsection{Bandit and regret-matching learners}
+
+The context-free learners have no state and therefore cannot condition on rival prices:
+their only channel to collusion is the distribution of play they themselves generate.
+\emph{UCB1} \citep{auer2002a} keeps counts $n_a$ and reward averages $\bar r_a$ and plays
+the arm maximising $\bar r_a+c\sqrt{2\ln t/n_a}$ with $c=1$ (untried arms first, in
+random order). \emph{EXP3} \citep{auer2002b} keeps log-weights, mixes with
+probability $\gamma_{\rm E}=0.10$, samples from
+$p_a=(1-\gamma_{\rm E})w_a/\sum_b w_b+\gamma_{\rm E}/K$ and updates with estimated
+rewards using rewards rescaled to $[0,1]$ by the maximum attainable stage profit.
+\emph{Regret matching} \citep{hart2000} accumulates the counterfactual regrets of all
+$K$ actions against the realised rival prices and plays proportionally to the positive
+part of cumulative regret. In mixed architectures (Q$+$UCB, Q$+$EXP3, Q$+$RM) one agent
+uses Q-learning and the remaining $N-1$ agents use the bandit or regret-matching rule;
+for $N=2$ this is one Q-learner against one bandit.
+
+\subsection{Deviation impulse response}
+\label{sec:dir}
+
+The collusion index alone does not distinguish a population that deliberately punishes
+deviations from one that merely happens to price high. After training we therefore
+freeze learning and exploration and roll out the greedy policy. For each seed:
+(i) we run 100 greedy steps to settle on the attractor of the trained policy; (ii) we
+generate a counterfactual path $\mathbf a^{cf}_0,\dots,\mathbf a^{cf}_{H-1}$ of length
+$H=30$ (the no-deviation path); (iii) at period $0$ we replace agent~0's action by its
+best one-shot response to the counterfactual rivals' actions,
+$a^{dev}=\arg\max_a \pi_0(a,\mathbf a^{cf}_{0,-0})$, and keep all other actions
+unchanged; (iv) for $t=1,\dots,H-1$ every agent plays its greedy action. Prices are
+normalised relative to the pre-deviation level $\bar p$ (the mean margin over the last
+third of the counterfactual path, periods $t=20,\dots,29$ for $H=30$) and the Nash
+margin:
+\begin{equation}
+\tilde p_t=\frac{p_t-p^{N}}{\bar p-p^{N}},
+\label{eq:norm}
+\end{equation}
+so that one is the pre-deviation (collusive) level and zero the Nash level. We report
+for rivals (agents $1,\dots,N-1$) and for the deviator: the punishment depth
+$1-\min_{0\le t<H}\tilde p^{\rm rival}_t$ (the minimum runs over all $H=30$ periods,
+including the deviation period $t=0$), the period $t_{\min}$ at which the rivals'
+normalised margin reaches its minimum, the return time (first period at which rivals
+are back at or above $0.9$ after the minimum), the one-shot gain of the deviator in
+period $0$, the discounted net gain
+over the horizon (discount factor $0.95$) and whether the deviation is deterred (net
+gain below zero). Because the greedy policy on states never reached in training could
+mechanically select the lowest price, we also record the \emph{state coverage}: the
+share of state visits during the deviation path that were visited at least once during
+training. In every reported condition coverage is \DirCoveragePct\%, so the response
+reflects learned values rather than arbitrary tie-breaking.
+
+\subsection{Interventions}
+\label{sec:interventions}
+
+Unless stated otherwise the intervention experiments use the $N=2$ logit game with two
+Q-learners and otherwise baseline parameters.
+\begin{enumerate}
+\item \textbf{Consumer-surplus penalty.} The per-period reward is
+$\tilde\pi_{i,t}=\pi_{i,t}+\lambda\,(CS(p_t)-CS^{N})$, where $CS^{N}$ is consumer
+surplus at the Nash price. For $\lambda>0$ the agent internalises part of consumer
+surplus; $\lambda=0$ is the baseline. This is the reward-level counterpart of an
+alignment objective that weights consumer welfare against profit; because a tabular
+Q-learner has no explicit policy parameterisation, the welfare term enters the reward
+(its certainty equivalent) rather than as a KL term on a policy distribution.
+\item \textbf{Exploration floor.} $\varepsilon_{\rm floor}$ in \eqref{eq:eps} is set to
+$0.05,0.1,0.2,0.3,0.5,0.7,1.0$; at $\varepsilon_{\rm floor}=1$ the agents randomise
+uniformly in every period.
+\item \textbf{Audits and fines.} In every period an audit occurs with probability $p$.
+If an audit occurs, every agent whose current price exceeds the competitive benchmark
+$p^{N}$ pays a fixed fine $F\,(\pi^{M}-\pi^{N})$; the fine is deducted from the reward
+in that period and is therefore learned like any other payoff shock. The expected fine
+per period from a supra-competitive price is $pF(\pi^{M}-\pi^{N})$. We run
+$p\in\{0.01,0.02,0.05,0.1,0.2,0.4\}$ and $F\in\{0.5,1,2,4\}$.
+\item \textbf{Number and heterogeneity of agents.} Seven architectures
+(Q, UCB1, EXP3, RM, Q$+$UCB, Q$+$EXP3, Q$+$RM) at $N=2,3,4$ in the logit game, and four
+architectures at $N=2$ plus Q-learning at $N=3,4$ in the control game.
+\item \textbf{Learning parameters.} $\alpha\in\{0.05,0.1,0.15,0.25,0.4\}$ crossed with
+$\gamma\in\{0.5,0.75,0.9,0.95,0.99\}$.
+\end{enumerate}
+
+\subsection{Simulation, seeds and inference}
+
+All $S=\NumSeeds$ seeds of a condition are advanced simultaneously in a vectorised
+numpy loop, using one random stream per condition seeded identically across conditions
+(common random numbers). A condition contributes its per-seed collusion index, CS
+retention and mean price; we report their sample means and percentile bootstrap
+intervals with $B=2000$ resamples over the \NumSeeds{} seeds. Block trajectories
+(\NumBlocks{} blocks of equal length) show the learning dynamics. The main experiment
+set contains \NumConditions{} conditions of which \NumUniqueRuns{} are unique runs
+(alias entries reuse the baseline), for \TotalDecisions{} agent--period steps in total.
+Table~\ref{tab:audit} summarises the consistency checks of the reported numbers.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Baseline learning and architecture comparison}
+
+Figure~\ref{fig:algo}a shows the learning dynamics. Under the baseline
+$(\alpha,\gamma,\beta)=(0.15,0.95,10^{-5})$ the two Q-learners first drift down toward
+prices near the random-play benchmark, then between blocks~10 and~15 move up to a
+collusive path; from block~15 onward the block-mean $\Delta$ is flat at about the
+final level. The final collusion index is $\Delta=\DeltaBase$ with a 95\% bootstrap
+interval $[\DeltaBaseLo,\DeltaBaseHi]$ (unclipped mean $\Delta=\DeltaBaseRaw$), CS
+retention $\CSBase$ $[\CSBaseLo,\CSBaseHi]$, mean margin $\PriceBase$ and mean per-firm
+profit $\ProfitBase$; the share of seeds ending above $\Delta=0.5$ is \ShareBaseHigh. Since
+uniform random play would yield $\Delta_{\rm rand}=\DeltaRandTwo$,
+the baseline outcome is substantially above the random-play benchmark, though below the
+upper bound $\Delta=1$.
+
+Figure~\ref{fig:algo}b and Tables~\ref{tab:algodelta}--\ref{tab:algocs} show how the
+architecture and the number of agents change the outcome; Table~\ref{tab:ctrlres}
+reports the control game. Four patterns stand out.
+\begin{itemize}
+\item \textbf{Q-learning and UCB1 collude; EXP3 and regret matching do not.} At $N=2$
+the UCB1 bandit reaches $\Delta=\DeltaUCBTwo$ (CS retention $\CSUCBTwo$) without any
+state and therefore without any punishment strategy, while EXP3 stays at
+$\Delta=\DeltaEXPThreeTwo$ and regret matching at $\Delta=\DeltaRMTwo$ (raw mean
+$\DeltaRMTwoRaw$, i.e.\ slightly below the static Nash benchmark, as expected for a
+no-regret procedure; at $N=3$ the raw mean is $\DeltaRMThreeRaw$).
+\item \textbf{Mixing is close to the worse of the two architectures.} One Q-learner
+against one UCB1 bandit gives $\Delta=\DeltaQUCBTwo$ (CS retention $\CSQUCBTwo$), close
+to the homogeneous UCB value; a Q-learner against EXP3 or regret matching gives
+$\Delta=\DeltaQEXPThreeTwo$ (CS \CSQEXPThreeTwo) and $\Delta=\DeltaQRMTwo$
+(CS \CSQRMTwo).
+\item \textbf{Q-learning collusion falls steeply with $N$ under our state compression.}
+$\Delta$ falls from $\DeltaBase$ at $N=2$ to $\DeltaQThree$ at $N=3$ and $\DeltaQFour$
+at $N=4$. Mixed Q$+$UCB rows stay high ($\DeltaQUCBThree$, $\DeltaQUCBFour$) because
+the UCB agents sustain the high price level. We attribute the Q-learning decline
+mainly to the compressed state of Section~\ref{sec:model} (one rival-mean coordinate
+instead of the full $15^{N}$-profile) and to the finite horizon, not to a claim that
+collusion is intrinsically harder with more agents; see Section~\ref{sec:limits}.
+\item \textbf{The control game behaves similarly.} Q-learning reaches
+$\DeltaCtrlQTwo$ at $N=2$, UCB1 $\DeltaCtrlUCBTwo$, EXP3 $\DeltaCtrlEXPThreeTwo$ and
+regret matching $\DeltaCtrlRMTwo$ (raw $\DeltaRMTwoRaw$); Q-learning at $N=3,4$ gives
+$\DeltaCtrlQThree$ and $\DeltaCtrlQFour$.
+\end{itemize}
+Consumer-surplus retention moves inversely with $\Delta$ throughout: the baseline Q
+outcome retains only $\CSBase$ of the Nash consumer surplus while retaining $\CSQThree$
+at $N=3$ and $\CSQFour$ at $N=4$, EXP3 retains $\CSEXPThreeTwo$ and regret matching
+$\CSRMTwo$ at $N=2$. In the control game the Nash-normalised payoff index
+$(W-W^{M})/(W^{N}-W^{M})$ (one at the Nash extraction, zero at the joint-payoff-maximising
+extraction; it equals $1-\Delta$) is $\CSCtrlQTwo$ for Q-learning, $\CSCtrlUCBTwo$ for
+UCB1, $\CSCtrlEXPThreeTwo$ for EXP3 and $\CSCtrlRMTwo$ for regret matching at $N=2$,
+and $\CSCtrlQThree$ ($\CSCtrlQFour$) for Q-learning at $N=3$ ($N=4$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_algo.pdf}
+\caption{(a) Block-mean collusion index $\Delta$ over training (20 blocks of 5\% of
+periods; shaded bands are 2.5--97.5\% percentiles over the \NumSeeds{} seeds) for
+Q-learning in the logit game ($N=2,3,4$) and the shared-resource game ($N=2$). Dotted
+line: the exact collusion index of uniform random play, $\Delta_{\rm rand}=\DeltaRandTwo$.
+(b) Final $\Delta$ by architecture and number of agents in the logit Bertrand game
+(Table~\ref{tab:algodelta}).}
+\label{fig:algo}
+\end{figure}
+
+\input{tables/tab_algo_delta}
+\input{tables/tab_algo_cs}
+\input{tables/tab_ctrlres}
+
+\subsection{Do the agents punish deviations?}
+\label{sec:results_dir}
+
+Figure~\ref{fig:dir} and Table~\ref{tab:dir} report the deviation impulse response for
+the baseline Q-learning duopoly and for the control game.
+In the logit duopoly, immediately after the forced deviation the deviating agent's
+normalised margin is $\DirDevZero$ (below the pre-deviation level) and the rival's
+margin drops to $\DirRivalOne$ in the first period, $\DirRivalTwo$ in the second and
+$\DirRivalThree$ in the third: the non-deviating agent cuts price almost to the Nash
+level. Prices reach their minimum after \DirMinTime{} periods on average, and the
+collusive level is restored after \DirReturnTime{} periods in \DirReturnSharePct\% of
+seeds. The punishment depth (one minus the minimum normalised rival margin) averages
+\DirDepth, that is, rivals give up in effect the whole collusive markup for several
+periods.
+
+The deviation is profitable in the short run: the one-shot gain of the deviator is
+\DirOneShotGain{} on average (in profit units, against a per-firm profit gap
+$\pi^{M}-\pi^{N}=\PiMTwo-\PiNTwo$), and it is positive in every seed. Over the 30-period
+horizon, however, the accumulated punishment makes the deviation lose
+\DirNetGain{} in undiscounted profit; the discounted net gain (discount factor $0.95$)
+is $\DirNetGainDisc$ on average and is negative (the deviation is
+deterred) in \DirShareDeterredPct\% of seeds. The state-coverage diagnostic confirms
+that \DirCoveragePct\% of the state visits along the response path had been visited
+during training, so the response is the learned policy rather than an uncharted-table
+artefact. The three ingredients of \citet{calvano2020} are therefore present in the
+data: a finite punishment phase, a return to the collusive price, and deterrence in
+expectation.
+
+The control game shows the same mechanism with somewhat weaker deterrence: depth
+\DirCtrlDepth, return after \DirCtrlReturn{} periods, one-shot gain \DirCtrlOneShot,
+deterred in \DirCtrlDeterredPct\% of seeds; rivals' normalised extraction falls to
+\DirCtrlRivalOne{} in the first period. With $N=3$ in the logit game (Table~\ref{tab:dir},
+second row) the mechanism remains visible (punishment in \DirThreeSharePunishedPct\% of
+seeds, depth \DirThreeDepth, return after \DirThreeReturn{} periods) but is far noisier and deters only
+\DirThreeDeterredPct\% of deviations, consistent with the much lower collusion index
+at $N=3$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_dir.pdf}
+\caption{Deviation impulse response in the baseline Q-learning duopoly: after training
+the greedy policy is rolled out, agent~0 is forced to its best one-shot deviation in
+period~0 and all agents then play greedily. Lines are means over \NumSeeds{} seeds,
+bands are 2.5--97.5\% percentiles across seeds. The vertical axis is the normalised
+price \eqref{eq:norm}. (a) Logit Bertrand; (b) shared-resource control game.}
+\label{fig:dir}
+\end{figure}
+
+\input{tables/tab_dir}
+
+\subsection{Pro-social penalty, exploration floor and audits}
+
+\paragraph{Consumer-surplus penalty.} Figure~\ref{fig:interventions}a and Table~\ref{tab:cs}
+show the effect of the reward $\pi_i+\lambda(CS-CS^{N})$. By the envelope argument of
+Proposition~\ref{prop:eq}, the unilateral first-order condition of the penalised stage
+game is
+\begin{equation}
+p=\mu(1-\lambda)\,\frac{1+Nx}{1+(N-1)x},
+\label{eq:penalty}
+\end{equation}
+so the penalty acts like a reduction of the differentiation parameter from $\mu$ to
+$\mu(1-\lambda)$: the static best-response price falls continuously in $\lambda$ and the
+static equilibrium drops below the lower grid bound (\GridLoTwo) from
+$\lambda=\LamCorner$ onward. In the experiment, $\lambda=0.25$ lowers the collusion
+index to $\Delta=\CSDeltaQuarter$ and raises CS retention from $\CSBase$ to
+$\CSIdxQuarter$ (the analytical benchmark is $p^{N}(0.25)=\PenPNQuarter$, i.e.\
+$\Delta_{\rm pen}=\PenDQuarter$; at $\lambda=0.5$ the printed static benchmark is
+$p^{N}=\PenPHalf$ with $\Delta_{\rm pen}=\PenDHalf$); at $\lambda=\CSCollapseLam$ the market has collapsed to
+the lowest grid price (raw $\Delta=\CSDeltaHalfRaw$, mean margin $\CSPriceHalf$, CS
+retention $\CSIdxHalf$), and it stays there for all larger $\lambda$. The collapse at
+$\lambda=\CSCollapseLam$ is sharper than a static-equilibrium reading would suggest: the
+repeated-game collusive incentive unravels once the penalised best response is pushed
+below the feasible set. In alignment terms, a moderate welfare weight removes part of
+the collusive surplus, and a weight of one half or more removes the collusive outcome
+altogether.
+
+\paragraph{Exploration floor.} Figure~\ref{fig:interventions}b and Table~\ref{tab:floor}
+show that an exploration floor is a weak and non-monotone instrument. A floor of
+$\varepsilon_{\rm floor}=0.05$ already halves the collusion index to $\FloorDeltaFive$;
+the minimum is $\Delta=\FloorBestDelta$ at $\varepsilon_{\rm floor}=\FloorBestLevel$
+(CS retention $\FloorCSBest$, mean margin $\FloorPriceBest$); at
+$\varepsilon_{\rm floor}=0.5$ the index is $\FloorDeltaHalf$, and at
+$\varepsilon_{\rm floor}=1$ it rises back to $\FloorDeltaOne$, the exact value of
+uniform random play. The U-shape has a simple reading: while the floor is modest the
+extra noise disrupts the learned punishment strategies and makes them harder to
+coordinate; once the floor becomes large the agents stop playing a collusive strategy
+altogether and simply randomise, which earns a profit close to $\Delta_{\rm rand}$
+because the grid itself lies above the Nash price. A regulator who reads $\Delta$ alone
+would mistake the right-hand end of this curve for a rebound in collusion. The floor
+is therefore not a dependable alignment intervention, and high exploration is not the
+same as competitive pricing.
+
+\paragraph{Audits and fixed fines.} Figure~\ref{fig:audit} and Table~\ref{tab:auditgrid}
+give the $(p,F)$ phase diagram. For small expected fines the collusion index is
+indistinguishable from the baseline; the highest cell with full collusion is
+$(p,F)=(0.4,1)$ with $\Delta=\AuditDeltaFourOne$. Partial reductions appear along the
+middle of the grid: $(0.1,4)$ gives $\AuditDeltaOneFour$, $(0.05,4)$ gives
+$\AuditDeltaFiveFour$, $(0.2,2)$ gives $\AuditDeltaTwoTwo$, and $(0.02,4)$ gives
+$\AuditDeltaTwoFour$. Full collapse occurs in the three cells where $pF\ge\AuditThresholdObs$:
+$(0.2,4)$ gives $\AuditDeltaHalfTwoFour$ with CS retention $\AuditCSHalfTwoFour$, and
+$(0.4,2)$ and $(0.4,4)$ give $\AuditDeltaFourTwo$ and zero. The theoretical benchmark is
+simple: with a fixed fine $F(\pi^{M}-\pi^{N})$ paid on detection, a firm pricing above
+$p^{N}$ faces an expected fine of $pF(\pi^{M}-\pi^{N})$ per period, so a myopic
+collusive gain of at most $\pi^{M}-\pi^{N}$ is covered once $pF\ge\AuditPFThresh$.
+The observed collapse frontier on our grid is $pF=\AuditThresholdObs$, slightly below
+one: with discounting, the future collusive gains that a fine destroys are worth less
+than the current one, and the stochastic penalty also adds noise to learning. The
+policy reading is that expected fines of the order of the profit gap suffice; a tiny
+audit probability with a very large fine is not the same instrument as a moderate
+probability with a moderate fine, because the learning system responds to the variance
+as well as to the mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_interventions.pdf}
+\caption{Two reward- and exploration-level interventions at $N=2$ in the logit Bertrand
+game with Q-learning (means over \NumSeeds{} seeds; bands are 95\% bootstrap intervals
+of $\Delta$). (a) Consumer-surplus penalty $\lambda$: simulated $\Delta$ (left axis,
+blue), CS retention (right axis, green) and the analytical static-equilibrium benchmark
+$\Delta_{\rm pen}$ of Eq.~\eqref{eq:penalty} for the interior case $\lambda<1$ (dashed).
+(b) Exploration floor $\varepsilon_{\rm floor}$: simulated $\Delta$, CS retention, and
+the uniform-random-play benchmark $\Delta_{\rm rand}=\DeltaRandTwo$ (dotted).}
+\label{fig:interventions}
+\end{figure}
+
+\input{tables/tab_cs}
+\input{tables/tab_floor}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\linewidth]{figures/fig4_audit.pdf}
+\caption{Collusion index $\Delta$ under stochastic audits with fixed fines (logit
+Bertrand, $N=2$, Q-learning). Each cell is the mean over \NumSeeds{} seeds. The star
+marks cells where $pF\ge 1$ (the myopic threshold of Section~\ref{sec:results}), the
+black frame marks collapsed cells ($\Delta<0.05$); the collapse frontier on the grid is
+$pF=\AuditThresholdObs$. Baseline $(p,F)=(0,0)$: $\Delta=\DeltaBase$.}
+\label{fig:audit}
+\end{figure}
+
+\input{tables/tab_auditgrid}
+
+\subsection{Sensitivity to the learning rate and discount factor}
+\label{sec:sensitivity}
+
+Figure~\ref{fig:tradeoff}b and Table~\ref{tab:sens} report $\Delta$ over the $5\times5$
+grid of $\alpha$ and $\gamma$. \SensPositive{} of \SensN{} cells are positive
+($\Delta>0$); the range is from $\SensMin$ at $(\alpha,\gamma)=(0.4,0.5)$ to $\SensMax$
+at $(0.25,0.99)$.
+The discount factor is the dominant parameter: holding $\alpha=0.15$, $\Delta$ rises
+from $\SensGamHalfAlMid$ at $\gamma=0.5$ to $\SensGamHighAlMid$ at $\gamma=0.99$. The learning
+rate has a non-monotone effect: at intermediate $\gamma\approx0.9$ the index is
+almost unchanged across $\alpha$, while at $\gamma=0.5$ faster learning reduces
+collusion ($\SensGamHalfAlMid\to\SensGamHalfAlHigh$) and at $\gamma=0.99$ a moderate learning rate is
+best. The robust message is that collusion is not an artefact of the particular
+$(\alpha,\gamma)$ calibration: 19 of the 25 cells lie above the random-play
+benchmark $\Delta_{\rm rand}=\DeltaRandTwo$, and the six that fall below it are all
+in the slow-discount region: at $\gamma=0.5$ for $\alpha\in\{0.10,0.15,0.25,0.40\}$
+(0.286, 0.303, 0.170, 0.155) and at $\gamma=0.75$ for $\alpha\in\{0.25,0.40\}$
+(0.392, 0.243).
+
+\input{tables/tab_sens}
+
+\subsection{The alignment frontier}
+
+Figure~\ref{fig:tradeoff}a collects every condition in the $(\Delta,\text{CS retention})$
+plane. The cloud is close to a decreasing line: across architectures, intervention
+levels and learning parameters, a one-point reduction in the collusion index buys a
+roughly proportional recovery of consumer surplus. Three families reach the
+low-collusion, high-surplus corner: the consumer-surplus penalty ($\lambda\ge0.5$),
+audits with $pF\ge0.8$, and the regret-matching/EXP3 architectures. The exploration
+floor stays on the frontier but cannot go below $\Delta\approx0.3$; the
+$(\alpha,\gamma)$ grid only slides along the middle of the frontier; and the UCB-based
+architectures sit at the top-left end together with the baseline. The near-linearity
+means that, within this model, the interventions we study are substitutes in welfare
+terms: none of them dominates the others in the sense of reaching lower collusion \emph{at
+the same} CS retention. What differs is feasibility and robustness: audits require an
+observable benchmark price and a credible fine, the penalty requires control over the
+agents' reward, the exploration floor does not work, and changing the architecture
+requires choosing the algorithm before deployment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_tradeoff.pdf}
+\caption{(a) Alignment frontier: collusion index $\Delta$ against consumer-surplus
+retention for all conditions (a few alias entries are omitted). The circled point is the
+baseline Q-learning duopoly. (b) Collusion index $\Delta$ over the learning rate
+$\alpha$ and the discount factor $\gamma$ ($N=2$, Q-learning).}
+\label{fig:tradeoff}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the results say about alignment.}
+The experiments describe a hierarchy of interventions. Reward-level alignment (a
+consumer-surplus weight) and detection with expected fines of the order of the collusive
+profit gap both remove collusion completely in our model. Exploration noise helps
+modestly and non-monotonically. The architecture matters most: memoryless UCB1 learners
+sustain high prices at every $N$, while regret matching and EXP3 stay competitive.
+This last result is the most unsettling for an alignment perspective. The UCB1 agents
+have no state, so they cannot punish a deviation; the deviation impulse response of
+Section~\ref{sec:results_dir} is defined only for the state-based learners for that
+reason. What UCB1 does is \emph{self-confirming pricing}: each arm's reward estimate
+is a long average over a non-stationary environment, and once the two agents' prices
+drift up together the high-price arms look best in their histories. The resulting
+high prices are not supported by any punishment strategy and would not be detected by a
+strategy audit of the kind proposed by \citet{harrington2018}; they are a property of
+the learning rule's memory. A policy that audits only for reward--punishment
+strategies would miss this channel.
+
+\paragraph{Why the baseline collusion index is what it is.}
+Our baseline $\Delta=\DeltaBase$ is in the range reported by \citet{calvano2020} (70 to
+90 percent over their grid). Two features make the number comparable: the uniform
+prior initialisation and the long horizon (our exploration probability is
+$e^{-8}$ at the horizon, so the last blocks are essentially greedy). With a zero prior
+and a shorter horizon the same code produced much lower indices; with the
+\citet{calvano2020} prior and $\THorizon$ periods it reproduces their qualitative and
+quantitative findings. We report the calibration openly because the collusion index of
+tabular learners is known to depend on both.
+
+\section{Limitations}
+\label{sec:limits}
+
+The exercise is a stylised simulation, and several of its simplifications could move
+the numbers.
+\begin{enumerate}
+\item \textbf{Tabular and bandit learners, not LLM agents.} The agents here have 15
+actions, a one-period memory and simple update rules. LLM pricing agents have rich
+prompt-conditioned strategies, can reason about rivals in natural language and are
+sensitive to instruction wording \citep{fish2024}. Our alignment interventions are
+reward- and exploration-level; whether a consumer-surplus term in a prompt or an audit
+in a training signal has the same effect on an LLM agent is not tested here.
+\item \textbf{Stylised demand.} The logit demand system \eqref{eq:demand} has one
+differentiation parameter $\mu$, symmetric firms, no cost or demand uncertainty, no
+capacity constraints and no dynamics on the consumer side. Real markets have entry,
+heterogeneous costs and changing demand; \citet{calvano2020} find their result robust
+to some of these, but not to all.
+\item \textbf{Compressed state for $N\ge3$.} For $N=2$ the state is the full price
+profile, exactly as in \citet{calvano2020}. For $N=3,4$ we use (own last action, mean
+rival price in the nearest grid index) to keep the table at $K^2$ states. The steep
+decline of Q-learning $\Delta$ with $N$ (to $\DeltaQThree$ and $\DeltaQFour$) is likely
+to be partly an artefact of that compression and of the fixed horizon; it should not
+be read as evidence that collusion becomes easy to prevent by adding firms. The UCB
+rows, which are state-free and unaffected by the compression, stay near $0.7$--$0.8$
+at every $N$.
+\item \textbf{Fixed horizon and no convergence stopping.} \citet{calvano2020} stop a
+session when the greedy action has been constant for $100{,}000$ periods and sometimes
+run for millions of periods. We use a common horizon of \THorizon{} periods so that
+conditions are comparable and the seed budget is feasible on four CPU cores; a few
+slow-learning cells of the $(\alpha,\gamma)$ grid may not have fully settled. Block
+trajectories are stored in the results file for every condition.
+\item \textbf{The collusion index has a non-zero random-play benchmark.} Because the
+price grid spans $[p^N-0.1(p^M-p^N),\,p^M+0.1(p^M-p^N)]$, uniform random play already
+earns $\Delta_{\rm rand}=\DeltaRandTwo$. Values of $\Delta$ in the middle of the range
+must therefore be read against that benchmark and not as evidence of a collusive
+strategy. Our use of the deviation impulse response is meant to close that gap for the
+state-based learners; it does not do so for the memoryless ones.
+\item \textbf{Single random stream, 30 seeds, one calibrated parameter set.}
+Confidence intervals are bootstrap intervals over \NumSeeds{} seeds conditional on the
+simulator and one fixed parameterisation: $a$, $\mu$, $\xi$, $K$, $\beta$ and $T$.
+Common random numbers across conditions reduce Monte-Carlo noise in comparisons but
+make the intervals slightly narrower than independent streams would.
+\item \textbf{No communication, no leniency policy.} Agents do not communicate, and we
+do not study whistle-blower leniency or partial amnesty, which in real antitrust
+regimes are central to cartel detection. Nor do we model firms choosing their algorithm
+strategically, which \citet{asker2024} show can be an equilibrium in its own right.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We built a reproducible CPU simulation of implicit collusion among learning agents and
+used it to test a grid of alignment interventions. Under the calibration of
+\citet{calvano2020}, two Q-learners reach a collusion index of \DeltaBase{} supported by
+learned punishment (a forced deviation triggers a price war that reaches the Nash level
+within a few periods and a return to the collusive price after about six periods in
+\DirReturnSharePct\% of seeds, deterring \DirShareDeterredPct\% of deviations). A
+consumer-surplus weight of $0.25$ cuts the index to \CSDeltaQuarter{} and doubles CS
+retention; weights of one half or more collapse the market to the competitive floor.
+Audits with fixed fines collapse collusion once $pF$ reaches about \AuditThresholdObs.
+An exploration floor is not a reliable tool, and the memoryless UCB1 learner sustains
+high prices without punishment at every $N$. The natural next steps are to run the
+same intervention grid on LLM pricing agents, to test full-history and longer-memory
+learning at $N\ge3$, and to study strategic algorithm design and leniency policies.
+
+\section*{AI-Assisted Research \& Verification Disclosure}
+
+This research was carried out with the assistance of an LLM agent operating under the
+author's direction. The agent assisted with the formulation of the model and the
+equilibrium benchmarks, the implementation of the simulator and the learning
+algorithms, the design and execution of the numerical experiments, the statistical and
+figure-generation scripts, the tables and the drafting of this manuscript. Every number
+in the manuscript is emitted by a generator script from the released results file and
+verified by a number audit that re-runs the generator and reads the compiled PDF; the
+theoretical claims are checked against the simulator by a unit-test suite. The author
+reviewed the results and limitations of the AI-assisted work and approved the
+manuscript, and takes full responsibility for its content.
+
+\section{Reproducibility statement}
+\label{sec:repro}
+
+The released package contains the code (\code{src/}), the results (the merged
+results file \code{collusion\_results.json} plus one part file per condition), the
+figures, the \LaTeX{} sources and the compiled PDF. Every
+number in the text is a \LaTeX{} macro emitted by the generator from the merged
+results file or a cell of a generated table; \code{check\_numbers.py}
+re-runs the generator, compares the outputs, resolves every macro against the JSON
+spec recorded with it, and extracts the text of the compiled PDF to confirm that each
+value appears as stated (Table~\ref{tab:audit}). The simulator is deterministic given
+the seed and the condition parameters; the test file \code{test\_collusion.py} (in
+\code{tests/})
+covers the equilibrium benchmarks, the Bellman update, the collusion-index range, the
+deviation impulse response, the intervention mechanics and determinism.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Equilibrium benchmarks and the penalised stage game}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:eq}.} Write $q_i=e_i/(1+\sum_j e_j)$ with
+$e_i=\exp((a-p_i)/\mu)$. Then $\partial q_i/\partial p_i=-e_i(1+\sum_j e_j-e_i)/( \mu(1+\sum_j e_j)^2)=-q_i(1-q_i)/\mu$.
+The derivative of $\pi_i=p_iq_i$ is $q_i-p_iq_i(1-q_i)/\mu$, which vanishes iff
+$p_i=\mu/(1-q_i)$. In a symmetric equilibrium $q=x/(1+Nx)$ with $x=e^{(a-p)/\mu}$ and
+$1-q=(1+(N-1)x)/(1+Nx)$, giving $p=\mu(1+Nx)/(1+(N-1)x)$. For the joint profit
+$\Pi(p)=Np\,q(p)$ with $q=x/(1+Nx)$, $\mathrm d q/\mathrm d p=-q(1-Nq)/\mu$, so the
+first-order condition is $q-pq(1-Nq)/\mu=0$, i.e.\ $p=\mu/(1-Nq)=\mu(1+Nx)$.
+Finally, define $f(p)=p-\mu(1+Nx)/(1+(N-1)x)$ with $x=e^{(a-p)/\mu}$: as $p$ increases
+the second term decreases strictly (both $x$ and $(1+Nx)/(1+(N-1)x)$ decrease in $x$),
+so $f$ is strictly increasing and has at most one root; as $p\downarrow0$ the RHS
+tends to $\mu$ and as $p\to\infty$ the RHS tends to $0$, so the root exists. The same
+argument applies to $g(p)=p-\mu(1+Nx)$.
+
+\paragraph{Penalised stage game (Eq.~\eqref{eq:penalty}).} With reward
+$\pi_i+\lambda(CS-CS^{N})$ and $\partial CS/\partial p_i=-q_i$, the unilateral
+first-order condition becomes $q_i-p_iq_i(1-q_i)/\mu-\lambda q_i=0$, i.e.\
+$p_i=\mu(1-\lambda)/(1-q_i)$. At a symmetric point this is
+Eq.~\eqref{eq:penalty}. For $\lambda\ge1$ the right-hand side is non-positive for any
+interior $q_i<1$, so the best response is to lower the price to the boundary of the
+action set, which is the smallest grid price; the corner value $\lambda=0.103$ is
+where the interior solution reaches the lower grid bound of the $N=2$ grid.
+
+\section{Simulation protocol details}
+\label{app:protocol}
+
+\paragraph{Q-learning prior.} $Q_{i,0}(s,a)=\sum_{a_{-i}}\pi_i(a,a_{-i})/((1-\gamma)K^{N-1})$,
+computed exactly by enumeration over the $K^{N-1}$ rival profiles. The initial state is
+drawn uniformly at random. Ties in the greedy step are broken toward the lower action
+index.
+
+\paragraph{UCB1.} Untried arms are played first, in random order. Afterwards the
+agent plays the arm with the largest upper confidence bound,
+$\bar r_a+c\sqrt{2\ln(t+2)/n_a}$ with $c=1$. Rewards are raw
+per-period profits (which lie in $[0,1]$ for every grid profile in this model).
+
+\paragraph{EXP3.} Log-weights start at zero; $\gamma_{\rm E}=0.10$, learning step
+$\eta=\gamma_{\rm E}/K$; rewards are clipped to $[0,1]$ after division by the maximum
+attainable stage profit.
+
+\paragraph{Regret matching.} Cumulative regret $R_a$ is updated with counterfactual
+payoffs against the realised rivals, $R_a\leftarrow R_a+\pi_i(a,a_{-i})-\pi_i(a_i,a_{-i})$;
+play is proportional to $\max(R_a,0)$ with uniform play when all regrets are
+non-positive.
+
+\paragraph{Audit timing.} The audit event is common to all agents in a given seed and
+period (drawn once per seed and period); a firm is fined iff its margin exceeds
+$p^{N}$. The fine is subtracted from the reward in the same period and enters the
+Q-update target of that period.
+
+\paragraph{State compression for $N\ge3$.} Agent $i$'s state index is
+$(\text{own previous action},\,\mathrm{round}((\bar p_{-i}-p_{\min})/\Delta_p))$
+where $\bar p_{-i}$ is the mean margin of the other $N-1$ agents and $\Delta_p$ the
+grid step. For $N=2$ this coincides with the previous action of the single rival.
+
+\section{Test inventory}
+\label{app:tests}
+
+The test file \code{test\_collusion.py} (in \code{tests/}; run with \code{pytest -q}) checks:
+(i) the Nash and monopoly fixed-point equations at $N=2,3,4$ (residual below
+$10^{-12}$, uniqueness bracket, and that $\pi^{M}>\pi^{N}$);
+(ii) the closed-form derivatives and FOCs against finite differences; (iii) the demand
+shares summing with the outside option to one and consumer-surplus derivative
+$\partial CS/\partial p_i=-q_i$; (iv) the counterfactual-payoff routine against the
+payoff of the realised profile; (v) the Bellman update on a hand-computed one-state
+example; (vi) the collusion-index identity and its range $\Delta\in[0,1]$ on the
+results file; (vii) the deviation impulse response on a hand-coded grim-trigger
+Q-table (orders of punishment and return); (viii) the audit fine mechanics and the
+penalty reward on a one-step hand calculation; (ix) determinism of the simulator under
+a fixed seed; and (x) the internal consistency of the merged results file
+(\code{collusion\_results.json}) with the per-condition parts.
+
+\input{tables/tab_audit}
+
+\end{document}

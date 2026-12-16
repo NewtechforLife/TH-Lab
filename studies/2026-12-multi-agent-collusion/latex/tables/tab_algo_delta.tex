@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Architecture & $N=2$ & $N=3$ & $N=4$ \\
+\midrule
+Q-learning & 0.847 & 0.308 & 0.107 \\
+UCB1 & 0.830 & 0.814 & 0.723 \\
+EXP3 & 0.105 & 0.034 & 0.001 \\
+Regret matching & 0.000 & 0.000 & 0.000 \\
+Q$+$UCB & 0.793 & 0.730 & 0.655 \\
+Q$+$EXP3 & 0.134 & 0.078 & 0.021 \\
+Q$+$RM & 0.117 & 0.016 & 0.000 \\
+\bottomrule
+\end{tabular}
+\caption{Collusion index $\Delta$ by learning architecture and number of agents (logit Bertrand).}
+\label{tab:algodelta}
+\par\smallskip\parbox{0.92\linewidth}{\footnotesize Mixed architectures: one Q-learner against $N-1$ bandit agents. All values are means over \NumSeeds{} seeds; 95\% bootstrap intervals are shown in Fig.~\ref{fig:algo}.}
+\end{table}

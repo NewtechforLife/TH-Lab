@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-16",
+  "repository": "https://github.com/NewtechforLife/TH-Lab",
+  "site": "https://newtechforlife.github.io/TH-Lab/",
+  "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
+  "reading_order": [
+    "AGENTS.md",
+    "knowledge/RESEARCH_INDEX.json",
+    "knowledge/LESSONS_LEARNED.md",
+    "knowledge/METHODS_AND_TOOLS.md"
+  ],
+  "studies": [
+    {
+      "id": "R1",
+      "study_group": "2026-12-vla-eval-control",
+      "title": "LIBERO reporting audit and meta-regression (PRISMA-style literature audit)",
+      "title_ko": "LIBERO 보고 관행 감사와 메타회귀",
+      "folder": "studies/2026-12-vla-eval-control/r1-libero-meta-regression",
+      "landing_page": "docs/papers/r1-libero-audit.html",
+      "pdf": "docs/assets/r1-libero-audit.pdf",
+      "package": null,
+      "question": "Does the published LIBERO success-rate table let a reader recover the conditions under which it was measured, and how much of the between-paper variance is attributable to evaluation protocol rather than model capability?",
+      "method": "PRISMA-style identification of 2,692 arXiv records, 1,933 full texts retrieved, mechanical audit of 488 four-suite tables (5,822 rows), hand-coding of 72 papers, citation-provenance audit, meta-regression and LMG variance decomposition, plus an AI blind recode and full re-extraction.",
+      "status": "measured",
+      "key_numbers": [
+        {"label": "arXiv records identified", "value": "2,692", "grade": "A"},
+        {"label": "full texts retrieved", "value": "1,933", "grade": "A"},
+        {"label": "papers with a four-suite table (rows)", "value": "488 (5,822 rows)", "grade": "A"},
+        {"label": "papers hand-coded", "value": "72", "grade": "A"},
+        {"label": "papers stating maximum episode length", "value": "1 of 72 (98.6% missing)", "grade": "A"},
+        {"label": "papers stating simulator version", "value": "0 of 72 (100% missing)", "grade": "A"},
+        {"label": "standard-model citations matching the primary source exactly", "value": "64.2%", "grade": "A"},
+        {"label": "distinct value sets among 327 π0 citations", "value": "125", "grade": "A"},
+        {"label": "protocol-to-model LMG explanatory ratio (60 complete cases)", "value": "1.52 : 1", "grade": "A"},
+        {"label": "pytest tests", "value": "41 passed", "grade": "A"}
+      ],
+      "limitations": [
+        "No human double coding: the blind recode was done by an AI agent and is not a human Cohen's κ.",
+        "The explanatory ordering is not identified in this sample: the LMG ratio flips to 1.26:1 (logit), 1.13:1 (three-level) and 0.78:1 on the 10 fully observed papers; the earlier 'protocol matters ten times more' claim was withdrawn.",
+        "The arXiv search snapshot and API outputs can change over time; the committed JSON is the artefact as of 2026-12-16.",
+        "Third-party full texts are not redistributed."
+      ],
+      "validation": {
+        "measured": [
+          "2,692 records identified, 1,933 full texts retrieved, 488 papers mechanically audited, 72 coded",
+          "regression and LMG decomposition re-run; 41 pytest tests pass"
+        ],
+        "not_run": [
+          "human double-coding Cohen's κ (no human second coder)"
+        ],
+        "estimate": []
+      },
+      "open_gaps": [
+        "human double coding of the 72 papers (κ)",
+        "longitudinal update of the citation-provenance audit as new papers appear",
+        "extending the recording audit beyond LIBERO to SIMPLER and CALVIN tables"
+      ],
+      "artefacts": [
+        "studies/2026-12-vla-eval-control/README.md",
+        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.pdf",
+        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/paper/main.tex",
+        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/vla_60plus_extraction.csv",
+        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/meta_regression_results.json",
+        "studies/2026-12-vla-eval-control/r1-libero-meta-regression/tests/test_meta_regression.py",
+        "docs/assets/r1-libero-audit.pdf"
+      ],
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "R3",
+      "study_group": "2026-12-vla-eval-control",
+      "title": "Where action chunking breaks: starvation, staleness and boundary smoothness limits of latency-limited VLA control",
+      "title_ko": "행동 청킹이 깨지는 지점: 지연 제한 VLA 제어의 정체·노후·경계 매끄러움 한계",
+      "folder": "studies/2026-12-vla-eval-control/r3-chunk-latency",
+      "landing_page": "docs/papers/r3-chunk-latency.html",
+      "pdf": "docs/assets/r3-chunk-latency.pdf",
+      "package": null,
+      "question": "Under inference latency, what closed-form limits govern starvation, plan staleness and boundary jerk when a controller executes action chunks, and do the limits hold on a nonlinear plant?",
+      "method": "Closed-form derivation of sampled-PD stability, plan-age bound, boundary-jerk bound and the starvation law; 1,053-cell × 20-seed CPU Monte Carlo on three scenarios (goal step, ramp, impulse); replication on a nonlinear two-link arm with RK4 sub-stepping.",
+      "status": "measured",
+      "key_numbers": [
+        {"label": "experimental cells (20 seeds each, CPU only)", "value": "1,053", "grade": "A"},
+        {"label": "largest absolute error of the starvation law", "value": "0.039", "grade": "A"},
+        {"label": "nonlinear-arm ramp success, feasible vs starving cells", "value": "65.4% vs 10.3% (6.4×)", "grade": "A"},
+        {"label": "boundary-blending jerk reduction (5,391 → 1,821 rad/s³)", "value": "3.0×", "grade": "A"},
+        {"label": "nonlinear-arm ramp success ranking, asynchronous / RTC / synchronous", "value": "47.0% / 40.2% / 17.9%", "grade": "A"},
+        {"label": "impulse peak on the nonlinear arm under precise integration (0.06 rad allowed)", "value": "0.517 rad", "grade": "A"},
+        {"label": "pytest tests", "value": "47 passed", "grade": "A"}
+      ],
+      "limitations": [
+        "The plant is an analytic PD loop (linear two-joint and a planar two-link arm); no VLA checkpoint, no MuJoCo LIBERO, no physical robot was used.",
+        "All statistics come from 20-seed Monte Carlo and a simplified inference-latency distribution (tails and jitter are stylised).",
+        "The 'stability limit' of Theorem 1 was narrowed to the one-step semi-implicit Euler integrator; the exact zero-order-hold discretisation is stable at every period.",
+        "The '94–97% impulse pass rate' was an integrator artefact and was withdrawn; the starvation-hold bug correction lowered starving ramp success from 30.8% to 15.4%.",
+        "The number audit guarantees consistency, not model validity."
+      ],
+      "validation": {
+        "measured": [
+          "closed-form derivation + 1,053 cells × 20 seeds on CPU",
+          "47 pytest tests and numeric audit with 0 mismatches",
+          "independent corrections folded back into paper, markdown, macros and figures"
+        ],
+        "not_run": [
+          "learned VLA policy and physics simulator",
+          "hardware experiments on a physical robot"
+        ],
+        "estimate": []
+      },
+      "open_gaps": [
+        "testing the design window with a learned VLA checkpoint in a physics simulator (e.g. LIBERO)",
+        "real inference-latency distributions with tails and jitter",
+        "non-planar / multi-joint arm dynamics and contact-rich tasks"
+      ],
+      "artefacts": [
+        "studies/2026-12-vla-eval-control/README.md",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/README.md",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.pdf",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/paper/main.tex",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/results/r3_results.json",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_sim.py",
+        "studies/2026-12-vla-eval-control/r3-chunk-latency/tests/test_arm.py",
+        "docs/assets/r3-chunk-latency.pdf"
+      ],
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "KIT",
+      "study_group": "2026-12-vla-eval-control",
+      "title": "Controlled GPU reproduction kit: paired protocol factors on fixed checkpoints",
+      "title_ko": "GPU 통제 재현 키트: 고정 체크포인트에서 프로토콜 요인 하나씩 바꾸기",
+      "folder": "studies/2026-12-vla-eval-control/vla-controlled-repro-kit",
+      "landing_page": "docs/kit/repro-kit.html",
+      "pdf": null,
+      "package": "docs/assets/vla_controlled_repro_kit.zip",
+      "question": "If the checkpoint is held fixed, how many percentage points does the LIBERO success rate move when exactly one evaluation-protocol factor is changed at a time?",
+      "method": "18-cell paired design (7,900 episodes) with one-factor-at-a-time changes from baseline S00 across three checkpoints (π0.5, OpenVLA-OFT, SmolVLA), Docker/CPU runtime, schema and Reproducibility Card v1.1; CPU mock pipeline only so far.",
+      "status": "cpu_validated_gpu_not_run",
+      "key_numbers": [
+        {"label": "experimental cells", "value": "18", "grade": "A"},
+        {"label": "episodes", "value": "7,900", "grade": "A"},
+        {"label": "estimated compute (cost model, not measured)", "value": "46.8 GPU-hours", "grade": "estimate"},
+        {"label": "CPU pytest tests", "value": "69 passed", "grade": "A"},
+        {"label": "GPU experiments actually run", "value": "0", "grade": "A"}
+      ],
+      "limitations": [
+        "Docker build and GPU measurements have not been executed; there is no GPU in the build environment.",
+        "46.8 GPU-hours is a cost-model estimate, not a measurement.",
+        "The evaluation path requires real checkpoints and MuJoCo LIBERO; only --dry-run and --backend mock were validated on CPU."
+      ],
+      "validation": {
+        "measured": [
+          "69/69 pytest tests on CPU; --dry-run and --backend mock path end to end",
+          "MANIFEST.json zip consistency test"
+        ],
+        "not_run": [
+          "Docker image build",
+          "GPU evaluation on real checkpoints"
+        ],
+        "estimate": [
+          "46.8 GPU-hours (cost model)"
+        ]
+      },
+      "open_gaps": [
+        "run the Docker build and the 18-cell GPU evaluation on real checkpoints",
+        "replace the cost-model estimate with measured wall-clock/GPU time",
+        "extend the protocol matrix to additional benchmarks and seeds"
+      ],
+      "artefacts": [
+        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/README.md",
+        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/configs/experiment_matrix.yaml",
+        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/MANIFEST.json",
+        "studies/2026-12-vla-eval-control/vla-controlled-repro-kit/vla_controlled_repro_kit.zip",
+        "docs/assets/vla_controlled_repro_kit.zip",
+        "docs/kit/repro-kit.html"
+      ],
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "S2",
+      "study_group": "2026-12-multi-agent-collusion",
+      "title": "Implicit Collusion among Learning Agents: A Game-Theoretic Simulation of Repeated Logit Bertrand Competition and Alignment Interventions",
+      "title_ko": "학습 에이전트들의 암묵적 담합: 반복 로짓 베르트랑 경쟁과 정렬 개입의 게임이론 시뮬레이션",
+      "folder": "studies/2026-12-multi-agent-collusion",
+      "landing_page": "docs/papers/multi-agent-collusion.html",
+      "pdf": "docs/assets/multi-agent-collusion.pdf",
+      "package": "docs/assets/multi_agent_collusion_package.zip",
+      "question": "Do independent learning agents that are rewarded only with their own profit learn implicit collusion in a repeated logit Bertrand oligopoly, and which alignment interventions dismantle it?",
+      "method": "CPU-complete simulation of a repeated logit Bertrand oligopoly (N=2–4) and a shared-resource control game with tabular Q-learning (Calvano et al. 2020 protocol), UCB1, EXP3, regret matching and mixed architectures; 91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps; consumer-surplus penalty, exploration floor, stochastic audits and fines, architecture/agent-number grid, (α,γ) sensitivity; deviation impulse response (DIR); number audit 134 macros / 11 tables.",
+      "status": "measured",
+      "key_numbers": [
+        {"label": "baseline collusion index Δ (N=2, Q-learning, 95% CI [0.806, 0.884])", "value": "0.847", "grade": "A"},
+        {"label": "uniform-random-play benchmark Δ_rand (N=2)", "value": "0.497", "grade": "A"},
+        {"label": "consumer-surplus retention (baseline)", "value": "0.263", "grade": "A"},
+        {"label": "punishment share / depth", "value": "100% / 0.942", "grade": "A"},
+        {"label": "return to collusive level", "value": "5.87 periods (97% of seeds)", "grade": "A"},
+        {"label": "deviations deterred (discounted net gain < 0)", "value": "90%", "grade": "A"},
+        {"label": "state coverage of post-deviation states", "value": "100%", "grade": "A"},
+        {"label": "CS penalty λ=0.25 → Δ / CS retention", "value": "0.281 / 0.753", "grade": "A"},
+        {"label": "exploration-floor minimum Δ (at ε_floor)", "value": "0.319 (0.20)", "grade": "A"},
+        {"label": "audit collapse frontier pF (myopic benchmark 1.0)", "value": "0.8", "grade": "A"},
+        {"label": "(α,γ) grid positive cells / range", "value": "25/25, 0.155–0.922", "grade": "A"},
+        {"label": "control game Q-learning N=2 Δ (Nash-normalised payoff index 0.142 = 1−Δ)", "value": "0.858", "grade": "A"},
+        {"label": "conditions (unique runs)", "value": "91 (87)", "grade": "A"},
+        {"label": "seeds / periods / agent–period steps", "value": "30 / 800,000 / 4.752 billion", "grade": "A"},
+        {"label": "pytest tests", "value": "38 passed", "grade": "A"},
+        {"label": "number audit", "value": "PASS, 0 mismatches (134 macros, 11 tables, 17-page PDF)", "grade": "A"},
+        {"label": "independent adversarial audit score (all 6 defects fixed before release)", "value": "8.0 / 10", "grade": "A"}
+      ],
+      "limitations": [
+        "Tabular and bandit learners, not LLM agents: prompt-level alignment and LLM pricing agents were not tested.",
+        "Stylised logit demand: one differentiation parameter μ, symmetric firms, no cost/demand uncertainty, capacity constraints or consumer dynamics.",
+        "Compressed state for N≥3 (own last action, mean rival price; K² states): the steep decline of Q-learning Δ with N (0.308 at N=3, 0.107 at N=4) is partly an artefact of compression and the fixed horizon.",
+        "Fixed horizon of 800,000 periods with no convergence stopping; some slow (α,γ) cells may not be fully settled.",
+        "Δ has a non-zero random-play benchmark (Δ_rand = 0.497), so mid-range Δ is not evidence of a collusive strategy on its own; DIR does not apply to state-free learners such as UCB1.",
+        "One random stream, 30 seeds, one calibrated parameter set: common random numbers make bootstrap intervals narrower than independent streams would.",
+        "No communication, no leniency policy, no strategic algorithm choice."
+      ],
+      "validation": {
+        "measured": [
+          "91 conditions (87 unique runs) × 30 seeds × 800,000 periods = 4.752 billion agent–period steps on CPU",
+          "38 pytest tests pass; number audit PASS with 0 mismatches (134 macros, 11 regenerated tables, 134/134 macros in the 17-page PDF)",
+          "deterministic replay by an independent verifier: 5 conditions over all 30 saved seeds, max abs difference 0.0; merged JSON byte-identical (SHA-256 439dc41f…6385389)",
+          "independent adversarial audit in an isolated copy: 8.0/10 (0 fatal, 3 major, 3 minor defects — all fixed before release)"
+        ],
+        "not_run": [
+          "LLM pricing agents (no LLM API called)",
+          "full-history state for N≥3 (compressed K² state used)",
+          "real markets, physical robots or field data"
+        ],
+        "estimate": []
+      },
+      "open_gaps": [
+        "run the same intervention grid on LLM pricing agents (prompt-level alignment vs reward-level alignment)",
+        "full-history or longer-memory learning at N≥3",
+        "independent seeds and additional parameter sets for robustness of the (α,γ) grid and bootstrap intervals",
+        "strategic algorithm design and whistle-blower leniency policies",
+        "dynamic demand, asymmetric firms, capacity constraints and cost uncertainty"
+      ],
+      "artefacts": [
+        "studies/2026-12-multi-agent-collusion/README.md",
+        "studies/2026-12-multi-agent-collusion/README.ko.md",
+        "studies/2026-12-multi-agent-collusion/latex/main.pdf",
+        "studies/2026-12-multi-agent-collusion/latex/main.tex",
+        "studies/2026-12-multi-agent-collusion/manuscript_kr.md",
+        "studies/2026-12-multi-agent-collusion/src/check_numbers.py",
+        "studies/2026-12-multi-agent-collusion/tests/test_collusion.py",
+        "studies/2026-12-multi-agent-collusion/results/collusion_results.json",
+        "studies/2026-12-multi-agent-collusion/multi_agent_collusion_package.zip",
+        "docs/assets/multi-agent-collusion.pdf",
+        "docs/assets/multi_agent_collusion_package.zip"
+      ],
+      "updated": "2026-12-16"
+    }
+  ]
+}

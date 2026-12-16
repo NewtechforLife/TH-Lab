@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Case & depth & pun.\ (\%) & $t_{\min}$ & return & one-shot & net (disc.) & deterred (\%) & coverage (\%) \\
+\midrule
+Logit Bertrand, $N=2$ & 0.942 & 100 & 2.2 & 5.87 & 0.041 & -0.181 & 90 & 100 \\
+Logit Bertrand, $N=3$ & 1.031 & 93 & 4.4 & 7.00 & 0.022 & -0.107 & 63 & 100 \\
+Shared resource, $N=2$ & 0.959 & 97 & 2.8 & 5.07 & 0.008 & -0.005 & 60 & 100 \\
+Shared resource, $N=3$ & 1.278 & 100 & 6.5 & 8.57 & 0.007 & 0.000 & 50 & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Deviation impulse response: a best one-shot deviation by agent 0 is injected after training and the greedy policy is rolled out for 30 periods. Depth $=1-\min_{0\le t<H} \tilde p^{\rm rival}_t$ (all 30 periods, including $t=0$); $t_{\min} =$ period at which the rivals' normalised margin reaches its minimum; return $=$ first period at which rivals are back within 10\% of the collusive level; deterred $=$ discounted net gain of the deviator $<0$; coverage $=$ share of post-deviation states visited during training.}
+\label{tab:dir}
+
+\end{table}

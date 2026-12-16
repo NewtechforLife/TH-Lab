@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\varepsilon_{\rm floor}$ & $\Delta$ & CS index & mean price \\
+\midrule
+0.0 & 0.847 & 0.263 & 0.800 \\
+0.05 & 0.446 & 0.619 & 0.649 \\
+0.1 & 0.347 & 0.697 & 0.617 \\
+0.2 & 0.319 & 0.719 & 0.609 \\
+0.3 & 0.344 & 0.700 & 0.617 \\
+0.5 & 0.367 & 0.673 & 0.632 \\
+0.7 & 0.430 & 0.611 & 0.662 \\
+1.0 & 0.497 & 0.537 & 0.699 \\
+\bottomrule
+\end{tabular}
+\caption{Exploration floor $\varepsilon_t = \max(\varepsilon_{\rm floor}, e^{-\beta t})$ ($N=2$, Q-learning). At $\varepsilon_{\rm floor}=1$ play is uniform random and $\Delta=0.497=\Delta_{\rm rand}$ (Table~\ref{tab:logiteq}).}
+\label{tab:floor}
+
+\end{table}
