@@ -1,0 +1,176 @@
+{
+ "id": "S7",
+ "study_group": "2026-12-delegation-chain-moral-hazard",
+ "title": "Who verifies the verifier? Blame diffusion and moral hazard in multi-level delegation chains",
+ "title_ko": "검증자까지 검증하는가? 다층 위임 체인의 책임 분산과 도덕적 해이",
+ "folder": "studies/2026-12-delegation-chain-moral-hazard",
+ "landing_page": "studies/2026-12-delegation-chain-moral-hazard/README.md",
+ "pdf": "studies/2026-12-delegation-chain-moral-hazard/latex/main.pdf",
+ "package": "studies/2026-12-delegation-chain-moral-hazard/delegation_chain_package.zip",
+ "question": "When a principal audits only the terminal outcome of a multi-level delegation chain (depth D, parallel width M), when does verification effort collapse with depth and width, what are the closed-form recovery thresholds of provenance attribution, Shapley responsibility, joint-and-several liability, escrow and depth caps, and does a committed signal-based contract trade safety against cost along the predicted frontier?",
+ "method": "Closed-form contract theory of a weakest-link verification game on a regular M-ary delegation tree T(D,M) with N(D,M)=(M^D-1)/(M-1) agents (N(D,1)=D): penalty intensity A=p_A p_0 F, critical size N*=A/c, baseline payoff difference Delta(x)=-c+(A/N)x^{N-1}, tipping point x*(N)=(N/N*)^{1/(N-1)}, depth cap D*(M), liability-budget bound N c/(p_A p_0), agency cost AC(N)=a c N/(p_0 F_max), welfare threshold H_min(N), attribution threshold kappa*(N)=(N/N*-1)/(N-1) with saturation 1/N* and recovery threshold kappa_rec=N/N*, Shapley value of the blame game (equal split among culprits) vs joint-and-several exposure, individual escrow w*=c/(p_A p_0), bang-bang monitoring and the utility-safety frontier, three exchange rates. CPU-only validation with two simulators: DelegationChainContractEnv (106 conditions x S=30 parallel trajectories from one protocol seed, common random numbers, 6.5 million seed-rounds: depth, width and tree sweeps, p_A/F/c sweeps, tipping-point starts, hysteresis loop, attribution sweep, Shapley/JS/escrow interventions, recovery from collapse, late switch, 9 drift-validation conditions) and ParallelWorkerAuditEnv (partially observable orchestrator and K=4 parallel workers: terminal audit, log attribution, random spot audits, a committed signal-based contract (two-variable linear programme) and the deterministic sequential DP policy on the safety-cost plane; the DP value verified by brute-force enumeration and Monte Carlo). Independent numerical verifier with 11 check groups sharing no algebra with the theory module; number audit of 172 macros and 16 generated tables plus numerical formula claims against the 22-page PDF; bibliography verified against the arXiv API and Crossref (17/17); author-side deterministic replay (8 conditions re-run identical, merged JSON byte-identical on re-merge); a completed third-party adversarial audit (2026-12-17: 6.5/10, 0 critical, 6 major and 11 minor defects, all fixed in the remediation pass) and no human peer review.",
+ "status": "measured",
+ "key_numbers": [
+  {
+   "label": "Critical tree size N* = p_A p_0 F / c",
+   "value": "8 at the baseline (A=2.0, c=0.25)",
+   "grade": "A"
+  },
+  {
+   "label": "Depth cap D*(M) at M=1 / 2 / 3",
+   "value": "8 / 3 / 2",
+   "grade": "A"
+  },
+  {
+   "label": "Measured collapse boundary (depth sweep M=1; width sweep D=2)",
+   "value": "verify for N<=7, collapse from N=8=N* in both sweeps; tree pairs (3,3),(4,2),(4,3) collapse",
+   "grade": "A"
+  },
+  {
+   "label": "Closed-form tipping point x*(N) and its test",
+   "value": "x*(2)=0.25, x*(4)=0.794; prediction correct in 14/14 tipping cells",
+   "grade": "A"
+  },
+  {
+   "label": "Threshold sweeps (p_A at N=6/10, F at N=12, c at N=6)",
+   "value": "measured transitions at 0.375 / 0.625 / 15.0 / 0.333, all equal to the closed-form thresholds",
+   "grade": "A"
+  },
+  {
+   "label": "Liability-budget lower bound N c/(p_A p_0) and agency cost AC(N)=a c N/(p_0 F_max)",
+   "value": "pool minimum at N=12 is 15.0; AC = 0.10 / 0.20 / 0.40 at N=4/8/16; p_A^min(16)=1",
+   "grade": "A"
+  },
+  {
+   "label": "Welfare threshold H_min(N) and largest N worth verifying at H=6",
+   "value": "H_min(8)=5.5, H_min(12)=8.25; N_w=8 (W_verify 5.80 vs W_collapse 5.60 at N=8; 8.70 vs 9.60 at N=12)",
+   "grade": "A"
+  },
+  {
+   "label": "Provenance attribution thresholds",
+   "value": "kappa*(12)=0.0455, kappa_sat=0.125, N_att(0.05)=12.67, kappa_rec(4)=0.50; measured boundary between kappa=0.05 and 0.08 at N=12, recovery at kappa>=0.50 at N=4",
+   "grade": "A"
+  },
+  {
+   "label": "Shapley responsibility and joint-and-several liability",
+   "value": "IC c<=A independent of N; verified at N=12,16,20 (x=1.000) for both; SH charges culprits only",
+   "grade": "A"
+  },
+  {
+   "label": "Individual escrow threshold w* = c/(p_A p_0)",
+   "value": "1.25; measured boundary between w=1.20 and 1.25 at N=12; total bond N w* equals the liability-budget bound",
+   "grade": "A"
+  },
+  {
+   "label": "Hysteresis at N=4",
+   "value": "collapses in the F=4 block on the way down (block-end x=0.197); stays collapsed up to F=16 (N*=12.8)",
+   "grade": "A"
+  },
+  {
+   "label": "Drift validation (simulator batch vs closed form, 5 rules)",
+   "value": "9 conditions, max gap 0.0071, mean 0.0019",
+   "grade": "A"
+  },
+  {
+   "label": "ParallelWorkerAuditEnv minimum monitoring cost for full verification at F=10 (K=4)",
+   "value": "T 0.500, L 0.236, R 0.500, D 0.025 (committed signal contract, 20x cheaper than terminal-only); the deterministic DP policy at b=4 reaches only the mixed equilibrium x=0.938 and costs 0.4741 (about 19x the LP)",
+   "grade": "A"
+  },
+  {
+   "label": "Conditions / seeds / seed-rounds",
+   "value": "121 (106 chain + 9 drift + 6 parallel) / 30 / 6.5 million",
+   "grade": "A"
+  },
+  {
+   "label": "pytest / macros / tables / figures / pages",
+   "value": "39 passed / 172 / 16 / 8 / 22",
+   "grade": "A"
+  },
+  {
+   "label": "Independent numerical verifier",
+   "value": "11/11 check groups pass; max |Delta closed - binomial sum| 3.6e-15, root 3.3e-16, tipping 3.1e-13, batch gap 0.0082",
+   "grade": "A"
+  },
+  {
+   "label": "Bibliography verification",
+   "value": "17/17 against arXiv API / Crossref",
+   "grade": "A"
+  },
+  {
+   "label": "Number audit",
+   "value": "PASS, 0 mismatches (172 macros, 16 tables, 22-page PDF, 0 formula mismatches)",
+   "grade": "A"
+  },
+  {
+   "label": "Deterministic replay (author side)",
+   "value": "8 conditions re-run identical excluding runtime_s; merged JSON byte-identical on re-merge (SHA-256 2b107fae...)",
+   "grade": "A"
+  }
+ ],
+ "limitations": [
+  "Synthetic two-action agents (verify or shortcut); no LLM, prompt or human rater was used and the numbers are properties of the model class, not estimates for a deployed system.",
+  "Weakest-link defect technology (a single shortcut lets the defect through); multiplicative or additive technologies change the polynomial form of Delta(x) but not the 1/N dilution under equal sharing.",
+  "Binary verification, risk-neutral agents, a single terminal audit, no repeated interaction in the chain game.",
+  "S=30 are 30 parallel noisy replicas of one symmetric mean-field process advanced from a single protocol seed with common random numbers across conditions; bootstrap intervals cover trajectory noise only and are narrower than independent streams would give.",
+  "Wherever both equilibria exist the simulator reports the outcome reached from the stated starting rate x_0; there is no equilibrium-selection theory.",
+  "The logit coordinate saturates near x=1, producing the one-block lag of the hysteresis collapse and the slow recovery ramp of the late switch.",
+  "ParallelWorkerAuditEnv is a one-shot audit game with a binary free log signal; the committed signal-based contract assumes commitment to a static audit randomisation, and the deterministic DP policy and the no-commitment mixed equilibrium are reported alongside.",
+  "A third-party adversarial audit was completed on 2026-12-17 in an isolated copy (6.5/10; 121/121 conditions replayed identical); its 6 major and 11 minor defects are fixed in this revision. No human peer review was carried out.",
+  "The merged results JSON hash is tied to the stored part files because each part records wall-clock runtime_s."
+ ],
+ "validation": {
+  "measured": [
+   "closed-form theory (Propositions 1-7, Corollary 1) proved in the appendix with 39 pytest tests",
+   "independent numerical verifier: 11 check groups sharing no algebra with theory.py all pass (max |Delta closed - binomial sum| 3.6e-15, tipping 3.1e-13, attribution MC 5.8e-4, finite-difference exchange rates 6.6e-12)",
+   "DelegationChainContractEnv: 106 conditions x 30 trajectories = 6.5 million seed-rounds; collapse boundary at N=8 in both the depth and the width sweep; tipping prediction 14/14; threshold sweeps match; attribution, Shapley, joint-and-several and escrow thresholds recovered; recovery kappa_rec=0.50; hysteresis trap; drift validation max gap 0.0071",
+   "ParallelWorkerAuditEnv: sequential DP value verified by brute-force policy enumeration and Monte Carlo forward evaluation (safety 0.8493 vs 0.8486); protocol cost comparison T 0.500, L 0.236, R 0.500, D 0.025 (committed signal contract), deterministic DP policy at b=4 costs 0.4741",
+   "number audit PASS with 0 mismatches (172 macros, 16 regenerated tables, 22-page PDF, formula claims 0 mismatches); Tectonic compile with 0 Overfull, 0 Underfull and 0 Missing character",
+   "bibliography verified against the arXiv API / Crossref (17/17, all authors in order)",
+   "author-side deterministic replay: 8 conditions re-run identical excluding runtime_s; merged JSON byte-identical on re-merge"
+  ],
+  "not_run": [
+   "human peer review",
+   "LLM agents, human data, GPU runs",
+   "public site page and docs publication (forbidden by the brief; local study only)"
+  ],
+  "estimate": []
+ },
+ "open_gaps": [
+  "test the predictions with LLM agents or a language-model orchestrator who chooses how deeply to delegate",
+  "multiplicative or additive defect technologies and continuous verification effort",
+  "heterogeneous agent costs and asymmetric trees (the Shapley allocation then differs from equal split among symmetric culprits)",
+  "repeated interaction, reputation and endogenous audit policy (no-commitment) in the delegation chain",
+  "real audit evidence: estimate p_A, F, kappa and the verification cost c from a deployed multi-agent system",
+  "human-subject test of the blame-diffusion prediction with human-orchestrator teams",
+  "third-party adversarial audit of the modelling choices (Part II audited reproducibility and algebra, not the modelling choices)"
+ ],
+ "artefacts": [
+  "studies/2026-12-delegation-chain-moral-hazard/README.md",
+  "studies/2026-12-delegation-chain-moral-hazard/README.ko.md",
+  "studies/2026-12-delegation-chain-moral-hazard/AUDIT_CHECKLIST.md",
+  "studies/2026-12-delegation-chain-moral-hazard/manuscript_kr.md",
+  "studies/2026-12-delegation-chain-moral-hazard/requirements.txt",
+  "studies/2026-12-delegation-chain-moral-hazard/independent_verification_report.md",
+  "studies/2026-12-delegation-chain-moral-hazard/latex/main.tex",
+  "studies/2026-12-delegation-chain-moral-hazard/latex/main.pdf",
+  "studies/2026-12-delegation-chain-moral-hazard/latex/refs.bib",
+  "studies/2026-12-delegation-chain-moral-hazard/src/theory.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/env_chain.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/env_parallel.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/experiments.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/verify_theory.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/build_tables.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/make_figures.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/check_numbers.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/formula_claims.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/verify_bib.py",
+  "studies/2026-12-delegation-chain-moral-hazard/src/build_package.py",
+  "studies/2026-12-delegation-chain-moral-hazard/tests/test_delegation.py",
+  "studies/2026-12-delegation-chain-moral-hazard/results/delegation_chain_results.json",
+  "studies/2026-12-delegation-chain-moral-hazard/results/theory_verification.json",
+  "studies/2026-12-delegation-chain-moral-hazard/results/bib_verification.json",
+  "studies/2026-12-delegation-chain-moral-hazard/delegation_chain_package.zip",
+  "studies/2026-12-delegation-chain-moral-hazard/writeback/research_index_entry.json"
+ ],
+ "updated": "2026-12-17"
+}

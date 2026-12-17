@@ -1,0 +1,8 @@
+# Runtime for the study pipeline (CPU only, no paid service, no LLM API).
+# Python 3.12 was used for the reported numbers.
+numpy>=1.26
+matplotlib>=3.8
+pytest>=8.0
+# Optional: PDF text extraction and page counts for the number audit and the site validator.
+pymupdf>=1.24
+# LaTeX is built with Tectonic (not a Python package): tectonic -X compile latex/main.tex

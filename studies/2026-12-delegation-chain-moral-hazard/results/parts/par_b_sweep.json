@@ -1,0 +1,77 @@
+{
+ "group": "parallel",
+ "hyper": {
+  "pw": {
+   "F": 10.0,
+   "K": 4,
+   "a_L": 0.02,
+   "a_S": 0.5,
+   "a_T": 1.0,
+   "alpha": 0.8,
+   "beta": 0.2,
+   "c": 0.5,
+   "h": 6.0,
+   "p_h": 0.4
+  }
+ },
+ "id": "par_b_sweep",
+ "model": "parallel",
+ "runtime_s": 0.0,
+ "sweep": [
+  {
+   "R": {
+    "cost": 9.600000000000001,
+    "cost_mon": 0.0,
+    "harm": 9.600000000000001,
+    "regime": "collapse",
+    "safety": 0.12959999999999994,
+    "x": 0.0
+   },
+   "value": 0
+  },
+  {
+   "R": {
+    "cost": 0.5,
+    "cost_mon": 0.5,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 1
+  },
+  {
+   "R": {
+    "cost": 1.0,
+    "cost_mon": 1.0,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 2
+  },
+  {
+   "R": {
+    "cost": 1.5,
+    "cost_mon": 1.5,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 3
+  },
+  {
+   "R": {
+    "cost": 2.0,
+    "cost_mon": 2.0,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 4
+  }
+ ]
+}

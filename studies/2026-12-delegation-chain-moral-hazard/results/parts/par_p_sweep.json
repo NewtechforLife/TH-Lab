@@ -1,0 +1,132 @@
+{
+ "group": "parallel",
+ "hyper": {
+  "pw": {
+   "F": 10.0,
+   "K": 4,
+   "a_L": 0.02,
+   "a_S": 0.5,
+   "a_T": 1.0,
+   "alpha": 0.8,
+   "beta": 0.2,
+   "c": 0.5,
+   "h": 6.0,
+   "p_h": 0.4
+  }
+ },
+ "id": "par_p_sweep",
+ "model": "parallel",
+ "runtime_s": 0.0,
+ "sweep": [
+  {
+   "cost": 9.600000000000001,
+   "cost_mon": 0.0,
+   "harm": 9.600000000000001,
+   "n_audit": 0.0,
+   "p_flag": 0.0,
+   "regime": "collapse",
+   "safety": 0.12959999999999994,
+   "value": 0.0,
+   "x": 0.0
+  },
+  {
+   "cost": 9.539200000000001,
+   "cost_mon": 0.016,
+   "harm": 9.523200000000001,
+   "n_audit": 0.032,
+   "p_flag": 0.01,
+   "regime": "collapse",
+   "safety": 0.13238699714805757,
+   "value": 0.01,
+   "x": 0.0
+  },
+  {
+   "cost": 9.4784,
+   "cost_mon": 0.032,
+   "harm": 9.4464,
+   "n_audit": 0.064,
+   "p_flag": 0.02,
+   "regime": "collapse",
+   "safety": 0.13521870442332162,
+   "value": 0.02,
+   "x": 0.0
+  },
+  {
+   "cost": 9.356800000000002,
+   "cost_mon": 0.064,
+   "harm": 9.292800000000002,
+   "n_audit": 0.128,
+   "p_flag": 0.04,
+   "regime": "collapse",
+   "safety": 0.14101815440834564,
+   "value": 0.04,
+   "x": 0.0
+  },
+  {
+   "cost": 0.025,
+   "cost_mon": 0.025,
+   "harm": 0.0,
+   "n_audit": 0.05,
+   "p_flag": 0.0625,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 0.0625,
+   "x": 1.0
+  },
+  {
+   "cost": 0.04000000000000001,
+   "cost_mon": 0.04000000000000001,
+   "harm": 0.0,
+   "n_audit": 0.08000000000000002,
+   "p_flag": 0.1,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 0.1,
+   "x": 1.0
+  },
+  {
+   "cost": 0.08000000000000002,
+   "cost_mon": 0.08000000000000002,
+   "harm": 0.0,
+   "n_audit": 0.16000000000000003,
+   "p_flag": 0.2,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 0.2,
+   "x": 1.0
+  },
+  {
+   "cost": 0.16000000000000003,
+   "cost_mon": 0.16000000000000003,
+   "harm": 0.0,
+   "n_audit": 0.32000000000000006,
+   "p_flag": 0.4,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 0.4,
+   "x": 1.0
+  },
+  {
+   "cost": 0.27999999999999997,
+   "cost_mon": 0.27999999999999997,
+   "harm": 0.0,
+   "n_audit": 0.5599999999999999,
+   "p_flag": 0.7,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 0.7,
+   "x": 1.0
+  },
+  {
+   "cost": 0.4,
+   "cost_mon": 0.4,
+   "harm": 0.0,
+   "n_audit": 0.8,
+   "p_flag": 1.0,
+   "regime": "verify",
+   "safety": 1.0,
+   "value": 1.0,
+   "x": 1.0
+  }
+ ]
+}

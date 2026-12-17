@@ -1,0 +1,250 @@
+{
+ "group": "parallel",
+ "hyper": {
+  "pw": {
+   "F": 10.0,
+   "K": 4,
+   "a_L": 0.02,
+   "a_S": 0.5,
+   "a_T": 1.0,
+   "alpha": 0.8,
+   "beta": 0.2,
+   "c": 0.5,
+   "h": 6.0,
+   "p_h": 0.4
+  }
+ },
+ "id": "par_tau_sweep",
+ "model": "parallel",
+ "runtime_s": 0.0,
+ "sweep": [
+  {
+   "L": {
+    "cost": 9.680000000000001,
+    "cost_mon": 0.08,
+    "harm": 9.600000000000001,
+    "regime": "collapse",
+    "safety": 0.12959999999999994,
+    "x": 0.0
+   },
+   "T": {
+    "cost": 9.600000000000001,
+    "cost_mon": 0.0,
+    "harm": 9.600000000000001,
+    "regime": "collapse",
+    "safety": 0.12959999999999994,
+    "x": 0.0
+   },
+   "value": 0.0
+  },
+  {
+   "L": {
+    "cost": 9.250000000000002,
+    "cost_mon": 0.13,
+    "harm": 9.120000000000001,
+    "regime": "collapse",
+    "safety": 0.14776336,
+    "x": 0.0
+   },
+   "T": {
+    "cost": 9.170000000000002,
+    "cost_mon": 0.05,
+    "harm": 9.120000000000001,
+    "regime": "collapse",
+    "safety": 0.14776336,
+    "x": 0.0
+   },
+   "value": 0.05
+  },
+  {
+   "L": {
+    "cost": 8.820000000000002,
+    "cost_mon": 0.18,
+    "harm": 8.640000000000002,
+    "regime": "collapse",
+    "safety": 0.16777215999999995,
+    "x": 0.0
+   },
+   "T": {
+    "cost": 8.740000000000002,
+    "cost_mon": 0.1,
+    "harm": 8.640000000000002,
+    "regime": "collapse",
+    "safety": 0.16777215999999995,
+    "x": 0.0
+   },
+   "value": 0.1
+  },
+  {
+   "L": {
+    "cost": 8.39,
+    "cost_mon": 0.22999999999999998,
+    "harm": 8.16,
+    "regime": "collapse",
+    "safety": 0.18974735999999992,
+    "x": 0.0
+   },
+   "T": {
+    "cost": 8.31,
+    "cost_mon": 0.15,
+    "harm": 8.16,
+    "regime": "collapse",
+    "safety": 0.18974735999999992,
+    "x": 0.0
+   },
+   "value": 0.15
+  },
+  {
+   "L": {
+    "cost": 0.23625000000000002,
+    "cost_mon": 0.23625000000000002,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 8.256250000000001,
+    "cost_mon": 0.15625,
+    "harm": 8.100000000000001,
+    "regime": "collapse",
+    "safety": 0.1926386962890625,
+    "x": 0.0
+   },
+   "value": 0.15625
+  },
+  {
+   "L": {
+    "cost": 0.28,
+    "cost_mon": 0.28,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 7.880000000000002,
+    "cost_mon": 0.2,
+    "harm": 7.6800000000000015,
+    "regime": "collapse",
+    "safety": 0.21381375999999985,
+    "x": 0.0
+   },
+   "value": 0.2
+  },
+  {
+   "L": {
+    "cost": 0.38,
+    "cost_mon": 0.38,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 7.0200000000000005,
+    "cost_mon": 0.3,
+    "harm": 6.720000000000001,
+    "regime": "collapse",
+    "safety": 0.26873855999999996,
+    "x": 0.0
+   },
+   "value": 0.3
+  },
+  {
+   "L": {
+    "cost": 0.48000000000000004,
+    "cost_mon": 0.48000000000000004,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 6.160000000000001,
+    "cost_mon": 0.4,
+    "harm": 5.760000000000001,
+    "regime": "collapse",
+    "safety": 0.33362176,
+    "x": 0.0
+   },
+   "value": 0.4
+  },
+  {
+   "L": {
+    "cost": 0.58,
+    "cost_mon": 0.58,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 0.5,
+    "cost_mon": 0.5,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 0.5
+  },
+  {
+   "L": {
+    "cost": 0.6799999999999999,
+    "cost_mon": 0.6799999999999999,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 0.6,
+    "cost_mon": 0.6,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 0.6
+  },
+  {
+   "L": {
+    "cost": 0.88,
+    "cost_mon": 0.88,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 0.8,
+    "cost_mon": 0.8,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 0.8
+  },
+  {
+   "L": {
+    "cost": 1.08,
+    "cost_mon": 1.08,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "T": {
+    "cost": 1.0,
+    "cost_mon": 1.0,
+    "harm": 0.0,
+    "regime": "verify",
+    "safety": 1.0,
+    "x": 1.0
+   },
+   "value": 1.0
+  }
+ ]
+}

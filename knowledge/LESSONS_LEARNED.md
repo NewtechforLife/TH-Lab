@@ -9,7 +9,8 @@ Studies: **R1** = LIBERO reporting audit and meta-regression · **R3** = chunk/l
 limits · **Kit** = controlled GPU reproduction kit · **S2** = multi-agent algorithmic
 collusion · **S3** = reward hacking and Goodhart collapse · **S4** = deceptive alignment and
 sandbagging · **S5** = scalable oversight and debate · **S6** = sycophancy and the
-preference-feedback loop.
+preference-feedback loop · **S7** = multi-level delegation chains (blame diffusion and
+contract interventions).
 
 ---
 
@@ -484,4 +485,106 @@ preference-feedback loop.
 
 ---
 
-*Next id: L-34.*
+### L-34 · A cap on a diluted liability share cannot un-dilute it (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** The escrow intervention was first written as a cap on the shared pool,
+  `lambda = min(F/N, w)`. At `N = 12` (above `N* = 8`) the whole `w` sweep returned `x = 0`: the
+  intervention could never restore verification, because `min(F/N, w) <= F/N` and `F/N` is exactly
+  the diluted share the intervention was supposed to undo.
+- **Root cause.** The instrument was entered as a `min()` on the share instead of an independent
+  per-agent stake. Nothing in the algebra threw an error; the threshold `w* = c/(p_A p0)` was correct
+  for the wrong object.
+- **Defence rule.** Before deriving a threshold, check the sign of the instrument on the deviator's
+  liability (`d lambda_dev / d instrument >= 0`) and test that the instrument flips the incentive
+  constraint at a point where the baseline fails. Here the escrow was redefined as a per-agent bond
+  forfeited in full on a detected violation (`lambda = w`), which does restore verification at any
+  `N` for `w >= w*`, with total locked bond `N w*` equal to the liability-budget lower bound.
+
+### L-35 · One module, two definitions of "harm": the DP objective must equal the protocol objective (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** The brute-force check of the parallel-worker dynamic program disagreed with the
+  backward induction (1.342 vs 1.324): the DP used additive expected harm `h p_h s_sigma` per
+  unaudited worker while the terminal and spot protocols used `h * P(at least one defect)`.
+- **Root cause.** A backward-induction objective that sums over workers cannot use the probability
+  of at least one defect (it is not additive); the two definitions of harm coexisted in one module
+  and only a brute-force enumeration exposed the difference.
+- **Defence rule.** Define the objective once for every protocol (here `h x E[number of unrepaired
+  defects]`) and keep any other quantity (`P(any defect)`) only as a separately named, separately
+  computed metric. Add the brute-force check that enumerates all deterministic policies against the
+  DP value on the same objective.
+
+### L-36 · Changing what a part file records invalidates every saved part (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** After adding `z_clip` to the stored `hyper.env` block of chain conditions, the replay
+  diff failed for every re-run chain condition although every number in the summaries was identical.
+- **Root cause.** The stored part files had been written by an earlier version of the recorder; the
+  replay compared the whole part and the metadata differed.
+- **Defence rule.** After editing the structure of a recorded part, re-run all conditions
+  (`--force`) before the replay check and re-merge; compare the whole part minus wall-clock fields.
+
+---
+
+### L-37 · A probability bound cannot equal a size bound: `p_A^min <= 1` is not `N <= N*` (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** Proposition 2(iii) and its appendix proof printed
+  `p_A^min(N) = cN/(p0 Fmax) <= 1  <=>  N <= p0 Fmax/c = N*`, and the paper's own Table 2
+  refuted it (p_A^min(12) = 0.75 and p_A^min(16) = 1.00, both above N* = 8). Since
+  N* = p_A p0 F/c, the correct right-hand side is `N*/p_A` = 16, not `N*`. The number audit
+  passed: every macro resolved to a real JSON value; only the algebra tying them was wrong.
+- **Root cause.** `p_A` cancels on the left-hand side and not on the right, and the statement
+  was typed by analogy with the collapse boundary. Nobody substituted a parameter point into
+  the equivalence, and the unit mismatch (a probability compared with an agent count) was
+  invisible because both sides were "just numbers" in the results file.
+- **Defence rule.** For every "quantity <= 1 <=> N <= B" statement, substitute one parameter
+  point by hand and reconcile both sides with the table. Emit `B` and its ratio to the
+  neighbouring threshold as macros, and add the equivalence to the statement-level formula
+  claims (`eq:pa_min_bound`, `eq:pa_min_at_nstar` here) so a reverted string fails a gate.
+
+### L-38 · A proposition refuted by its own table, and by an unbounded objective (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** Proposition 6(iii) claimed "the optimal depth is the depth cap; delegating
+  deeper is never optimal, because the audit probability needed would exceed one", while the
+  same paper's Table 2 gave W_collapse(9) = 6.60 > W_verify(8) = 5.80 and the audit
+  probability exceeds one only from N = 17. The same audit found Proposition 4(ii)
+  ("0 for a verifier") contradicting its own proof ("a verifier pays (1-kappa)F/N").
+- **Root cause.** (a) Feasibility and optimality were conflated: the cap is where verification
+  stops being *implementable*, not where the principal stops preferring it, and
+  W_collapse(N) = vN - p0 H is unbounded for v > 0, so no finite optimum exists at all.
+  (b) Proposition and proof were edited at different times and nothing compared them.
+- **Defence rule.** Before claiming an optimum, take the limit of the objective as N grows; if
+  it is unbounded, the claim is a feasibility claim and must be written as one (here: `N_w` =
+  the largest N where verification beats collapse, 8). Cross-read every proposition against
+  its appendix proof and against the table cells it names: a statement that a nearby number
+  refutes is a defect even when every macro resolves.
+
+### L-39 · A generated table can be under-specified, mislabelled or quietly full of `nan` (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** (a) Table 7 listed 26 rows with no column for the swept `p_A`/`F`/`c` value, so
+  eight rows labelled "p_A (N=6)" were indistinguishable, although the generator read the
+  value into `val` and never printed it; (b) Table 10 printed Python lists (`[2, 11]`) as the
+  condition; (c) Tables 4-5 printed `nan` where no interior root exists, because
+  `if t.get("x_star")` is truthy for `float("nan")`; (d) Table 12's `N*` column was computed
+  from the declining branch's `F` while the table spans two branches; (e) Table 11 labelled a
+  Polyak mean as "final x" beside a verify rate of 1.00.
+- **Root cause.** The number audit compares the generated table with the JSON and the PDF text,
+  which is fidelity, not intelligibility. A column that is missing, mislabelled or computed
+  from the wrong subset is still "consistent" with the data it was derived from, and `nan` is
+  truthy and prints as text.
+- **Defence rule.** Give every swept row its parameter value in its own column and every column
+  a header that names the subset it is computed over (which branch, which window, which
+  estimator). Route missing values through one helper that tests `math.isnan`, never
+  truthiness. Read one rendered page of every table before release, not only the JSON diff.
+
+### L-40 · A static randomized LP optimum is not the output of a deterministic DP (delegation-chain-moral-hazard, 2026-12-17)
+- **Symptom.** Protocol D was called the "exact-DP optimal contract" and its 0.025 monitoring
+  cost attributed to dynamic programming. 0.025 is the optimum of the *static* linear
+  programme `p_f = c/(alpha F), p_c = 0`; the deterministic DP policy under the same audit
+  budget (`b = 4`) reaches only the mixed equilibrium `x = 0.938` and costs 0.4741, about 19
+  times as much.
+- **Root cause.** Two solution concepts lived in one module (`dp_optimal_contract` solves an
+  LP; `dp_equilibrium`/`dp_outcome` evaluate the deterministic policy), and the name of the
+  first borrowed the credibility of the second. Randomization plus commitment is what makes
+  0.025 attainable; a deterministic policy cannot randomize a flagged audit.
+- **Defence rule.** Name each object after its solution concept (LP / committed randomization /
+  deterministic DP / no-commitment equilibrium), give each its own cost macro, and quote the
+  alternative policy's cost in the same sentence as the headline number so the gap cannot be
+  mistaken for the same object. Also state what is inspected (a defect versus an action):
+  here T and L condition on a detected defect while R and D inspect a worker's signal.
+
+---
+
+*Next id: L-41.*

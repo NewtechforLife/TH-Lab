@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 7 · Who verifies the verifier? Blame diffusion and moral hazard in delegation chains · TH-Lab</title>
+<meta name="description" content="Closed-form collapse, attribution, liability, escrow and depth-cap thresholds for verification in multi-level delegation chains, validated by two CPU simulators (121 conditions × 30 seeds). 22-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Who Verifies the Verifier? Blame Diffusion and Moral Hazard in Multi-Level Delegation Chains">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/17">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/delegation-chain-moral-hazard.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/delegation-chain-moral-hazard.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="delegation chain; moral hazard; blame diffusion; provenance attribution; Shapley responsibility; joint and several liability; escrow; audit; depth cap; contract theory">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/17">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 7 · Who verifies the verifier? Blame diffusion and moral hazard in delegation chains">
+<meta property="og:description" content="When a principal audits only the terminal outcome of a multi-level delegation chain, closed-form thresholds decide when verification collapses and which contract intervention restores it.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/delegation-chain-moral-hazard.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/delegation-chain-fig1-boundary.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/delegation-chain-moral-hazard.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html" aria-current="page"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 7</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 7 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">검증자까지 검증하는가? 다층 위임 체인의 책임 분산과 도덕적 해이</span><span class="t-en">Who verifies the verifier? Blame diffusion and moral hazard in multi-level delegation chains</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">주인이 딜러(오케스트레이터)에게 일을 맡기면, 그 아래 부 오케스트레이터와 병렬 워커로 위임이 이어진다. 주인은 <strong>말단 결과만 감사</strong>하므로 적발된 위반은 체인 전체의 책임으로 흩어진다. 우리는 이 최약 고리 검증 게임에서 <strong>검증 노력이 언제 붕괴하는지</strong>, 출처 귀속·샤플리 책임·연대책임·개별 보증금·깊이 상한이 <strong>어떤 임계값에서 회복시키는지</strong>를 닫힌 해로 유도하고 두 CPU 시뮬레이터로 검증한다.</span><span class="t-en">A principal delegates to an orchestrator, which delegates again to sub-orchestrators and parallel workers. Because the principal audits <strong>only the terminal outcome</strong>, a detected violation is blamed on the whole chain. We derive, in closed form, <strong>when verification effort collapses</strong> in this weakest-link verification game and at <strong>which thresholds</strong> provenance attribution, Shapley responsibility, joint-and-several liability, an individual escrow and a depth cap restore it, then test every statement with two CPU simulators.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-17</span><span class="t-en">Preprint · 17 Dec 2026</span></span>
+        <span><span class="t-ko">22쪽 PDF</span><span class="t-en">22-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">수치 감사 0불일치</span><span class="t-en">Number audit: zero mismatch</span></li>
+        <li><span class="t-ko">독립 검증기 11개 검사군</span><span class="t-en">Independent verifier: 11 check groups</span></li>
+        <li class="is-warn"><span class="t-ko">LLM 아님 · 합성 환경</span><span class="t-en">Not LLMs · synthetic environments</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/delegation-chain-moral-hazard.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (22쪽)</span><span class="t-en">Download paper PDF (22 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/delegation_chain_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>깊이 $D$, 폭 $M$의 정규 위임 트리 $T(D,M)$에서 에이전트 수는 $N(D,M)=(M^D-1)/(M-1)$이다. 각 에이전트는 비용 $c$를 들여 검증하거나 공짜로 지름길을 택하고, 주인은 확률 $p_A$로 말단 결과만 감사하며, 적발 시 벌칙 풀 $F$가 체인에 균등 분배된다. 그러면 보수 차이는 $\Delta(x)=-c+(A/N)x^{N-1}$(벌칙 강도 $A=p_Ap_0F$)이고, 모두 검증이 균형일 필요충분조건은 $N\le N^*=A/c$, 불안정 내부 팁포인트는 $x^*=(N/N^*)^{1/(N-1)}$이다. 여기서 닫힌 해로 얻는다: (i) 깊이 상한 $D^*(M)=\lfloor\log_M(1+(M-1)N^*)\rfloor$, (ii) 이탈자 책임 하한 $c/(p_Ap_0)$와 $N$에 선형인 책임 예산 $Nc/(p_Ap_0)$, 감사 비용 하한 $\mathrm{AC}(N)=acN/(p_0F_{\max})$, 후생 임계값 $H_{\min}(N)$, (iii) 출처 귀속의 임계값 $\kappa^*(N)=(N/N^*-1)/(N-1)$·포화 $1/N^*$·회복 $\kappa_{\rm rec}=N/N^*$, (iv) 비난 게임의 샤플리 값(공범 균등 배분)과 완전 귀속에서 깊이 임계가 사라짐($c\le A$), (v) 개별 보증금 $w^*=c/(p_Ap_0)$과 총 보증금이 책임 예산과 같다는 결과, (vi) 뱅뱅 감사와 유틸리티–안전성 프론티어. 감사확률의 실행 가능 상한은 $p_0F_{\max}/c$이고 이는 풀이 상한일 때만 $N^*/p_A$(기준 16)와 같으며, 검증이 이득인 최대 트리는 $N_w=8$(기준)이다. 즉 이 모형에는 유한한 최적 깊이가 없다. 두 CPU 시뮬레이터(위임 체인 학습 환경 106개 조건, 병렬 워커 감사 6개 조건, 각 시드 30개)가 모든 진술을 검증하고, 독립 수치 검증기와 수치 감사가 이를 다시 확인한다. 모두 합성 환경의 학습 에이전트 결과이며 LLM 실험이 아니고 인간 동료심사를 거치지 않았다.</p>
+      </div>
+      <div class="only-en">
+        <p>On a regular delegation tree $T(D,M)$ of depth $D$ and width $M$ there are $N(D,M)=(M^D-1)/(M-1)$ agents. Each agent either pays $c$ to verify or takes a free shortcut; the principal audits the terminal outcome with probability $p_A$ and a detected violation is split equally over the chain. The payoff difference is $\Delta(x)=-c+(A/N)x^{N-1}$ with penalty intensity $A=p_Ap_0F$, so all-verify is an equilibrium if and only if $N\le N^*=A/c$, with unstable interior tipping point $x^*=(N/N^*)^{1/(N-1)}$. From it: (i) the depth cap $D^*(M)=\lfloor\log_M(1+(M-1)N^*)\rfloor$; (ii) the deviator-liability floor $c/(p_Ap_0)$, the liability budget $Nc/(p_Ap_0)$ linear in $N$, the monitoring-cost floor $\mathrm{AC}(N)=acN/(p_0F_{\max})$ and the welfare threshold $H_{\min}(N)$; (iii) the attribution threshold $\kappa^*(N)=(N/N^*-1)/(N-1)$, its saturation $1/N^*$ and the recovery threshold $\kappa_{\rm rec}=N/N^*$; (iv) the Shapley value of the blame game (an equal split among the culprits) and the disappearance of the depth threshold under perfect attribution ($c\le A$); (v) an individual escrow $w^*=c/(p_Ap_0)$ whose total equals the liability budget; and (vi) bang-bang auditing and the utility–safety frontier. The feasibility bound on the audit probability is $p_0F_{\max}/c$, which equals $N^*/p_A$ (16 at the baseline) only at the penalty cap, and the largest tree whose verification is worth its cost is $N_w=8$ at the baseline: the model has no finite optimal depth. Two CPU simulators (a delegation-chain learning environment with 106 conditions and a parallel-worker audit with 6, 30 seeds each) test every statement, and an independent numerical verifier and a number audit re-check them. All results are for synthetic environments with learning agents, not LLM experiments, and have not been peer reviewed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">8</span>
+          <span class="stat-note"><span class="t-ko">임계 에이전트 수 $N^*=A/c=p_Ap_0F/c$ (기준 $A=2.0$, $c=0.25$). 깊이·폭 스윕 모두 $N\le7$에서 검증, $N=8=N^*$에서 붕괴</span><span class="t-en">critical tree size $N^*=A/c=p_Ap_0F/c$ (baseline $A=2.0$, $c=0.25$); both the depth and the width sweep verify for $N\le7$ and collapse at $N=8=N^*$</span></span>
+        </li>
+        <li>
+          <span class="stat-value">8 / 3 / 2</span>
+          <span class="stat-note"><span class="t-ko">깊이 상한 $D^*(M)$, $M=1/2/3$ — 에이전트 수로는 8 / 7 / 13. $D^*$는 주어진 감사확률에서의 균형 상한이지 최적 깊이가 아니다</span><span class="t-en">depth cap $D^*(M)$ at $M=1/2/3$, i.e. 8 / 7 / 13 agents. $D^*$ is the equilibrium cap at the given audit probability, not an optimal depth</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.375 / 0.625 / 15.0 / 0.333</span>
+          <span class="stat-note"><span class="t-ko">네 임계값 스윕( $N=6$·10의 $p_A$, $N=12$의 $F$, $N=6$의 $c$ )에서 측정된 전환점 — 모두 닫힌 해와 일치. $F=15$는 정확히 경계, $c=0.33$은 $c^*=1/3$보다 0.0033 안쪽이라 내부 팁포인트 $x^*\approx0.998$이 남아 시드가 갈린다</span><span class="t-en">measured transition points of four threshold sweeps ($p_A$ at $N=6,10$; $F$ at $N=12$; $c$ at $N=6$), all equal to the closed form. $F=15$ sits exactly on the boundary while $c=0.33$ is 0.0033 inside $c^*=1/3$, leaving an interior tipping point $x^*\approx0.998$ that splits the seeds</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.25 · 0.0455</span>
+          <span class="stat-note"><span class="t-ko">개입의 회복 임계값: 개별 보증금 $w^*=c/(p_Ap_0)=1.25$(측정 경계 $w=1.20$ 붕괴~$1.25$ 검증), 출처 귀속 $\kappa^*(12)=0.0455$(측정 경계 $\kappa=0.05$ 붕괴~$0.08$ 검증)·포화 $1/N^*=0.125$·회복 $\kappa_{\rm rec}(4)=0.50$</span><span class="t-en">recovery thresholds of the interventions: an individual escrow $w^*=c/(p_Ap_0)=1.25$ (measured boundary between $w=1.20$, collapsed, and $1.25$, verified); provenance attribution $\kappa^*(12)=0.0455$ (measured boundary between $\kappa=0.05$, collapsed, and $0.08$, verified), saturation $1/N^*=0.125$ and recovery $\kappa_{\rm rec}(4)=0.50$</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.025 · 0.4741</span>
+          <span class="stat-note"><span class="t-ko">병렬 워커 감사($K=4$, $F=10$)에서 완전 검증의 최소 감시 비용: 약정형 신호 계약(선형계획) 0.025 대 말단 감사 0.500(20배 저렴). 같은 $b=4$의 결정적 DP 정책은 무약정 혼합 균형에 머물러 0.4741</span><span class="t-en">minimum monitoring cost of full verification in the parallel-worker audit ($K=4$, $F=10$): the committed signal contract (a linear programme) costs 0.025 against 0.500 for terminal audit (20× cheaper); the deterministic DP policy at the same $b=4$ stops at the no-commitment mixed equilibrium and costs 0.4741</span></span>
+        </li>
+        <li>
+          <span class="stat-value">6.5 → 8.5</span>
+          <span class="stat-note"><span class="t-ko">2026-12-17 두 차례 제3자 AI 독립 감사의 종합 점수(10점). 1차 치명 0·중대 6·경미 11, 2차 신규 경미 7건(N1–N7) — 모두 이번 판에서 수정·재검증했다. 인간 동료심사는 미수행</span><span class="t-en">overall scores of two third-party AI audits on 2026-12-17 (out of 10): round 1 had 0 critical, 6 major and 11 minor defects, round 2 found 7 new minor items (N1–N7), all fixed and re-verified for this version. Human peer review: not performed</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/delegation-chain-fig1-boundary.png">
+          <img src="../assets/figures/delegation-chain-fig1-boundary.png" width="1141" height="441" loading="lazy"
+             alt="깊이·폭 스윕의 검증률과 닫힌 해 임계값 N*. / Verification rate of the depth and width sweeps against the closed-form threshold N*.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) 깊이 스윕 $M=1$과 폭 스윕 $D=2$의 검증률 대 에이전트 수. 두 스윕 모두 $N\le7$에서 검증, $N=8=N^*$에서 붕괴하며, 트리 쌍 $(3,3)$·$(4,2)$·$(4,3)$도 붕괴한다. (b) 닫힌 해 $\Delta(1)=A/N-c$의 부호와 측정 결과가 같은 지점에서 뒤집힌다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) Verification rate against the number of agents for the depth sweep $M=1$ and the width sweep $D=2$: both verify for $N\le7$, collapse at $N=8=N^*$, and the tree pairs $(3,3)$, $(4,2)$ and $(4,3)$ collapse as well. (b) The sign of the closed form $\Delta(1)=A/N-c$ flips at the same point as the measurement.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/delegation-chain-fig2-tip.png">
+          <img src="../assets/figures/delegation-chain-fig2-tip.png" width="1048" height="425" loading="lazy"
+             alt="팁포인트 x*(N) 대 측정 시작점의 유역 경계. / The tipping point x*(N) against the measured basin boundary.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 닫힌 해 팁포인트 $x^*(N)=(N/N^*)^{1/(N-1)}$와 시뮬레이터가 찾은 유역 경계. 시작점이 $x^*$보다 위인 14개 셀에서 모두 검증으로, 아래인 셀에서 붕괴로 갔고, $x^*$를 정확히 지난 셀은 30시드가 갈렸다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> The closed-form tipping point $x^*(N)=(N/N^*)^{1/(N-1)}$ and the basin boundary located by the simulator. All 14 cells started above $x^*$ verify and those below collapse; the cell sitting exactly on $x^*$ splits its 30 seeds.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 이론(명제 1–7, 따름정리 1)</span><span class="t-en">closed-form theory (Propositions 1–7, Corollary 1)</span></td><td><span class="t-ko">부록 A에 증명, 단조성은 격자 관찰로 표시</span><span class="t-en">proved in Appendix A; monotonicity marked as a grid observation</span></td></tr>
+          <tr><td><span class="t-ko">독립 수치 검증기(검사군 11개)</span><span class="t-en">independent numerical verifier (11 check groups)</span></td><td><span class="t-ko">재합산·이분법·RK4·전수 열거로 다시 유도: 지불 차이 최대 오차 3.6e-15, 팁포인트 3.1e-13, 샤플리 전수 일치</span><span class="t-en">re-derived by re-summation, bisection, RK4 and enumeration: payoff-difference error at most 3.6e-15, tipping 3.1e-13, Shapley matched exactly</span></td></tr>
+          <tr><td><span class="t-ko">DelegationChainContractEnv(106 조건 × 30 궤적)</span><span class="t-en">DelegationChainContractEnv (106 conditions × 30 trajectories)</span></td><td><span class="t-ko">실측, 650만 시드-라운드</span><span class="t-en">measured, 6.5 million seed-rounds</span></td></tr>
+          <tr><td><span class="t-ko">ParallelWorkerAuditEnv(6 조건)</span><span class="t-en">ParallelWorkerAuditEnv (6 conditions)</span></td><td><span class="t-ko">정확 DP · 전수 열거로 DP 값 확인 · 몬테카를로 전방 평가</span><span class="t-en">exact DP verified by full enumeration and a Monte-Carlo forward evaluation</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 172·표 16·22쪽, Overfull/Underfull/Missing character/미정의 참조 0</span><span class="t-en">172 macros, 16 tables, 22 pages, 0 overfull/underfull/missing character/undefined reference</span></td></tr>
+          <tr><td><span class="t-ko">결정적 재실행(격리 사본, 121 조건 전수)</span><span class="t-en">deterministic replay (isolated copy, all 121 conditions)</span></td><td><span class="t-ko">121개 중 0개 다름, 그림·표·매크로 재생성 바이트 동일, 병합 JSON 바이트 동일</span><span class="t-en">0 of 121 conditions differ; regenerated figures, tables and macros are byte-identical, and re-merging reproduces the merged JSON byte for byte</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 제3자 AI 독립검증</span><span class="t-en">human peer review · third-party AI verification</span></td><td><span class="t-ko">인간 동료심사 <strong>미수행</strong>. 2026-12-17 두 차례 제3자 AI 감사(1차 6.5/10 → 2차 8.5/10)에서 적출한 중대 6건·경미 18건을 전건 수정·재검증했다</span><span class="t-en">human peer review <strong>not performed</strong>. Two third-party AI audits on 2026-12-17 (6.5/10 then 8.5/10) extracted 6 major and 18 minor defects, all fixed and re-verified</span></td></tr>
+          <tr><td><span class="t-ko">LLM 에이전트 · 실제 모델 · 현장 데이터</span><span class="t-en">LLM agents · real models · field data</span></td><td><span class="t-ko">미실행(범위 밖, 합성 환경만)</span><span class="t-en">not run (out of scope; synthetic environments only)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 시드 30개는 하나의 프로토콜 시드에서 분기한 병렬 궤적이며 독립 환경도 언어모델도 아니다. 파이프라인 어디에서도 LLM을 학습·호출하지 않았다.</span><span class="t-en">Scope warning: the 30 seeds are parallel trajectories branched from one protocol seed, not independent environments and certainly not language models. No LLM was trained or queried anywhere in the pipeline.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">독립 검증에서 찾아 고친 것</span><span class="t-en">What the independent audits found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-17 격리 사본에서 전수 감사해 1차 종합 <strong>6.5/10</strong>(치명 0·중대 6·경미 11)을 적출했고, 중대 6건은 모두 실제 수식·표현 오류였다: 감사확률 상한의 우변을 $N^*$로 적은 것(정답 $N^*/p_A$), “최적 깊이 = 깊이 상한”이라는 철회된 주장, 검증자 책임 $(1-\kappa)F/N$, 병렬 T 계약의 균등 분할 $F/K$, $F=15$ 셀의 분기 서술, 표 7의 스윕 값 누락. 경미 11건까지 수정한 뒤 전면 재감사에서 <strong>2차 8.5/10</strong>(신규 경미 7건 N1–N7)을 받았고, 이번 판에서 그것도 모두 고쳤다. N1은 $D^*(M)$을 “실행 가능”이라 부른 문장, N2는 $p_0F_{\max}/c=N^*/p_A$ 등치가 풀이 상한에서만 성립한다는 점, N3은 미정의 기호 $d^{\rm dev}$, N4는 표 15 마지막 열의 정의, N5는 README의 깊이 단위, N6은 $c=0.33$ 셀이 경계 위가 아니라는 점, N7은 T IC의 $x=1$ 조건이다. 이는 AI 시스템의 자동 재현·감사이며 <strong>인간 동료심사가 아닙니다</strong>.</span>
+          <span class="t-en">A separate AI verification agent audited an isolated copy on 2026-12-17 and scored the package <strong>6.5/10</strong> (0 critical, 6 major, 11 minor). All six major items were real errors of formula or statement: the right-hand side of the audit-probability bound printed as $N^*$ (correct $N^*/p_A$), the withdrawn “optimal depth = depth cap” claim, the verifier's liability $(1-\kappa)F/N$, the missing uniform split $F/K$ in the parallel T contract, the claim that the $F=15$ cell splits, and Table 7 without its swept value. After the eleven minor items were fixed, a full re-audit scored the package <strong>8.5/10</strong> with 7 new minor items (N1–N7), all fixed for this version: N1 the depth cap called “feasible”, N2 the identity $p_0F_{\max}/c=N^*/p_A$ that holds only at the penalty cap, N3 an undefined symbol $d^{\rm dev}$, N4 the undefined last column of Table 15, N5 the depth units in the README, N6 the $c=0.33$ cell that is not on the boundary, and N7 the $x=1$ condition of the T IC. This is automated reproduction and auditing by an AI system, <strong>not human peer review</strong>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증의 범위와 한계</span><span class="t-en">What the verification does and does not cover</span></h3>
+        <p>
+          <span class="t-ko">격리 사본 재실행은 저장된 시드로 121개 조건을 모두 다시 돌려 0개가 다름을, 그림·표·매크로 재생성이 바이트 동일함을 확인했다. 독립 재계산은 재합산·이분법·RK4·유한차분·전수 열거로 닫힌 해를 다시 유도해 1e-9~1e-15 수준에서 일치했고, 이번 수정 뒤에는 “풀이 상한과 $N^*/p_A$의 구분”을 잡는 검사를 추가해 일부러 되돌린 원고에서 실제로 실패하는지까지 확인했다. 그러나 이는 재현성·내부 정합성·패키지 위생의 확인이지 모델링 선택의 과학적 타당성이나 선행연구 대비 새로움의 평가가 아니다.</span>
+          <span class="t-en">The isolated-copy replay re-ran all 121 conditions from their stored seeds with 0 differing, and the regenerated figures, tables and macros are byte-identical. The independent recomputation re-derived every closed form by re-summation, bisection, RK4, finite differences and enumeration and matched to 1e-9~1e-15; after this revision a check that separates the penalty-cap bound from $N^*/p_A$ was added and shown to fail on a deliberately reverted manuscript. It covers reproducibility, internal consistency and package hygiene, not the scientific merit of the modelling choices or novelty relative to prior work.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests</code> 39 passed · <code>python3 src/check_numbers.py --json</code> 매크로 172/172, 표 16개, 22쪽 PDF 텍스트 0불일치 · Tectonic 컴파일 Overfull/Underfull/Missing character 0 · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS(개인정보·내부경로 0건) · <code>build_package.py</code> 180 엔트리, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests</code> 39 passed · <code>python3 src/check_numbers.py --json</code> 172/172 macros, 16 tables, 22-page PDF text with zero mismatches · Tectonic compile with 0 overfull/underfull boxes and 0 missing characters · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS (0 personal-data or internal-path hits) · <code>build_package.py</code> 180 entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 환경이며 언어모델이 아니다. 실제 오케스트레이터·서브에이전트 파이프라인도, 사람 주인도 없다.</span><span class="t-en">Synthetic environments, not language models: no real orchestrator/sub-agent pipeline and no human principal.</span></li>
+        <li><span class="t-ko">모형은 이진 행동(검증/지름길), 최약 고리, 단일 말단 감사를 가정한다. 이 가정들은 내적 정합성만 확인했고 옳고 그름을 판정하지 않았다.</span><span class="t-en">The model assumes binary actions (verify/shortcut), a weakest link and a single terminal audit; these choices were checked for internal consistency, not judged right or wrong.</span></li>
+        <li><span class="t-ko">시드 30개는 하나의 프로토콜 시드에서 분기한 병렬 궤적이며 조건 간 공통 난수를 쓴다. 조건 사이의 차이는 시드 변동이 아니라 파라미터 차이다.</span><span class="t-en">The 30 seeds are parallel trajectories branched from one protocol seed with common random numbers across conditions, so differences between conditions are parameters, not seed noise.</span></li>
+        <li><span class="t-ko">깊이 상한 $D^*$는 주어진 감사확률에서의 균형 상한이다. 감사를 올리면 실행 가능 범위는 $p_0F_{\max}/c$(풀이 상한일 때 $N^*/p_A$)까지 늘지만, 그것은 감사 수단의 한계이고 최적 깊이는 아니다.</span><span class="t-en">The depth cap $D^*$ is an equilibrium cap at the given audit probability. Raising the audit extends the implementable range to $p_0F_{\max}/c$ ($N^*/p_A$ at the penalty cap), but that is a limit of the audit instrument, not an optimal depth.</span></li>
+        <li><span class="t-ko">검증 상태: 2차 제3자 AI 독립검증 8.5/10(적출 결함 전건 수정 완료), 인간 동료심사 미수행. 2026-12-17 두 차례 적대적 감사(1차 6.5/10 → 2차 8.5/10)의 결함을 모두 이번 판에서 고쳤고 수치는 기계적으로도 감사되었지만, 어느 쪽도 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Status of verification: second-round third-party AI independent verification 8.5/10 (every extracted defect fixed), human peer review not performed. Every defect from the two adversarial audits on 2026-12-17 (6.5/10 then 8.5/10) is fixed in this version and the numbers are mechanically audited too, but neither can catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Who Verifies the Verifier? Blame Diffusion and Moral Hazard in Multi-Level Delegation Chains.</em> Independent Researcher, 17 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Who Verifies the Verifier? Blame Diffusion and Moral Hazard in Multi-Level Delegation Chains.</em> Independent Researcher, 17 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

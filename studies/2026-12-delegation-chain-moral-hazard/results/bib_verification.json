@@ -1,0 +1,336 @@
+{
+ "checked": "2026-12-17",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "crossref_api": "https://api.crossref.org/works/",
+ "entries": {
+  "amodei2016": {
+   "id": "1606.06565",
+   "arxiv_id_full": "1606.06565v2",
+   "title": "Concrete Problems in AI Safety",
+   "authors": [
+    "Dario Amodei",
+    "Chris Olah",
+    "Jacob Steinhardt",
+    "Paul Christiano",
+    "John Schulman",
+    "Dan Mané"
+   ],
+   "published": "2016-06-21",
+   "updated": "2016-07-25",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "amodei2016",
+   "match": true
+  },
+  "irving2018": {
+   "id": "1805.00899",
+   "arxiv_id_full": "1805.00899v2",
+   "title": "AI safety via debate",
+   "authors": [
+    "Geoffrey Irving",
+    "Paul Christiano",
+    "Dario Amodei"
+   ],
+   "published": "2018-05-02",
+   "updated": "2018-10-22",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "irving2018",
+   "match": true
+  },
+  "leike2018": {
+   "id": "1811.07871",
+   "arxiv_id_full": "1811.07871v1",
+   "title": "Scalable agent alignment via reward modeling: a research direction",
+   "authors": [
+    "Jan Leike",
+    "David Krueger",
+    "Tom Everitt",
+    "Miljan Martic",
+    "Vishal Maini",
+    "Shane Legg"
+   ],
+   "published": "2018-11-19",
+   "updated": "2018-11-19",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "leike2018",
+   "match": true
+  },
+  "triantafyllou2021": {
+   "id": "2107.11927",
+   "arxiv_id_full": "2107.11927v2",
+   "title": "On Blame Attribution for Accountable Multi-Agent Sequential Decision Making",
+   "authors": [
+    "Stelios Triantafyllou",
+    "Adish Singla",
+    "Goran Radanovic"
+   ],
+   "published": "2021-07-26",
+   "updated": "2022-01-25",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "triantafyllou2021",
+   "match": true
+  },
+  "wu2023autogen": {
+   "id": "2308.08155",
+   "arxiv_id_full": "2308.08155v2",
+   "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+   "authors": [
+    "Qingyun Wu",
+    "Gagan Bansal",
+    "Jieyu Zhang",
+    "Yiran Wu",
+    "Beibin Li",
+    "Erkang Zhu",
+    "Li Jiang",
+    "Xiaoyun Zhang",
+    "Shaokun Zhang",
+    "Jiale Liu",
+    "Ahmed Hassan Awadallah",
+    "Ryen W White",
+    "Doug Burger",
+    "Chi Wang"
+   ],
+   "published": "2023-08-16",
+   "updated": "2023-10-03",
+   "n_authors": 14,
+   "source": "arxiv",
+   "bib_key": "wu2023autogen",
+   "match": true
+  },
+  "hong2023metagpt": {
+   "id": "2308.00352",
+   "arxiv_id_full": "2308.00352v7",
+   "title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+   "authors": [
+    "Sirui Hong",
+    "Mingchen Zhuge",
+    "Jiaqi Chen",
+    "Xiawu Zheng",
+    "Yuheng Cheng",
+    "Ceyao Zhang",
+    "Jinlin Wang",
+    "Zili Wang",
+    "Steven Ka Shing Yau",
+    "Zijuan Lin",
+    "Liyang Zhou",
+    "Chenyu Ran",
+    "Lingfeng Xiao",
+    "Chenglin Wu",
+    "Jürgen Schmidhuber"
+   ],
+   "published": "2023-08-01",
+   "updated": "2024-11-01",
+   "n_authors": 15,
+   "source": "arxiv",
+   "bib_key": "hong2023metagpt",
+   "match": true
+  },
+  "zhuge2024agentjudge": {
+   "id": "2410.10934",
+   "arxiv_id_full": "2410.10934v2",
+   "title": "Agent-as-a-Judge: Evaluate Agents with Agents",
+   "authors": [
+    "Mingchen Zhuge",
+    "Changsheng Zhao",
+    "Dylan Ashley",
+    "Wenyi Wang",
+    "Dmitrii Khizbullin",
+    "Yunyang Xiong",
+    "Zechun Liu",
+    "Ernie Chang",
+    "Raghuraman Krishnamoorthi",
+    "Yuandong Tian",
+    "Yangyang Shi",
+    "Vikas Chandra",
+    "Jürgen Schmidhuber"
+   ],
+   "published": "2024-10-14",
+   "updated": "2024-10-16",
+   "n_authors": 13,
+   "source": "arxiv",
+   "bib_key": "zhuge2024agentjudge",
+   "match": true
+  },
+  "tran2025multiagent": {
+   "id": "2501.06322",
+   "arxiv_id_full": "2501.06322v1",
+   "title": "Multi-Agent Collaboration Mechanisms: A Survey of LLMs",
+   "authors": [
+    "Khanh-Tung Tran",
+    "Dung Dao",
+    "Minh-Duong Nguyen",
+    "Quoc-Viet Pham",
+    "Barry O'Sullivan",
+    "Hoang D. Nguyen"
+   ],
+   "published": "2025-01-10",
+   "updated": "2025-01-10",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "tran2025multiagent",
+   "match": true
+  },
+  "cemri2025mast": {
+   "id": "2503.13657",
+   "arxiv_id_full": "2503.13657v3",
+   "title": "Why Do Multi-Agent LLM Systems Fail?",
+   "authors": [
+    "Mert Cemri",
+    "Melissa Z. Pan",
+    "Shuyi Yang",
+    "Lakshya A. Agrawal",
+    "Bhavya Chopra",
+    "Rishabh Tiwari",
+    "Kurt Keutzer",
+    "Aditya Parameswaran",
+    "Dan Klein",
+    "Kannan Ramchandran",
+    "Matei Zaharia",
+    "Joseph E. Gonzalez",
+    "Ion Stoica"
+   ],
+   "published": "2025-03-17",
+   "updated": "2025-10-26",
+   "n_authors": 13,
+   "source": "arxiv",
+   "bib_key": "cemri2025mast",
+   "match": true
+  },
+  "holmstrom1979": {
+   "source": "crossref",
+   "doi": "10.2307/3003320",
+   "title": "Moral Hazard and Observability",
+   "authors": [
+    "Bengt Holmstrom"
+   ],
+   "journal": "The Bell Journal of Economics",
+   "volume": "10",
+   "issue": "1",
+   "page": "74",
+   "published": "1979",
+   "page_match": "start page only in Crossref",
+   "bib_key": "holmstrom1979",
+   "match": true
+  },
+  "holmstrom1982": {
+   "source": "crossref",
+   "doi": "10.2307/3003457",
+   "title": "Moral Hazard in Teams",
+   "authors": [
+    "Bengt Holmstrom"
+   ],
+   "journal": "The Bell Journal of Economics",
+   "volume": "13",
+   "issue": "2",
+   "page": "324",
+   "published": "1982",
+   "page_match": "start page only in Crossref",
+   "bib_key": "holmstrom1982",
+   "match": true
+  },
+  "jensen1976": {
+   "source": "crossref",
+   "doi": "10.1016/0304-405X(76)90026-X",
+   "title": "Theory of the firm: Managerial behavior, agency costs and ownership structure",
+   "authors": [
+    "Michael C. Jensen",
+    "William H. Meckling"
+   ],
+   "journal": "Journal of Financial Economics",
+   "volume": "3",
+   "issue": "4",
+   "page": "305-360",
+   "published": "1976",
+   "bib_key": "jensen1976",
+   "match": true
+  },
+  "holmstrommilgrom1991": {
+   "source": "crossref",
+   "doi": "10.1093/jleo/7.special_issue.24",
+   "title": "Multitask Principal–Agent Analyses: Incentive Contracts, Asset Ownership, and Job Design",
+   "authors": [
+    "Bengt Holmstrom",
+    "Paul Milgrom"
+   ],
+   "journal": "The Journal of Law, Economics, and Organization",
+   "volume": "7",
+   "issue": "special_issue",
+   "page": "24-52",
+   "published": "1991",
+   "bib_key": "holmstrommilgrom1991",
+   "match": true
+  },
+  "shapley1953": {
+   "source": "crossref",
+   "doi": "10.1515/9781400881970-018",
+   "title": "17. A Value for n-Person Games",
+   "authors": [
+    "L. S. Shapley"
+   ],
+   "journal": "Contributions to the Theory of Games (AM-28), Volume II",
+   "volume": null,
+   "issue": null,
+   "page": "307-318",
+   "published": "1953",
+   "title_match": "chapter number stripped from Crossref title",
+   "bib_key": "shapley1953",
+   "match": true
+  },
+  "shapleyshubik1954": {
+   "source": "crossref",
+   "doi": "10.2307/1951053",
+   "title": "A Method for Evaluating the Distribution of Power in a Committee System",
+   "authors": [
+    "L. S. Shapley",
+    "Martin Shubik"
+   ],
+   "journal": "American Political Science Review",
+   "volume": "48",
+   "issue": "3",
+   "page": "787-792",
+   "published": "1954",
+   "bib_key": "shapleyshubik1954",
+   "match": true
+  },
+  "darley1968": {
+   "source": "crossref",
+   "doi": "10.1037/h0025589",
+   "title": "Bystander intervention in emergencies: Diffusion of responsibility.",
+   "authors": [
+    "John M. Darley",
+    "Bibb Latane"
+   ],
+   "journal": "Journal of Personality and Social Psychology",
+   "volume": "8",
+   "issue": "4, Pt.1",
+   "page": "377-383",
+   "published": "1968",
+   "bib_key": "darley1968",
+   "match": true
+  },
+  "latane1979": {
+   "source": "crossref",
+   "doi": "10.1037/0022-3514.37.6.822",
+   "title": "Many hands make light the work: The causes and consequences of social loafing.",
+   "authors": [
+    "Bibb Latané",
+    "Kipling Williams",
+    "Stephen Harkins"
+   ],
+   "journal": "Journal of Personality and Social Psychology",
+   "volume": "37",
+   "issue": "6",
+   "page": "822-832",
+   "published": "1979",
+   "bib_key": "latane1979",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 17,
+ "n_matched": 17,
+ "verdict": "PASS"
+}

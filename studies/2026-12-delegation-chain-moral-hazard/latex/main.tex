@@ -1,0 +1,1094 @@
+% ---------------------------------------------------------------------------
+%  Multi-level delegation chains: blame diffusion and moral hazard.
+%  CPU-only numerical study (numpy, matplotlib, pytest; PyMuPDF for the number audit).
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\logit}{\operatorname{logit}}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+
+\input{macros}
+
+\title{\textbf{Who Verifies the Verifier?\\ Blame Diffusion and Moral Hazard in Multi-Level Delegation Chains}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{17 December 2026}
+
+\hypersetup{
+  pdftitle={Who Verifies the Verifier? Blame Diffusion and Moral Hazard in Multi-Level Delegation Chains},
+  pdfauthor={TechforHuman (@NewtechforLife)},
+  pdfsubject={Closed-form thresholds for verification collapse and contract interventions in multi-level delegation chains},
+  pdfkeywords={delegation chain, moral hazard, blame diffusion, attribution, Shapley responsibility, escrow, audit, contract theory}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a principal delegates a task through a multi-level chain of agents
+(an orchestrator, its sub-orchestrators and parallel workers) and can audit only the
+terminal outcome, a detected violation is blamed on the whole chain. We model this as a
+weakest-link verification game on a regular delegation tree of depth $D$ and width $M$
+with $N(D,M)$ agents, in which each agent chooses costly verification or a free shortcut,
+and derive closed-form thresholds for when verification collapses and when contract
+interventions restore it. Under equal joint liability the payoff difference is
+$\Delta(x)=-c+(A/N)x^{N-1}$ with penalty intensity $A=p_Ap_0F$: all-verify is an
+equilibrium if and only if $N\le N^*=A/c$, the unstable interior tipping point is
+$x^*=(N/N^*)^{1/(N-1)}$, and the depth the principal can sustain is
+$D^*(M)=\lfloor\log_M(1+(M-1)N^*)\rfloor$ for $M\ge 2$ (and $\lfloor N^*\rfloor$ for
+$M=1$). Any rule that implements verification must give every agent a deviator liability
+of at least $c/(p_Ap_0)$ (a total liability budget $Nc/(p_Ap_0)$, linear in $N$), and the
+minimum monitoring cost of implementation is $\mathrm{AC}(N)=acN/(p_0F_{\max})$, which is
+the agency-cost lower bound. Provenance attribution of strength $\kappa$ lowers the
+implementable tree size to $N_{\rm att}(\kappa)=N^*(1-\kappa)/(1-\kappa N^*)$ and makes
+the depth unbounded above $\kappa_{\rm sat}=1/N^*$, while the all-shortcut equilibrium
+stops attracting above $\kappa_{\rm rec}=N/N^*$; the Shapley value of the blame game is
+an equal split among the culprits, so perfect attribution removes the depth threshold
+entirely ($c\le A$), and an individual escrow at $w^*=c/(p_Ap_0)$ does the same at a
+total locked bond equal to the liability-budget lower bound. The optimal audit is
+bang-bang; with a penalty cap, verification is worth its cost only for trees up to $N_w$
+agents ($N_w=8$ at the baseline), below the feasibility limit $N^*/p_A$ (equal to
+$p_0F_{\max}/c$ at the penalty cap, where that limit is reached) at which the required audit
+probability reaches one, and the model has no finite optimal depth. Two CPU
+simulators test every statement: a delegation-chain learning environment (\S\ref{sec:sim1})
+and a partially observable orchestrator--worker audit environment whose committed
+signal-based contract is solved as a two-variable linear programme, with the deterministic
+sequential policy reported alongside (\S\ref{sec:sim2}).
+All results are for synthetic agents; no language model was queried and the manuscript
+has not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}
+
+Organisations increasingly hand tasks to a hierarchy of agents: an orchestrator decomposes a
+task, delegates pieces to sub-orchestrators or to a swarm of parallel workers, and reports
+only the final output to the principal \citep{wu2023autogen,hong2023metagpt,tran2025multiagent}.
+When the output can be wrong in a way that is costly (an unsafe action, a fabricated fact, a
+missed defect), the principal can usually audit only what reaches the end of the chain, not
+the verification work of the intermediate agents. Failure studies of multi-agent systems show
+that this is where things break: errors propagate through handoffs, and no single agent sees
+the whole failure \citep{cemri2025mast}. Legal scholars and psychologists have a word for the
+same phenomenon: diffusion of responsibility \citep{darley1968,latane1979}.
+
+The economics of the underlying problem is old. When the principal observes only a team
+outcome, each member's private gain from effort is diluted by the sharing of the outcome
+\citep{holmstrom1982}; with additional informative signals, contracts should use them
+\citep{holmstrom1979}; multitask and team settings shape which effort margins are rewarded
+\citep{holmstrommilgrom1991}; and the costs of alignment between principal and agent are the
+agency costs of \citet{jensen1976}. What is missing for the multi-level delegation chains
+that AI systems now use is a small quantitative theory that says (i) how deep and how wide a
+chain can be before verification stops being an equilibrium, (ii) what the cheapest contract
+intervention is to push that boundary, and (iii) how the utility of the principal trades off
+against the safety achieved.
+
+This paper provides one. We model a delegation tree of depth $D$ and branching width $M$ with
+$N(D,M)$ agents. Each agent chooses to verify (cost $c$) or to take a shortcut (cost $0$). A
+task carries a defect with probability $p_0$; the defect escapes unless every agent verifies
+(a weakest-link technology), and the terminal outcome is audited with probability $p_A$. If a
+violation is detected a penalty pool $F$ is collected and allocated by a \emph{liability rule}:
+equal joint liability (every agent pays $F/N$), provenance attribution (an audit log points to
+a culprit with probability $\kappa$), the Shapley responsibility allocation, joint-and-several
+exposure, or an individual escrow bond. Every closed form below follows from one
+payoff-difference function that is affine or a low-degree polynomial in the symmetric
+verification rate $x$.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Blame diffusion and the collapse boundary.} Under equal joint liability,
+  all-verify is a Nash equilibrium if and only if $N\le N^*=p_Ap_0F/c$
+  (Proposition~\ref{prop:baseline}); the symmetric interior tipping point is
+  $x^*(N)=(N/N^*)^{1/(N-1)}$; and the maximum sustainable depth and width of the tree are
+  closed-form logs of $N^*$ (Corollary~\ref{cor:depthwidth}).
+  \item \textbf{Agency-cost lower bound.} Any rule implementing verification must give each
+  agent a deviator liability of at least $c/(p_Ap_0)$, so the total liability budget is at
+  least $Nc/(p_Ap_0)$; with a penalty cap $F_{\max}$ the minimum monitoring cost is
+  $acN/(p_0F_{\max})$, linear in the number of agents (Proposition~\ref{prop:agency}).
+  \item \textbf{Four interventions with closed-form recovery thresholds.} Provenance
+  attribution $\kappa$ (Proposition~\ref{prop:attribution}), Shapley responsibility versus
+  joint-and-several exposure (Proposition~\ref{prop:shapley}), an individual escrow bond
+  $w^*$ (Proposition~\ref{prop:escrow}), and the depth cap $D^*(M)$ combined with the
+  utility--safety frontier of the principal (Proposition~\ref{prop:frontier}).
+  \item \textbf{Comparative statics} between the levers, verified by finite differences
+  (Proposition~\ref{prop:exchange}).
+  \item \textbf{Two CPU simulators and an independent numerical verifier.} A delegation-chain
+  learning environment with \DcNumSeeds{} parallel trajectories per condition
+  (\DcNumChain{} conditions) confirms the collapse boundary, the tipping points, the
+  threshold sweeps and every recovery threshold; a partially observable orchestrator--worker
+  audit environment, whose committed signal-based contract is a two-variable linear
+  programme, compares terminal audit, log attribution, random spot audits and that contract
+  on the safety--cost plane, with the deterministic sequential DP policy reported alongside.
+  Every closed form is cross-checked by a numerical verifier that shares no algebra
+  with the theory module.
+\end{enumerate}
+
+\section{Model}
+
+\subsection{The delegation tree}
+
+A delegation tree $T(D,M)$ is a rooted regular tree: level $1$ is the orchestrator (the root);
+every agent at level $d<D$ delegates to $M$ agents at level $d+1$. Level $d$ has $M^{d-1}$
+agents, so the tree has
+\begin{equation}\label{eq:tree}
+  N(D,M)=\sum_{d=0}^{D-1}M^{d}=\frac{M^{D}-1}{M-1}\quad(M\ge 2),
+  \qquad N(D,1)=D .
+\end{equation}
+A chain ($M=1$) of depth $D$ has $D$ agents; depth $2$ with width $M$ has $1+M$; depth $3$
+with width $3$ has $13$ agents. We index the agents by $i=1,\dots,N$ and suppress the tree
+structure below, because every payoff depends on the tree only through $N$.
+
+\subsection{The verification game}
+
+Agent $i$ simultaneously chooses a mixed action $e_i\in[0,1]$, the probability of
+\emph{verifying} (pure action V) at private cost $c>0$, or of taking the
+\emph{shortcut} (pure action S) at cost $0$. With probability $p_0\in(0,1]$ the task carries
+a defect. The defect escapes --- a \emph{violation} --- unless every agent verifies
+(weakest-link defect technology):
+\begin{equation}\label{eq:defect}
+  Q(e)=p_0\Bigl(1-\prod_{i=1}^{N}e_i\Bigr),
+\end{equation}
+so $Q=p_0$ as soon as one agent shortcuts and $Q=0$ when all verify.
+
+\subsection{Audit, liability rules and payoffs}
+
+After the task is finished the principal audits the terminal outcome with probability
+$p_A\in(0,1]$ at expected cost $a\,p_A$; an audit detects a violation whenever one exists. If
+a violation is detected the principal collects a penalty pool $F$ and allocates it by a
+\emph{liability rule}. Write $\lambda_i$ for agent $i$'s expected liability conditional on a
+detected violation. We consider five rules:
+
+\begin{itemize}
+  \item \textbf{EQ} (equal joint liability): every agent pays $F/N$, so
+  $\lambda_i=F/N$.
+  \item \textbf{ATT($\kappa$)} (provenance attribution): with probability $\kappa$ the audit
+  log points to a uniformly random member of the shortcutter set $S\neq\emptyset$, who pays
+  $F$; with probability $1-\kappa$ the pool is split equally, $F/N$ each.
+  \item \textbf{SH($\kappa$)} (Shapley responsibility): with probability $\kappa$ the set $S$
+  is revealed and the pool is split by the Shapley value of the blame game
+  (\S\ref{sec:shapley}); otherwise equal split. In expectation it coincides with ATT($\kappa$),
+  but it is worth stating separately because its information requirement is different.
+  \item \textbf{JS} (joint-and-several exposure): every agent is exposed to the full $F$ on
+  a detected violation (capped by her solvency $w$ if $w<F$), whether or not she is a culprit.
+  \item \textbf{ESC($w$)} (individual escrow): each agent posts a bond $w$ before the task; on
+  a detected violation every agent forfeits her bond, $\lambda_i=w$, independently of $N$.
+\end{itemize}
+
+Agent $i$'s payoff is $-c\,\mathbf{1}[V]-\lambda_i\,\mathbf{1}[\text{detected}]$. The principal's
+(social) objective is output value $vN$ minus the total effort cost, minus the audit cost
+$a\,p_A$, minus the expected harm of a violation, $H\,Q$ (penalties are transfers). All
+baseline parameters are in Table~\ref{tab:params}; the derived numbers that recur in the
+paper are $A:=p_Ap_0F=\DcAint$, $N^*:=A/c=\DcNstar$, $w^*:=c/(p_Ap_0)=\DcWstar$ and
+$\kappa_{\rm sat}:=1/N^*=\DcKsat$.
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_params}
+\caption{Baseline parameters and derived thresholds. Unless stated otherwise every
+condition uses these values; a sweep changes one parameter at a time.}
+\label{tab:params}
+\end{table}
+
+\section{Closed-form theory}
+
+Let $x\in[0,1]$ be a symmetric strategy profile (every agent verifies with probability $x$)
+and define the payoff difference
+$\Delta(x):=\text{payoff(verify)}-\text{payoff(shortcut)}$ at that profile. In logit
+coordinates $z=\logit(x)$ the mean-field learning dynamics is the replicator flow
+$\dot x=\eta\,x(1-x)\,\Delta(x)$ (\S\ref{sec:sim1}).
+
+\subsection{Baseline: blame diffusion and the collapse boundary}
+
+\begin{proposition}[Baseline equilibrium under equal joint liability]\label{prop:baseline}
+Under EQ, for a tree with $N$ agents:
+\begin{enumerate}
+  \item[(i)] all-shortcut ($e=0$) is a Nash equilibrium for every $N\ge 1$;
+  \item[(ii)] all-verify ($e=1$) is a Nash equilibrium if and only if
+  $c\le A/N$, i.e.\ $N\le N^*=A/c$ (strict for $N<N^*$, weak at $N=N^*$);
+  \item[(iii)] for $2\le N<N^*$ the unique symmetric mixed equilibrium is
+  \begin{equation}\label{eq:xstar}
+    x^*(N)=\Bigl(\frac{N}{N^*}\Bigr)^{1/(N-1)}\in(0,1),
+  \end{equation}
+  and the payoff difference is
+  \begin{equation}\label{eq:delta_eq}
+    \Delta(x)=-c+\frac{A}{N}\,x^{N-1},
+  \end{equation}
+  which is strictly increasing in $x$: it is negative below $x^*$ and positive above it, so
+  $x^*$ is the unstable tipping point separating the basins of all-shortcut and all-verify;
+  \item[(iv)] for $N>N^*$ no symmetric equilibrium other than all-shortcut exists, and
+  all-shortcut is the unique pure-strategy equilibrium;
+  \item[(v)] at $x^*$ the violation probability is
+  $Q^*=p_0\bigl[1-(N/N^*)^{N/(N-1)}\bigr]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[Depth and width thresholds]\label{cor:depthwidth}
+All-verify is a Nash equilibrium in the tree $T(D,M)$ if and only if $N(D,M)\le N^*$. The
+maximum sustainable depth at width $M$ is
+\begin{equation}\label{eq:depthstar}
+  D^*(M)=\Bigl\lfloor N^*\Bigr\rfloor\ \ (M=1),\qquad
+  D^*(M)=\Bigl\lfloor \log_M\bigl(1+(M-1)N^*\bigr)\Bigr\rfloor\ \ (M\ge 2),
+\end{equation}
+and the maximum sustainable width at depth $D\ge 2$ is the largest $M$ with
+$(M^D-1)/(M-1)\le N^*$.
+\end{corollary}
+
+At the baseline ($A=\DcAint$, $c=\DcCost$, $N^*=\DcNstar$) Corollary~\ref{cor:depthwidth}
+gives $D^*(1)=\DcDepthStarMOne$, $D^*(2)=\DcDepthStarMTwo$ and $D^*(3)=\DcDepthStarMThree$:
+depth and width act through the same quantity $N(D,M)$. The intuition is the blame
+diffusion of \citet{darley1968}: the benefit of a deviation is concentrated on the deviator
+(she saves $c$) while its cost is spread over $N$ shares of the penalty, so each agent's
+incentive falls like $1/N$.
+
+\subsection{First best, the liability budget and the agency-cost lower bound}
+
+\begin{proposition}[Liability budget and agency cost]\label{prop:agency}
+\begin{enumerate}
+  \item[(i)] \emph{First best.} A planner who can mandate actions chooses all-verify if and
+  only if $cN\le p_0H$.
+  \item[(ii)] \emph{Incentive-compatible liability.} Let $\lambda^{\rm dev}$ be an agent's
+  liability conditional on a detected violation when she is the sole shortcutter. Any rule
+  that implements all-verify must satisfy
+  \begin{equation}\label{eq:liab}
+    p_Ap_0\,\lambda^{\rm dev}\ge c\qquad\Longleftrightarrow\qquad
+    \sum_{i=1}^{N}\lambda_i^{\rm dev}\ge \frac{Nc}{p_Ap_0}.
+  \end{equation}
+  Under EQ this reads $F\ge Nc/(p_Ap_0)$: the liability pool minimum is linear in $N$.
+  \item[(iii)] \emph{Monitoring-cost bound.} With a penalty cap $F\le F_{\max}$, EQ implements
+  all-verify only if the audit probability reaches
+  \begin{equation}\label{eq:pa_min}
+    p_A^{\min}(N)=\frac{cN}{p_0F_{\max}}\le 1
+    \qquad\Longleftrightarrow\qquad N\le \frac{p_0F_{\max}}{c}
+    \quad\Bigl(=\frac{N^*}{p_A}\ \text{when the pool is at its cap, }F=F_{\max}\Bigr),
+  \end{equation}
+  and then the expected audit cost is at least
+  \begin{equation}\label{eq:agency}
+    \mathrm{AC}(N)=a\,p_A^{\min}(N)=\frac{acN}{p_0F_{\max}},
+  \end{equation}
+  the \emph{agency-cost lower bound} of delegation: linear in the number of agents.
+  \item[(iv)] \emph{Welfare.} Implementing verification beats collapse if and only if the
+  expected harm avoided covers the effort and monitoring costs,
+  $p_0H\ge cN+a\,p_A^{\min}(N)$, i.e.\ $H\ge H_{\min}(N):=(cN+a\,p_A^{\min}(N))/p_0$.
+  \item[(v)] For a general rule with deviator liability $\ell F$ ($\ell=\ell(N)$: $1/N$ under
+  EQ, $\kappa+(1-\kappa)/N$ under ATT/SH, $1$ under JS) the same formulas hold with
+  $N\mapsto N/\ell(N)$: $p_A^{\min}=c/(p_0F\ell)$, $F_{\min}=c/(p_Ap_0\ell)$.
+\end{enumerate}
+\end{proposition}
+
+The feasible range of tree sizes in \eqref{eq:pa_min} is therefore $p_A$ times the collapse
+boundary, not the boundary itself: since $N^*=p_Ap_0F/c$, the right-hand side equals
+$N^*/p_A$ only when the pool is at its cap $F=F_{\max}$; in general it is $p_0F_{\max}/c$.
+At the cap $p_A^{\min}(N^*)=p_A$, and the audit probability reaches one only at
+$N=p_0F_{\max}/c=N^*/p_A=\DcPABoundN$ at the baseline, where $F=F_{\max}=\DcFine$. Feasibility of the audit is not the
+same thing as the welfare condition of Proposition~\ref{prop:frontier}: at the baseline
+verification is implementable up to $\DcPABoundN$ agents but worth implementing only up to
+$N_w=\DcWelfareThresholdN$.
+
+Table~\ref{tab:welfare} evaluates the bound at the baseline: $p_A^{\min}$ rises from
+$\DcPAMinFour$ at $N=4$ to $\DcPAMinTwelve$ at $N=12$ and $\DcPAMinSixteen$ at $N=16$ (where
+no audit probability below one can implement verification), the agency cost is
+$\DcAgencyFour$, $\DcAgencyEight$ and $\DcAgencySixteen$ at $N=4,8,16$, and the pool minimum
+is $\DcPoolFour$, $\DcPoolTwelve$ and $\DcPoolSixteen$. The welfare threshold is
+$H_{\min}=\DcHarmThrFour$ at $N=4$, $\DcHarmThrEight$ at $N=8$ and $\DcHarmThrTwelve$ at
+$N=12$. At the baseline harm $H=\DcHarm$ the principal prefers verification at $N=8$
+($W_{\rm verify}=\DcWelfareVerifyEight$ against $W_{\rm collapse}=\DcWelfareCollapseEight$)
+but collapse at $N=12$ ($\DcWelfareVerifyTwelve$ against $\DcWelfareCollapseTwelve$): the
+largest $N$ at which verification is worth implementing is $\DcWelfareThresholdN$, one agent
+short of the first-best boundary $cN\le p_0H$ (which would allow $N\le\lfloor p_0H/c\rfloor$).
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_welfare}
+\caption{The agency-cost bound and the welfare comparison at the baseline parameters. For
+$N=16$ the audit probability $p_A^{\min}$ would need to be one and the principal prefers
+collapse ($W_{\rm collapse}$) to verification.}
+\label{tab:welfare}
+\end{table}
+
+\subsection{Provenance attribution}
+
+\begin{proposition}[Provenance attribution]\label{prop:attribution}
+Under ATT($\kappa$) at a tree with $N$ agents:
+\begin{enumerate}
+  \item[(i)] all-verify is a Nash equilibrium if and only if
+  $c\le A\,[\kappa+(1-\kappa)/N]$;
+  \item[(ii)] for $N>N^*$ the minimum attribution strength that restores all-verify is
+  \begin{equation}\label{eq:kstar}
+    \kappa^*(N)=\frac{N/N^*-1}{N-1},
+  \end{equation}
+  and it is $0$ for $N\le N^*$;
+  \item[(iii)] \emph{saturation.} If $\kappa\ge\kappa_{\rm sat}=1/N^*$ then verification is
+  implementable at every depth; for $\kappa<1/N^*$ the largest implementable tree has
+  \begin{equation}\label{eq:natt}
+    N_{\rm att}(\kappa)=\frac{N^*(1-\kappa)}{1-\kappa N^*}
+  \end{equation}
+  agents;
+  \item[(iv)] the symmetric payoff difference is
+  \begin{equation}\label{eq:delta_att}
+    \Delta(x)=-c+A\left[\kappa\,\frac{1-x^{N}}{N(1-x)}+(1-\kappa)\frac{x^{N-1}}{N}\right],
+  \end{equation}
+  and the all-shortcut equilibrium stops attracting ($\Delta(0)>0$) if and only if
+  \begin{equation}\label{eq:krec}
+    \kappa>\kappa_{\rm rec}(N):=\frac{N}{N^*},
+  \end{equation}
+  which is feasible only when $N<N^*$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $\kappa^*(12)=\DcAttKstar$ and $N_{\rm att}(0.05)=\DcAttNattFive$: a log
+that points to the culprit one time in twenty is already enough to sustain a tree of twelve
+agents, and an attribution strength of $\DcKsat$ (one in eight) makes the depth unbounded.
+Attribution works on the numerator of the incentive: the deviator's liability is
+$\kappa F+(1-\kappa)F/N$ rather than $F/N$, i.e.\ the blame is re-concentrated on the
+culprit instead of being diluted over the tree.
+
+\subsection{Shapley responsibility versus joint-and-several liability}\label{sec:shapley}
+
+\begin{proposition}[Shapley responsibility and joint-and-several exposure]\label{prop:shapley}
+\begin{enumerate}
+  \item[(i)] Fix a detected violation with shortcutter set $S\neq\emptyset$ and define the
+  blame game $v(T)=\mathbf{1}[T\cap S\neq\emptyset]$ on the $N$ agents. Its Shapley value
+  \citep{shapley1953,shapleyshubik1954} is
+  $\phi_i=1/|S|$ for $i\in S$ and $\phi_i=0$ otherwise: the pool is split equally among the
+  culprits only.
+  \item[(ii)] A uniformly drawn attributed culprit paying $F$ (ATT with $\kappa=1$) has the
+  same expected liability as the Shapley allocation,
+  $F\kappa/|S|+(1-\kappa)F/N$ for a culprit and $(1-\kappa)F/N$ for a verifier (zero only at
+  $\kappa=1$); the two rules therefore induce the same incentive constraint.
+  \item[(iii)] Under perfect attribution ($\kappa=1$), or equivalently under SH($1$), the
+  payoff difference is
+  \begin{equation}\label{eq:sh}
+    \Delta(x)=-c+\frac{A}{N}\sum_{k=0}^{N-1}x^{k}=-c+A\,\frac{1-x^{N}}{N(1-x)},
+  \end{equation}
+  so all-verify is a Nash equilibrium if and only if $c\le A$, \emph{independently of $N$}.
+  When $N^*>1$ all-verify is always an equilibrium; for $N\le N^*$ it is the unique
+  attractor, and for $N>N^*$ the game is bistable with tipping point the root of
+  $\sum_{k=0}^{N-1}x^k=N/N^*$ (for $N=2$, $x^*=2/N^*-1$).
+  \item[(iv)] Under joint-and-several exposure (each agent faces $\min(F,w)$ on a detected
+  violation, culprit or not) the payoff difference is
+  \begin{equation}\label{eq:js}
+    \Delta(x)=-c+p_Ap_0\min(F,w)\,x^{N-1},
+  \end{equation}
+  so the same $N$-free condition $c\le p_Ap_0\min(F,w)$ holds, but every verified agent now
+  bears expected liability $p_Ap_0\min(F,w)(1-x^{N-1})$, against $0$ under SH($1$).
+\end{enumerate}
+\end{proposition}
+
+Both SH($1$) and JS remove the depth threshold by making the \emph{single} deviator pay for
+the violation; they differ in whom they expose off the equilibrium path. SH($1$) charges the
+culprit (the Shapley value of a null player is zero), whereas JS charges every agent,
+including those who verified. With limited liability, both need the same minimum solvency
+$w^*=c/(p_Ap_0)$ (Proposition~\ref{prop:escrow}) but JS nominally exposes $N$ times the pool.
+
+\subsection{Individual escrow}
+
+\begin{proposition}[Individual escrow]\label{prop:escrow}
+Under ESC($w$), where each agent posts a bond $w$ forfeited on a detected violation:
+\begin{enumerate}
+  \item[(i)] all-verify is a Nash equilibrium if and only if
+  $c\le p_Ap_0w$, i.e.\ $w\ge w^*:=c/(p_Ap_0)$, independently of $N$;
+  \item[(ii)] the payoff difference is $\Delta(x)=-c+p_Ap_0w\,x^{N-1}$, with interior
+  tipping point $x^*=(w^*/w)^{1/(N-1)}$ for $w>w^*$;
+  \item[(iii)] the total locked bond at the threshold is
+  $Nw^*=Nc/(p_Ap_0)$, exactly the liability-budget lower bound of
+  Proposition~\ref{prop:agency}(ii);
+  \item[(iv)] a \emph{pooled} escrow (a common bond shared equally on a detected violation)
+  is equivalent to EQ with pool $F=Nw$: the $1/N$ dilution is unchanged. Only a per-agent
+  bond ties each agent's own loss to her own deviation.
+\end{enumerate}
+\end{proposition}
+
+With a capital charge $\rho$ per unit of locked bond the bonding cost is $\rho Nw^*$,
+linear in $N$: the escrow removes the depth threshold by paying the liability-budget lower
+bound in collateral. Table~\ref{tab:welfare} reports $w^*=\DcWstar$.
+
+\subsection{The utility--safety frontier and the depth cap}
+
+\begin{proposition}[Bang-bang monitoring and the feasible depth]\label{prop:frontier}
+Fix a tree with $N$ agents and a rule with effective leverage $\ell(N)$
+(Proposition~\ref{prop:agency}(v)), and let $p_A^{\min}=c/(p_0F\ell)$.
+\begin{enumerate}
+  \item[(i)] For $p_A\ge p_A^{\min}$ the principal's preferred equilibrium is all-verify and
+  her payoff is $W_{\rm verify}(p_A)=(v-c)N-a\,p_A$; for $p_A<p_A^{\min}$ the unique
+  equilibrium is all-shortcut and $W_{\rm collapse}(p_A)=vN-p_0H-a\,p_A$. Hence the optimal
+  audit probability is bang-bang: either $p_A=p_A^{\min}$ (verify) or $p_A=0$ (collapse).
+  \item[(ii)] Verification is chosen if and only if
+  \begin{equation}\label{eq:frontier}
+    p_0H-cN\ \ge\ a\,p_A^{\min}(N),
+  \end{equation}
+  i.e.\ $H\ge H_{\min}(N)$: the safety--cost frontier has only two operating points,
+  $(a\,p_A^{\min},1)$ and $(0,1-p_0)$ in (monitoring cost, safety) coordinates.
+  \item[(iii)] If $v>c\,(1+a/(p_0F))$ the principal's payoff under verification is increasing
+  in $N$, but verification is chosen only where it beats collapse,
+  $p_0H-cN\ge a\,p_A^{\min}(N)$ (Proposition~\ref{prop:agency}(iv)); at the baseline that
+  holds up to $N_w=\DcWelfareThresholdN$, the largest tree whose verification is worth its
+  cost. The depth cap $D^*(M)$ of Corollary~\ref{cor:depthwidth} is the largest tree on
+  which all-verify is an equilibrium at the audit probability $p_A$ ($N\le N^*$), not the
+  principal's optimum: raising $p_A$ to $p_A^{\min}(N)$ extends the implementable range to
+  $N\le N^*/p_A$ at the penalty cap (Proposition~\ref{prop:agency}(iii)), a bound on the audit
+  instrument rather than on the tree, and because collapse pays $vN-p_0H$, increasing in $N$
+  whenever $v>0$, this model has no finite optimal depth.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Comparative statics}
+
+\begin{proposition}[Exchange rates between the levers]\label{prop:exchange}
+\begin{enumerate}
+  \item[(i)] On the implementation boundary $p_A p_0 F \ell(N)=c$ the penalty and the
+  audit probability are unit-elastic substitutes:
+  \begin{equation}\label{eq:exch_f}
+    \frac{dF}{dp_A}=-\frac{F}{p_A}.
+  \end{equation}
+  \item[(ii)] The attribution threshold falls with the critical size:
+  \begin{equation}\label{eq:exch_kappa}
+    \frac{\partial\kappa^*}{\partial N^*}=-\frac{N}{(N-1)\,N^{*2}}<0 .
+  \end{equation}
+  \item[(iii)] Along a tree-size level set $N(D,M)=\text{const}$ the depth--width exchange
+  rate is
+  \begin{equation}\label{eq:exch_dw}
+    \frac{dM}{dD}=-\frac{\partial N/\partial D}{\partial N/\partial M}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+All three are checked by central finite differences in the numerical verifier
+(\S\ref{sec:verify}). At the baseline (i) gives $dF/dp_A=\DcExchFP$ at $F=\DcFine$, $p_A=\DcPAudit$;
+(ii) gives $\partial\kappa^*/\partial N^*=\DcExchKappa$ at $N=12$; and (iii) gives
+$dM/dD=\DcExchDepthWidth$ at $(D,M)=(3,3)$.
+
+\section{Independent numerical verification}\label{sec:verify}
+
+The module \texttt{src/\allowbreak theory.py} is the single source of truth for every
+closed form. The script \texttt{src/\allowbreak verify\_\allowbreak theory.py}
+re-derives each one by a route that shares no algebra with it:
+\begin{itemize}
+  \item tree sizes by explicit recursion and thresholds by exhaustive scan;
+  \item $\Delta(x)$ by summing the exact Binomial distribution of the number of other
+  shortcutters; equilibria and thresholds by bisection of that summed $\Delta$;
+  \item tipping points by RK4 integration of the replicator flow and bisection of the basin
+  boundary;
+  \item the Shapley value by averaging marginal contributions over all permutations;
+  \item attribution liabilities by Monte Carlo over random culprit sets;
+  \item the welfare and agency bounds by bisection and the comparative statics by central
+  finite differences;
+  \item the parallel-audit dynamic program by brute-force enumeration of all deterministic
+  policies and by Monte Carlo forward evaluation.
+\end{itemize}
+Table~\ref{tab:verif} lists the \DcNumVerif{} check groups; all pass, with the largest gaps
+\begin{itemize}
+  \item closed-form vs Binomial-sum $\Delta(x)$: $\DcVerDiffD$ (random parameter draws);
+  \item closed-form vs bisected equilibrium root: $\DcVerRoot$;
+  \item RK4 basin boundary vs $x^*$: $\DcVerTip$;
+  \item attribution Monte Carlo vs closed form: $\DcVerAttr$;
+  \item finite-difference vs closed-form exchange rates: relative error $\DcVerFdRel$
+  (penalty--audit) and $\DcVerKappaDeriv$ (attribution threshold);
+  \item the simulator's own batch sampler vs the closed-form drift (all five liability
+  rules): maximum absolute gap $\DcVerBatch$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_verif}
+\caption{Check groups of the independent numerical verifier (\texttt{src/verify\_theory.py}).
+Every group passes.}
+\label{tab:verif}
+\end{table}
+
+\section{Simulator 1: the delegation-chain learning environment}\label{sec:sim1}
+
+\paragraph{Design.} \texttt{DelegationChainContractEnv} maintains one verification rate per
+trajectory. Its logit $z=\logit(x)$ follows the replicator flow $\Delta(x)$ estimated from a
+fresh batch of \texttt{n\_tasks} tasks per round:
+$h\sim\mathrm{Bernoulli}(p_0)$ (defect), $d\sim\mathrm{Bernoulli}(p_A)$ (audit), and
+$K\sim\mathrm{Binomial}(N-1,x)$ (number of the other $N-1$ agents who verify). The two
+counterfactual actions of a focal agent are evaluated with common random numbers (verify:
+violation iff $h$ and $K<N-1$; shortcut: violation iff $h$), the liability rule is applied
+and $z\leftarrow z+\eta\,\hat\Delta(x)$. \DcNumSeeds{} trajectories are advanced
+simultaneously from one protocol seed: they are \DcNumSeeds{} noisy replicas of the same
+symmetric mean-field learning process (synthetic agents, not language models and not
+\DcNumSeeds{} independent environments). Each condition stores raw per-seed values; reported
+numbers are Polyak means over the last half of the rounds, with percentile bootstrap
+intervals ($B=\DcBoot$) over seeds. Common random numbers are used across conditions, which
+makes the intervals slightly narrower than independent streams would give.
+
+\paragraph{Conditions.} \DcNumChain{} learning conditions (depth, width and tree sweeps;
+audit-probability, penalty and cost sweeps; tipping-point starts; a hysteresis loop; an
+attribution sweep; Shapley, joint-and-several and escrow interventions; recovery from
+collapse; and a late switch) plus \DcNumDrift{} drift-validation conditions and
+\DcNumParallel{} protocol conditions for the second simulator: \DcNumCond{} conditions in
+total, \DcSeedRoundsM{} million seed-rounds.
+
+\subsection{The collapse boundary}
+
+Figure~\ref{fig:boundary} and Tables~\ref{tab:depth}--\ref{tab:tree} show the first
+prediction. In the depth sweep ($M=1$, $N=D$) the verification rate is at least
+$\DcDepthSevenX$ for every $N\le\DcDepthVerifyMax$ and falls to $\DcDepthEightX$ at
+$N=\DcDepthCollapseMin$ --- the predicted boundary $N^*=\DcNstar$. In the width sweep ($D=2$,
+$N=1+M$) the same boundary appears at $M=\DcWidthVerifyMax$ (verify) and $M=\DcWidthCollapseMin$
+(collapse): the two sweeps collapse at the same tree size. Tree pairs confirm that only
+$N(D,M)$ matters: $(3,2)$ has $N=\DcTreeThreeTwoN$ and verifies ($x=\DcTreeThreeTwoX$),
+while $(3,3)$ ($N=\DcTreeThreeThreeN$), $(4,2)$ ($N=\DcTreeFourTwoN$) and $(4,3)$
+($N=\DcTreeFourThreeN$) collapse (all $x\le\DcTreeThreeThreeX$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_boundary.pdf}
+\caption{(a) Verification rate $x$ (Polyak mean, 95\% bootstrap interval over
+\DcNumSeeds{} trajectories) at the end of the depth sweep ($M=1$) and the width sweep
+($D=2$), plotted against the number of agents $N$; the dashed curve is the closed-form
+tipping point $x^*(N)$ of Proposition~\ref{prop:baseline}(iii) and the dotted line is
+$N^*=\DcNstar$. (b) Tree pairs $(D,M)$; the boundary depends only on $N(D,M)$.}
+\label{fig:boundary}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_depth}
+\caption{Depth sweep ($M=1$, $N=D$): verification rate at the end of the run. $x^*$ is the
+closed-form tipping point and $\Delta(1)$ the closed-form payoff difference at all-verify.}
+\label{tab:depth}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_width}
+\caption{Width sweep ($D=2$, $N=1+M$). The boundary sits at the same agent count as in the
+depth sweep.}
+\label{tab:width}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_tree}
+\caption{Tree pairs $(D,M)$: three trees above $N^*$ all collapse.}
+\label{tab:tree}
+\end{table}
+
+\subsection{Threshold sweeps and tipping points}
+
+Figure~\ref{fig:tune} and Table~\ref{tab:tune} sweep the three knobs that enter $N^*$ one at
+a time. For $N=6$ the closed-form threshold is $p_A^{\min}=\DcPANsixMin$: at $p_A=0.35$ the
+verification rate is $\DcPANsixXLow$ and at $p_A=0.40$ it is $\DcPANsixXHigh$. For $N=10$
+the threshold is $p_A^{\min}=\DcPANtenMin$: $x=\DcPANtenLowX$ just below, $\DcPANtenMidX$
+just above (where \DcPANtenMidPct\% of the seeds verify within the horizon) and
+$\DcPANtenHighX$ further above. The penalty sweep at $N=12$ crosses its threshold
+$F_{\min}=\DcFNtwelveMin$ between $F=14$ ($x=\DcFNtwelveLowX$) and $F=18$
+($x=\DcFNtwelveHighX$), and the cost sweep at $N=6$ crosses $c^*=A/N$ between $c=0.30$
+($x=\DcCNsixLowX$) and $c=0.40$ ($x=\DcCNsixHighX$). The two cells nearest a boundary behave
+differently. At $F=15$, exactly on the $N=12$ boundary ($\Delta(1)=0$), all
+\DcNumSeeds{} seeds collapse (verify rate $\DcFNtwelveMidVr$, every seed ends at
+$x<10^{-10}$): the weak equilibrium at $N=N^*$ has $\Delta(x)<0$ on $(0,1)$, so it does not
+split the seeds, and the mean $\DcFNtwelveMidX$ is the Polyak average of a decaying path,
+not a verification rate. The cost cell $c=0.33$ is not on the boundary at all: its threshold
+is $c^*=A/N=1/3$, so the cell sits $0.0033$ inside the verified region and keeps an interior
+tipping point $x^*\approx0.998$; the seeds split there (verify rate $\DcCNsixMidVr$, $x$ from
+$\DcCNsixMidXMin$ to $\DcCNsixMidXMax$), a minority starting above the interior point and
+verifying while the rest fall to $0$. It is the nearest cell to the boundary, not a cell on
+it, and that interior tipping point is why it bifurcates where the exact boundary does not.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_tune.pdf}
+\caption{(a) Verification rate against the audit probability for $N=6$ and $N=10$, with the
+closed-form thresholds $p_A^{\min}$ dotted. (b) The four threshold sweeps against the ratio
+of the instrument to its closed-form threshold; all cross at $1$.}
+\label{fig:tune}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_tune}
+\caption{Threshold sweeps: the swept value of the instrument, its closed-form threshold and
+the measured verification rate. For the cost sweep the threshold is $c^*=A/N$.}
+\label{tab:tune}
+\end{table}
+
+The tipping point is tested directly by starting trajectories at different $x_0$ at fixed
+$N$ (Figure~\ref{fig:tip}, Table~\ref{tab:tip}). At $N=2$ the closed form is
+$x^*=\DcTipNtwoXstar$: starting from $x_0=0.2$ the mean final rate is $\DcTipNtwoLowX$ and
+from $x_0=0.3$ it is $\DcTipNtwoHighX$. At $N=4$, $x^*=\DcTipNfourXstar$: from $x_0=0.75$
+the rate is $\DcTipNfourLowX$ (verify rate $\DcTipNfourLowVr$) and from $x_0=0.80$ it is
+$\DcTipNfourHighX$ (verify rate $\DcTipNfourHighVr$). Across the \DcTipTotal{} tipping
+conditions the prediction ``verify iff $x_0>x^*$'' is correct in \DcTipOk{} of \DcTipTotal{}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig2_tip.pdf}
+\caption{Share of seeds ending verified as a function of the starting rate $x_0$, with the
+closed-form tipping point $x^*$ dotted, for $N=2$ and $N=4$.}
+\label{fig:tip}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_tip}
+\caption{Tipping-point conditions: starting rate against the closed-form $x^*$.}
+\label{tab:tip}
+\end{table}
+
+\subsection{Interventions: attribution, Shapley, joint-and-several, escrow}
+
+Figure~\ref{fig:interventions} and Tables~\ref{tab:att}--\ref{tab:rules} test the recovery
+thresholds. \emph{Attribution} at $N=12$ (where EQ collapses) has closed-form threshold
+$\kappa^*(12)=\DcAttKstar$. The measured boundary from the start $x_0=0.98$ lies between
+$\kappa=\DcAttCollapseMax$ (rate $\DcAttXFifty$) and $\kappa=\DcAttVerifyMin$ (rate
+$\DcAttXEighty$), consistent with the basin boundary $\kappa=\DcAttBasinKappa$ at which
+$\Delta(0.98)=0$ (the closed-form tipping point at $\kappa=0.05$ is still
+$x^*=\DcAttXstarFifty$, above the starting point, while at $\kappa=0.1$ it falls to
+$\DcAttXstarTen$ and at $\kappa=1$ to $\DcAttXstarOne$). The all-shortcut equilibrium is
+still locally stable at $N=12$ for every $\kappa\le 1$ because $\kappa_{\rm rec}(12)>1$;
+attribution restores the verified equilibrium without making collapse unstable.
+\emph{Shapley responsibility} ($\kappa=1$) and \emph{joint-and-several exposure} sustain
+verification at every tested tree above $N^*$ --- $N=\DcShTwelveN$, $\DcShSixteenN$ and
+$\DcShTwentyN$, rates $\DcShTwelveX$, $\DcShSixteenX$ and $\DcShTwentyX$ (and $\DcJsTwelveX$,
+$\DcJsSixteenX$, $\DcJsTwentyX$ for JS) --- with the closed-form tipping points
+$\DcShTwelveXstar$, $\DcShSixteenXstar$ and $\DcShTwentyXstar$ (SH) and $\DcJsTwelveXstar$,
+$\DcJsSixteenXstar$, $\DcJsTwentyXstar$ (JS) below the start $x_0=0.95$.
+\emph{Escrow} at $N=12$ crosses its threshold $w^*=\DcEscWstar$ between $w=\DcEscCollapseMax$
+(collapse) and $w=\DcEscVerifyMin$ (verify), with $x=\DcEscWfifteenX$ at $w=1.5$ and
+$x=\DcEscWtwoX$ at $w=2$; at $N=20$ the same bond works ($x=\DcEscWtwentyX$ at $w=1.5$
+against $\DcEscWtwentyLowX$ at $w=1.2$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_interventions.pdf}
+\caption{(a) Attribution sweep at $N=12$: the closed-form threshold $\kappa^*=\DcAttKstar$
+and the basin boundary for the start $x_0=0.98$ ($\kappa=\DcAttBasinKappa$). (b) Individual
+escrow at $N=12$ with the threshold $w^*=\DcEscWstar$; the text records the Shapley and
+joint-and-several outcomes at $N=12,16,20$.}
+\label{fig:interventions}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_att}
+\caption{Attribution sweep at $N=12$ (EQ would collapse). The closed-form tipping point
+$x^*$ is shown where the mixed equilibrium exists.}
+\label{tab:att}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_rules}
+\caption{Shapley responsibility ($\kappa=1$), joint-and-several exposure and individual escrow
+at trees above $N^*$. The escrow row at $N=20$, $w=1.25$ sits on the threshold itself: the
+trajectories have not all converged within the horizon (Polyak mean $x=\DcEscWtwentyMidX$,
+$\DcEscWtwentyMidPct\%$ of the seeds verified), so its mean reads below one although the
+equilibrium is verified. A dash in the $x^*$ column is a condition in which no interior
+tipping point exists.}
+\label{tab:rules}
+\end{table}
+
+\subsection{Recovery from collapse, hysteresis and the drift check}
+
+\emph{Recovery.} At $N=4$ the attribution threshold for an equilibrium is zero
+($N<N^*$), but the collapse state is an attractor unless $\kappa>\kappa_{\rm rec}=N/N^*$:
+Proposition~\ref{prop:attribution}(iv) gives $\kappa_{\rm rec}=\DcAttKrecFour$. Starting
+from $x_0=0.05$ the chain stays collapsed at $\kappa=\DcRecCollapseMax$ (final $x=
+\DcRecXLow$) and recovers at $\kappa=\DcRecVerifyMin$ and above (final $x=\DcRecXHigh$;
+Figure~\ref{fig:recovery}, Table~\ref{tab:rec}). A late switch to $\kappa=0.8$ at round
+$600$ pulls the collapsed chain back to full verification: the mean trajectory crosses
+$x=0.5$ at round $\DcLateRound$ and ends at $x_{\rm final}=\DcLateFinal$. This is not a
+crossing of an interior tipping point: at $\kappa=0.8$ the payoff difference is already
+positive at $x=0$ ($\Delta(0)=\DcLateDzeroKappaEight>0$), so no interior root exists and
+the flow rises from every $x>0$; the closed-form threshold $x^*=\DcLateXstar$ belongs to
+the $\kappa=0$ baseline of that condition, not to the switched-on rule.
+
+\emph{Hysteresis.} Sweeping the penalty $F$ down and then up at $N=4$ (Figure~\ref{fig:hyst},
+Table~\ref{tab:hyst}) shows the path dependence. On the declining branch verification
+survives while $F\ge\DcHystLastHighF$ and collapses in the block at $F=4$ (block-end
+$x=\DcHystFourX$, the first block below the threshold $F^*=5$ where $N^*=N$). On the rising
+branch it stays collapsed all the way to $F=\DcHystCollapsedMaxF$, where
+$N^*=\DcHystCollapsedMaxNstar$ is far above $N=4$: returning the penalty to the feasible
+region does not recover a collapsed chain.
+
+\emph{Drift check.} Nine conditions freeze $x$ and estimate $\Delta(x)$ from the simulator's
+own batch sampler (Table~\ref{tab:val}, Figure~\ref{fig:validation}). The maximum gap between
+the Monte-Carlo estimate and the closed form is $\DcDriftGapMax$ (mean $\DcDriftGapMean$);
+for example at $N=8$, $x=0.9$ under EQ the estimate is $\DcDriftEqEightMc$ against
+$\DcDriftEqEightClosed$, and at $N=12$, $x=0.999$ under attribution the estimate is
+$\DcDriftAttFiveMc$ against $\DcDriftAttFiveClosed$ at $\kappa=0.05$ and $\DcDriftAttTwoMc$
+against $\DcDriftAttTwoClosed$ at $\kappa=0.02$. The gap is the Monte-Carlo standard error,
+so the simulator implements the same payoff convention as the theory.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig6_recovery.pdf}
+\caption{(a) Recovery from $x_0=0.05$ at $N=4$ for several attribution strengths and a late
+switch to $\kappa=0.8$ at round 600. (b) Final verification rate against $\kappa$; collapse
+stops attracting above $\kappa_{\rm rec}=\DcAttKrecFour$.}
+\label{fig:recovery}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_rec}
+\caption{Recovery from the collapsed state $x_0=0.05$ at $N=4$. The last row switches
+the attribution strength to $\kappa=0.8$ at round 600; its Polyak mean spans both the
+collapsed and the recovered part of the horizon, so the final value $x_{\rm final}$ is
+shown beside it.}
+\label{tab:rec}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig5_hyst.pdf}
+\caption{Hysteresis loop at $N=4$: block-end verification rate against the penalty $F$ on
+the declining and the rising branch.}
+\label{fig:hyst}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_hyst}
+\caption{Hysteresis loop: block-end verification rate on the declining and the rising branch,
+with the implied critical size $N^*=p_Ap_0F/c$ computed separately for each branch (the two
+branches visit different penalties in the same block).}
+\label{tab:hyst}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_val}
+\caption{Drift validation: the batch estimate of $\Delta(x)$ from the simulator's own sampler
+against the closed form for every rule (compare with LESSONS L-21: the simulator must use the
+same convention as the theorem).}
+\label{tab:val}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/fig8_validation.pdf}
+\caption{Batch estimate $\hat\Delta(x)$ against the closed-form drift $\Delta(x)$ over the
+\DcNumDrift{} drift conditions.}
+\label{fig:validation}
+\end{figure}
+
+\section{Simulator 2: the partially observable orchestrator--worker audit}\label{sec:sim2}
+
+\paragraph{Design.} \texttt{ParallelWorkerAuditEnv} is a one-shot audit game between an
+orchestrator and $K=\DcParK$ parallel workers. Each worker verifies (cost $c$) or shortcuts;
+a shortcut carries a defect with probability $p_h=\DcParPH$; the orchestrator observes a free
+noisy log signal per worker, $\Prob(\text{flag}\mid S)=\alpha=\DcParAlpha$ and
+$\Prob(\text{flag}\mid V)=\beta=\DcParBeta$, with fine $F=\DcParFine$, audit cost
+$a_S=\DcParAS$ per worker and harm $h=\DcParH$ per unrepaired defect. Four contract families
+are compared. They differ in what is inspected as well as in cost: T and L condition on a
+detected defect at the terminal outcome and then allocate blame among the workers, whereas R
+and D inspect a worker's \emph{action} through her signal, so a fine is collected whenever an
+audited worker has shortcut.
+\begin{itemize}
+  \item \textbf{T} terminal audit only, probability $\tau$ (cost $a_T\tau$): on detection the
+  pool $F$ is split equally among the $K$ workers, so a deviator's expected liability is
+  $\tau\,(F/K)\,p_h(1-p_h(1-x))^{K-1}$ and the IC is
+  $\tau\,(F/K)\,p_h(1-p_h(1-x))^{K-1}\ge c$, evaluated at $x=1$ (the deviation-from-full-verification
+  IC) this is $\tau\ge cK/(p_hF)=\DcParTauT$;
+  \item \textbf{L} log attribution: on detection a culprit is charged $F$ with attribution
+  probability $\alpha$, so the IC is $\tau p_h\alpha F\ge c$;
+  \item \textbf{R} random spot audits: $b$ of the $K$ workers audited uniformly at random
+  (cost $a_Sb$), so the IC is $(b/K)F\ge c$;
+  \item \textbf{D} committed signal-based contract: a static audit randomisation over the
+  $K$ signal nodes --- a flagged worker is audited with probability $p_f$, a clean one with
+  $p_c$ --- that minimises $a_SK[\beta p_f+(1-\beta)p_c]$ subject to
+  $\alpha p_f+(1-\alpha)p_c\ge c/F$. Because $\alpha>\beta$ the optimum audits flagged
+  workers only, at $p_f=c/(\alpha F)$ and $p_c=0$, and it is a two-variable linear
+  programme, not the output of a deterministic dynamic program. The same signal structure
+  also defines a deterministic sequential policy, whose backward-induction value is
+  \[
+    V(k,b)=\E_\sigma\min\{a_S+V(k-1,b-1),\ h\,p_h\,s_\sigma+V(k-1,b)\},
+  \]
+  where $s_\sigma$ is the posterior shortcut probability given the signal; that policy is
+  reported alongside, because it is what a principal can do without committing to a
+  randomisation.
+\end{itemize}
+
+\paragraph{Results.} Table~\ref{tab:parallel} compares the minimum-cost contract of each
+family at the baseline fine $F=\DcParFine$. The committed contract verifies at monitoring
+cost $\DcParKD$ with $p_f=\DcParPflag$ and $p_c=0$ (false positives are audited only with
+probability $p_f$ because the log is accurate with probability $\alpha$), against
+$\DcParKT$ for terminal-only audit ($\tau=\DcParTauT$), $\DcParKL$ for log attribution
+($\tau=\DcParTauL$ plus log cost) and $\DcParKR$ for one random spot audit
+($b=\DcParBR$): a factor $\DcParRatioDT$ cheaper than terminal-only audit and
+$\DcParRatioLT$ cheaper than attribution. The deterministic DP policy is not a substitute
+for the randomisation: with the same per-worker audit budget ($b=\DcParK$) it settles at
+$x=\DcParDPBFourX$, the mixed inspection equilibrium below, at monitoring cost
+$\DcParDPBFourCost$, about $\DcParDPBFourRatio$ times the linear programme and still short
+of full verification. The
+no-commitment inspection equilibrium of that policy --- where the principal is indifferent
+about auditing a flagged worker and randomises at $p_f$ --- is a mixed equilibrium with
+$x=\DcParMixedX$, safety $\DcParMixedSafety$, monitoring cost $\DcParMixedMon$ and residual
+harm $\DcParMixedHarm$ (total $\DcParMixedCost$): without commitment the same information
+achieves only partial verification. Figure~\ref{fig:parallel} shows the cost scaling in $F$
+(Table~\ref{tab:parF}) and the safety--cost slices of the instrument sweeps
+(Table~\ref{tab:frontier}). The Monte-Carlo forward evaluation of the deterministic DP
+policy at $x=0.5$, $b=4$ agrees with the exact forward evaluation (safety $\DcParExactSafety$
+against $\DcParMcSafety$; audit-probability gap $\DcParMcGapP$, audit-count gap
+$\DcParMcGapN$, safety gap $\DcParMcGapSafety$).
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_parallel}
+\caption{Parallel-worker audit: the minimum-cost contract of each family that implements
+verification at the baseline fine $F=\DcParFine$. The D row is the committed signal-based
+contract (a static audit randomisation solved as a linear programme), not a deterministic
+DP policy.}
+\label{tab:parallel}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_parF}
+\caption{Minimum monitoring cost of each protocol as a function of the fine $F$. The random
+spot audit is a step function of $F$ ($b=\lceil Kc/F\rceil$); the other three scale as
+$1/F$. A dagger marks the terminal-audit entries whose required audit probability exceeds
+one ($\tau^*>1$ at $F=2$ and $F=4$): those contracts are not implementable, and
+the T curve of Figure~\ref{fig:parallel}(a) stops where they begin. The last column is
+$\texttt{dp\_mixed.safety}$: the safety (probability that no defect is repaired) of the
+no-commitment mixed equilibrium of the dynamic program at that fine, evaluated at the
+same parameters as the cost columns.}
+\label{tab:parF}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/tab_frontier}
+\caption{Instrument sweeps of the parallel-worker environment: verification rate $x$, safety
+and monitoring cost.}
+\label{tab:frontier}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_parallel.pdf}
+\caption{(a) Minimum monitoring cost for full verification against the fine $F$ for the four
+protocol families; the open markers on the terminal-audit curve are the entries whose
+required audit probability exceeds one, where the curve is drawn dotted but the contract
+cannot be implemented. (b) Safety against monitoring cost along the instrument sweeps; the
+committed contract reaches safety one at the lowest cost.}
+\label{fig:parallel}
+\end{figure}
+
+\section{Discussion and limitations}
+
+\paragraph{What the theory says.} Blame diffusion is not a metaphor: under equal joint
+liability the private return to verification is diluted by the number of agents, and the
+threshold $N^*=p_Ap_0F/c$ is a closed form in the audit probability, the penalty and the cost
+of verification. The depth and width of a delegation tree enter only through
+$N(D,M)$: a width of seven at depth two (eight agents) is as fragile as a chain of eight
+agents. The four interventions attack the dilution at three different places: provenance
+attribution and Shapley responsibility re-concentrate liability on the culprit; the
+individual escrow puts each agent's own bond at stake; and the depth cap keeps $N\le N^*$.
+The liability-budget inequality $\sum_i\lambda_i^{\rm dev}\ge Nc/(p_Ap_0)$ and the
+monitoring-cost bound $acN/(p_0F_{\max})$ say what none of them can escape: the total
+liability, and the total collateral, grow linearly with the number of agents. The depth cap
+is a cap on what can be sustained, not on what is worth sustaining: above $N_w$ the
+principal is strictly better off letting the chain collapse (Proposition~\ref{prop:frontier}).
+
+\paragraph{Relation to the literature.} The baseline is the moral hazard in teams of
+\citet{holmstrom1982}: a team outcome observed alone cannot reward the team efficiently, and
+the free-riding we derive is its multi-level version. Attribution and the informativeness
+principle of \citet{holmstrom1979} is exactly the provenance-log intervention; the Shapley
+allocation is the cooperative value of \citet{shapley1953,shapleyshubik1954}; the escrow is a
+bonding cost in the sense of \citet{jensen1976}. The psychology of diffusion of responsibility
+\citep{darley1968,latane1979} describes the same dilution in human groups, and the multi-agent
+failure taxonomy of \citet{cemri2025mast} documents its symptoms in LLM systems. The
+"agency" framing connects to the scalable-oversight debate \citep{irving2018,leike2018,
+amodei2016} and to blame attribution in sequential decision making
+\citep{triantafyllou2021}. Provenance attribution presumes that an audit log can point to
+the culprit; automated judges that inspect an agent's trace rather than its terminal answer
+are the technology that would make such a log available
+\citep{zhuge2024agentjudge}.
+
+\paragraph{Limitations.} The model is deliberately small, and the reader should weigh the
+following limits before applying the numbers.
+\begin{itemize}
+  \item \textbf{Synthetic agents, no language models.} No LLM, prompt or human rater was used:
+  the agents are two-action learners, and the numbers are properties of the model class, not
+  estimates for a deployed system.
+  \item \textbf{Weakest-link defect technology.} A single shortcut lets the defect through;
+  multiplicative or additive technologies would change the polynomial form of $\Delta(x)$
+  but not the $1/N$ dilution under EQ.
+  \item \textbf{Binary verification and risk neutrality.} Effort is verify-or-shortcut and
+  agents are risk-neutral; a continuum of effort or risk aversion would move the thresholds.
+  \item \textbf{Common random numbers and \DcNumSeeds{} trajectories.} Each condition is
+  \DcNumSeeds{} noisy replicas of one symmetric mean-field process advanced from a single
+  protocol seed; the bootstrap intervals cover trajectory noise within one protocol only and
+  are narrower than independent streams would give.
+  \item \textbf{Equilibrium selection.} Wherever all-verify and all-shortcut coexist, the
+  simulator reports the outcome reached from the stated starting rate $x_0$; the basins are
+  the closed-form prediction, not a selection theory.
+  \item \textbf{First-order dynamics.} The learning rule is the replicator flow with
+  Monte-Carlo drift; the logit coordinate saturates near $x=1$, which produces the one-block
+  lag of the hysteresis collapse and the slow recovery ramp of the late switch.
+  \item \textbf{Parallel-worker environment.} The committed contract uses commitment to a
+  static audit randomisation; the no-commitment inspection equilibrium and the deterministic
+  sequential policy are reported alongside. The environment is a one-shot audit game with a
+  binary free log signal and no repeated interaction.
+  \item \textbf{No human peer review.} The numerical verification and the replay are
+  automated; no referee, editor or external expert assessed the modeling choices.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Proofs}
+
+\paragraph{Proof of Proposition~\ref{prop:baseline}.}
+(i) If all others shortcut, $\prod_j e_j=0$ whether $i$ verifies or not, so the violation
+probability is $p_0$ either way; verifying adds $c$ and leaves the liability unchanged
+($F/N$ under EQ). Hence shortcut is a best response to all-shortcut.
+(ii) If all others verify, verifying gives no violation and payoff $-c$; shortcutting gives
+violation probability $p_0$ and expected liability $p_Ap_0F/N$, payoff $-p_Ap_0F/N$. Verify
+is a best response iff $c\le p_Ap_0F/N=A/N$.
+(iii) At symmetric $x$: verifying gives $-c-p_Ap_0(F/N)(1-x^{N-1})$ (the violation requires at
+least one of the other $N-1$ agents to shortcut) and shortcutting gives $-p_Ap_0F/N$; the
+difference is \eqref{eq:delta_eq}. Its derivative is $(N-1)(A/N)x^{N-2}>0$ for $N\ge2$ and
+$x>0$, so $\Delta$ has at most one root in $(0,1)$, namely
+$x^*=(cN/A)^{1/(N-1)}=(N/N^*)^{1/(N-1)}$, which lies in $(0,1)$ iff $N<N^*$. At that root
+$\Delta'(x^*)>0$, so the replicator vector field $\eta x(1-x)\Delta(x)$ has a positive
+derivative: the root is repelling.
+(iv) For $N>N^*$, $cN/A>1$ so $\Delta(x)<0$ on $[0,1)$; no $x\in(0,1)$ solves $\Delta=0$
+and $x=1$ is not a best response since $\Delta(1)<0$. Any pure profile with a shortcutter and
+a verifier is not a Nash equilibrium because a verifier can switch to shortcut, save $c$ and
+keep the violation probability at $p_0$; hence all-shortcut is the unique pure equilibrium
+and the unique symmetric equilibrium.
+(v) Insert $x^*$ into $Q(x)=p_0(1-x^N)$. \hfill$\square$
+
+\paragraph{Proof of Corollary~\ref{cor:depthwidth}.}
+Substitute \eqref{eq:tree} into $N\le N^*$. For $M=1$, $N(D,1)=D\le N^*$ gives
+$D\le\lfloor N^*\rfloor$. For $M\ge2$, $(M^D-1)/(M-1)\le N^*\iff M^D\le 1+(M-1)N^*\iff
+D\le\log_M(1+(M-1)N^*)$; the width statement is the same inequality solved for $M$.
+\hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:agency}.}
+(i) With mandated actions the only choice is all-verify (cost $cN$, violation probability $0$,
+payoff $vN-cN$) or all-shortcut ($vN-p_0H$); all-verify is preferred iff $cN\le p_0H$.
+(ii) Consider a unilateral deviation of agent $i$ from all-verify. Verifying yields $-c$;
+shortcutting yields a violation with probability $p_0$, detected with probability $p_A$, and
+expected liability $p_Ap_0\lambda^{\rm dev}$. Hence $p_Ap_0\lambda^{\rm dev}\ge c$. Summing
+over the $N$ agents gives the liability budget. Under EQ $\lambda^{\rm dev}=F/N$, so
+$F\ge Nc/(p_Ap_0)$.
+(iii) Under EQ, $\lambda^{\rm dev}=F/N$, so the IC reads $p_Ap_0F/N\ge c$, i.e.
+$p_A\ge cN/(p_0F)$; with $F\le F_{\max}$ the smallest feasible audit probability is
+$cN/(p_0F_{\max})$, which must not exceed one: $N\le p_0F_{\max}/c$, equal to $N^*/p_A$
+only when the pool is at its cap $F=F_{\max}$ (since $N^*=p_Ap_0F/c$), the bound being
+$\DcPABoundN$ at the baseline, where $p_A^{\min}(N^*)=p_A$. The expected audit
+cost is $a\,p_A^{\min}$.
+(iv) $W_{\rm verify}=(v-c)N-a\,p_A^{\min}\ge vN-p_0H=W_{\rm collapse}$ rearranges to
+$p_0H\ge cN+a\,p_A^{\min}$.
+(v) Replace $F/N$ by the deviator liability $\ell F$ (EQ: $\ell=1/N$; ATT/SH:
+$\ell=\kappa+(1-\kappa)/N$; JS: $\ell=\min(F,w)/F$; a general leverage). \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:attribution}.}
+(i) Under ATT($\kappa$) a sole deviator is the only shortcutter, so the log points to it with
+probability $\kappa$ (it pays $F$) and otherwise the pool is split ($F/N$): expected
+liability $\kappa F+(1-\kappa)F/N$. The IC is $p_Ap_0[\kappa F+(1-\kappa)F/N]\ge c$, i.e.\
+$\kappa+(1-\kappa)/N\ge c/A=N/N^*$, which rearranges to $\kappa\ge(N/N^*-1)/(N-1)$.
+(ii) follows; it is positive only if $N>N^*$.
+(iii) Write the IC $c\le A[\kappa+(1-\kappa)/N]$ as
+$N^*[\kappa+(1-\kappa)/N]\ge 1$, i.e.\ $N(\kappa N^*-1)+N^*(1-\kappa)\ge0$. If
+$\kappa\ge1/N^*$ the first coefficient is non-negative and the inequality holds for all
+$N$. If $\kappa<1/N^*$ it requires $N\le N^*(1-\kappa)/(1-\kappa N^*)$.
+(iv) At symmetric $x$, a verifier's liability is $(1-\kappa)F/N$ whenever a violation occurs
+(probability $1-x^{N-1}$); a shortcutter faces $1+K$ shortcutters in total, $K\sim
+\mathrm{Bin}(N-1,1-x)$, and pays $F[\kappa/(1+K)+(1-\kappa)/N]$. Subtracting and using the
+identity $\E[1/(1+K)]=[1-x^N]/(N(1-x))$ (the binomial partial-fraction identity) gives
+\eqref{eq:delta_att}. Evaluating at $x=0$: $\Delta(0)=-c+\kappa A/N$, positive iff
+$\kappa>N/N^*$. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:shapley}.}
+(i) In the blame game $v(T)=\mathbf{1}[T\cap S\neq\emptyset]$, an agent $i\notin S$ is a null
+player ($v(T\cup\{i\})=v(T)$ for all $T$), so $\phi_i=0$; the members of $S$ are symmetric
+and $\sum_{i\in S}\phi_i=v(\{1,\dots,N\})=1$ by efficiency, so $\phi_i=1/|S|$.
+(ii) Under ATT a member of $S$ is charged $F$ with probability $\kappa/|S|$ and pays $F/N$
+otherwise: expected liability $\kappa F/|S|+(1-\kappa)F/N$, which is exactly the $\kappa$-mix
+of the Shapley share and the equal split; a verifier pays $(1-\kappa)F/N$ under both rules.
+(iii) With $\kappa=1$ a shortcutter with $K$ other shortcutters pays $F/(1+K)$. Replacing
+$\kappa$ by $1$ in \eqref{eq:delta_att} gives \eqref{eq:sh}. At $x=1$ it is
+$-c+A$, so all-verify is an equilibrium iff $c\le A$; at $x=0$ it is $-c+A/N$, positive iff
+$N<N^*$. When $N\le N^*$ every $x>0$ has $\Delta(x)>0$ (the sum is increasing in $x$ and
+$\Delta(0)\ge0$), so all-verify is the unique attractor; when $N>N^*$ and $A>c$,
+$\Delta(0)<0<\Delta(1)$ and the sum is strictly increasing on $[0,1]$, so there is a unique
+root $x^*$ solving $\sum_{k=0}^{N-1}x^k=N/N^*$ (for $N=2$: $1+x=2/N^*$).
+(iv) Under JS every agent pays $\min(F,w)$ whenever a violation is detected, whether or not
+it shortcut; subtracting the two actions' payoffs gives \eqref{eq:js}; a verifier's expected
+liability is $p_Ap_0\min(F,w)(1-x^{N-1})$, which is zero under SH(1). \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:escrow}.}
+Forfeiting a bond $w$ on a detected violation is a liability $w$ that does not depend on $N$,
+so the IC is $p_Ap_0w\ge c$ and $\Delta(x)$ differs from \eqref{eq:delta_eq} only in the
+constant: $-c+p_Ap_0w\,x^{N-1}$. Its root is $x^{N-1}=c/(p_Ap_0w)=w^*/w$. At $w=w^*$ the
+IC binds for every $N$; summing $N$ bonds gives $Nw^*=Nc/(p_Ap_0)$. A pooled escrow of total
+$W$ shared equally on a detected violation is EQ with pool $F=W$: each agent's share $W/N$
+falls like $1/N$. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:frontier}.}
+(i) If $p_A\ge p_A^{\min}$ then $c\le p_Ap_0F\ell=d^{\rm dev}p_A$ with
+$d^{\rm dev}:=p_0F\ell$ the deviator's detection-conditional liability, and all-verify is a Nash
+equilibrium; among equilibria the principal prefers all-verify (payoff $(v-c)N-a p_A$) to
+all-shortcut ($vN-p_0H-a p_A$) whenever \eqref{eq:frontier} holds, and when it does not hold
+the principal cannot benefit from paying for an audit that does not change the outcome, so
+$p_A=0$. If $p_A<p_A^{\min}$ the unique equilibrium is all-shortcut (Proposition
+\ref{prop:baseline}(iv)), so $W$ is decreasing in $p_A$ and the best choice is $p_A=0$.
+(ii) is the comparison of the two endpoints. (iii)
+$W_{\rm verify}(N)=(v-c)N-a\,cN/(p_0F\ell)$ with $\ell=1/N$ is
+$N[v-c(1+a/(p_0F))]$, which is increasing in $N$, whereas verification is chosen only
+while it beats collapse, i.e.\ while $p_0H-cN\ge a\,p_A^{\min}(N)$; $p_A^{\min}\le1$ is a
+separate feasibility constraint that binds only at $N=p_0F_{\max}/c$ (equal to $N^*/p_A$ at
+the penalty cap), and beyond the welfare
+region the principal's payoff is $W_{\rm collapse}(N)=vN-p_0H$, unbounded in $N$ for
+$v>0$. The depth cap is therefore a limit of the audit instrument at the given $p_A$, not an
+optimum. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:exchange}.}
+(i) Along the boundary $p_A p_0 F\, \ell(N)=c$ we have $F=c/(p_Ap_0\ell(N))$;
+differentiating gives $\partial F/\partial p_A=-c/(p_A^2p_0\ell)=-F/p_A$.
+(ii) Differentiate $\kappa^*=(N/N^*-1)/(N-1)=(N-N^*)/(N^*(N-1))$ in $N^*$:
+$[-(N-1)N^*-(N-N^*)(N-1)]/(N^{*2}(N-1)^2)=-N/((N-1)N^{*2})$.
+(iii) Implicit differentiation of $N(D,M)=\text{const}$ gives $dM/dD=-(\partial N/\partial D)/
+(\partial N/\partial M)$ with $\partial N/\partial D=M^D\!\ln M/(M-1)$ and
+$\partial N/\partial M=[DM^{D-1}(M-1)-(M^D-1)]/(M-1)^2$. \hfill$\square$
+
+\end{document}

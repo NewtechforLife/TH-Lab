@@ -1,0 +1,57 @@
+{
+ "S": 30,
+ "group": "drift",
+ "hyper": {
+  "N": 12,
+  "n_batches": 2000,
+  "n_tasks": 2048,
+  "params": {
+   "F": 10.0,
+   "Fmax": 10.0,
+   "H": 6.0,
+   "a": 0.4,
+   "c": 0.25,
+   "kappa": 0.05,
+   "p0": 0.4,
+   "p_A": 0.5,
+   "v": 1.0,
+   "w": 0.0
+  },
+  "rule": "att",
+  "x_fixed": 0.999
+ },
+ "id": "drift_att_12_0p999_0p05",
+ "model": "drift",
+ "rule": "att",
+ "runtime_s": 0.6,
+ "summary": {
+  "drift_closed": 0.006052178142102682,
+  "drift_mc": {
+   "hi": 0.00636896304660373,
+   "lo": 0.005957840008205838,
+   "mean": 0.006165848795572915,
+   "n": 30
+  },
+  "gap": 0.00011367065347023253
+ },
+ "theory": {
+  "A": 2.0,
+  "D0": -0.24166666666666667,
+  "D1": 0.008333333333333304,
+  "N": 12,
+  "Nstar": 8.0,
+  "ic_holds": true,
+  "kappa_rec": Infinity,
+  "kappa_sat": 0.125,
+  "kappa_star": 0.045454545454545456,
+  "liability_budget_min": 15.0,
+  "liability_dev": 1.2916666666666665,
+  "monitoring_cost": 0.19354838709677424,
+  "p_A_min": 0.48387096774193555,
+  "pool_min": 9.67741935483871,
+  "welfare_collapse": 9.6,
+  "welfare_verify": 8.806451612903226,
+  "wstar": 1.25,
+  "x_star": 0.9963013721578307
+ }
+}
