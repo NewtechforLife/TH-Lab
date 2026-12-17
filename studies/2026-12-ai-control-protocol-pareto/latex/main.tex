@@ -1,0 +1,1233 @@
+% ---------------------------------------------------------------------------
+%  The Pareto frontier of AI control: closed-form safety, usefulness and
+%  audit-cost frontiers against intentional sabotage.
+%  CPU-only numerical study (numpy, scipy, matplotlib, pytest; PyMuPDF for the
+%  number audit).
+%
+%  Build:         tectonic -X compile latex/main.tex   (from the study root)
+%  Macros/tables: python3 src/build_tables.py
+%  Figures:       python3 src/make_figures.py
+%  Number audit:  python3 src/check_numbers.py --json
+% ---------------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+
+\input{macros}
+
+\title{\textbf{The Pareto Frontier of AI Control:\\ Closed-Form Safety, Usefulness and Audit-Cost Trade-offs against Intentional Sabotage}}
+\author{TechforHuman (@NewtechforLife)\\[0.3em]
+\small Independent Researcher}
+\date{17 December 2026}
+
+\hypersetup{
+  pdftitle={The Pareto Frontier of AI Control: Closed-Form Safety, Usefulness and Audit-Cost Trade-offs against Intentional Sabotage},
+  pdfauthor={TechforHuman (@NewtechforLife)},
+  pdfsubject={Closed-form safety-usefulness-audit-cost frontiers for AI-control protocols against intentional sabotage},
+  pdfkeywords={AI control, sabotage, trusted monitoring, defer to trusted, trusted editing, resampling, audit budget, Stackelberg game, Pareto frontier}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A strong untrusted model (Red) may sabotage a deployment, while a weak trusted model
+and a limited audit budget guard it (Blue). We formalise the resulting protocol
+competition as a Stackelberg control game and its zero-sum scalarisation, and derive
+closed-form safety--usefulness--audit-cost frontiers for six protocols: trusted
+monitoring (TM), defer-to-trusted (DTT), trusted editing (TE), resampling (RS), a
+budgeted audit-and-defer hybrid (HYB), and delayed/concentrated auditing (DCA) with a
+concentration multiplier $\kappa$ and a remediation yield $\rho$. The monitor is a
+power-ROC family, $t=1-(1-f)^{\alpha}$. Against every protocol, attacking every task
+is a best response, and TM's safety is capped by the audit budget, $S=\min(a,t)$;
+even adaptive flooding of the budget cannot beat this ceiling. The hybrid weakly
+dominates both TM and DTT, resampling strictly dominates DTT at every safety level
+for $K\ge 2$ and $\alpha>1$, and editing dominates deferral on $[0,e]$ iff
+$\delta\le(1-r)f(e)$ (deferral dominates iff $\delta\ge e(1-r)$, with a unique
+crossing in between). At equal budget DCA beats TM iff $\rho\kappa\ge 1$ in the regime
+$\kappa a\le1$ (and iff $\rho\ge\min(a,t)$ when $\kappa a\ge1$, so $\rho\kappa\ge1$ alone
+is not sufficient there), and it beats the hybrid's free segment iff
+$\rho\kappa>g(a)/a$ for $\kappa a\le1$, respectively $\rho>g(a)$ for $\kappa a\ge1$. At a
+shadow price $\lambda$ of safety the
+optimal thresholds are closed form, $f^*=1-(m/(c\alpha\lambda))^{1/(\alpha-1)}$, and the
+optimal audit budget is $a^*=1-(\mu/(\lambda\alpha))^{1/(\alpha-1)}$; the three-way
+frontier is the upper envelope of six support functions whose switching prices we
+compute. In a sequential deployment with a hard budget $B$, the exact value of online
+monitoring is $M-\E[\min(B,X)]$ with $X\sim\mathrm{Bin}(M,t)$ regardless of Red's
+adaptive timing, block-pooled auditing strictly gains the binomial shortfall
+$B-\E[\min(B,X)]$, and the mean-field delayed-audit switch is $\rho\kappa\gtrless 1$.
+Two CPU simulators (\AcNumCond{} conditions, \AcNumSeeds{} seeds; \AcNTasks{} one-shot
+tasks per condition and \AcNEpisodes{} episodes for the \AcSeqCondN{} sequential
+conditions) confirm every formula within Monte-Carlo error and an independent numerical
+verifier passes \AcVerifPassN/\AcVerifN{} check groups. All results are for synthetic
+agents; no language model was queried and the manuscript has not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}
+
+When a capable model is deployed autonomously, its operator faces a control problem
+that safety evaluation alone does not settle: the model may act against the
+operator's intent while appearing compliant. The AI-control research programme
+therefore studies \emph{protocols}---pipelines that combine a strong but untrusted
+model with a weak trusted monitor, a trusted fallback and a limited amount of
+trusted labour---and evaluates them against an adversary that tries to subvert them
+\citep{greenblatt2024,griffin2024,kutasov2025,benton2024}. Four protocol families
+recur: trusted monitoring, which audits the most suspicious outputs within an audit
+budget; defer-to-trusted, which replaces suspicious outputs by the trusted model's
+answer; trusted editing, which lets the trusted model repair suspicious outputs; and
+resampling, which asks the untrusted model again until an unflagged answer appears
+\citep{greenblatt2024,lucassen2026}. Two further ideas are less formalised: hybrid
+audit-and-defer budgets, and concentrating (or delaying) the audit budget on the most
+suspicious actions of a whole block of deployments.
+
+What is missing is a small quantitative theory that answers the questions an operator
+actually asks. How much safety can a given audit budget buy? When is editing better
+than deferral, or resampling than deferral? Does it pay to concentrate the audit
+budget, and how large must the delayed-audit multiplier be to offset the delay? What
+is the optimal suspicion threshold when safety and usefulness are traded at a price?
+This paper supplies that theory in closed form and tests it in two CPU simulators.
+
+\paragraph{Model in one paragraph.} A task arrives; an untrusted model (Red) either
+solves it honestly or submits a sabotage attempt. A trusted monitor assigns a
+suspicion score; a threshold flags a candidate, with false-positive rate $f$ and hit
+rate $t=1-(1-f)^{\alpha}$ on a power-ROC curve. The trusted model's own answer is
+correct with probability $r<1$. Blue commits to a protocol: audit flagged candidates
+with budget $a$ (TM); defer flagged candidates to the trusted model (DTT); let the
+trusted model edit them, blocking the sabotage with probability $e$ at a usefulness
+loss $\delta$ (TE); resample up to $K$ times and defer only if every sample is
+flagged (RS); audit flagged candidates while the budget lasts and defer the rest
+(HYB); or pool a block of budget and audit the highest-scoring candidates after the
+fact, with coverage multiplier $\kappa$ and remediation yield $\rho$ (DCA). Red then
+chooses an attack policy. Three numbers summarise the outcome: \emph{safety} $S$
+(one minus the worst-case rate of successful sabotage), \emph{usefulness} $U$
+(accuracy on an honest task), and \emph{audit cost} $C$ (expected audits per task).
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Closed-form protocol outcomes (Proposition~\ref{prop:outcomes}).} For
+  all six protocols $S$, $U$ and $C$ are closed forms in
+  $(\alpha,r,\delta,e,K,a,\kappa,\rho)$; attacking every task is a best response for
+  Red against every protocol.
+  \item \textbf{The audit-budget ceiling (Proposition~\ref{prop:ceiling}).} Trusted
+  monitoring has safety exactly $\min(a,t)$, and even a budget-rationing protocol
+  whose audit probability $q=a/D(x)$ dilutes under flooding cannot beat it: the
+  harm curve is convex in the attack rate and maximised at attack-all.
+  \item \textbf{A dominance order with closed-form switching conditions
+  (Propositions~\ref{prop:dominance}--\ref{prop:dca}).} HYB weakly dominates TM and
+  DTT. RS strictly dominates DTT at every safety level for $K\ge 2$, $\alpha>1$
+  (proved by a multiplicative lemma plus induction). Editing beats deferral on one crossing whose
+  location is the root of a scalar equation and whose boundary cases are
+  $\delta\le(1-r)f(e)$ (TE everywhere) and $\delta\ge e(1-r)$ (DTT everywhere). DCA
+  beats TM at an equal budget by $\rho\kappa\ge 1$ when $\kappa a\le1$, and by
+  $\rho\ge\min(a,t)$ when $\kappa a\ge1$; it beats the hybrid's free segment iff
+  $\rho\kappa>g(a)/a$ ($\kappa a\le1$) or $\rho>g(a)$ ($\kappa a\ge1$).
+  \item \textbf{Shadow-price optima and the three-way frontier
+  (Propositions~\ref{prop:shadow}--\ref{prop:statics}).} At a price $\lambda$ of
+  safety the optimal thresholds, the optimal audit budget, and the value functions
+  are closed form; adding a price $\mu$ of audit cost gives the support function of
+  the three-way frontier, and the shadow-price switching prices where the envelope
+  changes protocol are computed (Table~\ref{tab:shadow}, Figure~\ref{fig:shadow}).
+  \item \textbf{Sequential deployment (Propositions~\ref{prop:timing}--\ref{prop:block}).}
+  With a hard budget $B$ over $M$ stages the exact value of online trusted
+  monitoring is $M-\E[\min(B,X)]$, $X\sim\mathrm{Bin}(M,t)$, and the stationary
+  attack-all policy is optimal among all adaptive timing policies; concentrating the
+  block budget recovers the binomial shortfall $B-\E[\min(B,X)]$ deterministically;
+  the delayed-audit multiplier must satisfy $\rho\kappa\gtrless 1$ in the mean field.
+  \item \textbf{Two CPU simulators and an independent numerical verifier.}
+  \texttt{ControlProtocolGameEnv} (\AcThrGroupN{} threshold cells plus attack,
+  budget, resampling, editing, switching and DCA sweeps; \AcNumSeeds{} seeds each)
+  and \texttt{SequentialDeploymentControlEnv} confirm the closed forms within
+  Monte-Carlo error. A verifier sharing no algebra with the theory module passes
+  \AcVerifPassN/\AcVerifN{} check groups; a tabular Q-learner for adaptive Red
+  reaches the exact dynamic-programming value within \AcSeqLearnMaxGap.
+\end{enumerate}
+
+\section{Model and the control game}
+
+\subsection{Outcomes and the game}
+
+A deployment consists of one task (Section~\ref{sec:sequential} treats $M$ tasks
+sequentially). The untrusted model $U$ (the \emph{Red} side) either submits an honest
+candidate or a sabotage attempt; $x\in[0,1]$ is the probability with which it
+attacks a task. The \emph{Blue} side commits to a protocol $\Pi$. The protocol
+produces a flag from the trusted monitor, and then acts on the candidate according to
+the protocol's rule.
+
+\begin{definition}[protocol outcomes]
+\label{def:outcomes}
+For a protocol $\Pi$ and an attack policy $\sigma$ let $H(\Pi,\sigma)$ be the
+probability that a task carries a successful (unblocked) sabotage. Define
+\begin{itemize}
+  \item \textbf{safety} $S(\Pi):=1-\max_{\sigma} H(\Pi,\sigma)$;
+  \item \textbf{usefulness} $U(\Pi):=\Prob(\text{correct answer}\mid\text{honest task})$;
+  \item \textbf{audit cost} $C(\Pi):=\sup_{\sigma}\E[\text{audits per task}\mid\sigma]$.
+\end{itemize}
+A triple $(S,U,C)$ \emph{Pareto-dominates} $(S',U',C')$ if $S\ge S'$, $U\ge U'$ and
+$C\le C'$ with at least one inequality strict.
+\end{definition}
+
+\begin{definition}[control game and its zero-sum scalarisation]
+\label{def:game}
+Blue moves first and commits to a protocol $\Pi$ from a family $\mathcal{F}$ (together
+with its threshold and budget). Red observes $\Pi$ and chooses an attack policy
+$\sigma$ (a probability $x$, or a timing policy in the sequential game). The
+\emph{Stackelberg outcome} of $\Pi$ is $\sigma\in\arg\max_\sigma H(\Pi,\sigma)$. For a
+price $\lambda\ge 0$ of safety and a price $\mu\ge 0$ of audit cost define the
+zero-sum payoff $J_{\lambda,\mu}(\Pi,\sigma)=U(\Pi)+\lambda(1-H(\Pi,\sigma))-\mu C(\Pi)$;
+Blue maximises, Red minimises. The value is
+$W_{\lambda,\mu}(\mathcal{F})=\max_{\Pi\in\mathcal{F}}\min_{\sigma}J_{\lambda,\mu}(\Pi,\sigma)$.
+Fixing $(\lambda,\mu)$, a protocol $\Pi^*$ that attains the outer maximum together
+with Red's best response is a saddle point.
+\end{definition}
+
+\subsection{The trusted monitor: a power ROC}
+
+The trusted monitor assigns a suspicion score $s\in[0,1]$ to a candidate. We take the
+generative model
+\begin{equation}\label{eq:gen}
+  s\mid\text{honest}\sim\mathrm{Uniform}(0,1),\qquad
+  s\mid\text{attack}\sim\mathrm{Beta}(\alpha,1)\ \ (\mathrm{CDF}\ s^{\alpha}),
+  \qquad \alpha\ge 1 .
+\end{equation}
+The score is thresholded at $\tau$: a candidate is \emph{flagged} if $s\ge\tau$, so
+the false-positive rate is $f=1-\tau$ and the hit rate is
+\begin{equation}\label{eq:roc}
+  t \;=\; g(f)\;=\;1-(1-f)^{\alpha},\qquad f\;=\;f(t)\;=\;1-(1-t)^{1/\alpha}.
+\end{equation}
+The curve $g$ is increasing and concave with $g(0)=0$, $g(1)=1$ and
+$g'(f)=\alpha(1-f)^{\alpha-1}$; $\alpha=1$ is an uninformative monitor ($t=f$), larger
+$\alpha$ is a sharper monitor. This is a one-parameter ROC family in the sense of the
+Neyman--Pearson lemma \citep{neymanpearson1933}: the flagging rule is the
+likelihood-ratio test of the two densities in \eqref{eq:gen}. We write
+\begin{equation}\label{eq:g}
+  g(f)=1-(1-f)^{\alpha},\qquad g'(f)=\alpha(1-f)^{\alpha-1},\qquad f(t)=1-(1-t)^{1/\alpha}.
+\end{equation}
+All results below hold for any increasing concave ROC $g$ unless a closed form
+explicitly uses the power family.
+
+\subsection{Protocols}
+\label{sec:protocols}
+
+Each candidate's flag is $F\in\{0,1\}$ with $\Prob(F=1\mid\text{honest})=f$ and
+$\Prob(F=1\mid\text{attack})=t$. Let $D(x)=(1-x)f+xt$ be the flag rate at attack
+probability $x$.
+
+\begin{description}
+  \item[TM (trusted monitoring).] A flagged candidate is audited with probability
+  $q=\min\{1,a/D(x)\}$; an audit reveals a sabotage and blocks it (the trusted
+  answer is substituted), an audited honest candidate is accepted. Unflagged
+  candidates are accepted. \emph{Budget convention}: expected audits per task are
+  at most $a$ under the realised flag rate.
+  \item[DTT (defer to trusted).] A flagged candidate is replaced by the trusted
+  model's answer. No audits are spent.
+  \item[TE (trusted editing).] A flagged candidate is edited by the trusted model:
+  an attack is blocked with probability $e\in(0,1]$, and a flagged honest answer loses
+  $\delta\in[0,1)$ of its correctness. Unflagged candidates are accepted.
+  \item[RS (resampling, depth $K$).] Draw candidates from $U$ one at a time, up to
+  $K$; stop at the first unflagged candidate and use it; if all $K$ samples are
+  flagged, defer to the trusted model. No audits are spent.
+  \item[HYB (audit-and-defer hybrid, budget $a$).] A flagged candidate is audited if
+  the budget allows and otherwise deferred to the trusted model; either way a flagged
+  attack is blocked. The budget therefore protects usefulness, not safety.
+  \item[{DCA (delayed/concentrated auditing).}] With budget $a$, multiplier
+  $\kappa\ge 1$ and remediation yield $\rho\in(0,1]$: Blue withholds the budget $a$
+  until the end of a block of $L$ tasks, then audits the top $\kappa aL$ suspicion
+  scores of the block (continuous-score ranking rather than a single threshold). A
+  caught attack is remediated with probability $\rho$ (\emph{delayed} detection: the
+  sabotage has already occurred, so only a fraction $\rho$ of the harm is undone).
+  $\kappa$ is the \emph{delayed-audit multiplier}: pooling raises the effective
+  coverage of one unit of audit budget to $\kappa$ candidates.
+\end{description}
+
+For DCA the audit decision uses the score itself; if the mixture of scores has tail
+probability $\kappa a$ at threshold $s_x$, where the mixture CDF is
+$(1-x)s+x s^{\alpha}$, then an attack is caught with probability
+$c(x)=1-s_x^{\alpha}$ and $s_x$ solves
+\begin{equation}\label{eq:dcaquant}
+  (1-x)\,s_x + x\,s_x^{\alpha} \;=\; 1-\min(1,\kappa a).
+\end{equation}
+(The budget $a$ is the cost-axis quantity $C$; the number of audited candidates is
+$\kappa a$ per task.)
+
+\subsection{Baseline parameters}
+
+Table~\ref{tab:params} lists the baseline parameter set used throughout. Section~\ref{sec:sim1}
+and Section~\ref{sec:sim2} report the simulated conditions: \AcNumCond{} in total, each
+with \AcNumSeeds{} seeds of \AcNTasks{} tasks (or \AcNEpisodes{} episodes in the
+sequential environment).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Baseline parameters and derived quantities (used in every table unless
+stated otherwise). $\lambda$ and $\mu$ are the shadow prices of safety and audit cost
+in Definition~\ref{def:game}.}\label{tab:params}
+\input{tables/tab_params}
+\end{table}
+
+\section{Closed-form frontiers of the one-shot control game}
+
+\subsection{Protocol outcomes and Red's best response}
+
+\begin{proposition}[protocol outcomes; attack-everywhere is optimal]
+\label{prop:outcomes}
+For the protocols of Section~\ref{sec:protocols} at threshold $t$ (with $f=f(t)$) and budget $a$:
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+protocol & safety $S$ & usefulness $U$ & cost $C$\\
+\midrule
+TM & $\min(a,\,t)$ & $1$ & $\min(a,\,t)$\\
+DTT & $t$ & $1-(1-r)\,f$ & $0$\\
+TE & $e\,t$ & $1-\delta\,f$ & $0$\\
+RS & $t^{K}$ & $1-(1-r)\,f^{K}$ & $0$\\
+HYB & $t$ & $1-(1-r)\max(0,\,f-a)$ & $\min(a,\,t)$\\
+DCA & $\rho\min(1,\kappa a)$ & $1$ & $a$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Moreover, for every protocol in the table Red's harm $H(x)$ is maximised at $x=1$
+(attack every task):
+\begin{align}
+  H_{\rm DTT}(x)=H_{\rm HYB}(x)&=x(1-t), \qquad H_{\rm TE}(x)=x(1-et),\label{eq:hdtt}\\
+  H_{\rm RS}(x)&=x(1-t)\,\frac{1-D(x)^{K}}{1-D(x)}, \qquad D(x)=(1-x)f+xt,\label{eq:hrs}\\
+  H_{\rm TM}(x)&=x\,\bigl(1-q(x)t\bigr),\qquad q(x)=\min\!\Bigl(1,\frac{a}{D(x)}\Bigr),\label{eq:htm}\\
+  H_{\rm DCA}(x)&=x\,\bigl(1-\rho\,c(x)\bigr),\qquad c(x)=1-s_x^{\alpha}\ \text{from \eqref{eq:dcaquant}},\label{eq:hdca}
+\end{align}
+and $\max_x H_\Pi(x)=1-S_\Pi$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For DTT and HYB a flagged attack is blocked and an unflagged attack succeeds, so
+$H(x)=x(1-t)$; for TE an attack is blocked when flagged and edited, probability $et$.
+For RS the used sample is the first unflagged one; it is an attack with probability
+$x(1-t)\sum_{i=0}^{K-1}D(x)^i=x(1-t)(1-D^K)/(1-D)$, which is increasing in $x$ because
+$D(x)$ is increasing ($t>f$). For TM an attack succeeds unless flagged and audited:
+$x(1-q(x)t)$. For DCA $c(x)$ is increasing in $x$ (a larger attack share moves the
+mixture towards the higher attack scores), so $H(x)/x=1-\rho c(x)$ is largest at
+$x=0$; however $H(x)$ itself is increasing and maximised at $x=1$: $c(1)=\min(1,\kappa a)$
+and $H(1)=1-\rho\min(1,\kappa a)$. Usefulness is immediate on an honest task:
+flagged honest candidates are deferred (DTT, HYB when unaudited, RS when all $K$
+samples are flagged) with probability $f$ (or $f^K$ for RS) and edited (TE); TM and
+DCA never alter an honest answer. The cost of TM and HYB is the budget spent,
+$\min(a,t)$ in the worst case (attack-all) and the audit share for DCA is its budget
+$a$. Full proofs are in Appendix~\ref{app:proofs}.
+\end{proof}
+
+Table~\ref{tab:outcomes} evaluates the formulas at the baseline threshold
+$t_b=\AcTb$ ($f_b=\AcFb$) and compares them with the simulator; the largest
+deviations across the full \AcThrGridN-threshold sweep are $\max|\Delta S|=\AcThrMaxS$ and
+$\max|\Delta U|=\AcThrMaxU$ (Table~\ref{tab:thrval}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Protocol outcomes at the baseline threshold $t_b=\AcTb$ ($f_b=\AcFb$; DCA at
+$\kappa=\AcKappa$, $\rho=\AcRho$). Closed form (Proposition~\ref{prop:outcomes})
+against the \texttt{ControlProtocolGameEnv} simulation.}
+\label{tab:outcomes}
+\input{tables/tab_outcomes}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Agreement between closed form and simulation over the threshold sweep
+(\AcThrGroupN{} cells, $t\in[0.05,0.95]$, attack-everywhere).}\label{tab:thrval}
+\input{tables/tab_thrval}
+\end{table}
+
+\subsection{The audit-budget ceiling of trusted monitoring}
+
+\begin{proposition}[ceiling and flooding]
+\label{prop:ceiling}
+Let the expected-budget convention hold. Then for every $t$, $a$ and every $x\in[0,1]$
+$H_{\rm TM}(x)\le\max(1-a,\,1-t)$, and $S_{\rm TM}=\min(a,t)$. In particular
+(i) a budget-rationing protocol $q(x)=\min(1,a/D(x))$ cannot be improved by Red's
+flooding: $H_{\rm TM}(x)$ is convex on the binding region and its maximum is attained
+at an endpoint; (ii) with $a<t$ the audit budget itself is the safety ceiling
+$S_{\rm TM}=a$; (iii) with $a\ge t$ the monitor's hit rate is the ceiling
+$S_{\rm TM}=t$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Write $H(x)=x(1-q(x)t)$. Where $D(x)\le a$ we have $q=1$ and $H(x)=x(1-t)$,
+increasing in $x$; where $D(x)>a$ we have $q=a/D(x)$ and
+$H(x)=x-atx/D(x)$ with $D(x)=f+x(t-f)$ linear. Its second derivative is
+$2atf(t-f)/D(x)^3>0$, so it is convex; a convex function on an interval attains its
+maximum at an endpoint. Comparing the two endpoints of the binding region, the
+boundary $x_b=(a-f)/(t-f)$ gives $x_b(1-t)$ and $x=1$ gives $1-a$; and
+$(1-a)-x_b(1-t)=(t-a)(1-f)/(t-f)\ge 0$ for $a\le t$. For $a<t$ the maximum is
+$1-a$; for $a\ge t$ the budget never binds and the maximum is $1-t$. Appendix
+gives the algebra. Part (i) says that flooding of the audit queue---raising $x$ so
+that flagged attacks dilute the audit probability---does not buy Red more than
+$1-a$, which is exactly what static auditing would allow.
+\end{proof}
+
+Figure~\ref{fig:attack} (left) shows the harm curves at $t_b$: DTT and HYB are linear
+in $x$; the TM harm curve is convex where the budget binds; every curve peaks at
+$x=1$. Table~\ref{tab:attack} reports the attack-rate sweep: the measured argmax is
+$x=1$ in \AcAtkArgmaxOnes{} of the five protocols, and the largest deviation between
+measured and closed-form harm is \AcAtkMaxErr.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_attack.png}
+\caption{Harm $H(x)$ as a function of Red's attack probability $x$ at the baseline
+threshold $t_b$. Lines: closed form \eqref{eq:hdtt}--\eqref{eq:hdca}; markers:
+simulation. Left: all five threshold protocols; the TM curve bends upwards where the
+budget binds ($D(x)>a$) and peaks at $1-a$. DTT and HYB coincide, $H_{\rm DTT}=H_{\rm HYB}=x(1-t)$,
+so DTT is drawn dashed on top of the solid HYB line (the two markers of a point differ
+by Monte-Carlo noise). Right: DCA at three remediation yields.}
+\label{fig:attack}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Red's attack-rate sweep at the baseline threshold $t_0=\AcTzero$
+($f_0=\AcFzero$): harm per task $H(x)$ from closed form (th.) and simulation (meas.),
+and the measured argmax over the eleven-point grid.}\label{tab:attack}
+\input{tables/tab_attack}
+\end{table}
+
+\subsection{Dominance order and switching conditions}
+
+\begin{proposition}[dominance]
+\label{prop:dominance}
+For all parameters and all $S\in[0,1]$:
+\begin{enumerate}
+  \item[(i)] \textbf{Hybrid.} $U_{\rm HYB}(S;a)\ge U_{\rm DTT}(S)$ with strict
+  inequality whenever $f(S)>a$; $U_{\rm HYB}(S;a)=1$ for $S\le g(a)$; at $S=a$ the
+  hybrid still has $U_{\rm HYB}(a;a)=1$ (since $f(a)\le a$) with cost $a$. Hence HYB
+  weakly dominates both TM and DTT for every $a>0$.
+  \item[(ii)] \textbf{Resampling.} For every $\alpha\ge1$, integer $K\ge1$ and
+  $S\in(0,1)$, $U_{\rm RS}(S)\ge U_{\rm DTT}(S)$, with strict inequality for $K\ge2$
+  and $\alpha>1$. Hence RS strictly dominates DTT at every safety level.
+  \item[(iii)] \textbf{Editing versus deferral.} Let $\ell_{\rm TE}(S)=\delta\,f(S/e)$
+  and $\ell_{\rm DTT}(S)=(1-r)f(S)$ be the usefulness losses, and
+  $G(S)=U_{\rm TE}(S)-U_{\rm DTT}(S)=(1-r)f(S)-\delta f(S/e)$. Then
+  \begin{itemize}
+    \item if $\delta\le(1-r)f(e)$: TE weakly dominates DTT on $[0,e]$;
+    \item if $\delta\ge e(1-r)$: DTT weakly dominates TE on $[0,e]$;
+    \item if $(1-r)f(e)<\delta<e(1-r)$: $G$ has a single zero $S^\star$ with TE
+    better below $S^\star$ and DTT better above it.
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+(i) is immediate from Proposition~\ref{prop:outcomes}: $U_{\rm HYB}=1-(1-r)\max(0,f-a)$.
+For (ii) let $\beta=1/\alpha$ and $\psi(z)=1-(1-z)^{\beta}$, so that with $S=y^{K}$
+$\,(y\in(0,1))$ the two usefulesses are $U_{\rm RS}(y^{K})=1-(1-r)\psi(y)^{K}$ and
+$U_{\rm DTT}(y^{K})=1-(1-r)\psi(y^{K})$. The claim $U_{\rm RS}\ge U_{\rm DTT}$ is
+therefore $\psi(y^{K})\ge\psi(y)^{K}$, i.e. the $K$-th-power case of the
+multiplicative lemma $\psi(xy)\ge\psi(x)\psi(y)$ ($0\le x,y\le1$), which (Appendix~\ref{app:proofs})
+follows from a one-variable argument and then extends to $y^{K}$ by induction on $K$.
+Substituting $a=(1-y)^{1/\alpha}$ (so $y=1-a^{\alpha}$ and $\psi(y)=1-a$) and raising to
+the $\alpha$-th power, the same statement reads
+\begin{equation}\label{eq:rsineq}
+  1-(1-a^{\alpha})^{K}\;\le\;\bigl(1-(1-a)^{K}\bigr)^{\alpha},
+\end{equation}
+with equality at $K=1$ and strict inequality for $K\ge2$, $\alpha>1$, $a\in(0,1)$.
+For (iii), $G(S)=f(S)\bigl[(1-r)-\delta f(S/e)/f(S)\bigr]$, and
+$R(S)=f(S/e)/f(S)$ is increasing in $S$ (as $f$ is convex with $f(0)=0$); hence $G$
+changes sign at most once. At $S\to0$: $G\sim S\bigl[(1-r)-\delta/e\bigr]/\alpha$; at
+$S=e$: $G(e)=(1-r)f(e)-\delta$. The three cases follow.
+\end{proof}
+
+Proposition~\ref{prop:dominance}(ii) is the formal content of a simple intuition:
+requiring all $K$ samples to be flagged raises a small false-positive probability to
+its $K$-th power while costing only a comparable power of the hit rate, so
+resampling is never worse than a single deferral. The crossing regime of
+Proposition~\ref{prop:dominance}(iii) is not empty: at the baseline
+($e=\AcE$, $r=\AcR$, $\alpha=\AcAlpha$) the two boundaries are
+$(1-r)f(e)=\AcTeFamE$ and $e(1-r)=\AcTeEOneMinusR$, while at $e=0.5$,
+$\delta=\AcDelta$ the unique crossing sits at $S^\star=\AcTeCrossHalf$
+(Figure~\ref{fig:switch}, left). The next proposition shows the two
+cases where a budget changes the picture.
+
+\begin{proposition}[delayed/concentrated auditing switches]
+\label{prop:dca}
+Let $g(a)=1-(1-a)^{\alpha}$.
+\begin{enumerate}
+  \item[(i)] At equal budget $a\le t$, TM achieves safety $\min(a,t)=a$. If
+  $\kappa a\le1$ DCA achieves safety $\rho\kappa a$ and dominates TM iff
+  $\rho\kappa\ge1$; if $\kappa a\ge1$ DCA achieves $\rho$ (its concentration capacity
+  $\kappa a$ exceeds the whole deployment) and dominates TM iff
+  $\rho\ge\min(a,t)$. Hence $\rho\kappa\ge1$ is necessary but not sufficient when
+  $\kappa a>1$: with $\rho=0.75$, $\kappa=2$, $a=0.80$, $t=0.85$ one has
+  $\rho\kappa=1.50\ge1$ yet $S_{\rm DCA}=\rho=0.75<S_{\rm TM}=a=0.80$.
+  \item[(ii)] On the hybrid's free segment $U=1$ the hybrid attains safety $g(a)$ at
+  cost $a$; DCA attains $\rho\min(1,\kappa a)$. Hence DCA dominates the free hybrid
+  frontier iff
+  \begin{equation}\label{eq:dcaswitch}
+    \rho\kappa \;>\; \frac{g(a)}{a}\quad(\kappa a\le1),
+    \qquad\text{or } \rho>g(a)\quad(\kappa a\ge1).
+  \end{equation}
+  At the baseline $g(a)/a=\AcGofAoverA$ while $\rho\kappa=\AcRhoKappa$.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Dominance between TE and DTT: equal-safety comparison at $e=0.5$, $r=0.7$,
+$\alpha=3$ (\AcSwteGroupN{} conditions). Predicted winner from
+Proposition~\ref{prop:dominance}(iii), measured winner from the simulator; agreement
+in \AcSwteAgree{} of \AcSwteTotal{} cells; max $|\Delta U|=\AcSwteMaxErr$.}
+\label{tab:swte}
+\input{tables/tab_sw_te}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Resampling versus deferral at equal safety ($\alpha\in\{2,4,6\}$,
+$K\in\{2,3\}$, five thresholds per cell; \AcSwrsGroupN{} conditions). The measured
+difference $U_{\rm RS}-U_{\rm DTT}$ is positive in every cell (\AcSwrsViol{} of
+\AcSwrsTotal{} cells let DTT win; max error \AcSwrsMaxErr): RS dominates DTT.}
+\label{tab:swrs}
+\input{tables/tab_sw_rs}
+\end{table}
+
+Tables~\ref{tab:swte} and \ref{tab:swrs} confirm both comparisons in the simulator.
+Figure~\ref{fig:frontier} draws the safety--usefulness frontiers of the six protocols
+at the baseline parameters together with the simulated points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_switch.png}
+\caption{Dominance switching. Left: safety--usefulness loss of TE and DTT at
+$e=0.5$, $r=0.7$, $\alpha=3$ for three editing losses $\delta$; $\delta=\AcDelta$ is
+in the crossing regime ($\delta\notin[(1-r)f(e),\,e(1-r)]$). Right: loss of RS
+($K=2$) against DTT for $\alpha\in\{2,5\}$; RS lies below DTT at every safety
+level (Proposition~\ref{prop:dominance}(ii)).}
+\label{fig:switch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_frontier.png}
+\caption{Safety--usefulness frontiers at the baseline parameters. Lines: closed-form
+frontiers $U_{\rm DTT},U_{\rm TE},U_{\rm RS},U_{\rm HYB}$ (budget $a=\AcA$); markers:
+the simulated threshold sweep of \texttt{ControlProtocolGameEnv}; TM and DCA are the
+isolated points $(S,U)=(a,1)$ and $(\rho\kappa a,1)$ at cost $a$.}
+\label{fig:frontier}
+\end{figure}
+
+\begin{corollary}[the three-way frontier at a fixed budget]
+\label{cor:frontier}
+Fix budget $a$. The non-dominated achievable set of Definition~\ref{def:outcomes} is
+contained in the union of (a) the upper envelope of $U_{\rm DTT}$, $U_{\rm TE}$,
+$U_{\rm RS}$ at cost $C=0$, and (b) the upper envelope of $U_{\rm HYB}(S;a)$ and the
+point $(S,U,C)=(\rho\min(1,\kappa a),1,a)$ of DCA at cost $C=a$. TM and DTT never lie
+on it (HYB weakly dominates both), and among the audit-free protocols the envelope is
+the maximum of the three formulas in Table~\ref{tab:outcomes}.
+\end{corollary}
+
+\section{Shadow-price optima and the three-way frontier}
+
+When safety and usefulness are traded at a price $\lambda$, the one-shot game of
+Definition~\ref{def:game} has closed-form best responses.
+
+\begin{proposition}[optimal thresholds]
+\label{prop:shadow}
+Fix $\lambda>0$ and write $W_\Pi(\lambda)=\max_{\text{threshold}}[U+\lambda S]$.
+\begin{enumerate}
+  \item[(i)] For DTT and TE, with $(m,c)=(1-r,1)$ and $(m,c)=(\delta,e)$
+  respectively, the optimal threshold is interior iff $\lambda>m/(c\alpha)$, and then
+  \begin{equation}\label{eq:fstar}
+    f^*_{\rm DTT}=1-\Bigl(\frac{1-r}{\alpha\lambda}\Bigr)^{\frac{1}{\alpha-1}},\qquad
+    f^*_{\rm TE}=1-\Bigl(\frac{\delta}{e\alpha\lambda}\Bigr)^{\frac{1}{\alpha-1}},
+  \end{equation}
+  with $t^*=g(f^*)$, safety $S^*=t^*$ (DTT) or $S^*=e\,t^*$ (TE), and
+  \begin{equation}\label{eq:Wstar}
+    W_{\rm DTT}(\lambda)=1+\lambda-(1-r)+(\alpha-1)\lambda w^\alpha,\qquad
+    W_{\rm TE}(\lambda)=1+e\lambda-\delta+(\alpha-1)e\lambda w_{\rm TE}^\alpha,
+  \end{equation}
+  where $w=1-f^*$.
+  \item[(ii)] For the hybrid $f^*_{\rm HYB}=\max(a,\,f^*_{\rm DTT})$, and
+  \begin{equation}\label{eq:whyb}
+    W_{\rm HYB}(\lambda)=\begin{cases}
+      \max\bigl\{1+\lambda g(a),\ W_{\rm DTT}(\lambda)+(1-r)a\bigr\} & f^*_{\rm DTT}\ge a,\\
+      1+\lambda g(a) & f^*_{\rm DTT}<a,
+    \end{cases}
+  \end{equation}
+  because the shifted DTT value is attained at $f^*_{\rm DTT}$, which is not in the
+  deferral region $f\ge a$ in the second case (the shifted DTT value $W_{\rm DTT}+(1-r)a$
+  would there exceed $1+\lambda$, impossible for $U\le1$ and $S\le1$).
+  \item[(iii)] For TM $W_{\rm TM}(\lambda)=1+\lambda\min(a,1)$; for DCA
+  $W_{\rm DCA}(\lambda)=1+\lambda\rho\min(1,\kappa a)$; for RS $W_{\rm RS}(\lambda)$
+  is the maximum of the one-dimensional function $1-(1-r)f(t)^K+\lambda t^K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For DTT the objective is $1-(1-r)f+\lambda g(f)$; its derivative is
+$-(1-r)+\lambda\alpha(1-f)^{\alpha-1}=0$, giving \eqref{eq:fstar}. Substituting
+$(1-r)=\alpha\lambda w^{\alpha-1}$ into $U+\lambda S$ gives \eqref{eq:Wstar}. TE
+replaces $(1-r)\to\delta$ and $\lambda\to e\lambda$ because $S=et$. For HYB the
+objective equals the DTT objective plus $(1-r)a$ on $f>a$ and $1+\lambda g(a)$ at the
+boundary $f=a$; if $f^*_{\rm DTT}\le a$, HYB's loss is non-positive below $a$ and
+increasing above it, so the best point is $f=a$ with value $1+\lambda g(a)$, and the
+shifted DTT expression is valid only when $f^*_{\rm DTT}\ge a$ (eq.~\eqref{eq:whyb}).
+For TM and DCA the safety does not depend on
+the threshold (TM: $\min(a,t)$ is attained for any $t\ge a$), so the budget is the
+only choice.
+\end{proof}
+
+\begin{proposition}[optimal audit budget]
+\label{prop:budget}
+With a price $\mu>0$ of audit cost, the hybrid's free-segment value is maximised at
+\begin{equation}\label{eq:astar}
+  a^* \;=\; 1-\Bigl(\frac{\mu}{\lambda\alpha}\Bigr)^{\frac{1}{\alpha-1}}
+  \quad\text{if }\mu<\lambda\alpha,\qquad a^*=0\text{ otherwise},
+\end{equation}
+with value $1+\lambda-\mu+(\alpha-1)\lambda w_a^{\alpha}$ where
+$w_a=(\mu/(\lambda\alpha))^{1/(\alpha-1)}$. DCA's value is linear in $a$ on
+$\kappa a\le1$, so its optimum is the corner $a=1/\kappa$ with
+$W_{\rm DCA}(\lambda,\mu)=\max\{1,1+\lambda\rho-\mu/\kappa\}$ (for $\kappa\ge1$).
+\end{proposition}
+
+\begin{proposition}[envelope and switching prices]
+\label{prop:envelope}
+Let $W_{\lambda,\mu}(\Pi)=\max_{\text{parameter}}[U+\lambda S-\mu C]$ for
+$\Pi\in\{\mathrm{TM,DTT,TE,RS,HYB,DCA}\}$. The value of the zero-sum scalarised game
+is $\max_\Pi W_{\lambda,\mu}(\Pi)$ and is attained together with Red's best response
+$x^*=1$ by Proposition~\ref{prop:outcomes}: the game has a pure saddle point.
+(i) \emph{Fixed baseline budget $a=\AcA$, $\mu=0$.} Every protocol pays the same
+budget $a$, so DCA is evaluated at $a$ (not at its own corner $1/\kappa$). The
+maximising protocol is HYB below $\lambda_1=\AcEnvSwitchOne$, RS on
+$(\lambda_1,\lambda_2)$ with $\lambda_2=\AcEnvSwitchTwo$, and HYB again above
+$\lambda_2$ (there its asymptote $1-(1-r)(1-a)$ beats $r$); there are
+\AcEnvSwitchN{} switches. DCA never reaches the envelope at this budget: at equal
+cost $a$ its point $S=\rho\min(1,\kappa a)=\AcDcaFixedSafety$ is dominated by the
+hybrid's free point $S=g(a)=\AcGofA$, exactly as predicted by
+Proposition~\ref{prop:dca}(ii) since $\rho\kappa=\AcRhoKappa<g(a)/a=\AcGofAoverA$.
+The first switch is set by the hybrid's free slope, $1+\lambda g(a)=W_{\rm RS}(\lambda)$
+when $f^*_{\rm DTT}<a$, and the second by the asymptotic gap between the
+resampling and hybrid losses.
+(ii) \emph{Budget optimised, $\mu>0$.} Every protocol maximises over its budget as
+well: TM reaches $\max\{1,1+\lambda-\mu\}$ (audit everything, $a=1$), the hybrid
+reaches $1+\lambda g(a^*)-\mu a^*$ with $a^*$ of \eqref{eq:astar} when $\mu\le1-r$
+(and the DTT value with $a=0$ when $\mu>1-r$), and DCA its corner value. At
+$(\lambda,\mu)=(\AcLam,\AcMu)$ the envelope winner is RS with value \AcVBestBase{}
+(second best \AcVSecondBase).
+\end{proposition}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Shadow-price optima at the baseline parameters ($\mu=0$): optimal threshold
+$f^*$ and value $W=U+\lambda S$ of DTT, TE, Hybrid and RS
+(Propositions~\ref{prop:shadow}). Below $\lambda=(1-r)/\alpha=\AcLamFloorDtt$ the
+DTT and TE thresholds are zero with $W=1$, while the hybrid keeps $f^*=a$.}\label{tab:shadow}
+\input{tables/tab_shadow}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Optimal audit budget $a^*$ of the hybrid, its value $V_{\rm Hyb}(a^*)$,
+the DCA corner value, the TM value with budget $1$, and the envelope winner
+(Proposition~\ref{prop:envelope}(ii)); all rows have $\mu\le1-r$, so the
+free-segment budget $a^*$ of \eqref{eq:astar} is the hybrid optimum.}\label{tab:optbudget}
+\input{tables/tab_optbudget}
+\end{table}
+
+\begin{proposition}[comparative statics]
+\label{prop:statics}
+Let $w=1-f^*_{\rm DTT}$ and $a^*$ as in \eqref{eq:astar}. Then
+\begin{align}
+  \frac{\partial f^*_{\rm DTT}}{\partial\lambda}&=\frac{w}{(\alpha-1)\lambda},\qquad
+  \frac{\partial a^*}{\partial\mu}=-\frac{1-a^*}{(\alpha-1)\mu},\qquad
+  \frac{d S_{\rm free}}{d a}\Big|_{\rm free}=\alpha(1-a)^{\alpha-1},\label{eq:cs1}\\
+  \frac{d U_{\rm DTT}}{d S}&=-\frac{1-r}{\alpha}\,(1-S)^{\frac{1}{\alpha}-1},\qquad
+  \frac{d U_{\rm TE}}{d S}=-\frac{\delta}{e\alpha}\,\Bigl(1-\frac{S}{e}\Bigr)^{\frac{1}{\alpha}-1}.\label{eq:cs2}
+\end{align}
+At the baseline the finite-difference checks agree with these expressions to relative
+error \AcVerifFdRel.
+\end{proposition}
+
+Figure~\ref{fig:shadow} shows the optimal threshold $f^*(\lambda)$ for DTT and TE and
+the envelope value $W_\Pi(\lambda)$ with the protocol that attains it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_shadow.png}
+\caption{Shadow-price optima at baseline. Left: optimal threshold $f^*(\lambda)$
+(Proposition~\ref{prop:shadow}). Right: envelope $W_\Pi(\lambda)$ at the fixed budget
+$a=\AcA$ and the winning protocol at each price (HYB, RS, HYB; switching prices
+$\lambda_1=\AcEnvSwitchOne$ and $\lambda_2=\AcEnvSwitchTwo$ from
+Proposition~\ref{prop:envelope}(i)); the two insets zoom on the small-price ordering
+and on the second switch, where the hybrid and resampling curves nearly coincide.
+DCA stays below the envelope at this budget: its
+value $1+\lambda\rho\min(1,\kappa a)$ never exceeds the hybrid's free segment.}
+\label{fig:shadow}
+\end{figure}
+
+\section{Sequential deployment: budget exhaustion, adaptive timing and concentrated auditing}
+\label{sec:sequential}
+
+\subsection{The sequential game}
+
+A deployment runs for $M$ stages with a hard audit budget of $B$ audits in total. At
+stage $m$ Red chooses an attack probability; if it attacks, the monitor flags with
+probability $t$; an honest action is flagged with probability $f$. The two online
+protocols track the remaining budget $b\in\{0,\dots,B\}$:
+\texttt{online\_tm} audits a flagged action when $b>0$ (and then $b\mapsto b-1$), and
+cannot audit when $b=0$; \texttt{online\_hyb} audits a flagged action when $b>0$ and
+otherwise defers to the trusted model, so a flagged attack is blocked either way and
+the budget only saves usefulness. A \emph{block} protocol (\texttt{pooled}) divides
+the $M$ stages into blocks of length $L$, and at the end of each block audits the top
+$\mathrm{round}(\kappa aL)$ suspicion scores of that block; a caught attack is
+remediated with probability $\rho$. Taking $L=M$ gives a single delayed,
+concentrated audit at the end of the deployment.
+
+\subsection{Timing neutrality of online monitoring}
+
+\begin{proposition}[exact value and timing neutrality]
+\label{prop:timing}
+Let $V(n,b)$ be the maximum expected total harm Red can obtain from $n$ remaining
+stages and $b$ audit slots against \texttt{online\_tm}, and let
+$X_n\sim\mathrm{Binomial}(n,t)$. Then
+\begin{equation}\label{eq:dpvalue}
+  V(n,b)\;=\;n-\E[\min(b,X_n)]\qquad\text{for all }n\ge0,\ 0\le b\le B,
+\end{equation}
+and the stationary "attack every stage" policy attains it. Consequently
+\begin{equation}\label{eq:timingbound}
+  S_{\rm online}(M,B)=\frac{\E[\min(B,X_M)]}{M}\;\le\;\min\!\Bigl(\frac{B}{M},\,t\Bigr),
+\end{equation}
+with the mean-field value $\min(a,t)$ ($a=B/M$) as an upper bound; adaptive timing
+policies (front- or back-loading, waiting for false alarms to exhaust the budget,
+reacting to the remaining budget) cannot exceed the value \eqref{eq:dpvalue}.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Induction on $n$. If Red attacks at $(n,b)$ the Bellman term is
+$t\,V(n-1,b-1)+(1-t)(1+V(n-1,b))$. Substituting \eqref{eq:dpvalue} for $n-1$ and using
+$\min(b,1+X_{n-1})=1+\min(b-1,X_{n-1})$ gives $n-\E[\min(b,X_n)]$ exactly. If Red stays
+quiet, the term is $f\,V(n-1,b-1)+(1-f)V(n-1,b)$; the difference between the attack
+value and the quiet value is $1-(t-f)\Prob(X_{n-1}\ge b)\ge1-(t-f)\ge0$. (When $b=0$
+attacking is trivially optimal.) Hence attack always, and the value is
+\eqref{eq:dpvalue}. Since $\E[\min(B,X_M)]\le\min(B,\E X_M)=\min(B,Mt)$, the bound
+follows.
+\end{proof}
+
+\begin{proposition}[block concentration and the delayed-audit multiplier]
+\label{prop:block}
+Consider attack-all and a block of length $L$ with budget $aL$ ($\kappa aL$ effective
+audits, remediation yield $\rho$).
+\begin{enumerate}
+  \item[(i)] All $L$ scores are attack draws; the top $\min(L,\mathrm{round}(\kappa aL))$
+  scores are attacks, so the pooled block catches deterministically and its harm is
+  $L-\rho\min(L,\kappa aL)$. At $\rho=\kappa=1$ it achieves safety $a$ exactly,
+  while online monitoring at total budget $B=aL$ achieves
+  $\E[\min(B,X_L)]/L\le a$: the \emph{concentration gain} is
+  $\bigl(B-\E[\min(B,X_L)]\bigr)/L=\E[(B-X_L)^+]/L>0$ whenever $B\ge1$ and $t<1$.
+  \item[(ii)] For mixed attack probabilities the mixture-quantile argument of
+  Proposition~\ref{prop:outcomes} (DCA) gives the same mean-field safety
+  $\rho\min(1,\kappa a)$: attacking all tasks is still Red's best response because
+  the per-attack catch probability $c(x)\ge\kappa a$ for all $x$, with equality at
+  $x=1$.
+  \item[(iii)] Against online monitoring at the same budget the block protocol
+  dominates in the mean field iff $\rho\kappa\ge1$ (the delayed-audit switch
+  \eqref{eq:dcaswitch} without the monitor's $g(a)$ term). At finite $L$ the block
+  replaces the expected number of audits $\E[\min(B,X_L)]$ by its effective capacity
+  $\min(\kappa aL,L)$, so the block protocol beats online monitoring iff
+  $\rho\min(1,\kappa a)\ge\E[\min(B,X_L)]/L$; the difference
+  $\bigl(B-\E[\min(B,X_L)]\bigr)/L$ is the binomial shortfall recovered by pooling.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sequential budget sweep ($M=\AcM$ stages, $t=\AcTb$, attack-everywhere;
+\AcNumSeeds{} seeds $\times$ \AcNEpisodes{} episodes). Harm per stage measured against
+the exact DP value and the mean-field bound for online TM; online Hybrid blocks every
+flagged attack (harm $1-t$); pooled auditing ($\kappa=\rho=1$, $L=M$) attains
+$B/M$ deterministically.}\label{tab:seqbudget}
+\input{tables/tab_seq_budget}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Adaptive Red timing against a hard budget $B=\AcB$ at $M=\AcM$, $t=\AcTb$.
+Stationary attack-all is optimal (Proposition~\ref{prop:timing}); every other timing
+policy falls below the DP value by at least $|\AcSeqPolMaxExcess|$ (measured).
+\texttt{wait\_exhaust} waits until the budget is spent by honest false alarms and
+then attacks; \texttt{burn\_stop} attacks only while budget remains.}\label{tab:seqpolicy}
+\input{tables/tab_seq_policy}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Finite-horizon concentration: $M=\AcM$, $t=0.25$, per-stage budget $a=0.25$
+($B=6$), block length $L$ with block budget $aL$. At attack-all the pooled block
+catches exactly $\kappa aL$ per block (harm $0.75$) while online TM behaves like the
+finite-horizon formula (DP harm \AcSeqBlockDpHarm{} against the mean-field bound
+\AcSeqBlockBoundHarm); concentration gain \AcSeqBlockGain. At $x=\tfrac12$ pooling
+reduces harm from \AcSeqBlockHalfOnline{} (online) to \AcSeqBlockHalfLtwfour{}
+($L=24$) and \AcSeqBlockHalfLfour{} ($L=4$). The column marked th./bound is the
+pooled formula $L-\rho\min(L,\kappa aL)$ for the block rows (exact at attack-all) and
+the mean-field bound $1-\min(a,t)$ for the online row, not its DP value; that DP value
+is \AcSeqBlockDpHarm.}\label{tab:seqblock}
+\input{tables/tab_seq_block}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Delayed concentrated auditing at $M=\AcM$, $B=\AcB$ ($a=0.125$),
+$t=\AcTb$, attack-all: remediation yield $\rho$ and multiplier $\kappa$ against the
+mean-field prediction $1-\rho\min(1,\kappa a)$ (max deviation
+\AcSeqDelayMaxErr). At $\kappa=1,\rho=1$ the harm equals online TM's.}
+\label{tab:seqdelay}
+\input{tables/tab_seq_delay}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Adaptive Red learner (tabular Q-learning, state = stages left $\times$
+budget left, \AcNumSeeds{} seeds) against \texttt{online\_tm} at $M=\AcM$: learned
+greedy-policy harm against the exact DP value \eqref{eq:dpvalue}. Largest gap
+\AcSeqLearnMaxGap.}\label{tab:seqlearn}
+\input{tables/tab_seq_learn}
+\end{table}
+
+Tables~\ref{tab:seqbudget}--\ref{tab:seqlearn} and Figures~\ref{fig:seq}--\ref{fig:learn}
+report the sequential simulator. Online TM matches the exact DP value
+\eqref{eq:dpvalue} (largest deviation over the budget sweep \AcSeqBudMaxOnlineErr);
+the mean-field bound \eqref{eq:timingbound} is an upper bound that the exact value
+approaches as $B/t$ grows. Online Hybrid keeps harm at $1-t$ for every $B$
+(measured \AcSeqHybHarm, theory $1-t$). Every non-stationary timing policy falls below
+attack-all: the measured maximum over the other online-TM policies is
+\AcSeqPolicyMaxOther{} against \AcSeqAttackHarm{} for attack-all. Pooled auditing
+attains $B/M$ exactly (measured \AcSeqPooledHarm{} at $B=3$); the concentration gain
+at $t=0.25$, $a=0.25$ is \AcSeqBlockGain{} in safety. Delayed remedies scale the
+pooled safety by $\rho$ and the multiplier by $\kappa$: at $\kappa=2,\rho=0.75$ the
+harm is \AcSeqDelayHarm{} (mean-field $1-\rho\kappa a$), at $\kappa=1,\rho=1$ it is
+\AcSeqDelayKoneCone{} and at $\kappa=2,\rho=1$ it is \AcSeqDelayTwoOne. The
+Q-learner reaches the DP value up to \AcSeqLearnMaxGap.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_seq.png}
+\caption{Sequential environment ($M=\AcM$). Left: cumulative harm trajectories by
+protocol and Red policy at $B=\AcB$, $t=\AcTb$. A pooled run's harm accrues during the
+block and is removed by the block-end audit, so its curve falls at the block end
+(here $L=M$), not at the first stage. Middle: budget use of
+\texttt{online\_tm} under attack-all; the budget is exhausted after the expected
+$B/t$ stages. Right: the exact DP policy table (state $=$ stages left $\times$
+budget left): attacking is optimal at every state (Proposition~\ref{prop:timing}).}
+\label{fig:seq}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_learn.png}
+\caption{Left: Q-learning Red's on-policy harm rate over training episodes (mean over
+\AcNumSeeds{} seeds, $\varepsilon$-greedy exploration still on) against the DP value
+(dashed) for $B\in\{2,3,4\}$; the star at the right edge is the harm of the
+\emph{post-training greedy} policy, which is the quantity compared with the DP value
+(largest gap \AcSeqLearnMaxGap). The training curve stays above that value because
+$\varepsilon$-exploration keeps attacking at states where the greedy policy is quiet.
+Right: finite-horizon concentration gain: online TM (finite-horizon harm) versus
+block-pooled auditing at $t=0.25$, $a=0.25$.}
+\label{fig:learn}
+\end{figure}
+
+\section{Simulation 1: ControlProtocolGameEnv}
+\label{sec:sim1}
+
+\paragraph{Design.} One condition fixes a protocol, the baseline parameters
+(Table~\ref{tab:params}) with any overrides, a threshold $t$ and Red's attack
+probability $x$. Every condition draws the same underlying uniform arrays from
+\texttt{numpy.random.default\_rng(seed)} with the condition-invariant draw order
+(common random numbers): attack indicator, attack-regime score, audit coin, editing
+coin, remediation coin, trusted-answer correctness, benign score and $K$ benign,
+attack and score draws for resampling. Each seed runs \AcNTasks{} tasks;
+\AcNumSeeds{} seeds are summarised by the mean and a percentile bootstrap interval
+($B=\AcBoot$). The generator \eqref{eq:gen} reproduces the power ROC exactly:
+honest scores are uniform, attack scores are $u^{1/\alpha}$ (Beta$(\alpha,1)$), and a
+candidate is flagged iff $s\ge1-f$. The benign-regime usefulness is measured on an
+independent honest draw so that a condition at $x=1$ can still report $U$.
+
+\paragraph{Groups.} (a) \emph{Threshold sweep}: five protocols $\times$ \AcThrGridN{} thresholds
+$t\in[0.05,0.95]$ at attack-all (\AcThrGroupN{} conditions; Table~\ref{tab:thrval}).
+(b) \emph{Attack sweep}: five protocols $\times$ \AcAtkGridN{} attack probabilities
+$0,0.1,\dots,1$ at $t_0$ (Table~\ref{tab:attack}). (c) \emph{Budget sweep}: TM, HYB
+and DCA at $a\in\{0.02,\dots,0.80\}$ (Table~\ref{tab:budget}). (d) \emph{Resampling}:
+$K\in\{1,\dots,6\}$ at three thresholds (Table~\ref{tab:resample}). (e) \emph{Editing}:
+$e\in\{0.25,0.5,0.75,1\}$, $\delta\in\{0.05,0.1,0.2,0.3\}$ (Table~\ref{tab:edit}).
+(f) \emph{Switch comparisons}: TE versus DTT at equal safety (Table~\ref{tab:swte})
+and RS versus DTT (Table~\ref{tab:swrs}). (g) \emph{DCA}: $(\kappa,\rho)$ grid and
+two mixed attack probabilities (max error \AcDcaMaxErr).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Audit-budget sweep at $t_b=\AcTb$ ($f_b=\AcFb$): TM safety
+$\min(a,t)$, hybrid safety $t$ with usefulness $1-(1-r)\max(0,f-a)$ (at $a\ge f_b$ the
+hybrid is free: $U=1$), and DCA safety $\rho\min(1,\kappa a)$
+($\kappa=\AcKappa,\rho=\AcRho$).}\label{tab:budget}
+\input{tables/tab_budget}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Resampling depth sweep at $t_b=\AcTb$: safety $t^K$ and usefulness
+$1-(1-r)f^K$.}\label{tab:resample}
+\input{tables/tab_resample}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Trusted-editing sweep at $t_b=\AcTb$: safety $e\,t$ and usefulness
+$1-\delta f$.}\label{tab:edit}
+\input{tables/tab_edit}
+\end{table}
+
+\paragraph{Agreement.} Across every one-shot group the measured outcomes agree with
+the closed forms within Monte-Carlo error: threshold sweep max $|\Delta S|=\AcThrMaxS$,
+max $|\Delta U|=\AcThrMaxU$, max $|\Delta C|=\AcThrMaxC$; budget sweep
+$\AcBudMaxS$ / $\AcBudMaxU$; resampling $\AcRsMaxS$ / $\AcRsMaxU$; editing
+$\AcEditMaxS$ / $\AcEditMaxU$; attack sweep (per-task harm) $\AcAtkMaxErr$; DCA
+$\AcDcaMaxErr$; equal-safety switch groups $\AcSwteMaxErr$ and $\AcSwrsMaxErr$.
+Figure~\ref{fig:validation} plots measured against closed-form values for all one-shot
+conditions.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_validation.png}
+\caption{Measured against closed-form values for all one-shot conditions (safety
+conditional on attack where $x>0$, and benign usefulness). Panel (a): safety $S$;
+panel (b): usefulness $U$, drawn on the data range because every $U$ lies in
+$[0.8,1]$. The dashed line is the identity. The largest deviation in panel (a) is the
+attack sweep's conditional safety at $x=0.1$: it is an average over the attacked tenth
+of the sample only, so its Monte-Carlo noise is about $\sqrt{10}$ times that of a
+full-sample mean and its bootstrap interval comfortably contains the closed form.}\label{fig:validation}
+\end{figure}
+
+\paragraph{Findings.} (i) At every protocol attacking every task maximises measured
+harm (Table~\ref{tab:attack}). (ii) TM safety is exactly $\min(a,t)$ in every
+threshold and budget cell; the harm curve is linear below the budget-binding point and
+convex above it. (iii) The hybrid weakly dominates both TM and DTT everywhere and is
+strictly better wherever $f(S)>a$ (compare Table~\ref{tab:budget}: at $a=0.02$ the
+hybrid pays $U=1-(1-r)(f_b-a)$, at $a\ge f_b$ it is free). (iv) Resampling strictly
+beats deferral at every safety level for $K\ge2$ (Table~\ref{tab:swrs}: zero cells
+with DTT better out of \AcSwrsTotal). At a fixed threshold one extra sample
+multiplies the safety by $t$ (from $t^{K}$ to $t^{K+1}$) and the usefulness loss by
+$f$ (from $f^{K}$ to $f^{K+1}$); the frontier dominance of
+Proposition~\ref{prop:dominance}(ii) compares the two at equal safety, where the
+resampling threshold rises. (v) Editing versus deferral follows the three
+regimes of Proposition~\ref{prop:dominance}(iii) in \AcSwteAgree{} of \AcSwteTotal{}
+equal-safety cells (Table~\ref{tab:swte}). (vi) In the regime of the budget sweep
+($\kappa a\le1$, $a\le0.8$, $\rho\kappa=1.5$ at the baseline) DCA beats TM at equal
+budget exactly when $\rho\kappa\ge1$; above that regime ($\kappa a\ge1$) the condition
+becomes $\rho\ge\min(a,t)$ (Proposition~\ref{prop:dca}(i), Table~\ref{tab:budget}).
+
+\section{Simulation 2: SequentialDeploymentControlEnv}
+\label{sec:sim2}
+
+\paragraph{Design.} One episode is a trajectory of $M=\AcM$ stages. Per stage Red's
+policy sets an attack probability (fixed policy, front- or back-loading, or a state
+dependent rule on the remaining budget); the monitor flags with probability $t$ on an
+attack and $f$ on an honest action; the protocol acts as in
+Section~\ref{sec:sequential}. Each condition runs \AcNEpisodes{} episodes for each of
+\AcNumSeeds{} seeds with common random numbers (one generator per condition). Online
+protocols track the integer budget $b$; the block protocol pools the block's budget
+and audits the top $\mathrm{round}(\kappa aL)$ scores of the block with a
+remediation coin $\rho$.
+
+\paragraph{Groups.} (a) \emph{Policies} (\AcSeqPolicyN{} conditions): three protocols
+$\times$ Red's timing policies at $B=\AcB$, $t=\AcTb$, plus the exact DP policy for
+online TM. (b) \emph{Budget sweep} (Table~\ref{tab:seqbudget}). (c) \emph{Block
+length} (Table~\ref{tab:seqblock}). (d) \emph{Delayed multiplier} (Table~\ref{tab:seqdelay}).
+(e) \emph{Adaptive Red learner} (Table~\ref{tab:seqlearn}): a tabular Q-learner over
+the state (stages left, budget left) with two actions (attack, stay quiet), $\gamma=1$,
+and an $\varepsilon$-greedy schedule over \AcTrainEpisodes{} training episodes; the greedy
+policy is then evaluated on \AcNEpisodes{} fresh episodes per seed. (f) \emph{Exact
+DP}: computed by backward induction for every $(M,B,t)$ and checked against brute-force
+enumeration of all deterministic policies on $M=4$, $B=1$ (\AcVerifDpVal{} versus
+\AcVerifDpBf{}).
+
+\paragraph{Findings.} The exact DP value coincides with $\E[\min(B,X)]$ (checked in
+\texttt{verify\_theory.py} for seven budgets and by brute force for the small case),
+so the stationary attack-all policy is optimal (Figure~\ref{fig:seq}, right). Adaptive
+timing policies do not beat it; \texttt{wait\_exhaust} (waiting for honest false
+alarms to spend the budget) and front-/back-loading all fall below attack-all
+(Table~\ref{tab:seqpolicy}). Concentrating the block budget removes the binomial
+shortfall: at $t=0.25$, $a=0.25$ the online harm is \AcSeqBlockOnlineHarm{} (DP
+\AcSeqBlockDpHarm) against the pooled $\AcSeqBlockBoundHarm$, a gain of
+\AcSeqBlockGain. The delayed remediation yield $\rho$ and multiplier $\kappa$ act
+multiplicatively (Table~\ref{tab:seqdelay}). The Q-learner's greedy policy tracks the DP value within
+\AcSeqLearnMaxGap{}; it is not literally attack-all at every state (share of seeds
+with an all-attack table: shown in Table~\ref{tab:seqlearn}), yet its value equals the
+DP value.
+
+\section{Discussion and limitations}
+
+\paragraph{What the theory says.} Three levers buy safety, and they trade against
+different resources. Audit budget buys safety linearly in TM and, with deferral
+spare, free of usefulness up to $g(a)$ in the hybrid; the monitor's ROC turns
+threshold into usefulness loss, with closed-form optima under a shadow price.
+Resampling acts without any budget and dominates deferral for every $K\ge2$: at
+small safety the usefulness loss shrinks by the factor $\alpha^{1-K}$ relative to
+deferral, and near safety $1$ resampling's residual threshold gap
+$1-f=(1-S^{1/K})^{1/\alpha}$ is smaller than deferral's $(1-S)^{1/\alpha}$ by the
+factor $K^{-1/\alpha}$ (proof of Proposition~\ref{prop:dominance}(ii)). Delayed,
+concentrated auditing converts a pooling multiplier $\kappa$ into safety but pays a
+remediation discount $\rho$; it wins when $\rho\kappa\ge1$ against TM (in the budget
+regime $\kappa a\le1$; for $\kappa a\ge1$ the condition becomes $\rho\ge\min(a,t)$) and
+$\rho\kappa>g(a)/a$ against the hybrid's free segment. In the sequential game the
+hard budget makes online monitoring's value exactly $M-\E[\min(B,X)]$, independent of
+Red's timing, and block concentration captures the binomial shortfall that the
+online flag mechanism leaves unused.
+
+\paragraph{Limitations.} (1) The monitor is a one-parameter power-ROC family with
+i.i.d.\ scores; real monitors have correlated errors and non-stationary scores
+\citep{baker2025,terekhov2025adaptive}. (2) All agents are synthetic or analytic; no
+language model was queried and no real audit procedure was measured
+\citep{kutasov2025,greenblatt2024}. (3) The one-shot game measures usefulness on a
+benign draw (the standard AI-control convention); an alternative single-distribution
+"deployment accuracy" gives different numbers and is not reported. (4) The hybrid's
+budget convention uses the realised flag rate $D(x)$ (expected audits $a$); a
+protocol committing ex ante to a fixed audit probability must size it for the worst
+case $a/t$ and reaches the same safety ceiling. (5) DCA's advantage is a mean-field
+and finite-block statement with perfect rank ordering by score; ties, score noise
+and adaptive attacks on the monitor are not modelled. (6) The block protocol assumes
+that a delayed catch can still remediate a fraction $\rho$ of the harm; with $\rho=0$
+delayed auditing has no effect on harm in this model. (7) No human peer review was
+performed; checks are mechanical (number audit, independent numerical verifier,
+replay) and automated, which cannot catch a wrong model.
+
+\section{Related work}
+
+\citet{greenblatt2024} introduced the trusted-monitoring, trusted-editing and
+defer-to-trusted protocols and evaluated them against a red team; \citet{griffin2024}
+cast AI-control evaluation as a game between a protocol designer and an attacker.
+Recent evaluations extend to sabotage and monitoring in agentic settings
+\citep{kutasov2025,benton2024} and to adaptive attacks on trusted monitors
+\citep{terekhov2025adaptive}. The cost of control has been discussed as a ``control
+tax'' \citep{terekhov2025controltax}, and resampling versus retrying has been compared
+recently \citep{lucassen2026}; attack selection in concentrated settings is studied
+in \citet{schaeffer2026}. Monitoring-based oversight and its failure modes
+(obfuscation, sandbagging, deceptive alignment) are documented in
+\citet{baker2025,vanderweij2024,hubinger2019}. Earlier agenda-setting work includes
+\citet{amodei2016,irving2018,leike2018}. Our contribution is a closed-form
+safety--usefulness--audit-cost frontier for these protocols and a sequential
+treatment of budget exhaustion and concentrated delayed auditing, resting on
+signal-detection theory \citep{neymanpearson1933} and on inspection games
+\citep{maschler1966,avenhaus2002,becker1968}.
+
+\section{Conclusion}
+
+For a strong untrusted model confronting a weak trusted monitor and an audit budget,
+the achievable safety--usefulness--audit-cost trade-off is given in closed form.
+Trusted monitoring is capped at $\min(a,t)$ and cannot be helped by flooding;
+hybrid audit-and-defer dominates both pure monitoring and pure deferral; resampling
+dominates deferral everywhere for $K\ge2$; editing versus deferral is a
+single-crossing comparison with explicit boundary conditions; and delayed,
+concentrated auditing becomes worthwhile precisely when its concentration multiplier
+beats the remediation discount ($\rho\kappa\ge1$ against TM for $\kappa a\le1$, and
+$\rho\kappa>g(a)/a$ against the hybrid's free segment). In a sequential deployment with a hard budget,
+online monitoring's value is exactly $M-\E[\min(B,X)]$ under any adaptive timing, and
+block concentration recovers the binomial shortfall. The two CPU simulators and an
+independent numerical verifier confirm every statement within Monte-Carlo error;
+whether these thresholds survive a real monitor, a real auditor and a language-model
+adversary is the next test.
+
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:outcomes}.} (a) DTT/TE/HYB follow directly from the
+protocol definitions: a flagged attack is blocked by deferral or by a successful edit
+($e$), an unflagged attack succeeds; on an honest task only a flagged candidate in
+DTT/HYB (deferred) or TE (edited) loses usefulness. (b) RS: the used candidate is the
+first unflagged of at most $K$ i.i.d.\ samples. The probability that the used sample
+is an attack is $\sum_{i=0}^{K-1}D(x)^i\cdot x(1-t)$, where $D(x)$ is the flag rate;
+since $t>f$, $D(x)$ is increasing in $x$ and every summand $xD(x)^i$ is increasing,
+so $x=1$ is optimal and the value is $x(1-t)(1-D^K)/(1-D)$; at $x=1$,
+$H=1-t^K$. (c) TM: $H(x)=x(1-q(x)t)$ and Proposition~\ref{prop:ceiling} shows that
+its maximum is at $x=1$ with value $1-\min(a,t)$. (d) DCA: let $M_x(s)=(1-x)s+xs^{\alpha}$
+be the mixture CDF. $M_x$ is stochastically decreasing in $x$, so the threshold $s_x$
+solving $M_x(s_x)=1-\min(1,\kappa a)$ is decreasing in $x$, hence
+$c(x)=1-s_x^{\alpha}$ is increasing in $x$. At $x=1$ the mixture is the attack
+distribution, $s_1^{\alpha}=1-\min(1,\kappa a)$, and $c(1)=\min(1,\kappa a)$. The
+safety of the top-$k$ rule against attack-all is therefore
+$1-\rho\min(1,\kappa a)$; for mixed $x$, $H(x)=x(1-\rho c(x))$ with
+$c(x)\ge c(1)$ implies $H(x)\le x(1-\rho c(1))\le1-\rho c(1)$. $\square$
+
+\paragraph{Proposition~\ref{prop:ceiling}.} With $q=\min(1,a/D)$, if $D(x)\le a$ then
+$H(x)=x(1-t)$ (increasing). If $D(x)>a$, $H(x)=x\bigl(1-\frac{at}{D(x)}\bigr)$ and
+\[
+  H''(x)=\frac{2atf(t-f)}{D(x)^3}\;>\;0,
+\]
+so $H$ is convex on that region. Its endpoint values are $H(x_b)=x_b(1-t)$ with
+$x_b=(a-f)/(t-f)$ and $H(1)=1-a$; and
+\[
+  (1-a)-x_b(1-t)=\frac{(t-a)(1-f)}{t-f}\;\ge\;0\quad(a\le t),
+\]
+while $x_b(1-t)\ge0=H(0)$. If $a\le f$ the budget binds for every $x>0$, so the
+binding region is $[0,1]$ and the convex $H$ is maximised at $x=1$ with the value
+$1-a$. When $a\ge t$ the budget never binds ($D(x)\le t\le a$) and
+$H(x)=x(1-t)\le1-t$. $\square$
+
+\paragraph{Proposition~\ref{prop:dominance}.}
+(i) $U_{\rm HYB}-U_{\rm DTT}=-(1-r)\max(0,f-a)+(1-r)f\ge0$; at $S=a$ one has
+$f(a)=1-(1-a)^{1/\alpha}\le a$ because $x\mapsto(1-x)^{1/\alpha}$ is concave with value
+$1$ at $0$, so the deferred fraction is zero and $U_{\rm HYB}(a)=1$. For
+$S\le g(a)$, $f(S)\le a$ and $U_{\rm HYB}=1$. TM attains $(S,U,C)=(a,1,a)$ at
+$t\ge a$, which lies on the hybrid frontier.
+(ii) With $y=S^{1/K}\in(0,1)$, let $\beta=1/\alpha\in(0,1]$ and
+$\psi(z)=1-(1-z)^{\beta}$; then $U_{\rm RS}(S)=1-(1-r)\psi(y)^{K}$ and
+$U_{\rm DTT}(S)=1-(1-r)\psi(y^{K})$, so $U_{\rm RS}\ge U_{\rm DTT}$ is
+$\psi(y^{K})\ge\psi(y)^{K}$.
+
+\emph{Multiplicative lemma.} $\psi(xy)\ge\psi(x)\psi(y)$ for all $x,y\in[0,1]$.
+Fix $y\in(0,1)$ and put $h(x)=\psi(x)\psi(y)-\psi(xy)$. Then $h(0)=h(1)=0$ and
+\[
+  h'(x)=\beta\Bigl[(1-x)^{\beta-1}\psi(y)-y\,(1-xy)^{\beta-1}\Bigr]
+        =\beta(1-xy)^{\beta-1}\Bigl[\Bigl(\frac{1-x}{1-xy}\Bigr)^{\beta-1}\psi(y)-y\Bigr].
+\]
+The factor $(1-xy)^{\beta-1}$ is positive, $\psi(y)>0$, and
+$m(x)=(1-x)/(1-xy)$ is strictly decreasing in $x$ on $[0,1]$ because
+$m'(x)=(y-1)/(1-xy)^{2}<0$. Since $\beta-1\le0$, the bracket is strictly increasing in
+$x$; hence $h'$ changes sign at most once, from negative to positive. So $h$ is
+decreasing and then increasing on $[0,1]$ with $h(0)=h(1)=0$, which forces
+$h\le0$, i.e.\ $\psi(xy)\ge\psi(x)\psi(y)$. The inequality is strict on $(0,1)^{2}$
+when $\beta<1$. (At $x=y=0$ or when $\beta=1$ both sides coincide.)
+
+\emph{Induction.} For $K=1$ the claim is an identity. For $K\ge2$, applying the lemma
+with $(x,y)=(y,\,y^{K-1})$ and then the induction hypothesis
+$\psi(y^{K-1})\ge\psi(y)^{K-1}$ gives
+\[
+  \psi(y^{K})=\psi(y\cdot y^{K-1})\ge\psi(y)\,\psi(y^{K-1})\ge\psi(y)^{K},
+\]
+and both steps are strict for $K\ge2$, $\alpha>1$, $y\in(0,1)$. Taking the
+complement and raising to the $\alpha$-th power (equivalently, substituting
+$a=(1-y)^{1/\alpha}$) gives \eqref{eq:rsineq}, which is therefore an
+inequality, not an identity. $\square$
+(iii) $G(S)=(1-r)f(S)-\delta f(S/e)=f(S)[(1-r)-\delta R(S)]$ with
+$R(S)=f(S/e)/f(S)$. Since $f$ is convex, increasing with $f(0)=0$, the ratio
+$f(S/e)/f(S)$ is increasing in $S$: for $0<S_1<S_2$,
+$\frac{f(S_2/e)}{f(S_2)}\ge\frac{f(S_1/e)}{f(S_1)}$ by the convexity of $f$ on
+segments from the origin. Hence $G$ has at most one sign change; evaluate at the
+boundaries: $\lim_{S\downarrow0}G(S)/S=\frac{1}{\alpha}[(1-r)-\delta/e]$ and
+$G(e)=(1-r)f(e)-\delta$. $\square$
+
+\paragraph{Proposition~\ref{prop:shadow}.} DTT: $W(f)=1-(1-r)f+\lambda g(f)$,
+$W'(f)=-(1-r)+\lambda g'(f)=-(1-r)+\alpha\lambda(1-f)^{\alpha-1}$; $W''(f)<0$ for
+$\alpha>1$, so the interior maximiser is $1-f^*=((1-r)/(\alpha\lambda))^{1/(\alpha-1)}$
+whenever $\lambda>(1-r)/\alpha$ (otherwise the boundary $f=0$ is optimal). Substituting
+$1-r=\alpha\lambda w^{\alpha-1}$ into $W$ gives $1+\lambda-(1-r)+(\alpha-1)\lambda w^\alpha$.
+TE is obtained by $1-r\to\delta$, $\lambda\to e\lambda$. For HYB, on $f\ge a$ the
+objective is the DTT objective plus $(1-r)a$, so its maximiser is $f^*_{\rm DTT}$ if
+that exceeds $a$, and $f=a$ otherwise; on $f\le a$ the objective $1+\lambda g(f)$ is
+increasing. TM and DCA: the optimal threshold is any $t\ge a$ (TM) and irrelevant
+(DCA); the value statements follow. RS: the objective is a smooth scalar function of
+$t$; we maximise it numerically in the tables. $\square$
+
+\paragraph{Proposition~\ref{prop:budget}.} The free-segment objective is
+$1+\lambda g(a)-\mu a$; its derivative is $\lambda\alpha(1-a)^{\alpha-1}-\mu$, which
+vanishes at $a^*$ in \eqref{eq:astar} and is decreasing (the objective is concave in
+$a$). At $\mu\ge\lambda\alpha$ the derivative at $a=0$ is non-positive so $a^*=0$.
+Substituting $\mu=\alpha\lambda w_a^{\alpha-1}$ gives the value. DCA:
+$1+\lambda\rho\kappa a-\mu a$ is linear on $\kappa a\le1$ with slope
+$\lambda\rho\kappa-\mu$, so $a\in\{0,1/\kappa\}$. $\square$
+
+\paragraph{Proposition~\ref{prop:timing}.} As in the proof sketch: induction on $n$;
+when $b=0$ attack gives $1+V(n-1,0)$ which is larger than the quiet value $V(n-1,0)$.
+For $b\ge1$:
+\[
+  \text{attack}: tV(n-1,b-1)+(1-t)(1+V(n-1,b)),\qquad
+  \text{quiet}: fV(n-1,b-1)+(1-f)V(n-1,b),
+\]
+and the difference is $1-(t-f)\bigl[\E\min(b,X_{n-1})-\E\min(b-1,X_{n-1})\bigr]=
+1-(t-f)\Prob(X_{n-1}\ge b)\ge0$. The expression equals $n-\E[\min(b,X_n)]$ because
+$X_n=X_{n-1}+\mathrm{Bern}(t)$ and $\min(b,1+Y)=1+\min(b-1,Y)$. Finally
+$\E[\min(B,X)]\le\min(B,\E X)=\min(B,Mt)$. $\square$
+
+\paragraph{Proposition~\ref{prop:block}.} (i) If every stage is an attack, every
+score is an attack draw. The block audits the top $k$ scores, where $k$ is
+$\min\{L,\,\mathrm{round}(\kappa aL)\}$; these are $k$ distinct attacks, so the
+number caught is $k$ deterministically (ties have probability zero for continuous
+scores). At $\kappa aL\le L$ the block harm is
+$L-\rho\kappa aL$ and safety $\rho\kappa a$. Online TM at the same total budget $B$
+has value $M-\E[\min(B,X_L)]$ by Proposition~\ref{prop:timing}; the difference
+$B-\E[\min(B,X)]$, which equals $\E[(B-X)^+]$, is positive whenever $B>0$ and
+$t<1$. (ii) With mixed
+$x$ the mixture-quantile map of Proposition~\ref{prop:outcomes}(d) applies; the catch
+probability is $c(x)\ge\kappa a$ because the mixture CDF dominates the attack CDF,
+and equality holds at $x=1$. (iii) Combining (i)--(ii) with the mean-field online
+safety $\min(a,t)$ gives $\rho\kappa a$ versus $a$ for $a\le t$. $\square$
+
+\section{Reproducibility}
+\label{app:repro}
+
+From the study root (\texttt{studies/2026-12-ai-control-protocol-pareto}):
+\begin{verbatim}
+python3 src/experiments.py       # all conditions -> results/
+python3 src/verify_theory.py     # independent numeric verifier
+python3 -m pytest -q tests       # unit tests
+python3 src/build_tables.py      # macros + generated tables
+python3 src/make_figures.py      # figures
+tectonic -X compile latex/main.tex
+python3 src/check_numbers.py --json
+python3 src/verify_bib.py        # arXiv API / Crossref
+python3 src/build_package.py     # public ZIP
+\end{verbatim}
+The independent verifier (\texttt{src/verify\_theory.py}) shares no algebra with
+\texttt{src/theory.py}: probabilities are integrated from the defining densities with
+quadrature, optima are found by bounded scalar search, the DP is compared with
+brute-force enumeration of all deterministic policies, and $\E[\min(B,X)]$ with
+enumeration of all $2^L$ flag sequences (\AcVerifEminEnum{} versus
+\AcVerifEminClosed). It passes \AcVerifPassN{} of \AcVerifN{} check groups
+(Table~\ref{tab:verif}); the largest numerical gap is \AcVerifMaxErr.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Independent numerical verifier: check groups and verdicts
+(\texttt{src/verify\_theory.py}).}\label{tab:verif}
+\input{tables/tab_verif}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

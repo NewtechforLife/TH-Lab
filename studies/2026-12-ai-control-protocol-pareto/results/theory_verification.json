@@ -1,0 +1,100 @@
+{
+ "checks": {
+  "comparative_statics": {
+   "details": {
+    "dS_da": {
+     "closed": 2.43,
+     "fd": 2.430000000108734,
+     "rel_err": 4.474646533504456e-11
+    },
+    "d_astar_dmu": {
+     "closed": -0.9128709291752768,
+     "fd": -0.9128709291816861,
+     "rel_err": 7.021055569105981e-12
+    },
+    "d_fstar_dlam": {
+     "closed": 0.447213595499958,
+     "fd": 0.44721359548915984,
+     "rel_err": 2.41453754278983e-11
+    },
+    "slope_dtt": {
+     "closed": -0.14057211088362492,
+     "fd": -0.14057211089602006,
+     "rel_err": 8.81763842889172e-11
+    },
+    "slope_te": {
+     "closed": -0.05465331775747961,
+     "fd": -0.054653317760333664,
+     "rel_err": 5.222111640070013e-11
+    }
+   },
+   "pass": true
+  },
+  "dca_mixture_quantile": {
+   "max_abs_error": 3.3306690738754696e-16,
+   "pass": true
+  },
+  "dp_vs_bruteforce": {
+   "bruteforce": 3.0625,
+   "dp": 3.0625,
+   "n_policies": 256,
+   "pass": true
+  },
+  "e_min_binom_enumeration": {
+   "closed": 1.6870536600000001,
+   "enumeration": 1.6870536600000021,
+   "pass": true
+  },
+  "fixed_budget_envelope": {
+   "max_envelope_gap": 2.9991578998078694e-08,
+   "max_support_minus_one_plus_lambda": 0.0,
+   "max_tie_gap_at_switches": 0.0,
+   "n_switches": 2,
+   "pass": true,
+   "switch_prices": [
+    0.08830654791428316,
+    11.847019064164323
+   ]
+  },
+  "frontier_inversion": {
+   "max_abs_error": 1.6653345369377348e-15,
+   "pass": true
+  },
+  "harm_and_red_best_response": {
+   "max_abs_error_best_response": 1.7763568394002505e-15,
+   "max_abs_error_harm": 3.3306690738754696e-16,
+   "pass": true
+  },
+  "optimal_budget_a_star": {
+   "grid_resolution_error": 0.0,
+   "pass": true
+  },
+  "protocol_outcomes": {
+   "max_abs_error": 7.771561172376096e-16,
+   "pass": true
+  },
+  "roc_quadrature": {
+   "max_abs_error": 2.220446049250313e-16,
+   "pass": true
+  },
+  "rs_dominates_dtt_inequality": {
+   "min_phi_yK_minus_phi_yK": -3.4173839447130324e-17,
+   "pass": true
+  },
+  "shadow_price_optimum": {
+   "max_abs_error": 1.0056650809807088e-07,
+   "pass": true
+  },
+  "te_dtt_three_regimes": {
+   "pass": true
+  },
+  "timing_neutrality_schedules": {
+   "exact_dp_value": 21.00001949071884,
+   "meanfield_harm": 21.0,
+   "pass": true,
+   "worst_schedule_harm": 21.00001949071884
+  }
+ },
+ "n_checks": 14,
+ "verdict": "PASS"
+}

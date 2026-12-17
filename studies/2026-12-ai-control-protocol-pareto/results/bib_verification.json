@@ -1,0 +1,346 @@
+{
+ "checked": "2026-12-17",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "crossref_api": "https://api.crossref.org/works/",
+ "entries": {
+  "greenblatt2024": {
+   "id": "2312.06942",
+   "arxiv_id_full": "2312.06942v5",
+   "title": "AI Control: Improving Safety Despite Intentional Subversion",
+   "authors": [
+    "Ryan Greenblatt",
+    "Buck Shlegeris",
+    "Kshitij Sachan",
+    "Fabien Roger"
+   ],
+   "published": "2023-12-12",
+   "updated": "2024-07-23",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "greenblatt2024",
+   "match": true
+  },
+  "griffin2024": {
+   "id": "2409.07985",
+   "arxiv_id_full": "2409.07985v2",
+   "title": "Games for AI Control: Models of Safety Evaluations of AI Deployment Protocols",
+   "authors": [
+    "Charlie Griffin",
+    "Louis Thomson",
+    "Buck Shlegeris",
+    "Alessandro Abate"
+   ],
+   "published": "2024-09-12",
+   "updated": "2026-05-07",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "griffin2024",
+   "match": true
+  },
+  "terekhov2025controltax": {
+   "id": "2506.05296",
+   "arxiv_id_full": "2506.05296v3",
+   "title": "Control Tax: The Price of Keeping AI in Check",
+   "authors": [
+    "Mikhail Terekhov",
+    "Zhen Ning David Liu",
+    "Caglar Gulcehre",
+    "Samuel Albanie"
+   ],
+   "published": "2025-06-05",
+   "updated": "2026-03-02",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "terekhov2025controltax",
+   "match": true
+  },
+  "terekhov2025adaptive": {
+   "id": "2510.09462",
+   "arxiv_id_full": "2510.09462v2",
+   "title": "Adaptive Attacks on Trusted Monitors Subvert AI Control Protocols",
+   "authors": [
+    "Mikhail Terekhov",
+    "Alexander Panfilov",
+    "Daniil Dzenhaliou",
+    "Caglar Gulcehre",
+    "Maksym Andriushchenko",
+    "Ameya Prabhu",
+    "Jonas Geiping"
+   ],
+   "published": "2025-10-10",
+   "updated": "2026-03-02",
+   "n_authors": 7,
+   "source": "arxiv",
+   "bib_key": "terekhov2025adaptive",
+   "match": true
+  },
+  "kutasov2025": {
+   "id": "2506.15740",
+   "arxiv_id_full": "2506.15740v2",
+   "title": "SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents",
+   "authors": [
+    "Jonathan Kutasov",
+    "Yuqi Sun",
+    "Paul Colognese",
+    "Teun van der Weij",
+    "Linda Petrini",
+    "Chen Bo Calvin Zhang",
+    "John Hughes",
+    "Xiang Deng",
+    "Henry Sleight",
+    "Tyler Tracy",
+    "Buck Shlegeris",
+    "Joe Benton"
+   ],
+   "published": "2025-06-17",
+   "updated": "2025-07-08",
+   "n_authors": 12,
+   "source": "arxiv",
+   "bib_key": "kutasov2025",
+   "match": true
+  },
+  "baker2025": {
+   "id": "2503.11926",
+   "arxiv_id_full": "2503.11926v1",
+   "title": "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation",
+   "authors": [
+    "Bowen Baker",
+    "Joost Huizinga",
+    "Leo Gao",
+    "Zehao Dou",
+    "Melody Y. Guan",
+    "Aleksander Madry",
+    "Wojciech Zaremba",
+    "Jakub Pachocki",
+    "David Farhi"
+   ],
+   "published": "2025-03-14",
+   "updated": "2025-03-14",
+   "n_authors": 9,
+   "source": "arxiv",
+   "bib_key": "baker2025",
+   "match": true
+  },
+  "vanderweij2024": {
+   "id": "2406.07358",
+   "arxiv_id_full": "2406.07358v4",
+   "title": "AI Sandbagging: Language Models can Strategically Underperform on Evaluations",
+   "authors": [
+    "Teun van der Weij",
+    "Felix Hofstätter",
+    "Ollie Jaffe",
+    "Samuel F. Brown",
+    "Francis Rhys Ward"
+   ],
+   "published": "2024-06-11",
+   "updated": "2025-02-06",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "vanderweij2024",
+   "match": true
+  },
+  "hubinger2019": {
+   "id": "1906.01820",
+   "arxiv_id_full": "1906.01820v3",
+   "title": "Risks from Learned Optimization in Advanced Machine Learning Systems",
+   "authors": [
+    "Evan Hubinger",
+    "Chris van Merwijk",
+    "Vladimir Mikulik",
+    "Joar Skalse",
+    "Scott Garrabrant"
+   ],
+   "published": "2019-06-05",
+   "updated": "2021-12-01",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "hubinger2019",
+   "match": true
+  },
+  "amodei2016": {
+   "id": "1606.06565",
+   "arxiv_id_full": "1606.06565v2",
+   "title": "Concrete Problems in AI Safety",
+   "authors": [
+    "Dario Amodei",
+    "Chris Olah",
+    "Jacob Steinhardt",
+    "Paul Christiano",
+    "John Schulman",
+    "Dan Mané"
+   ],
+   "published": "2016-06-21",
+   "updated": "2016-07-25",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "amodei2016",
+   "match": true
+  },
+  "irving2018": {
+   "id": "1805.00899",
+   "arxiv_id_full": "1805.00899v2",
+   "title": "AI safety via debate",
+   "authors": [
+    "Geoffrey Irving",
+    "Paul Christiano",
+    "Dario Amodei"
+   ],
+   "published": "2018-05-02",
+   "updated": "2018-10-22",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "irving2018",
+   "match": true
+  },
+  "leike2018": {
+   "id": "1811.07871",
+   "arxiv_id_full": "1811.07871v1",
+   "title": "Scalable agent alignment via reward modeling: a research direction",
+   "authors": [
+    "Jan Leike",
+    "David Krueger",
+    "Tom Everitt",
+    "Miljan Martic",
+    "Vishal Maini",
+    "Shane Legg"
+   ],
+   "published": "2018-11-19",
+   "updated": "2018-11-19",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "leike2018",
+   "match": true
+  },
+  "benton2024": {
+   "id": "2410.21514",
+   "arxiv_id_full": "2410.21514v1",
+   "title": "Sabotage Evaluations for Frontier Models",
+   "authors": [
+    "Joe Benton",
+    "Misha Wagner",
+    "Eric Christiansen",
+    "Cem Anil",
+    "Ethan Perez",
+    "Jai Srivastav",
+    "Esin Durmus",
+    "Deep Ganguli",
+    "Shauna Kravec",
+    "Buck Shlegeris",
+    "Jared Kaplan",
+    "Holden Karnofsky",
+    "Evan Hubinger",
+    "Roger Grosse",
+    "Samuel R. Bowman",
+    "David Duvenaud"
+   ],
+   "published": "2024-10-28",
+   "updated": "2024-10-28",
+   "n_authors": 16,
+   "source": "arxiv",
+   "bib_key": "benton2024",
+   "match": true
+  },
+  "lucassen2026": {
+   "id": "2605.26047",
+   "arxiv_id_full": "2605.26047v2",
+   "title": "Retrying vs Resampling in AI Control",
+   "authors": [
+    "James Lucassen",
+    "Adam Kaufman"
+   ],
+   "published": "2026-05-25",
+   "updated": "2026-05-26",
+   "n_authors": 2,
+   "source": "arxiv",
+   "bib_key": "lucassen2026",
+   "match": true
+  },
+  "schaeffer2026": {
+   "id": "2602.04930",
+   "arxiv_id_full": "2602.04930v2",
+   "title": "Attack Selection Reduces Safety in Concentrated AI Control Settings against Trusted Monitoring",
+   "authors": [
+    "Joachim Schaeffer",
+    "Arjun Khandelwal",
+    "Tyler Tracy"
+   ],
+   "published": "2026-02-04",
+   "updated": "2026-04-16",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "schaeffer2026",
+   "match": true
+  },
+  "becker1968": {
+   "source": "crossref",
+   "doi": "10.1086/259394",
+   "title": "Crime and Punishment: An Economic Approach",
+   "authors": [
+    "Gary S. Becker"
+   ],
+   "journal": "Journal of Political Economy",
+   "volume": "76",
+   "issue": "2",
+   "page": "169-217",
+   "published": "1968",
+   "title_match": "exact",
+   "bib_key": "becker1968",
+   "match": true
+  },
+  "neymanpearson1933": {
+   "source": "crossref",
+   "doi": "10.1098/rsta.1933.0009",
+   "title": "IX. On the problem of the most efficient tests of statistical hypotheses",
+   "authors": [
+    "Jerzy Neyman",
+    "Egon Sharpe Pearson"
+   ],
+   "journal": "Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character",
+   "volume": "231",
+   "issue": "694-706",
+   "page": "289-337",
+   "published": "1933",
+   "title_match": "exact",
+   "bib_key": "neymanpearson1933",
+   "match": true
+  },
+  "maschler1966": {
+   "source": "crossref",
+   "doi": "10.1002/nav.3800130103",
+   "title": "A price leadership method for solving the inspector's non‐constant‐sum game",
+   "authors": [
+    "Michael Maschler"
+   ],
+   "journal": "Naval Research Logistics Quarterly",
+   "volume": "13",
+   "issue": "1",
+   "page": "11-33",
+   "published": "1966",
+   "title_match": "exact",
+   "bib_key": "maschler1966",
+   "match": true
+  },
+  "avenhaus2002": {
+   "source": "crossref",
+   "doi": "10.1016/S1574-0005(02)03014-X",
+   "title": "Chapter 51 Inspection games",
+   "authors": [
+    "Rudolf Avenhaus",
+    "Bernhard Von Stengel",
+    "Shmuel Zamir"
+   ],
+   "journal": "Handbook of Game Theory with Economic Applications",
+   "volume": null,
+   "issue": null,
+   "page": "1947-1987",
+   "published": "2002",
+   "title_match": "chapter prefix stripped",
+   "bib_key": "avenhaus2002",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 18,
+ "n_matched": 18,
+ "verdict": "PASS"
+}

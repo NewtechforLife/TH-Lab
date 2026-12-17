@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 8 · The Pareto frontier of AI control: closed-form safety, usefulness and audit-cost frontiers against sabotage · TH-Lab</title>
+<meta name="description" content="Closed-form safety, usefulness and audit-cost frontiers for seven AI-control protocols against an intentionally sabotaging model, validated by two CPU simulators (374 conditions × 30 seeds). 22-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="The Pareto Frontier of AI Control: Closed-Form Safety, Usefulness and Audit-Cost Frontiers against Intentional Sabotage">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/17">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/ai-control-protocol-pareto.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/ai-control-protocol-pareto.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="AI control; trusted monitoring; defer to trusted; trusted editing; resampling; hybrid protocol; delayed auditing; audit budget; Pareto frontier; shadow price; sequential deployment; sabotage">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/17">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 8 · The Pareto frontier of AI control">
+<meta property="og:description" content="When a strong untrusted model may sabotage a deployment and a weak monitor plus a limited audit budget guard it, closed-form frontiers decide which protocol wins at which price of safety.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/ai-control-protocol-pareto.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/ai-control-fig1-frontier.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/ai-control-protocol-pareto.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html" aria-current="page"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 8</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 8 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">AI 통제 프로토콜의 파레토 프런티어: 고의적 태업을 막는 안전성·유용성·감사비용의 닫힌 해</span><span class="t-en">The Pareto frontier of AI control: closed-form safety, usefulness and audit-cost frontiers against intentional sabotage</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">강한 모델이 순순히 따르는 척하면서 몰래 일을 망칠 수 있는 배포에서, 약한 감시자와 제한된 감사 예산으로 방어하는 <strong>일곱 가지 통제 프로토콜</strong>(신뢰 감시·신뢰 위임·신뢰 편집·재샘플링·혼합·지연 감사·집중 감사)을 하나의 제로섬 게임으로 세운다. 각 프로토콜의 <strong>안전성·유용성·감사비용</strong>을 닫힌 해로 풀고, 안전의 값(그림자 가격)이 얼마인지에 따라 <strong>어느 방식이 이기는지</strong>를 계산한 뒤 374개 조건의 이중 CPU 시뮬레이터로 검증한다.</span>
+        <span class="t-en">In a deployment where a strong model may pretend to comply while sabotaging the work, a weak monitor and a limited audit budget are all the defender has. We cast seven control protocols — trusted monitoring, defer-to-trusted, trusted editing, resampling, hybrid, delayed auditing and concentrated auditing — as one zero-sum game, derive each protocol's <strong>safety, usefulness and audit cost</strong> in closed form, compute <strong>which protocol wins at which shadow price of safety</strong>, and test every statement on a two-simulator CPU study of 374 conditions.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-17</span><span class="t-en">Preprint · 17 Dec 2026</span></span>
+        <span><span class="t-ko">22쪽 PDF</span><span class="t-en">22-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">재현 374/374 바이트 동일</span><span class="t-en">Replay 374/374 byte-identical</span></li>
+        <li><span class="t-ko">독립 검증기 14개 검사군</span><span class="t-en">Independent verifier: 14 check groups</span></li>
+        <li class="is-warn"><span class="t-ko">LLM 아님 · 합성 감시자</span><span class="t-en">Not LLMs · synthetic monitor</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/ai-control-protocol-pareto.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (22쪽)</span><span class="t-en">Download paper PDF (22 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/ai_control_protocol_pareto_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>감시자를 단일 매개변수 거듭제곱 ROC 족 $t=g(f)=1-(1-f)^\alpha$(정직 점수 $U(0,1)$, 태업 점수 $\mathrm{Beta}(\alpha,1)$)로 두고, 안전성의 그림자 가격 $\lambda$와 감사비용의 가격 $\mu$로 제로섬 스칼라화 $J=U+\lambda(1-H)-\mu C$를 세운다. 일곱 프로토콜 각각의 $S,U,C$는 닫힌 해로 나온다(명제 1). Red의 최적 대응은 어떤 프로토콜에서도 전작업 공격이며, TM의 안전성은 정확히 $\min(a,t)$이고 예산 희석(q(x)=min(1,a/D(x)))은 그 상한을 넘지 못한다(명제 2). 우세 순서도 닫힌 해다(명제 3–4): 혼합은 TM·DTT를 약하게 지배하고, 재샘플링은 $K\ge2,\alpha>1$에서 DTT를 모든 안전 수준에서 엄격히 지배하며(곱셈 보조정리 $\psi(xy)\ge\psi(x)\psi(y)$), TE vs DTT는 세 구간으로 갈리고, DCA는 $\kappa a\le1$에서 $\rho\kappa\ge1$, $\kappa a\ge1$에서는 $\rho\ge\min(a,t)$일 때 TM을 이긴다. 그림자 가격 아래 최적 임계값 $f^*(m,c)$·최적 예산 $a^*=1-(\mu/(\lambda\alpha))^{1/(\alpha-1)}$·껍데기 전환 가격이 닫힌 해로 나오고(명제 5–8), 고정 예산에서는 $\lambda_1=0.0883$(HYB→RS)과 $\lambda_2=11.8470$(RS→HYB) 두 번만 바뀌며 DCA는 같은 비용에서 껍데기에 오르지 못한다. M단계 연속 배포는 경성 예산 때문에 온라인 감시의 정확한 가치가 $V(n,b)=n-\mathbb{E}[\min(b,X_n)]$가 되고($X_n\sim\mathrm{Bin}(n,t)$), 블록 집중 감사는 이항 격차를 회수한다(명제 9–10). 두 CPU 시뮬레이터(374개 조건 × 30시드, 10,000 과제/2,000 에피소드)가 모든 공식을 닫힌 해와의 오차 0.0011~0.0027 안에서 재현한다. 모두 합성 환경의 결과이며 LLM 실험이 아니고, 제3자 AI 감사를 두 차례(7.7/10 → 9.4/10) 거쳐 적출된 결함 29건을 전건 수정했으며 인간 동료심사는 받지 않았다.</p>
+      </div>
+      <div class="only-en">
+        <p>The monitor is a one-parameter power-ROC family $t=g(f)=1-(1-f)^\alpha$ (honest score $U(0,1)$, sabotage score $\mathrm{Beta}(\alpha,1)$), and a shadow price $\lambda$ of safety plus a price $\mu$ of audit cost define the zero-sum scalarisation $J=U+\lambda(1-H)-\mu C$. Every protocol's $S,U,C$ is closed form (Proposition 1). Red's best response is to attack every task under every protocol, and TM safety is exactly $\min(a,t)$; budget-diluting flooding $q(x)=\min(1,a/D(x))$ cannot beat that ceiling (Proposition 2). The dominance order is closed form too (Propositions 3–4): the hybrid weakly dominates TM and DTT, resampling strictly dominates deferral for every $K\ge2,\alpha>1$ (via the multiplicative lemma $\psi(xy)\ge\psi(x)\psi(y)$), TE versus DTT splits into three regimes, and DCA beats TM at equal budget iff $\rho\kappa\ge1$ for $\kappa a\le1$ and iff $\rho\ge\min(a,t)$ for $\kappa a\ge1$. Under the shadow prices the optimal thresholds $f^*(m,c)$, the optimal budget $a^*=1-(\mu/(\lambda\alpha))^{1/(\alpha-1)}$ and the envelope switching prices are closed form (Propositions 5–8); at a fixed budget the envelope switches exactly twice, at $\lambda_1=0.0883$ (HYB→RS) and $\lambda_2=11.8470$ (RS→HYB), and DCA never reaches it at equal cost. In the sequential game the hard budget makes online monitoring's exact value $V(n,b)=n-\mathbb{E}[\min(b,X_n)]$ with $X_n\sim\mathrm{Bin}(n,t)$, and block-concentrated auditing recovers the binomial shortfall (Propositions 9–10). Two CPU simulators (374 conditions × 30 seeds, 10,000 tasks or 2,000 episodes each) reproduce every closed form within 0.0011–0.0027. All results are synthetic (no LLM experiment); two rounds of third-party AI audit (7.7/10 then 9.4/10) extracted 29 defects, all fixed, and no human peer review was performed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.0883 → 11.8470</span>
+          <span class="stat-note"><span class="t-ko">고정 예산 $a=0.10$, $\mu=0$에서 껍데기 $W_\Pi(\lambda)$의 두 전환 가격. 혼합 → 재샘플링 → 혼합으로 두 번만 바뀌고, 같은 예산에서 DCA의 점 $S=\rho\min(1,\kappa a)=0.1500$은 혼합의 무비용 점 $g(a)=0.271$에 지배되어 껍데기에 오르지 못한다</span><span class="t-en">the two switching prices of the fixed-budget envelope $W_\Pi(\lambda)$ at $a=0.10$, $\mu=0$: hybrid → resampling → hybrid, exactly twice. At equal budget DCA's point $S=\rho\min(1,\kappa a)=0.1500$ is dominated by the hybrid's free point $g(a)=0.271$, so it never reaches the envelope</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.2710 · 0.1500</span>
+          <span class="stat-note"><span class="t-ko">혼합 프로토콜이 유용성 손실 없이 유지하는 안전 수준 $g(a)=1-(1-a)^\alpha$(기준점 0.271)과 DCA가 같은 예산에서 얻는 안전성 0.1500 — “확인해서 걸러내고 남은 것만 넘기는” 혼합이 집중 감사보다 같은 값에서 낫다</span><span class="t-en">the safety $g(a)=1-(1-a)^\alpha$ the hybrid keeps at zero usefulness loss (0.271 at the baseline) against the 0.1500 that DCA reaches at the same budget: filtering-then-deferring beats concentrated auditing at equal cost</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.6349</span>
+          <span class="stat-note"><span class="t-ko">그림자 가격 $(\lambda,\mu)=(0.50,0.20)$에서 최적 감사 예산 $a^*=1-(\mu/(\lambda\alpha))^{1/(\alpha-1)}$. 예산까지 최적화한 껍데기의 우승자는 재샘플링(값 1.3581, 차점 혼합 1.3487)</span><span class="t-en">the optimal audit budget $a^*=1-(\mu/(\lambda\alpha))^{1/(\alpha-1)}$ at the shadow prices $(\lambda,\mu)=(0.50,0.20)$. With the budget optimised as well, the envelope winner is resampling (value 1.3581, hybrid second at 1.3487)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0/30</span>
+          <span class="stat-note"><span class="t-ko">같은 안전 수준에서 위임(DTT)이 재샘플링보다 유용성이 높았던 셀 수. $K\ge2$, $\alpha>1$에서 재샘플링의 엄격한 지배가 성립하며, 곱셈 보조정리로 증명하고 301×301 격자에서 반례 0건으로 재확인했다</span><span class="t-en">equal-safety cells in which deferral beat resampling on usefulness: none. Strict dominance holds for $K\ge2$, $\alpha>1$, proved by the multiplicative lemma and re-checked with zero counterexamples on a 301×301 grid</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0011 – 0.0027</span>
+          <span class="stat-note"><span class="t-ko">닫힌 해와 시뮬레이션의 최대 절대 오차(임계값 0.0011, 예산 0.0015, 재샘플링 0.0010, 편집 0.0011, 공격 스위프 0.0012, DCA 0.0027). 독립 수치 검증기 14/14 통과, 최대 격차 1.0e-07</span><span class="t-en">largest absolute deviation between closed form and simulation (threshold 0.0011, budget 0.0015, resampling 0.0010, editing 0.0011, attack sweep 0.0012, DCA 0.0027). The independent numerical verifier passes 14/14 groups with a largest gap of 1.0e-07</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0347 · 0.00063</span>
+          <span class="stat-note"><span class="t-ko">순차 배포: 블록 집중 감사가 회수하는 이항 격차(온라인 손해율 0.7847 → 0.7500, $t=0.25$, $a=0.25$). 표 형식 Q-러너는 정확 DP 값과 0.00063 이내로 일치하며 문자 그대로의 전작업 공격 정책은 아니다</span><span class="t-en">sequential deployment: the binomial shortfall block concentration recovers (online harm 0.7847 → 0.7500 at $t=0.25$, $a=0.25$). The tabular Q-learner tracks the exact DP value within 0.00063 without being literally attack-all at every state</span></span>
+        </li>
+        <li>
+          <span class="stat-value">7.7 → 9.4</span>
+          <span class="stat-note"><span class="t-ko">2026-12-17 두 차례 제3자 AI 독립 감사의 종합 점수(10점). 1차 중대 3건·경미 12건, 2차 신규 경미 14건(N-1–N-14) — 29건 전부 이번 판에서 수정·재검증했다. 인간 동료심사는 미수행</span><span class="t-en">overall scores of two third-party AI audits on 2026-12-17 (out of 10): round 1 found 3 major and 12 minor defects, round 2 a further 14 minor items (N-1–N-14). All 29 are fixed and re-verified in this version; human peer review not performed</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ai-control-fig1-frontier.png">
+          <img src="../assets/figures/ai-control-fig1-frontier.png" width="873" height="604" loading="lazy"
+             alt="기준 파라미터에서 프로토콜별 안전성–유용성 프런티어와 시뮬레이션 점. / Safety–usefulness frontiers of the protocols at the baseline parameters with the simulated points.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 기준 파라미터($\alpha=3$, $r=0.7$, $a=0.10$)에서의 안전성–유용성 프런티어. 실선이 닫힌 해, 마커가 30시드 시뮬레이션이다. 혼합은 $S\le g(a)=0.271$까지 $U=1$을 유지하고, DCA 점 $(\rho\kappa a,1)$은 그 아래에 놓인다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> Safety–usefulness frontiers at the baseline parameters ($\alpha=3$, $r=0.7$, $a=0.10$). Lines are closed forms, markers the 30-seed simulation. The hybrid keeps $U=1$ up to $S\le g(a)=0.271$, and the DCA point $(\rho\kappa a,1)$ sits below it.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ai-control-fig5-shadow.png">
+          <img src="../assets/figures/ai-control-fig5-shadow.png" width="1429" height="589" loading="lazy"
+             alt="그림자 가격 아래 최적 임계값과 고정 예산 껍데기, 전환 가격 표시. / Optimal thresholds under the shadow price and the fixed-budget envelope with both switching prices marked.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> (a) 안전의 가격 $\lambda$에 대한 최적 임계값 $f^*$의 닫힌 해. (b) 고정 예산 $a=0.10$에서의 껍데기 $W_\Pi(\lambda)$와 구간별 우승 프로토콜(HYB → RS → HYB). 삽입 그림 두 개가 작은 가격 구간의 순위와 두 번째 전환($\lambda_2$ 부근에서 혼합과 재샘플링이 거의 겹치는 구간)을 확대한다. 차이 곡선 $W_{\rm HYB}-W_{\rm RS}$의 영점 교차가 $\lambda_2=11.8470$이다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> (a) closed-form optimal threshold $f^*$ against the price of safety $\lambda$; (b) the envelope $W_\Pi(\lambda)$ at the fixed budget $a=0.10$ with the winning protocol per stretch (HYB → RS → HYB). Two insets zoom on the small-price ordering and on the second switch, where the hybrid and resampling curves nearly coincide; the zero crossing of the difference curve $W_{\rm HYB}-W_{\rm RS}$ is $\lambda_2=11.8470$.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ai-control-fig2-validation.png">
+          <img src="../assets/figures/ai-control-fig2-validation.png" width="1334" height="619" loading="lazy"
+             alt="모든 단일 과제 조건의 측정값 대 닫힌 해 산포도. / Measured against closed-form values for all one-shot conditions.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 모든 단일 과제 조건의 측정값 대 닫힌 해. (a) 안전성(공격 스위프는 공격 조건부 안전성), (b) 유용성. 점선은 항등선이다. 가장 큰 편차는 공격 스위프 $x=0.1$ 칸으로, 공격된 10분의 1 표본만 평균하기 때문에 잡음이 $\sqrt{10}$배 커지지만 부트스트랩 구간이 닫힌 해를 포함한다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> Measured against closed form for all one-shot conditions: (a) safety (conditional on attack for the attack sweep), (b) usefulness. The dashed line is the identity. The largest deviation is the attack sweep's $x=0.1$ cell, which averages only the attacked tenth of the sample, so its noise is about $\sqrt{10}$ times larger; its bootstrap interval still contains the closed form.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 이론(명제 1–10)</span><span class="t-en">closed-form theory (Propositions 1–10)</span></td><td><span class="t-ko">부록 A에 증명, 독립 수치 검증기로 교차확인</span><span class="t-en">proved in Appendix A and cross-checked by an independent numerical verifier</span></td></tr>
+          <tr><td><span class="t-ko">독립 수치 검증기(14개 검사군)</span><span class="t-en">independent numerical verifier (14 check groups)</span></td><td><span class="t-ko">대수를 공유하지 않고 구적법·최적화·전수 열거로 다시 유도: 최대 격차 1.0e-07, $W\le1+\lambda$와 전환 가격 2개를 브루트포스로 재확인</span><span class="t-en">re-derived without shared algebra by quadrature, optimisation and enumeration: largest gap 1.0e-07, with $W\le1+\lambda$ and both switching prices brute-forced</span></td></tr>
+          <tr><td><span class="t-ko">ControlProtocolGameEnv(단일 과제 316 조건 × 30시드 × 10,000 과제)</span><span class="t-en">ControlProtocolGameEnv (316 one-shot conditions × 30 seeds × 10,000 tasks)</span></td><td><span class="t-ko">실측, 닫힌 해와 최대 오차 0.0011~0.0027</span><span class="t-en">measured; largest deviation from the closed forms 0.0011–0.0027</span></td></tr>
+          <tr><td><span class="t-ko">SequentialDeploymentControlEnv(순차 58 조건 × 2,000 에피소드)</span><span class="t-en">SequentialDeploymentControlEnv (58 sequential conditions × 2,000 episodes)</span></td><td><span class="t-ko">정확 DP를 전수 열거로 확인, 타이밍 무력성·블록 집중 이득 재현, Q-러너 격차 0.00063</span><span class="t-en">exact DP verified by enumeration; timing neutrality and the block-concentration gain reproduced; Q-learner gap 0.00063</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 137·표 17·수식 청구 27·22쪽, Overfull/Underfull/Missing character/미정의 참조 0, 본문 산문 숫자 미감사 0(범위: main.tex 산문)</span><span class="t-en">137 macros, 17 tables, 27 formula claims, 22 pages; 0 overfull/underfull/missing character/undefined reference; 0 unaudited prose numbers (scope: the main.tex running text)</span></td></tr>
+          <tr><td><span class="t-ko">결정적 재실행</span><span class="t-en">deterministic replay</span></td><td><span class="t-ko">374개 조건 전수 재실행에서 part JSON 374개·병합 JSON·그림 7종·ZIP 431개 엔트리가 바이트 동일</span><span class="t-en">all 374 conditions re-run: the 374 part files, the merged JSON, the seven figures and the 431 ZIP entries are byte-identical</span></td></tr>
+          <tr><td><span class="t-ko">테스트 · 문헌</span><span class="t-en">tests · bibliography</span></td><td><span class="t-ko">pytest 71개 통과, 참고문헌 18/18 arXiv API·Crossref 대조</span><span class="t-en">71 pytest tests pass; 18/18 references verified against the arXiv API and Crossref</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 제3자 AI 독립검증</span><span class="t-en">human peer review · third-party AI verification</span></td><td><span class="t-ko">인간 동료심사 <strong>미수행</strong>. 2026-12-17 두 차례 제3자 AI 감사(1차 7.7/10 → 2차 9.4/10)에서 적출한 중대 3건·경미 26건을 전건 수정·재검증했다</span><span class="t-en">human peer review <strong>not performed</strong>. Two third-party AI audits on 2026-12-17 (7.7/10 then 9.4/10) extracted 3 major and 26 minor defects, all fixed and re-verified</span></td></tr>
+          <tr><td><span class="t-ko">LLM 에이전트 · 실제 감시자 · GPU</span><span class="t-en">LLM agents · real monitors · GPU</span></td><td><span class="t-ko">미실행(합성 CPU 모형만, LLM API 미호출)</span><span class="t-en">not run (synthetic CPU model only; no LLM API called)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 시드 30개는 하나의 프로토콜 시드에서 분기한 병렬 궤적이며 독립 환경도 언어모델도 아니다. 감시자는 잡음 없는 순위를 갖는 거듭제곱 ROC 족으로, 실제 LLM 감시자의 상관 오류나 비정상 점수는 모형화하지 않았다.</span><span class="t-en">Scope warning: the 30 seeds are parallel trajectories branched from one protocol seed, not independent environments and certainly not language models. The monitor is a power-ROC family with noiseless rank ordering; correlated errors and non-stationary scores of a real LLM monitor are not modelled.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">독립 검증에서 찾아 고친 것</span><span class="t-en">What the independent audits found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-17에 격리 사본에서 전수 감사해 1차 <strong>7.7/10</strong>을 주고 중대 3건·경미 12건을 적출했다. 중대 3건은 모두 실제 수학 결함이었다: 혼합 프로토콜의 지지함수가 존재할 수 없는 값 1.03을 보고한 명제 7(i)의 분기 오류(전환 가격 0.0400·0.6009 → 0.0883·11.8470), 명제 4(i)에서 $\kappa a>1$일 때 거짓인 “$\rho\kappa\ge1$이면 DCA가 TM을 이긴다”, 부록 명제 3(ii) 귀납의 부등호 방향 오류(명제 자체는 참)다. 경미 12건까지 고친 수정본을 다시 감사해 <strong>9.4/10</strong>과 함께 신규 경미 14건(N-1–N-14)을 받았고, 이번 판에서 그것도 모두 닫았다 — README의 한계 문장과 검증 표의 모순(N-1), 그림 번호·중복 명령·13/14 검사군 불일치(N-2–N-4), 지식 색인·체크리스트·교훈 파일의 구식 수치와 번호(N-5–N-7), $\mu$ 기본값과 주석의 모순(N-8), §8의 잘못된 근사 서술(N-9), 부록에 남은 교정 메모체 문장(N-10), 그림 5(b)의 겹침과 $\lambda_2$ 가시성(N-11), 그림 2 최대 편차 설명(N-12), 산문 숫자 검사 범위 미표기(N-13), $\kappa a>1$ 분기 회귀 테스트 부재(N-14)다. 이는 AI 시스템의 자동 재현·감사이며 <strong>인간 동료심사가 아닙니다</strong>.</span>
+          <span class="t-en">A separate AI verification agent audited an isolated copy on 2026-12-17, scored it <strong>7.7/10</strong> and extracted 3 major and 12 minor defects. All three major items were real mathematical errors: Proposition 7(i) reported an impossible support value of 1.03 because the hybrid branch was used where the deferral optimum lies below the budget (switching prices 0.0400 and 0.6009 → 0.0883 and 11.8470); Proposition 4(i) claimed DCA beats TM at equal budget whenever $\rho\kappa\ge1$, which is false for $\kappa a>1$; and the appendix induction of Proposition 3(ii) used its inequality in the wrong direction (the proposition itself holds). After the twelve minor items were fixed, a re-audit scored the corrected package <strong>9.4/10</strong> and found 14 new minor items (N-1–N-14), all closed in this version: the README limitation that contradicted the validation table (N-1), figure numbers, a duplicated command and a 13/14 check-group mismatch (N-2–N-4), stale counts and lesson ids in the research index, checklist and lessons file (N-5–N-7), a $\mu$ default that disagreed with the paper baseline and its comment (N-8), a false approximation in §8 (N-9), a correction memo left in the appendix (N-10), overlap and $\lambda_2$ visibility in fig. 5(b) (N-11), the missing explanation of the largest deviation in fig. 2 (N-12), the unstated scope of the prose-number check (N-13) and the missing regression test for the $\kappa a>1$ branch (N-14). This is automated reproduction and auditing by an AI system, <strong>not human peer review</strong>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증의 범위와 한계</span><span class="t-en">What the verification does and does not cover</span></h3>
+        <p>
+          <span class="t-ko">격리 사본 재실행은 저장된 시드로 374개 조건을 모두 다시 돌려 part 파일과 병합 JSON, 그림 7종, ZIP 431개 엔트리가 바이트 동일함을 확인했다. 독립 재계산은 감사자가 정의 분포에서 결과식·손해식·지지함수·DP를 처음부터 다시 구현해 37개 검사로 대조했고, 고친 세 명제는 증명 수준에서 손으로 따라가 반증을 시도했다. 게이트 활성도도 시험했다: 본문에 매크로에 없는 수치를 넣으면 산문 숫자 검사가 실패하고, 매크로의 전환 가격을 옛 값으로 되돌리면 재생성 검사가 실패한다. 그러나 이는 재현성·내부 정합성·패키지 위생의 확인이지 모델링 선택의 과학적 타당성이나 선행연구 대비 새로움의 평가가 아니다.</span>
+          <span class="t-en">The isolated-copy replay re-ran all 374 conditions from their stored seeds and confirmed that the part files, the merged JSON, the seven figures and the 431 ZIP entries are byte-identical. The independent recomputation rebuilt the outcome, harm, support and DP formulas from the defining distributions without reusing the study's algebra and compared them in 37 checks, and the three repaired propositions were followed by hand with attempts at numerical counterexample. Gate activity was tested as well: a numeric literal absent from the macros makes the prose-number check fail, and reverting a switching price to its old value makes the regeneration check fail. It covers reproducibility, internal consistency and package hygiene, not the scientific merit of the modelling choices or novelty relative to prior work.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests</code> 71 passed · <code>python3 src/check_numbers.py --json</code> 매크로 137/137, 표 17개, 22쪽 PDF 텍스트 0불일치, 수식 청구 27건 일치 · Tectonic 컴파일 Overfull/Underfull/Missing character 0 · <code>python3 src/verify_theory.py</code> 14/14 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS(개인정보·내부경로 0건) · <code>build_package.py</code> 431 엔트리, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests</code> 71 passed · <code>python3 src/check_numbers.py --json</code> 137/137 macros, 17 tables, 22-page PDF text with zero mismatches, 27 formula claims matched · Tectonic compile with 0 overfull/underfull boxes and 0 missing characters · <code>python3 src/verify_theory.py</code> 14/14 PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS (0 personal-data or internal-path hits) · <code>build_package.py</code> 431 entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 모형이며 언어모델이 아니다. 감시자는 단일 매개변수 거듭제곱 ROC 족이고 점수는 i.i.d.이며, 실제 LLM 감시자·감사 절차·GPU는 측정하지 않았다.</span><span class="t-en">A synthetic model, not a language model: the monitor is a one-parameter power-ROC family with i.i.d. scores, and no real LLM monitor, audit procedure or GPU run was measured.</span></li>
+        <li><span class="t-ko">유용성은 정직한 과제에서 측정하는 표준 AI-control 관례를 따랐고, 단일 분포의 “배포 정확도”는 보고하지 않았다.</span><span class="t-en">Usefulness follows the standard AI-control convention of measuring on a benign task; an alternative single-distribution deployment accuracy is not reported.</span></li>
+        <li><span class="t-ko">혼합 예산은 실현된 플래그율 $D(x)$에 기반하며(기대 감사 ≤ a), DCA의 이점은 점수 순위가 완전한 평균장·유한 블록 명제다. 동점·점수 잡음·감시자에 대한 적응 공격은 모형화하지 않았다.</span><span class="t-en">The hybrid budget uses the realised flag rate $D(x)$ (expected audits ≤ a), and DCA's advantage is a mean-field and finite-block statement with perfect rank ordering by score. Ties, score noise and adaptive attacks on the monitor are not modelled.</span></li>
+        <li><span class="t-ko">검증 상태: 2차 제3자 AI 독립검증 9.4/10(적출 결함 전건 수정 완료), 인간 동료심사 미수행. 기계적 감사와 자동 재현은 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Status of verification: second-round third-party AI verification 9.4/10 with every extracted defect fixed; human peer review not performed. Mechanical auditing and automated replay cannot catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>The Pareto Frontier of AI Control: Closed-Form Safety, Usefulness and Audit-Cost Frontiers against Intentional Sabotage.</em> Independent Researcher, 17 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>The Pareto Frontier of AI Control: Closed-Form Safety, Usefulness and Audit-Cost Frontiers against Intentional Sabotage.</em> Independent Researcher, 17 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

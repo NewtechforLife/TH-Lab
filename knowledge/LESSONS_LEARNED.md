@@ -587,4 +587,165 @@ contract interventions).
 
 ---
 
-*Next id: L-41.*
+### L-41 · A ratio that was assumed decreasing was increasing: TE vs DTT boundary wrong (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The first `te_dominance`/`te_dtt_crossing` code declared "TE dominates DTT
+  iff delta <= e(1-r), else a single crossing above it". At e=0.5, r=0.7, alpha=3,
+  delta=0.10 the code claimed a crossing at S=0.50, but the printed losses at S=0.4
+  were TE 0.0581 vs DTT 0.0470 (DTT better), and at delta=0.14 (< e(1-r)=0.15) TE was
+  worse at every S>0. The correct boundaries are delta <= (1-r)f(e) (TE everywhere) and
+  delta >= e(1-r) (DTT everywhere); the crossing exists only in between.
+- **Root cause.** I assumed the ratio R(S)=f(S/e)/f(S) was decreasing in S; the inverse
+  ROC f(t)=1-(1-t)^{1/alpha} is convex (not concave), so R is increasing and the loss
+  gap G(S)=f(S)[(1-r)-delta R(S)] is decreasing in S. The sign of the monotonicity was
+  never checked numerically before the boundary was quoted in the proposition.
+- **Defence rule.** Before stating a single-crossing condition, evaluate the ratio (or
+  gap) on a grid and print its monotonicity; give both boundary values of the gap
+  (G(0+) and G(e)) and classify the three regimes from their signs; add a test that
+  scans the sign of the gap in each of the three regimes (`test_te_dtt_three_regimes`, and
+  the `te_dtt_three_regimes` verifier group).
+
+---
+
+### L-42 · A conditional measured quantity compared with a worst-case closed-form field (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The validation scatter (Figure 2) showed five clear outliers — e.g. DCA
+  at x=0.25: closed form 0.15 against measured 0.2808. The condition was fine: the
+  measured value is the safety conditional on an attack, S_cond = 1 - H(x)/x, while
+  `theory.S` is the worst-case safety at x=1.
+- **Root cause.** One closed-form outcome field `S` was defined as the max over x, but the
+  simulator reports S conditional on the attacked tasks for any x < 1; the plotting
+  loop compared the wrong field for the `dca` and `attack` groups.
+- **Defence rule.** Store a like-for-like field per condition (`S_cond = 1 - H(x)/x`)
+  and compare against that; if a table or plot uses several groups, filter each group
+  to the field it was designed for and assert the residual is within Monte-Carlo error.
+
+---
+
+### L-43 · A swept parameter missing from the stored record lets a filter match everything (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The DCA panel of the attack figure plotted markers from six (kappa, rho)
+  conditions on one curve. The stored `hyper` block excluded `params`, so the filter
+  `abs(c["hyper"].get("kappa", p.kappa) - kap) < 1e-9` fell back to the baseline
+  kappa=2.0 and matched every condition.
+- **Root cause.** The condition registry carried the swept parameters in `params`, but
+  `run_condition` stored only `hyper = {k: v for k, v in c.items() if k not in ("kind", "params")}`;
+  the figure's `.get(key, default)` silently matched the default for all rows.
+- **Defence rule.** Store the swept parameters in the part record (`hyper` includes
+  `params`) and filter on the stored value without a silent default; when a figure
+  selects conditions by parameter, assert the number of matched conditions equals the
+  expected count.
+
+---
+
+### L-44 · A mean-field bound used as an exact finite-horizon value (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The verifier check `timing_neutrality_schedules` failed: the attack-all
+  schedule gave harm 21.00002 > "bound" 21.0 = M(1 - min(B/M, t)). The exact value is
+  M - E[min(B,X)] = 21.000019, which is *above* M - B because E[min(B,X)] < B
+  (the binomial shortfall P(X < B) > 0).
+- **Root cause.** Two different statements shared the name "bound": S <= min(B/M, t)
+  (a mean-field inequality) and V = M - E[min(B,X)] (the exact DP value). The verifier
+  compared a schedule against the mean-field number while the DP value had already been
+  computed.
+- **Defence rule.** State the exact finite-horizon formula and the mean-field bound
+  separately (equality vs <=), make every verifier check compare against the object it
+  is testing (brute force / exact DP value), and report the gap
+  B - E[min(B,X)] as a named quantity (the concentration gain).
+
+---
+
+### L-45 · Fixed-budget and budget-optimised support values mixed in one envelope (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** `tab_optbudget` printed V_HYB(a*)=1.8344 with "winner RS" (RS value
+  1.8274) at (lambda, mu)=(1.0, 0.2): the winner column came from an envelope at the
+  fixed baseline budget a=0.1, while the V_HYB column optimised the budget.
+- **Root cause.** Two support functions coexisted under one name: W_lambda at the fixed
+  budget (used for the mu=0 switching prices) and the budget-optimised envelope
+  W_{lambda,mu} (where TM can buy a=1 and the hybrid its a*).
+- **Defence rule.** Give each support its own function and name (`value_with_cost` at a
+  fixed budget vs `envelope_opt_budget` with budgets optimised), say in the proposition
+  which parameters are optimised, add a test that the reported winner's value equals
+  the maximum of the printed columns (`test_envelope_opt_budget_consistent`), and keep
+  the mu>0 table to rows where the free-segment a* is the hybrid optimum (mu <= 1-r).
+
+---
+
+### L-46 · A support function reported above its own supremum (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The fixed-budget envelope printed W_HYB = 1.0300 at lambda = 0.04 and was
+  flat in lambda for every lambda < 0.12, although U <= 1 and S <= 1 force
+  U + lambda S <= 1 + lambda = 1.04 there; the printed switching prices were
+  0.0400 / 0.6009 / 11.8470 and the second of them came from the flat segment.
+- **Root cause.** `value_with_cost("HYB")` maximised over two candidates, the free point
+  f = a and the DTT optimum shifted by (1-r)a, but the shifted term is attained at
+  f*_DTT and is only feasible when f*_DTT >= a; for a small price of safety f*_DTT < a
+  and the code returned W_DTT + (1-r)a = 1.03, a value that no (S, U) pair can produce.
+  The neighbouring DCA branch had the mirror-image fault: it was evaluated at its
+  optimal corner a = 1/kappa while the proposition compares protocols at one fixed
+  budget a, so DCA appeared on the envelope where it is dominated.
+- **Defence rule.** A branch of a maximisation must be checked for feasibility before it
+  is used, and every support value must be asserted against the structural bound
+  1 + lambda (a regression test `W_Pi(lambda) <= 1 + lambda` for every protocol and a
+  lambda grid catches this class at once); when a comparison is made at a fixed budget,
+  every protocol must be evaluated at that same budget and only the separately stated
+  "budget optimised" proposition may move a protocol to its corner.
+
+---
+
+### L-47 · An "if and only if" that only holds in one regime of the swept parameter (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** Proposition 4(i) claimed "DCA beats TM at equal budget iff rho*kappa >= 1".
+  With rho = 0.75, kappa = 2, a = 0.80, t = 0.85 one has rho*kappa = 1.50 >= 1 yet
+  S_DCA = rho = 0.75 < S_TM = a = 0.80; the audit grid found 84 such cells.
+- **Root cause.** S_DCA = rho*min(1, kappa*a) is piecewise: the linear branch rho*kappa*a
+  is capped at rho once kappa*a > 1, while the simulation sweep only used a <= 0.8 with
+  kappa = 2, i.e. kappa*a <= 1 everywhere, so the simulation could never contradict the
+  claim and the proof said "a <= t" without the budget regime.
+- **Defence rule.** For a piecewise closed form, state the regime of every "iff" and test
+  the boundary cell (here kappa*a > 1) even when the experiment design excludes it: the
+  cheap check is to evaluate the proposition's own formula outside the swept box and see
+  whether the claimed equivalence still holds.
+
+---
+
+### L-48 · An induction step whose inequality points the wrong way (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The appendix proof of "resampling dominates deferral" (Proposition 3(ii))
+  used 1 - a^alpha >= (1-a)^alpha to conclude a^alpha (1-a^alpha)^K <= a^alpha (1-a)^{K alpha};
+  the premise gives the reverse inequality ((1-a^alpha)^K >= (1-a)^{K alpha}), so the step
+  proved nothing (a = 0.5, alpha = 3, K = 2: 0.0957 vs 0.00195).
+- **Root cause.** The inequality was quoted from a known auxiliary fact (the unit-ball
+  inequality x^alpha + (1-x)^alpha <= 1) and applied in the direction the proof wanted,
+  without substituting a test point into the chain; the proposition itself is true, so
+  every numerical check passed and only the printed proof was wrong.
+- **Defence rule.** Check every step of a hand-written proof with a test point before
+  trusting it, and when a step is suspect replace the route rather than patching it: here
+  the induction was rebuilt on a multiplicative lemma psi(xy) >= psi(x)psi(y) proved by a
+  one-variable unimodality argument, which also gives strictness for free.
+
+---
+
+### L-49 · A delayed protocol's harm booked at the first stage of its block (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** Figure 6(a) showed the pooled protocol's cumulative harm jumping to the
+  block total at stage 1 and then staying flat, while online monitoring rose linearly;
+  the shape suggested the audit happened before the deployment.
+- **Root cause.** `run_pooled` accumulated the whole block's harm before the per-stage
+  loop and only recorded means inside the loop, so every intermediate stage already
+  carried the block's final value.
+- **Defence rule.** For a protocol that acts at the end of a period, record the trajectory
+  in the order the events happen (accrue during the block, book the audit at the block
+  end) and test the trajectory's boundary values (stage 0, one stage, block end) against
+  the protocol's own accounting.
+
+---
+
+### L-50 · An audit check that deletes its own counterexamples (ai-control-protocol-pareto, 2026-12-17)
+- **Symptom.** The number audit reported "unused macros: 0" in every run, yet the
+  manuscript was missing three computed values (0.1110, 0.225, 0.4537) that the Korean
+  summary quoted; probing the generator showed it dropped every macro that main.tex did
+  not use before the audit ran.
+- **Root cause.** `filter_to_used()` pruned macros.tex and the claim map to the macros the
+  text already used, so the coverage check ("every emitted macro is used") could only ever
+  be true; and numbers typed straight into the prose were never compared with the data.
+- **Defence rule.** A check must not be able to change the object it checks: keep the
+  generator complete and report unused macros as warnings, then add the missing direction
+  explicitly (a prose-number check that strips math and macro arguments and requires every
+  remaining literal to equal an emitted macro value). A check that is always true is worse
+  than no check, because it is reported as evidence.
+
+---
+
+*Next id: L-51.*

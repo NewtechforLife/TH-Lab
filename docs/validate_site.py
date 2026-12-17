@@ -63,6 +63,10 @@ PAPERS = {
         "pdf": "assets/delegation-chain-moral-hazard.pdf",
         "title_fragment": "Who Verifies the Verifier",
     },
+    "papers/ai-control-protocol-pareto.html": {
+        "pdf": "assets/ai-control-protocol-pareto.pdf",
+        "title_fragment": "Pareto Frontier of AI Control",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -288,7 +292,8 @@ def check_assets() -> None:
                 "assets/deceptive-alignment-sandbagging.pdf",
                 "assets/scalable-oversight-debate.pdf",
                 "assets/sycophancy-truthfulness-collapse.pdf",
-                "assets/delegation-chain-moral-hazard.pdf"):
+                "assets/delegation-chain-moral-hazard.pdf",
+                "assets/ai-control-protocol-pareto.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -310,7 +315,7 @@ def check_assets() -> None:
     for zip_name in ("vla_controlled_repro_kit.zip", "multi_agent_collusion_package.zip",
                      "reward_hacking_package.zip", "deceptive_alignment_package.zip",
                      "scalable_oversight_package.zip", "sycophancy_truthfulness_package.zip",
-                     "delegation_chain_package.zip"):
+                     "delegation_chain_package.zip", "ai_control_protocol_pareto_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -342,7 +347,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 10  # hub, R1, R3, Study 2, Study 3, Study 4, Study 5, Study 6, Study 7, kit
+    expected_pages = 11  # hub, R1, R3, Study 2, Study 3, Study 4, Study 5, Study 6, Study 7, Study 8, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -363,6 +368,7 @@ def check_citations_consistency() -> None:
         "papers/scalable-oversight-debate.html": ["0.6619", "0.261", "0.0062", "0.7600", "0.8768", "0.8567", "44.8", "124", "85", "88"],
         "papers/sycophancy-truthfulness-collapse.html": ["1.20", "0.60", "4.2", "15/15", "0.25", "1.00", "2.40", "286.0", "729", "91"],
         "papers/delegation-chain-moral-hazard.html": ["6.5", "8.5", "121", "172", "0.4741", "0.025", "1.25", "0.0455", "0.998", "39"],
+        "papers/ai-control-protocol-pareto.html": ["0.0883", "11.8470", "0.6349", "0.2710", "0.1500", "1.3581", "0.0347", "0.0027", "137", "374", "7.7", "9.4"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():
