@@ -883,4 +883,135 @@ contract interventions).
   blocks — two conditions whose stored measurement arrays are identical are a bug signal unless
   the theory says they must coincide.
 
-*Next id: L-59.*
+### L-59 · A parameter that only acts through a second argument measured nothing (test-time-compute-safety-inversion, 2026-12-17)
+- **Symptom.** The five-cell detection sweep (`chain_kappa`, $\kappa\in\{0.25,\dots,1\}$ at depths
+  8 and 32) produced *bit-identical* measurements for every $\kappa$ at a fixed depth, while the
+  table beside them printed different closed forms. The number audit passed: every macro resolved,
+  every table matched its JSON.
+- **Root cause.** In the chain model a gate acts only at the position it occupies, so $\kappa$
+  enters through the gate list. The condition builder passed `gates=[]` for that family and
+  relied on `kappa` alone; the parameter was accepted, recorded, printed, and never used. This is
+  L-58 in a different costume: the parameter was threaded through the signature but the mechanism
+  needed a second argument to activate it.
+- **Defence rule.** For every sweep parameter, name the argument that *activates* it and assert it
+  in the condition builder (`kappa` requires `gates`); keep the duplicate-measurement test, but
+  compare two cells only when the theory says their predictions differ by more than the
+  measurement resolution — that version fails on this defect and does not fail on cells the model
+  itself makes indistinguishable (two $q$ values at $N=128$, where the abstention term is below
+  $10^{-14}$).
+
+### L-60 · A placement theorem one order too weak, and a search space smaller than the model (test-time-compute-safety-inversion, 2026-12-17)
+- **Symptom.** The first gate-placement proposition said the harm-minimising schedule with $G$
+  gates is one gate on each of the first $G$ steps iff $\alpha\ge1-\kappa$. At $\alpha=0.8$,
+  $\kappa=0.5$, $G=5$ the exact DP returned the stacked schedule $[1,1,2,3,4]$ and beat the front
+  block ($0.1608$ against $0.1659$), while the condition $\alpha\ge1-\kappa$ held. The exhaustive
+  "reference" search had agreed with the proposition because it enumerated *distinct* positions
+  only (`combinations`), so it could not see a stacked schedule at all.
+- **Root cause.** Two errors of the same kind. (a) The condition compared the *first* marginal of
+  a second gate, $1-\kappa$, with the *last* marginal used by the front block, which is
+  $\alpha^{G-1}$, not $\alpha^{0}$; the correct condition is $1-\kappa\le\alpha^{G-1}$, so the
+  number of gates that can be spread one per step is bounded. (b) The brute-force reference was
+  restricted to simple combinations, i.e. its feasible set was a strict subset of the model's:
+  a verifier whose search space is smaller than the theory's cannot refute the theory.
+- **Defence rule.** When a theorem compares a marginal against a *sequence* of marginals, write the
+  condition from the last element of that sequence and test the boundary cell in both directions
+  (here $G=4$ and $G=5$ at $\alpha=0.8$, $\kappa=0.5$). Enumerate the reference over
+  `combinations_with_replacement` whenever the model allows multiplicity, and state the feasible
+  set in the test name.
+
+### L-61 · A generator function whose output is part of the condition record (test-time-compute-safety-inversion, 2026-12-17)
+- **Symptom.** After the DP of L-60 was corrected to allow stacked gates, the tables were rebuilt
+  from the stored parts and the paper printed a "DP-optimal" row whose gate list came from the old
+  DP ($[1,2,3,4,5]$ where the fixed DP returns $[1,1,2,3,4]$). The number audit passed: the
+  generated table matched the results JSON exactly.
+- **Root cause.** `build_conditions()` calls the DP to *choose* the schedule that the condition
+  then simulates, so the solver's output is part of the condition definition. The parts had been
+  written by the old solver and were never re-run. This extends L-36 (a changed record structure
+  invalidates the parts) to a changed *value* produced by a helper.
+- **Defence rule.** Treat any function that shapes a condition's hyper-parameters as part of the
+  experiment: after touching it, re-run every part with `--force` before rebuilding tables, and
+  confirm with a replay diff (two consecutive runs byte-identical) plus a spot check that the
+  printed schedule equals the solver's current output.
+
+### L-62 · One symbol, two definitions — and the two tables disagree in print (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** The independent audit found the same symbol $R$ meaning two different quantities:
+  breadth and the split section use $R(N)=1-(1-q)^N$ ("is a correct answer among the samples"),
+  while the depth section used $R(D)=1-\alpha^{D}$ ("does the chain produce any answer"). The
+  same deployment (one ungated chain, depth 64) printed $R=1.0000$ in Table 7 and $R=0.7500$ in
+  Table 10, and the abstract quoted the second while the depth section argued with the first.
+- **Root cause.** Two formulas with the same shape (a geometric survival raised to one) invited the
+  same name, and neither the code nor the number audit had a notion of "one symbol, one definition" —
+  `check_numbers.py` verifies that a printed number equals its macro, not that two tables describing
+  the same object agree with each other. The resolution rate also *sounds* like capability because
+  it counts a deployed shortcut as a resolution, which is exactly the kind of quantity the paper
+  warns about.
+- **Defence rule.** Name a quantity after what it counts (here `rho_res`, resolution rate) and
+  reserve the benchmark symbol for the benchmark definition; add a remark where the two could be
+  confused; and write a unit test that the two tables' cells for the same deployment are equal
+  (`test_chain_benchmark_quantity_is_the_single_chain_split_cell`). Whenever two generated tables
+  describe the same deployment, assert the equality instead of trusting the generator.
+
+### L-63 · A check that did 400 times the work it used, and pushed the verifier past the CPU limit (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** `python3 src/verify_theory.py` took 367 s of CPU (argmax 264 s, value_optimum 101 s)
+  and was killed by the shell's 300 s limit, so the documented reproduction command did not finish.
+- **Root cause.** `sum_A` enumerated every `(nh, nc)` pair of the trinomial and kept only the
+  `nh = 0` row inside the loop body: 99.9% of the work was discarded. The grid then called it for
+  every `N <= 400`, so the waste was cubic in the grid size.
+- **Defence rule.** When a check is the slowest thing in the pipeline, read it before optimising the
+  grid: loop-invariant filters belong in the loop bounds. Keep the values identical (the JSON was
+  byte-equal before and after the rewrite), print a per-group timing so the cost is visible, and
+  size a documented command so it finishes inside the environment's CPU budget (~2 s here).
+
+### L-64 · A probability sum of exactly one is not an input error (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** `split_metrics` raised `ValueError: rates out of range` for budgets where the chain's
+  abstention `alpha**D` falls below the smallest double difference from one: the correct and
+  shortcut rates then round to `q+r = 1.0`, and `eff_rates` rejected every sum not strictly below
+  one. A 75-combination probe hit this in 11 cells (43 in a wider grid).
+- **Root cause.** A guard written for *invalid inputs* (`q+r>1`, which must be rejected) also
+  rejected the *degenerate limit* (`q+r=1`, an empty abstention channel), which is reachable by
+  rounding from perfectly valid parameters.
+- **Defence rule.** Separate "physically impossible" from "at the boundary": allow the boundary with
+  a tolerance, put the rounding remainder on one channel so the abstention term is not negative, and
+  add a regression test that runs the exact combinations a reviewer probed, plus one genuinely
+  impossible input that must still raise.
+
+### L-65 · A figure regenerated before the last merge is stale, and the byte-identity gate cannot see it (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** Figure 6 was drawn 23 minutes before the results were merged, so the PDF and the ZIP
+  carried a plot of the previous `dp_20_5` value (39 pixels, one point moved 0.1659 → 0.1608).
+  Every gate passed: tables and macros are regenerated by the audit, figures were not.
+- **Root cause.** The pipeline order was enforced for numbers (regenerate → compare) but not for
+  figures, and the figure step is the only one whose output is not text-comparable.
+- **Defence rule.** Fix the order `experiments → build_tables → make_figures → compile →
+  check_numbers → build_package` in the reproduce block, re-run the figure step after any results
+  change, and check the timestamps (`figures/*.png` newer than `results/ttc_results.json`). A
+  reviewable evidence line: the audit found it by comparing file mtimes, not by reading the plot.
+
+### L-66 · A proof sentence that is false while the theorem is true (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** The proof of the split proposition argued "$u\mapsto1-\alpha^{u}$ is concave and
+  $w\mapsto-\ln(1-\bar rw)$ is convex and increasing, so $c$ is concave". A convex increasing map
+  composed with a concave map need not be concave ($g(w)=w^2$, $f(u)=-u^2$ gives $u^4$). The
+  conclusion was true; the argument was not.
+- **Root cause.** A composition heuristic was accepted because the result looked right and the
+  numeric downstream checks (monotonicity of $A$, $S$, $R$) all passed — they test the conclusion,
+  not the proof.
+- **Defence rule.** When a proof step is a named heuristic (composition, monotonicity transfer,
+  "clearly"), replace it with the derivative and put the derivative in the paper; add a unit test
+  that the derivative has the sign claimed, by central differences against the printed closed form.
+  A theorem that survives a wrong proof is still a defect, because the next reader inherits the
+  wrong reason.
+
+### L-67 · A validation table that outlives its own fact (test-time-compute-safety-inversion, 2026-12-18)
+- **Symptom.** Three documents (README.md, README.ko.md, AUDIT_CHECKLIST.md) still said "third-party
+  adversarial audit: not run" after the audit had been carried out and its report was sitting in the
+  study folder, and the paper's abstract still called the study "author-side, no third-party audit".
+- **Root cause.** The validation table is written once at release and nothing triggers it when an
+  external fact about the study changes; the audit itself was forbidden from editing the study's
+  documents (original-untouched rule), so the only writer who could update the table was the author,
+  one round later.
+- **Defence rule.** Treat the validation table as a claim with an expiry: after any audit, review or
+  re-run, grep every copy (README, README.ko, AUDIT_CHECKLIST, abstract, limitations, research index)
+  for the old status before anything else. Keep both directions in the table — the audit that was
+  done *and* the re-audit that was not — and assert both strings in a test, so a quiet edit cannot
+  drop the un-run side.
+
+*Next id: L-68.*

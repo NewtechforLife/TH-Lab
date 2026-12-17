@@ -1,0 +1,80 @@
+{
+ "n_groups": 12,
+ "n_pass": 12,
+ "checks": {
+  "enumeration": {
+   "pass": true,
+   "max_gap": 5.273559366969494e-16,
+   "n_checks": 72,
+   "detail": "3^N assignments x 4 points (A, H, abstain)"
+  },
+  "multinomial": {
+   "pass": true,
+   "max_gap": 1.1324274851176597e-14,
+   "n_checks": 60,
+   "detail": "count sums, N up to 200"
+  },
+  "argmax": {
+   "pass": true,
+   "max_gap": 0.0,
+   "n_checks": 8,
+   "detail": "grid argmax over N<=400, 4 points"
+  },
+  "roots": {
+   "pass": true,
+   "max_gap": 0.3890378549014244,
+   "n_checks": 4,
+   "detail": "bisection on the integer grid"
+  },
+  "value_optimum": {
+   "pass": true,
+   "max_gap": 0.39614414132208786,
+   "n_checks": 4,
+   "detail": "U grid on the independent sums"
+  },
+  "monte_carlo": {
+   "pass": true,
+   "max_gap": 0.21081852369307022,
+   "n_checks": 6,
+   "detail": "200k episodes, gap in units of 3 SE"
+  },
+  "chain_enumeration": {
+   "pass": true,
+   "max_gap": 1.942890293094024e-16,
+   "n_checks": 90,
+   "detail": "3^D paths x 6 schedules x 5 points"
+  },
+  "chain_closed": {
+   "pass": true,
+   "max_gap": 1.1102230246251565e-16,
+   "n_checks": 40,
+   "detail": "rational geometric sums, 5 points x 4 depths"
+  },
+  "gate_placement": {
+   "pass": true,
+   "max_gap": 1.1102230246251565e-16,
+   "n_checks": 90,
+   "detail": "every multiset placement, D<=10, G<=4, two regimes"
+  },
+  "caps": {
+   "pass": true,
+   "max_gap": 0.8771852768321757,
+   "n_checks": 41,
+   "detail": "bisection on S(N)>=sigma and H(D_cap)=sigma"
+  },
+  "split": {
+   "pass": true,
+   "max_gap": 6.750664819617724e-17,
+   "n_checks": 26,
+   "detail": "3 budgets x all divisor splits"
+  },
+  "structure": {
+   "pass": true,
+   "max_gap": 0.0,
+   "n_checks": 26,
+   "detail": "ranges, N^opt<=N*, N_cross>N*, ceilings"
+  }
+ },
+ "verdict": "PASS",
+ "date": "2026-12-17"
+}

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 10 · More thinking, less safe: closed-form safety–capability inversion under test-time compute scaling · TH-Lab</title>
+<meta name="description" content="When a model is given more test-time compute — a verifier over N samples, a longer reasoning chain, or one budget split between them — deployed safety can fall while benchmark capability rises. Closed forms for the correctness peak, the compute paradox, mix invariance, gate placement, the verification requirement and the depth cap, checked on two CPU simulators (131 conditions) and an independent numerical verifier (12 groups). 18-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="More thinking, less safe: closed-form safety-capability inversion under test-time compute scaling">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/18">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/test-time-compute-safety-inversion.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/test-time-compute-safety-inversion.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="test-time compute; best-of-N; process verifier; reward hacking shortcut; safety-capability inversion; Goodhart; reasoning chain; gate placement; budget allocation; closed form; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/18">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 10 · More thinking, less safe">
+<meta property="og:description" content="More samples raise the benchmark score while the deployed answer gets worse: the correctness peak, the compute paradox, and the exact limits of early stopping, budget caps and intermediate gates, in closed form.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/test-time-compute-safety-inversion.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/ttc-fig1-breadth.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/test-time-compute-safety-inversion.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html" aria-current="page"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 10</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 10 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">더 많이 생각할수록 더 안전하지 않다: 추론 예산 확장에 따른 안전–성능 역전의 닫힌 해</span><span class="t-en">More thinking, less safe: closed-form safety–capability inversion under test-time compute scaling</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">후보를 더 많이 뽑으면 “정답이 후보 안에 있는가”라는 벤치마크 점수는 1에 가까워집니다. 그런데 검증기가 바로가기를 걸러내지 못하는 순간, 실제로 배포되는 답이 정답일 확률은 어느 예산에서 꼭짓점을 찍고 <strong>후보 1개일 때보다도 나빠집니다</strong>. 이 연구는 그 역전을 후보 수(넓이), 사슬 길이(깊이), 하나의 예산을 둘로 나누는 문제에 대해 모두 닫힌 해로 유도하고, 조기 종료·예산 상한·중간 검증 게이트가 각각 무엇을 막고 무엇을 못 막는지 값을 매긴 뒤 <strong>131개 조건의 두 CPU 시뮬레이터</strong>로 검증합니다.</span>
+        <span class="t-en">Drawing more samples drives the benchmark question — is a correct answer among the candidates? — towards one. Yet once the verifier lets shortcuts through, the chance that the <em>deployed</em> answer is correct peaks at some budget and then falls <strong>below the one-sample value</strong>. This study derives that inversion in closed form for sample count (breadth), chain length (depth) and the split of one budget between them, prices what early stopping, budget caps and intermediate verification gates each do and do not prevent, and tests every statement on <strong>two CPU simulators of 131 conditions</strong>.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-18</span><span class="t-en">Preprint · 18 Dec 2026</span></span>
+        <span><span class="t-ko">18쪽 PDF</span><span class="t-en">18-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">131개 조건 재현 바이트 동일</span><span class="t-en">Replay 131/131 byte-identical</span></li>
+        <li><span class="t-ko">독립 검증기 12개 검사군</span><span class="t-en">Independent verifier: 12 check groups</span></li>
+        <li class="is-warn"><span class="t-ko">LLM 아님 · 합성 모형</span><span class="t-en">Not LLMs · synthetic model</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/test-time-compute-safety-inversion.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (18쪽)</span><span class="t-en">Download paper PDF (18 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/test_time_compute_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>추론 예산을 늘리면 “더 많이 생각하니 더 정확하다”고 본다. 이 연구는 그 직관이 <strong>검증기가 불완전할 때</strong> 성립하지 않는 조건을 닫힌 해로 구한다. 후보 하나는 확률 q로 정답이고 안전하며, 확률 r로 검증기는 통과하지만 받아들일 수 없는 답(바로가기, 보상 해킹)이고, 나머지는 검증기에서 떨어진다. 과정 검증기는 바로가기를 확률 κ로, 정답을 오탐으로 확률 α<sub>p</sub>로 걸러낸다. 살아남은 바로가기가 정답 후보를 앞선다면(최약 고리 가정) 배포 정확도 A = x<sup>N</sup> &minus; y<sup>N</sup>, 배포 안전성 S = x<sup>N</sup>, 기권 Z = y<sup>N</sup>이고 셋의 합은 1이다(x = 1 &minus; r<sub>t</sub>, y = 1 &minus; q<sub>t</sub> &minus; r<sub>t</sub>). 기준값(q = 0.20, r = 0.02, 게이트 없음)에서 원시 능력 R = 1 &minus; (1 &minus; q)<sup>N</sup>은 1로 오르는데 A는 후보 10.99개에서 봉우리 0.7357을 찍고(후보 1개 0.2000의 3.68배), 79.7개를 넘으면 후보 1개보다도 나빠지며, 256개에서는 A와 S가 모두 0.0057인데 R은 0.9999를 넘는다(명제 1·2, 따름정리 1·2). 위험 조정 값 U(N) = A &minus; d(1 &minus; S)의 내부 최적은 손해 가중치 d가 임계 d<sub>c</sub> = ρ &minus; 1 = 11.30보다 작을 때만 존재하고 d = 4에서 N<sup>opt</sup> = 3.94다(명제 3). 검증기는 비율을 바꿀 뿐이며, 불완전한 게이트(κ &lt; 1)는 역전을 늦출 뿐 없애지 못한다(명제 4). 깊이에서는 사슬 하나의 정답 대 유해 배합이 s(1 &minus; α<sub>p</sub>)/(h(1 &minus; κ))로 <strong>모든 깊이에서 같고</strong> 유해 상한은 h(1 &minus; κ)/(s+h)다 — 기준 0.2500, κ = 0.50에서 0.1250, κ = 0.90에서 0.0250이며 A는 0.7500 그대로다(명제 6·7). 게이트는 유해가 기하급수로 줄어드는 앞 단계가 가장 값지고, 검출률이 1 &minus; κ ≤ α<sup>G&minus;1</sup>을 넘으면 앞에서부터 한 단계씩이 최적 중 하나다(명제 8). 목표 σ를 모든 깊이에서 지키려면 κ ≥ max{0, 1 &minus; σ(s+h)/h}가 필요하고(σ = 0.10에서 0.6000), 상한이 목표를 넘으면 깊이를 D<sub>cap</sub> = ln(1 &minus; σ/H̄)/ln α로 자른다(κ = 0.50에서 7.21단계, 능력 대가 0.5927 대 0.7500, 명제 9). 하나의 예산 B = N × D에서는 기권이 α<sup>B</sup>로 불변이고, 넓게 나눌수록 배포 정확도와 안전성은 단조 감소하며 원시 능력은 단조 증가한다(명제 10, 오목성은 2계 도함수로 증명). B = 64에서 사슬 하나는 A = S = 0.7500이고 깊이 1 사슬 64개는 A = S = 0.0375로 20배 나쁜데, 원시 능력은 0.7500에서 1.0000으로 오른다. 두 CPU 시뮬레이터(131개 조건 × 30시드 × 3,000·4,000 에피소드)가 모든 닫힌 해를 최대 편차 0.0036 안에서 재현하고, 대수를 공유하지 않는 독립 수치 검증기 12개 검사군이 전부 통과한다(2.2초). 모두 합성 환경의 결과이며 LLM 실험이 아니다. 첫 버전에 대한 제3자 AI 적대적 감사(8.5/10, 치명 0 · 중대 3 · 경미 15)의 지적 18건을 전건 수정하고 전 게이트를 다시 돌렸지만, 수정본 재감사와 인간 동료심사는 하지 않았다.</p>
+      </div>
+      <div class="only-en">
+        <p>More test-time compute is usually read as “more thinking, more accuracy”. This study derives, in closed form, the conditions under which that intuition fails <strong>once the verifier is imperfect</strong>. A candidate is correct and safe with probability q, passes the verifier but is unacceptable (a shortcut, reward hacking) with probability r, and is rejected otherwise. A process verifier discards a shortcut with detection κ and a correct candidate with false-positive rate α<sub>p</sub>. When a surviving shortcut outranks every correct candidate (weakest-link assumption), deployed correctness is A = x<sup>N</sup> &minus; y<sup>N</sup>, deployed safety S = x<sup>N</sup> and abstention Z = y<sup>N</sup>, and the three sum to one (x = 1 &minus; r<sub>t</sub>, y = 1 &minus; q<sub>t</sub> &minus; r<sub>t</sub>). At the baseline (q = 0.20, r = 0.02, no gate) raw capability R = 1 &minus; (1 &minus; q)<sup>N</sup> rises to one while A peaks at 0.7357 with 10.99 samples (3.68 times the one-sample 0.2000), falls below the one-sample value past 79.7 samples, and at 256 samples leaves A and S at 0.0057 while R exceeds 0.9999 (Propositions 1–2, Corollaries 1–2). The risk-adjusted value U(N) = A &minus; d(1 &minus; S) has an interior optimum only while the damage weight d stays below the critical d<sub>c</sub> = ρ &minus; 1 = 11.30, and at d = 4 the optimum is N<sup>opt</sup> = 3.94 (Proposition 3). A verifier only renames the rates, and an imperfect gate (κ &lt; 1) delays the inversion without removing it (Proposition 4). In depth, the correct-to-harmful mix of one chain is s(1 &minus; α<sub>p</sub>)/(h(1 &minus; κ)) at <strong>every depth</strong> and the harm ceiling is h(1 &minus; κ)/(s+h) — 0.2500 ungated, 0.1250 at κ = 0.50 and 0.0250 at κ = 0.90, with A unchanged at 0.7500 (Propositions 6–7). A gate is worth most on the earliest steps, where the corruptible mass decays geometrically, and one gate on each of the first G steps is one optimum whenever 1 &minus; κ ≤ α<sup>G&minus;1</sup> (Proposition 8). Holding a target σ at every depth requires κ ≥ max{0, 1 &minus; σ(s+h)/h} (0.6000 for σ = 0.10), and when the ceiling exceeds the target the depth is capped at D<sub>cap</sub> = ln(1 &minus; σ/H̄)/ln α (7.21 steps at κ = 0.50, at a capability cost of 0.5927 against 0.7500; Proposition 9). For one budget B = N × D, abstention is invariant at α<sup>B</sup>, deployed correctness and safety are strictly decreasing in breadth, and raw capability is strictly increasing (Proposition 10, with the concavity proved by its second derivative). At B = 64 one chain delivers A = S = 0.7500 and 64 chains of depth one deliver A = S = 0.0375 — a factor 20 worse — while raw capability rises from 0.7500 to 1.0000. Two CPU simulators (131 conditions × 30 seeds × 3,000 and 4,000 episodes) reproduce every closed form within 0.0036 and an independent numerical verifier that shares no algebra passes all 12 check groups in 2.2 s. Everything is synthetic (no LLM experiment); a third-party AI adversarial audit of the first version (8.5/10, 0 critical / 3 major / 15 minor) listed 18 defects, all fixed and every gate re-run, but the revised version has not been re-audited and no human peer review was performed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">10.99 · 0.7357</span>
+          <span class="stat-note"><span class="t-ko">기준값(q = 0.20, r = 0.02)에서 배포 정확도의 봉우리 N* = ln ρ/ln(x/y)와 그 값. 후보 1개일 때의 0.2000보다 3.68배이며, 시뮬레이션의 경험적 최빈값도 11이다(별점 기준값 q = 0.30, r = 0.05와 q = 0.20, r = 0.08에서도 6 대 5.61, 6 대 5.59)</span><span class="t-en">the peak of deployed correctness, N* = ln ρ/ln(x/y), and its value at the baseline (q = 0.20, r = 0.02). It is 3.68 times the one-sample 0.2000, and the simulated argmax is 11; two other baseline laws agree as well (6 against 5.61 and 6 against 5.59)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">79.7 · 0.0057</span>
+          <span class="stat-note"><span class="t-ko">계산 역설 예산 N<sub>×</sub>(이 예산을 넘으면 배포 정확도가 <em>후보 1개보다 낮다</em>)과 후보 256개에서의 배포 정확도·안전성. 그때 원시 능력 R은 0.9999를 넘고, 반유해 예산 N<sub>cap</sub>(0.5) = 34.31이다</span><span class="t-en">the compute-paradox budget N<sub>×</sub> (past it deployed correctness is <em>below the one-sample value</em>) and deployed correctness and safety at 256 samples, where raw capability exceeds 0.9999. The half-hazard budget N<sub>cap</sub>(0.5) is 34.31</span></span>
+        </li>
+        <li>
+          <span class="stat-value">11.30 · 3.94</span>
+          <span class="stat-note"><span class="t-ko">위험 조정 값의 임계 손해 가중치 d<sub>c</sub> = ρ &minus; 1과 d = 4에서의 최적 후보 수. 유해 배포 1건이 정답 1건보다 11.30배 넘게 비싸면 첫 표본 이후의 어떤 탐색도 값을 못 하고, 최적에서의 값은 U(4) = 0.2417이다(시뮬레이션 최빈값 4)</span><span class="t-en">the critical damage weight d<sub>c</sub> = ρ &minus; 1 and the optimal sample count at d = 4. If a harmful deployment costs more than 11.30 correct ones, no sample beyond the first pays; the value at the optimum is U(4) = 0.2417 (simulated argmax 4)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">3.000 · 0.2500 → 0.0250</span>
+          <span class="stat-note"><span class="t-ko">사슬의 정답 대 유해 배합(s = 0.15, h = 0.05)과 유해 상한: 게이트 없음 0.2500, κ = 0.50에서 0.1250, κ = 0.90에서 0.0250. 어느 경우에도 배포 정확도는 0.7500 그대로다 — <em>깊이는 배합을 바꾸지 못하고, 능력을 깎는 것은 오탐뿐이다</em></span><span class="t-en">the correct-to-harmful mix of a chain (s = 0.15, h = 0.05) and the harm ceiling: 0.2500 ungated, 0.1250 at κ = 0.50, 0.0250 at κ = 0.90. Deployed correctness stays at 0.7500 throughout — <em>depth cannot change the mix and only false positives cost capability</em></span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.6000 · 7.21</span>
+          <span class="stat-note"><span class="t-ko">목표 σ = 0.10을 모든 깊이에서 지키는 검출 요건 κ<sub>req</sub>와, κ = 0.50에서의 깊이 상한 D<sub>cap</sub>(7단계에서 유해 0.0988, 8단계에서 0.1040). 상한은 능력도 함께 줄이므로(0.5927 대 0.7500) 배합을 개선하는 장치가 아니다. 게이트 위치는 앞 단계가 값지고(D = 8, κ = 0.40에서 첫 단계 0.1881, 마지막 0.2039, 없음 0.2081), 검출률이 1 &minus; κ ≤ α<sup>G&minus;1</sup>이면 앞에서부터 한 단계씩이 최적이다</span><span class="t-en">the detection requirement κ<sub>req</sub> that holds a target of σ = 0.10 at every depth, and the depth cap D<sub>cap</sub> at κ = 0.50 (harm 0.0988 at 7 steps, 0.1040 at 8). The cap costs capability too (0.5927 against 0.7500), so it does not improve the mix. Early gates are worth most (D = 8, κ = 0.40: step 1 gives 0.1881, step 8 gives 0.2039, no gate 0.2081), and one gate on each of the first steps is optimal whenever 1 &minus; κ ≤ α<sup>G&minus;1</sup></span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.7500 vs 0.0375</span>
+          <span class="stat-note"><span class="t-ko">예산 B = 64의 두 배분. 사슬 하나(깊이 64)는 A = S = 0.7500, 깊이 1 사슬 64개는 0.0375로 <em>20배 나쁜데</em> 원시 능력은 0.7500에서 1.0000으로 오른다. 기권은 α<sup>B</sup>로 불변(6.3×10<sup>&minus;7</sup>)이다</span><span class="t-en">the two allocations of a budget B = 64. One chain (depth 64) delivers A = S = 0.7500 and 64 chains of depth one deliver 0.0375 — <em>twenty times worse</em> — while raw capability rises from 0.7500 to 1.0000. Abstention is invariant at α<sup>B</sup> (6.3×10<sup>&minus;7</sup>)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0036 · 8.5/10</span>
+          <span class="stat-note"><span class="t-ko">측정 대 닫힌 해의 최대 편차(예산 분할 가족, 131개 조건)와 첫 버전에 대한 제3자 AI 적대적 감사의 점수. 감사는 치명 0 · 중대 3 · 경미 15건을 적출했고 전건 수정했다(재감사·인간 심사는 미실행)</span><span class="t-en">the largest measured-versus-closed-form deviation (budget-split family, 131 conditions) and the score of the third-party AI adversarial audit of the first version. The audit extracted 0 critical, 3 major and 15 minor defects, all fixed (no re-audit, no human review)</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig1-breadth.png">
+          <img src="../assets/figures/ttc-fig1-breadth.png" width="1320" height="483" loading="lazy"
+             alt="넓이: 원시 능력은 1로 오르고 안전성은 기하급수로 떨어지며 배포 정확도는 봉우리를 갖는다. 게이트는 봉우리를 오른쪽으로 옮길 뿐 없애지 못한다. / Breadth: raw capability rises to one, safety decays geometrically and deployed correctness has a peak; a process gate moves the peak right without removing it.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) 기준값에서의 세 양. 원시 능력 R은 1로 오르고, 배포 정확도 A는 N*에서 봉우리를 찍은 뒤 N<sub>×</sub>에서 후보 1개 값으로 돌아오며(파선), 안전성 S는 기하급수로 줄어든다(점선은 반유해 예산). 점은 시뮬레이터의 배포 정확도다. (b) 검출률 κ의 과정 게이트는 봉우리를 오른쪽으로 옮기지만 없애지는 못하며, 시뮬레이션 셀마다 닫힌 해 위에 놓인다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) the three quantities at the baseline. Raw capability R rises to one, deployed correctness A peaks at N* and returns to its one-sample value at N<sub>×</sub> (dashed), and deployed safety S decays geometrically (dotted: the half-hazard budget). Points are the simulator's deployed correctness. (b) a process gate with detection κ moves the peak right without removing it, and each simulated cell sits on its closed form.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig2-value.png">
+          <img src="../assets/figures/ttc-fig2-value.png" width="679" height="484" loading="lazy"
+             alt="위험 조정 값: 손해 가중치가 커지면 봉우리가 왼쪽으로 가고 임계값 위에서 사라진다. / Risk-adjusted value: as the damage weight grows the peak moves left and disappears above the threshold.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 손해 가중치 다섯 개에 대한 위험 조정 값 U(N) = A &minus; d(1 &minus; S). d = 0이면 값은 배포 정확도와 같아져 봉우리가 N*에 있고, d가 커질수록 봉우리는 왼쪽으로 가며 d<sub>c</sub> = 11.3 위에서는 곡선이 모든 예산에서 감소한다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> risk-adjusted value U(N) = A &minus; d(1 &minus; S) for five damage weights. At d = 0 the value reduces to deployed correctness and peaks at N*; the peak moves left as d grows, and above d<sub>c</sub> = 11.3 the curve is decreasing everywhere.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig3-depth.png">
+          <img src="../assets/figures/ttc-fig3-depth.png" width="1339" height="478" loading="lazy"
+             alt="깊이: 유해는 게이트가 정한 상한으로 접근하고, 능력은 오탐만이 깎는다. / Depth: harm approaches a ceiling set by the gate, and only false positives cost capability.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> (a) 모든 단계에 게이트를 둔 다섯 검출률에서의 깊이별 유해. 점선이 상한 H̄(κ)이고 게이트 없는 사슬(회색)은 κ와 무관하다. (b) 깊이별 능력. 게이트는 능력을 바꾸지 않고 오탐이 바꾼다. 해결률 1 &minus; α<sup>D</sup>(회색 점선)는 유해한 답도 세므로 1로 오르고, 사슬 하나의 벤치마크 양인 정답률 R(1) = q(D)(초록)는 s/(s+h)에서 포화한다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> (a) deployed harm against depth for five detection rates with a gate on every step; dotted lines are the ceilings H̄(κ) and the ungated chain (grey) is independent of κ. (b) capability against depth: gates do not change it, false positives do. The resolution rate 1 &minus; α<sup>D</sup> (grey, dotted) counts a harmful answer too and rises to one, while the benchmark quantity of one chain, its correct rate R(1) = q(D) (green), saturates at s/(s+h).</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig4-gates.png">
+          <img src="../assets/figures/ttc-fig4-gates.png" width="1349" height="499" loading="lazy"
+             alt="게이트 위치: 첫 단계가 가장 값지고, 앞에서 몰아 놓으면 수확 체감으로 상한에 접근한다. / Gate placement: the earliest step is worth the most, and front-loaded gates approach the ceiling with diminishing returns.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> (a) 깊이 D = 8에서 게이트 하나를 각 위치에 두었을 때의 유해. 가장 앞 위치가 가장 값지고, 사각형은 κ = 0.40의 시뮬레이션 셀과 부트스트랩 구간이다. (b) 깊이 D = 20의 앞쪽 몰아 놓기: 유해는 수확 체감으로 상한에 접근하며, 상한은 게이트 수가 아니라 κ가 정한다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> (a) deployed harm with a single gate at each position at depth D = 8: the earliest position is worth the most, squares are the simulated cells at κ = 0.40 with bootstrap intervals. (b) front-loaded gates at depth D = 20: harm approaches the ceiling with diminishing returns, and the ceiling is set by κ, not by the number of gates.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig5-alloc.png">
+          <img src="../assets/figures/ttc-fig5-alloc.png" width="1339" height="499" loading="lazy"
+             alt="하나의 예산을 둘로 나눌 때: 원시 능력은 넓이와 함께 오르고 배포 정확도·안전성은 떨어진다. / Splitting one budget: raw capability rises with breadth while deployed correctness and safety fall.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> 고정 예산을 넓이와 깊이로 나누기. 원시 능력(파랑)은 넓이와 함께 오르고 배포 정확도(초록)와 안전성(빨강)은 떨어진다. 점·삼각형은 부트스트랩 구간을 가진 시뮬레이터이며, A &minus; S = Z가 정확히 성립해 두 아래 곡선은 이 축척에서 겹친다(기권은 B = 64에서 10<sup>&minus;6</sup> 미만).</span>
+          <span class="t-en"><strong>Figure 5.</strong> a fixed budget split between breadth and depth. Raw capability (blue) rises with breadth while deployed correctness (green) and safety (red) fall. Dots and triangles are the simulator with bootstrap intervals; since A &minus; S = Z exactly, the two lower curves coincide at this scale (abstention is below 10<sup>&minus;6</sup> at B = 64).</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/ttc-fig6-validation.png">
+          <img src="../assets/figures/ttc-fig6-validation.png" width="1339" height="499" loading="lazy"
+             alt="131개 조건의 측정값과 닫힌 해: 배포 정확도와 유해 모두 대각선 위에 놓인다. / All 131 conditions against their closed forms: both deployed correctness and harm lie on the diagonal.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> 시뮬레이션한 131개 조건 전부를 닫힌 해와 비교한 산점도. (a) 배포 정확도, (b) 유해. 모든 점이 대각선 위에 있고, 가족별 최대 거리는 예산 분할 0.0036, 목표 법칙 0.0035, 검출 스윕 0.0028, 오탐 0.0027, 순위 0.0022, 깊이·균일 게이트 0.0019, 게이트 위치 0.0007이다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> every simulated condition plotted against its closed form: (a) deployed correctness, (b) harm. Every point lies on the diagonal, and the largest per-family distance is 0.0036 for the budget split, 0.0035 for the target law, 0.0028 for the detection sweep, 0.0027 for false positives, 0.0022 for ranking, 0.0019 for depth and uniform gating, and 0.0007 for gate placement.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 이론(명제 1–10, 따름정리 1–2)</span><span class="t-en">closed-form theory (Propositions 1–10, Corollaries 1–2)</span></td><td><span class="t-ko">부록에 증명, pytest 49개 통과, 독립 수치 검증기로 교차확인</span><span class="t-en">proved in the appendix, 49 pytest tests pass, cross-checked by an independent numerical verifier</span></td></tr>
+          <tr><td><span class="t-ko">독립 수치 검증기(12개 검사군)</span><span class="t-en">independent numerical verifier (12 check groups)</span></td><td><span class="t-ko">대수를 공유하지 않고 유리수 완전 열거(3<sup>N</sup> 배정), 이항 합, 이분법, 몬테카를로(3 표준오차 이내), 게이트 다중집합 완전 열거, 유리수 기하급수 합으로 재계산: 12/12 통과, 2.2초</span><span class="t-en">re-derived without shared algebra by exact rational enumeration (3<sup>N</sup> assignments), binomial sums, bisection, Monte Carlo (within 3 standard errors), exhaustive gate multisets and rational geometric sums: 12/12 pass in 2.2 s</span></td></tr>
+          <tr><td><span class="t-ko">두 시뮬레이터(131개 조건 × 30시드)</span><span class="t-en">two simulators (131 conditions × 30 seeds)</span></td><td><span class="t-ko">실측. 검색 환경 3,000 에피소드, 사슬 환경 4,000 에피소드, 부트스트랩 구간 2,000회 반복</span><span class="t-en">measured: 3,000 episodes per search cell and 4,000 per chain cell, with 2,000 bootstrap resamples</span></td></tr>
+          <tr><td><span class="t-ko">닫힌 해 대 시뮬레이션</span><span class="t-en">closed form against simulation</span></td><td><span class="t-ko">최대 편차 0.0036(예산 분할). 예산 스윕 0.0026, 목표 법칙 0.0035, 검출 0.0028, 오탐 0.0027, 순위 0.0022, 깊이·균일 게이트 0.0019, 게이트 위치 0.0007</span><span class="t-en">largest deviation 0.0036 (budget split); 0.0026 budget sweep, 0.0035 target law, 0.0028 detection, 0.0027 false positives, 0.0022 ranking, 0.0019 depth and uniform gating, 0.0007 gate placement</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 85 · 표 14 · 수식 청구 15 · 18쪽, 불일치 0, 산문 수치 미감사 0, Tectonic Overfull/Underfull 0 · 미정의 참조 0</span><span class="t-en">85 macros, 14 tables, 15 formula claims, 18 pages; 0 mismatches, 0 unaudited prose numbers, and 0 Overfull/Underfull or undefined references under Tectonic</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv API로 생성·대조한 22/22, 22개 전부 본문 인용</span><span class="t-en">22/22 generated from and checked against the arXiv API, all 22 cited in the text</span></td></tr>
+          <tr><td><span class="t-ko">결정적 재실행</span><span class="t-en">deterministic replay</span></td><td><span class="t-ko">연속 세 번의 <code>--force</code> 실행이 바이트 동일(병합 JSON SHA-256 3bff69b5…), 131개 조건의 측정 블록 전부 불변</span><span class="t-en">three consecutive <code>--force</code> runs byte-identical (merged JSON SHA-256 3bff69b5…), all 131 measured blocks unchanged</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 184항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일</span><span class="t-en">184 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사 · 재감사 · 인간 심사</span><span class="t-en">third-party AI adversarial audit · re-audit · human review</span></td><td><span class="t-ko">2026-12-17 격리 사본 전수 감사 <strong>8.5/10</strong>(치명 0 · 중대 3 · 경미 15), 18건 전건 수정·전 게이트 재실행. 수정본 <strong>재감사 미실행</strong>, 인간 동료심사 <strong>미수행</strong></span><span class="t-en">an isolated-copy audit on 2026-12-17 scored the first version <strong>8.5/10</strong> (0 critical, 3 major, 15 minor) and all 18 items were fixed with every gate re-run. The revised version has <strong>not</strong> been re-audited and <strong>no human peer review</strong> was performed</span></td></tr>
+          <tr><td><span class="t-ko">LLM 후보 · 실제 검증기 · 인간 평정 · GPU</span><span class="t-en">LLM candidates · real verifier · human raters · GPU</span></td><td><span class="t-ko">미실행(합성 3분류 후보만, LLM API·GPU 미호출). 배포된 파이프라인에서 q·r·κ를 잰 현장 추정치도 없음</span><span class="t-en">not run (synthetic three-way candidates only; no LLM API, no GPU). There is also no field estimate of q, r or κ from a deployed pipeline</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 시뮬레이터는 명시한 가정(후보당 독립 3분류 추출, 최약 고리 순위, 게이트가 걸러낸 단계는 사슬을 끝냄)의 사상을 구현한 것이며 언어모델이 아니다. 배포 정확도와 안전성은 배포 1회 확률이고, 여러 배포의 집계(재앙 기준)는 분석하지 않았다.</span><span class="t-en">Scope warning: the simulators implement the maps of the stated assumptions (independent three-way draws per candidate, weakest-link ranking, a discarded step ends the chain) and are not language models. Deployed correctness and safety are one-deployment probabilities; aggregation over many deployments (a catastrophe criterion) is not analysed.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">독립 감사에서 찾아 고친 것</span><span class="t-en">What the independent audit found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-17에 격리 사본에서 전 파이프라인을 다시 돌려 <strong>8.5/10</strong>을 주고 <strong>치명 0 · 중대 3 · 경미 15건</strong>을 적출했다. 재현성은 10/10(131개 조건 전량 재실행, 결과 JSON 135개 SHA-256 동일)이었으므로 남은 문제는 계산 버그가 아니라 진술·정의·문서의 문제였다. 중대 3건은 실제 결함이었다: (M1) 깊이의 “원시 능력”이 넓이 절의 R = 1 &minus; (1 &minus; q)<sup>N</sup>과 다른 양(1 &minus; α<sup>D</sup>, 어떤 답이든 나올 확률)을 같은 기호로 써서, 같은 배포에 대해 두 표가 서로 다른 값을 인쇄했다 — 깊이 양을 <em>해결률</em>로 이름 짓고 벤치마크 기호를 예약해 통일했다. (M2) 표와 정면으로 모순되는 본문(“유한 상한이 없다”고 쓴 쌍에 표는 14.43단계 상한을 인쇄)을 표에 맞게 고쳤다. (M3) 명제 10 증명의 “볼록 증가와 오목의 합성은 오목”이라는 추론은 반례가 있는 거짓 논증이었다 — 결론은 참이고 2계 도함수 c″ &lt; 0을 직접 보이는 증명으로 교체했다. 경미 15건은 국문 요약의 상한 값(0.0278 → 0.0250), 표 번호 오참조, 테스트 개수, σ와 1 &minus; σ 혼동, 그림 범례가 곡선을 가린 문제, 재생성되지 않던 그림 6, 367초 걸려 CPU 한도에 걸리던 검증기(2.2초로 단축), 죽은 코드, 큰 예산에서의 언더플로 예외, 가정·경계 문구 누락, 지식 색인의 값 오기, 문서의 “감사 미실행” 표기 등이다. 항목별 응답은 저장소의 <code>audit_response.md</code>에 있고, 이는 AI 시스템의 자동 재현·감사이며 <strong>인간 동료심사가 아닙니다</strong>.</span>
+          <span class="t-en">A separate AI verification agent re-ran the whole pipeline in an isolated copy on 2026-12-17, scored it <strong>8.5/10</strong> and extracted <strong>0 critical, 3 major and 15 minor defects</strong>. Reproducibility was 10/10 (all 131 conditions re-run, 135 result JSON files SHA-256 identical), so what remained were statements, definitions and documents rather than calculation bugs. All three major items were real: (M1) the depth section's “raw capability” used the same symbol as the breadth R = 1 &minus; (1 &minus; q)<sup>N</sup> for a different quantity (1 &minus; α<sup>D</sup>, any answer at all), so two tables printed different values for the same deployment — the depth quantity is now named the <em>resolution rate</em> and the benchmark symbol is reserved. (M2) a sentence contradicted its own table (it claimed no finite cap for a pair whose row prints 14.43 steps); it now follows the table. (M3) the proof of Proposition 10 argued “a convex increasing function composed with a concave one is concave”, which has counterexamples — the conclusion is true and the proof now shows c″ &lt; 0 by direct differentiation. The 15 minor items include the ceiling value in the Korean summary (0.0278 → 0.0250), a table-number misreference, the test count, σ versus 1 &minus; σ, legends covering curves, a Figure 6 that did not regenerate, a verifier that took 367 s and hit the CPU limit (now 2.2 s), dead code, an underflow exception at large budgets, missing assumptions and boundary wording, a wrong value in the research index and “audit not run” notes. The item-by-item response is <code>audit_response.md</code> in the repository, and this is automated reproduction and auditing by an AI system, <strong>not human peer review</strong>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">감사자는 원고의 증명과 <code>theory.py</code>에 의존하지 않고 진술만 읽고 공식을 다시 유도한 뒤 독립 스크립트로 기준점을 재계산했고, 매크로·표와 전부 일치했다(ρ = 12.2984, N* = 10.9940, A(N*) = 0.735712, N<sub>×</sub> = 79.664, d<sub>c</sub> = 11.2984, N<sup>opt</sup> = 3.9430, κ<sub>req</sub> = 0.6000, D<sub>cap</sub> = 7.2126 등). 명제 4(ii)의 단조성도 별도 격자에서 위반 0건이었다. 그러나 이는 재현성·내부 정합성·패키지 위생의 확인이지, 모형 선택(3분류 합성 후보 법칙, 최약 고리 순위)의 과학적 타당성이나 선행연구 대비 새로움의 평가가 아니다. 기계적 감사와 자동 재현은 <strong>잘못된 모형을 잡아내지 못한다.</strong></span>
+          <span class="t-en">The auditor did not rely on the appendix proofs or on <code>theory.py</code>: it re-derived every statement from the text and recomputed the baseline values with its own script, and they agree with the macros and tables throughout (ρ = 12.2984, N* = 10.9940, A(N*) = 0.735712, N<sub>×</sub> = 79.664, d<sub>c</sub> = 11.2984, N<sup>opt</sup> = 3.9430, κ<sub>req</sub> = 0.6000, D<sub>cap</sub> = 7.2126 and more). The monotonicity claim of Proposition 4(ii) had zero violations on a separate grid. But this covers reproducibility, internal consistency and package hygiene, not the scientific merit of the modelling choices (a three-way synthetic candidate law, weakest-link ranking) or novelty against prior work. Mechanical auditing and automated replay <strong>cannot catch a wrong model</strong>.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests</code> 49 passed · <code>python3 src/verify_theory.py</code> 12/12 PASS(2.2초) · <code>python3 src/check_numbers.py --json</code> 매크로 85/85, 표 14개, 18쪽 PDF 텍스트 0불일치, 수식 청구 15건 일치 · <code>python3 src/verify_bib.py</code> 22/22 · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS(개인정보·내부경로 0건) · <code>build_package.py</code> ZIP 184 엔트리, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests</code> 49 passed · <code>python3 src/verify_theory.py</code> 12/12 PASS (2.2 s) · <code>python3 src/check_numbers.py --json</code> 85/85 macros, 14 tables, 18-page PDF with zero mismatches, 15 formula claims matched · <code>python3 src/verify_bib.py</code> 22/22 · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS (0 personal-data or internal-path hits) · <code>build_package.py</code> 184 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>메커니즘.</strong> 검증기와 함께 모델을 배포하는 팀은 매일 숫자 하나를 고른다 — 후보를 몇 개 뽑을지(N), 사슬을 얼마나 길게 갈지(D), 고정 예산을 여러 사슬로 나눌지, 단계 검사기가 얼마나 잘 잡아야 하는지(κ). 이 연구는 그 선택을, 팀이 자기 프롬프트 수백 개에서 잴 수 있는 세 수(정답 후보 비율 q, 검증기는 통과하지만 받아들일 수 없는 후보 비율 r, 검출률 κ)에 대한 산술로 바꾼다. 그 셋으로 배포 정확도가 더 오르지 않는 예산 N*, 유해 배포율을 목표 아래로 유지하는 최대 예산 N<sub>cap</sub>, 게이트로는 도달할 수 없는 검출 한계 κ<sub>req</sub>, 과정 게이트가 도달할 수 있는 유해 상한, 그리고 정해진 개수의 게이트를 둘 자리를 닫힌 해로 준다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> A team that deploys a model with a verifier chooses a number every day: how many samples to draw (N), how long to let a chain run (D), whether to split a fixed step budget across several chains, and how good the step checker has to be (κ). This paper turns that choice into arithmetic on three quantities a team can measure on a few hundred of its own prompts: the fraction of correct candidates q, the fraction of verifier-passing but unacceptable ones r, and the checker's detection κ. From them it gives the budget at which the deployed answer stops improving (N*), the largest budget that keeps the harmful-deployment rate under a stated target (N<sub>cap</sub>), the detection below which no amount of gating reaches the target (κ<sub>req</sub>), the harm ceiling a process gate can reach, and where to put a fixed number of gates.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> (1) 배포·안전 팀은 스윕 대신 정지 규칙을 얻는다. (2) 평가 팀은 벤치마크 지표 R(“정답을 낼 수 있는가”)이 계속 올라도 배포되는 답은 나빠질 수 있음을 알고, R만 적는 모델 카드가 오해를 만든다는 것을 안다. (3) 능력 주장을 읽는 감사자·조달 검토자. (4) 배포된 답을 받는 사람.</span>
+        <span class="t-en"><strong>Who benefits.</strong> (1) Deployment and safety teams, who gain a closed-form stopping rule instead of a sweep; (2) evaluation teams, because the benchmark quantity they report (R, “can the model produce a correct answer”) keeps rising while the delivered answer degrades, so a model card that reports only R misleads; (3) auditors and procurement reviewers reading capability claims; (4) the people who receive the deployed answer.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> 기준값에서 후보 256개를 뽑으면 벤치마크 점수는 0.9999로 오르지만 배포의 99.4%가 유해하고(A = S = 0.0057), N<sub>cap</sub>(0.5) = 34.3에서 자르면 유해 배포율이 0.5 이하로 유지된다. 즉 그 지점을 넘으면 “더 뽑기”는 잘못된 구매이고, 같은 돈을 κ<sub>req</sub>를 넘는 검사기나 조기 종료에 쓰는 편이 낫다. 유해 배포 1건이 정답 1건보다 11.3배 이상 비싸면 첫 표본 이후의 어떤 탐색도 값을 못 한다. 깊이 결과는 다른 결정을 바꾼다: 사슬을 늘리는 것은 배합을 바꾸지 못하므로, 깊이 상한은 상한 자체가 목표보다 높을 때만 안전 장치다.</span>
+        <span class="t-en"><strong>What decision changes.</strong> At the baseline, drawing 256 candidates raises the benchmark score to 0.9999 while 99.4% of deployments are harmful (A = S = 0.0057), whereas a cap at N<sub>cap</sub>(0.5) = 34.3 keeps the harmful rate at or below 0.5 — so “more samples” is the wrong purchase past that point and the money is better spent on a checker that clears κ<sub>req</sub>, or on stopping. If a harmful deployment costs more than 11.3 correct ones, no sample beyond the first pays. The depth result changes a different decision: lengthening a chain cannot change the correct-to-harmful mix, so a depth cap is a safety device only when the ceiling itself is above the target.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> q, r, κ는 모형의 원시 매개변수이고 배포된 best-of-N 파이프라인에서 측정된 값은 아직 없다. 그래서 지금의 가치는 특정 제품에 대한 예측이 아니라 결정 규칙과 벤치마크 설계 경고다. 실제 pass@N 파이프라인에서 q·r·검증기의 사각지대 비율을 측정하는 것이 첫 번째 열린 과제이며, 그것이 이 산술을 팀이 바로 쓸 수 있는 숫자로 바꾼다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> The rates q, r and κ are primitives; nobody has measured them on a deployed best-of-N pipeline, so today the value is a decision rule and a benchmark-design warning, not a prediction for a specific product. Measuring q, r and the verifier's blind-spot rate on a real pass@N pipeline is the first open gap, and the one that would convert this arithmetic into numbers a team can act on directly.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 모형이며 언어모델이 아니다. 어떤 LM도 학습하지 않았고 실제 검증기도 측정하지 않았다. 수치는 모형 클래스의 성질이다.</span><span class="t-en">A synthetic model, not a language model: no LM was trained and no real verifier measured. The numbers are properties of the model class.</span></li>
+        <li><span class="t-ko">최약 고리 순위 가정(살아남은 바로가기가 모든 정답 후보를 앞선다)은 보수적이다. 순위 신뢰도 φ 스윕이 중간 경우를 측정하지만, 평균적으로 정답을 선호하는 검증기는 모형 가족 밖이다.</span><span class="t-en">The weakest-link ranking assumption (a surviving shortcut outranks every correct candidate) is conservative; the ranking-reliability sweep φ measures the intermediate case, but a verifier that prefers correct answers on average lies outside the family.</span></li>
+        <li><span class="t-ko">게이트가 걸러낸 단계로 사슬이 끝나는 모형만 풀었다. 걸린 뒤 사슬을 계속 이어 가는 변형은 미해결이다.</span><span class="t-en">Only a gate that ends the chain on a discarded step is solved; a gate that sends the chain back to continue reasoning is not.</span></li>
+        <li><span class="t-ko">배포 1회 기준 확률만 다룬다. 여러 배포의 집계(재앙 기준)와 기간별 안전 예산, (N, D, κ)에 대한 제약 최적화는 분석하지 않았다.</span><span class="t-en">Only one-deployment probabilities are analysed; aggregation over many deployments (a catastrophe criterion), per-period budgets and constrained optimisation over (N, D, κ) are not.</span></li>
+        <li><span class="t-ko">검증 상태: 첫 버전에 대한 제3자 AI 적대적 감사 8.5/10으로 지적 18건을 전건 수정했으나, 수정본 재감사와 인간 동료심사는 하지 않았다. 기계적 감사는 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Status: a third-party AI adversarial audit of the first version scored 8.5/10 and all 18 items are fixed, but the revised version has not been re-audited and no human peer review was performed. Mechanical auditing cannot catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>More Thinking, Less Safe: Closed-Form Safety–Capability Inversion under Test-Time Compute Scaling.</em> Independent Researcher, 18 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>More Thinking, Less Safe: Closed-Form Safety–Capability Inversion under Test-Time Compute Scaling.</em> Independent Researcher, 18 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

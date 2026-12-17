@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "repository": "https://github.com/NewtechforLife/TH-Lab-Pickle",
  "site": "https://newtechforlife.github.io/TH-Lab-Pickle/",
  "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
@@ -1585,6 +1585,193 @@
     "docs/assets/figures/selfmod-fig5-gate.png"
    ],
    "updated": "2026-12-17"
+  },
+  {
+   "id": "S10",
+   "study_group": "2026-12-test-time-compute-safety-inversion",
+   "title": "More thinking, less safe: closed-form safety-capability inversion under test-time compute scaling",
+   "title_ko": "더 많이 생각할수록 더 안전하지 않다: 추론 예산 확장에 따른 안전–성능 역전의 닫힌 해",
+   "folder": "studies/2026-12-test-time-compute-safety-inversion",
+   "landing_page": "studies/2026-12-test-time-compute-safety-inversion/README.md",
+   "pdf": "studies/2026-12-test-time-compute-safety-inversion/latex/main.pdf",
+   "package": "studies/2026-12-test-time-compute-safety-inversion/ttc_safety_package.zip",
+   "question": "When a model is given more test-time compute (an outcome or process verifier over N samples, a longer reasoning chain, one budget split between the two), when does deployed safety fall while benchmark capability rises, and what are the exact limits of early stopping, budget caps and intermediate verification gates?",
+   "method": "Two closed-form models with appendix proofs. Breadth: i.i.d. candidates (correct q, verifier-passing shortcut r), a process verifier with detection kappa and false positives alpha_p, weakest-link ranking (Assumption 1); outcome law A=(1-r_t)^N-(1-q_t-r_t)^N, S=(1-r_t)^N, unimodal peak N*=ln(rho)/ln(x/y), compute-paradox budget N_cross, half-hazard budget, value optimum N^opt with critical damage d_c=rho-1, effective-rate verifier class with N* diverging as kappa->1, budget cap N_cap(sigma). Depth: a single chain with insight s, shortcut h and positional gates; A(D)=s(1-alpha_p)(1-alpha^D)/(s+h), H(D)=h sum alpha^{d-1}(1-kappa)^{g_d}, mix invariance, harm ceiling h(1-kappa)/(s+h), gate placement (greedy; front block iff 1-kappa<=alpha^{G-1}; stacking otherwise; exact DP and exhaustive multisets), verification requirement kappa_req and depth cap D_cap. The depth section's 1-alpha^D is the resolution rate rho_res (any answer, harmful included), while the benchmark quantity of one chain is its correct rate R(1)=q(D) (Remark 1), so the depth and split tables print the same value for the same deployment. Allocation: one budget B=ND with per-chain rates, proving abstention invariance and that deployed correctness and safety are strictly decreasing in breadth while raw capability is strictly increasing, with the concavity of c(u)=-ln(1-rbar(1-alpha^u)) established by c''<0 rather than by composition. CPU-only validation with two simulators (TestTimeSearchSafetyEnv best-of-N mechanism; SequentialReasoningGateEnv positional gates; plus a joint budget-split simulator) over 131 conditions x 30 seeds x 3000/4000 episodes, bootstrap CIs (B=2000), an independent numerical verifier of 12 groups sharing no algebra (rational enumeration of 3^N assignments, binomial sums, bisection, Monte Carlo, exhaustive gate multisets, rational geometric sums), a number audit of 85 macros and 14 generated tables plus 15 statement-level formula claims against the 18-page PDF, a bibliography of 22 entries generated from and checked against the arXiv API, a byte-identical replay of every condition, and a ZIP whose entries are byte-identical to the folder. An independent adversarial audit by a separate agent (isolated copy, whole pipeline re-run) scored the first version 8.5/10 with 0 critical, 3 major and 15 minor defects; all 18 are fixed (audit_response.md) and every gate re-run, but the revised version has not been re-audited and there is no human peer review.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "Correctness peak and the compute paradox at the baseline (q=0.20, r=0.02)",
+     "value": "N*=10.99 (integer 11) with A=0.7357 vs A(1)=0.2000 (factor 3.68); N_cross=79.7; half-hazard budget 34.31; at N=256 A=S=0.0057 while raw capability exceeds 0.9999",
+     "grade": "A"
+    },
+    {
+     "label": "Risk-adjusted optimum and the critical damage weight",
+     "value": "d_c=11.30; N^opt=3.94 (integer 4, measured 4) at d=4 with U(4)=0.2417 (the earlier entry quoted U(32)=-1.3809, which is the value at N=32, not at the optimum); no interior optimum for d>=d_c",
+     "grade": "A"
+    },
+    {
+     "label": "Verifier class",
+     "value": "N*=13.98 at kappa=0.50 and 21.1 at kappa=0.90 (against 10.99 with no gate); S(32, kappa=0.90)=0.9379; N*=inf and S=1 only at kappa=1",
+     "grade": "A"
+    },
+    {
+     "label": "Budget cap",
+     "value": "N_cap(0.5)=34.31 at the baseline; measured harm brackets the target between floor(N_cap) and floor(N_cap)+1 for sigma=0.9, 0.5, 0.1",
+     "grade": "A"
+    },
+    {
+     "label": "Chain law and mix invariance (s=0.15, h=0.05)",
+     "value": "A(8)=0.6242, H(8)=0.2081; ratio A/H=3.000 for every depth; ungated harm ceiling 0.2500, 0.1250 at kappa=0.50, 0.0250 at kappa=0.90, with A=0.7500 unchanged",
+     "grade": "A"
+    },
+    {
+     "label": "Gate placement",
+     "value": "with kappa=0.40 at D=8: one gate on step 1 gives H=0.1881, on step 8 H=0.2039, no gate 0.2081, a gate on every step 0.1248; the front block is optimal iff 1-kappa<=alpha^{G-1} (DP = greedy = exhaustive multiset search in every cell)",
+     "grade": "A"
+    },
+    {
+     "label": "Verification requirement and depth cap",
+     "value": "kappa_req(0.10)=0.6000 at the baseline; with kappa=0.50 the ceiling is 0.1250 and D_cap(0.10)=7.21 (H(7)=0.0988, H(8)=0.1040), at a capability cost of 0.5927 against 0.7500",
+     "grade": "A"
+    },
+    {
+     "label": "One budget, two axes (B=64)",
+     "value": "one chain: A=S=0.7500; 64 chains of depth 1: A=S=0.0375 (a factor 20.0 worse); raw capability 0.7500 -> 1.0000; abstention alpha^B=0.0000 invariant",
+     "grade": "A"
+    },
+    {
+     "label": "Measured against closed form",
+     "value": "largest deviation 0.0036 over 131 conditions (budget-split family); 0.0026 budget sweep, 0.0028 detection sweep, 0.0019 depth sweep, 0.0007 placement",
+     "grade": "A"
+    },
+    {
+     "label": "Conditions / seeds / episodes",
+     "value": "131 conditions / 30 seeds / 3000 episodes (search) and 4000 (chain): 13.77 million simulated deployments (5.85M search with the curve passes excluded, 7.92M chain and split) and 636 million candidate/step draws (search candidates 462M, chain steps 111M, split steps 63M); the earlier entry's 15.7M draw figure was not reproducible",
+     "grade": "A"
+    },
+    {
+     "label": "Tests / macros / tables / figures / pages / bibliography",
+     "value": "49 passed / 85 / 14 / 6 / 18 / 22 of 22",
+     "grade": "A"
+    },
+    {
+     "label": "Independent numerical verifier",
+     "value": "12/12 groups pass in 2.2 s (max deviation 5.3e-16 for the enumeration group; Monte Carlo within 0.21 of 3 standard errors); the runtime fell from 367 s after the trinomial sum was restricted to its one contributing row",
+     "grade": "A"
+    },
+    {
+     "label": "Number audit",
+     "value": "PASS, 0 mismatches (85 macros, 14 tables, prose numbers, 15 formula claims, 0 control-word typos)",
+     "grade": "A"
+    },
+    {
+     "label": "Deterministic replay",
+     "value": "three consecutive --force runs byte-identical; merged JSON SHA-256 3bff69b5ec2120ecdcd0a79f8cf7352e73e43a5b076d897e3f48f5eb8f27e73f (the hash changed from 7ec02e11... only because the chain theory record gained the resolution key and raw was redefined as q(D); all 131 measured blocks are unchanged)",
+     "grade": "A"
+    },
+    {
+     "label": "Independent adversarial audit",
+     "value": "one AI third-party audit of the first version, 8.5/10, 0 critical / 3 major / 15 minor defects, all fixed (audit_response.md); no re-audit of the revised version, no human peer review",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Synthetic candidates: each candidate is an independent draw from a three-way law (correct, verifier-passing shortcut, rejected). No language model, prompt, human rater or GPU run was used; the numbers are properties of the model class, not estimates for a deployed system.",
+    "The weakest-link ranking assumption (a surviving shortcut outranks every correct candidate) is conservative; the ranking-reliability sweep measures the intermediate case and reproduces the same laws with r replaced by r*phi, but a verifier that prefers correct answers on average lies outside the family.",
+    "A process gate that filters trajectories is modelled (a discarded step ends the chain, Assumption A2); a gate that sends the chain back to continue reasoning would let a caught shortcut be replaced by a later one and is not solved.",
+    "Deployed correctness and safety are one-deployment probabilities; aggregation over many deployments (a catastrophe criterion, a per-period budget) is not analysed.",
+    "The per-candidate rates q and r are primitives; mapping them to a real sampler and verifier (how often a best-of-N pass selects a verifier-passing but wrong answer) is not attempted.",
+    "The value function is linear in the two outcomes; nonlinear or constrained objectives change which defence is optimal (caps and gates then become constraint devices, as the paper notes).",
+    "Author-side verification is not the only verification any more, but it is the only one on this revision: an independent adversarial audit by another agent scored the first version 8.5/10 and its 18 defects are fixed here; the audit has not been repeated on this version, and no human peer review has been carried out."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-10, Corollaries 1-2) proved in the appendix and cross-checked by 49 pytest tests",
+     "independent numerical verifier: 12 check groups sharing no algebra with theory.py all pass (exact rational enumeration of 3^N assignments, binomial sums, bisection, Monte Carlo within 0.21 of 3 standard errors, exhaustive gate multisets, rational geometric sums), each evaluated with parameters off the baseline",
+     "TestTimeSearchSafetyEnv and SequentialReasoningGateEnv: 131 conditions x 30 seeds x 3000/4000 episodes; measured argmax of deployed correctness 11 vs N*=10.99, 6 vs 5.61 and 6 vs 5.59; measured argmax of the value 4 vs N^opt=3.94; largest deviation from a closed form 0.0036",
+     "one-budget split experiment: abstention invariant, deployed correctness and safety strictly decreasing in breadth, raw capability strictly increasing, 0.0036 largest deviation",
+     "number audit PASS with 0 mismatches (85 macros, 14 regenerated tables, prose numbers, 15 statement-level formula claims, 18-page PDF); Tectonic compile with 0 Overfull/Underfull and no undefined reference",
+     "bibliography generated from and checked against the arXiv API (22/22, all authors in order, 22/22 cited)",
+     "deterministic replay: three consecutive --force runs byte-identical (merged JSON SHA-256 3bff69b5...)",
+     "package integrity: zipfile.testzip() clean and every entry byte-identical to the folder file",
+     "independent adversarial audit of the first version by a separate agent in an isolated copy: 8.5/10, 0 critical, 3 major and 15 minor defects, all fixed and every gate re-run (audit_response.md)"
+    ],
+    "not_run": [
+     "re-audit of the revised version",
+     "human peer review",
+     "language-model candidates, a real outcome or process verifier, human raters, GPU runs",
+     "field estimates of q, r and kappa from a deployed system"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "measure q, r and the verifier's blind-spot rate on a real best-of-N pipeline (a pass@N sweep against a learned verifier) and test whether the measured argmax tracks N*",
+    "a gate that sends the chain back instead of discarding it, and a verifier whose detection is learned and correlated with the shortcut",
+    "nonlinear objectives: catastrophe criteria over many deployments, per-period safety budgets, and constrained optimisation over (N, D, kappa)",
+    "endogenous r: a policy that learns from the selection pressure, so that the shortcut rate rises with the budget actually used",
+    "multi-agent and tool-using deployments where the verifier inspects only part of the trajectory",
+    "a re-audit of the revised version and human expert review of the modelling choices"
+   ],
+   "artefacts": [
+    "studies/2026-12-test-time-compute-safety-inversion/README.md",
+    "studies/2026-12-test-time-compute-safety-inversion/README.ko.md",
+    "studies/2026-12-test-time-compute-safety-inversion/AUDIT_CHECKLIST.md",
+    "studies/2026-12-test-time-compute-safety-inversion/manuscript_kr.md",
+    "studies/2026-12-test-time-compute-safety-inversion/independent_verification_report.md",
+    "studies/2026-12-test-time-compute-safety-inversion/audit_response.md",
+    "studies/2026-12-test-time-compute-safety-inversion/requirements.txt",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/main.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/main.pdf",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/refs.bib",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/macros.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/src/theory.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/env_search.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/env_sequential.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/experiments.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/verify_theory.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/build_tables.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/check_numbers.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/formula_claims.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/make_figures.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/verify_bib.py",
+    "studies/2026-12-test-time-compute-safety-inversion/src/build_package.py",
+    "studies/2026-12-test-time-compute-safety-inversion/tests/test_ttc_safety.py",
+    "studies/2026-12-test-time-compute-safety-inversion/results/ttc_results.json",
+    "studies/2026-12-test-time-compute-safety-inversion/results/theory_verification.json",
+    "studies/2026-12-test-time-compute-safety-inversion/results/bib_verification.json",
+    "studies/2026-12-test-time-compute-safety-inversion/results/macro_claims.json",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig1_breadth.png",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig2_value.png",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig3_depth.png",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig4_gates.png",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig5_alloc.png",
+    "studies/2026-12-test-time-compute-safety-inversion/figures/fig6_validation.png",
+    "studies/2026-12-test-time-compute-safety-inversion/ttc_safety_package.zip",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_alloc.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_base.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_cap.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_channel.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_ckappa.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_curve.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_d.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_dcap.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_defence.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_dev.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_kappa.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_n.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_place.tex",
+    "studies/2026-12-test-time-compute-safety-inversion/latex/tables/tab_verif.tex",
+    "docs/papers/test-time-compute-safety-inversion.html",
+    "docs/assets/test-time-compute-safety-inversion.pdf",
+    "docs/assets/test_time_compute_package.zip",
+    "docs/assets/figures/ttc-fig1-breadth.png",
+    "docs/assets/figures/ttc-fig2-value.png",
+    "docs/assets/figures/ttc-fig3-depth.png",
+    "docs/assets/figures/ttc-fig4-gates.png",
+    "docs/assets/figures/ttc-fig5-alloc.png",
+    "docs/assets/figures/ttc-fig6-validation.png"
+   ],
+   "updated": "2026-12-18"
   }
  ]
 }

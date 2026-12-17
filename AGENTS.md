@@ -38,6 +38,7 @@ If a fact is not in the primary source, do not state it. If you cannot verify it
 | 8 | **Zero cost.** No paid domain, hosting, API or tool. CPU-only, standard library + pytest (optional PyMuPDF for PDF checks). | no paid dependency in code |
 | 9 | **Site validator.** Any change under `docs/` must pass the bilingual, links, Scholar-meta and sitemap check with zero errors and zero warnings. | `python3 docs/validate_site.py --strict` |
 | 10 | **One combined gate before every commit/push.** | `python3 platform/audit_repo.py` → PASS |
+| 11 | **Real-world human value and impact (user instruction, 2026-12-17).** Before selecting or designing any study, explicitly evaluate whether it provides genuine value that benefits humanity and has practical, real-world effect and impact—not mere toy puzzles or incremental churn. State the concrete real-world mechanism, who benefits, and what practical decision or safety outcome changes in the study proposal, README, and report. | explicit value & impact rationale in proposal and README |
 
 ---
 

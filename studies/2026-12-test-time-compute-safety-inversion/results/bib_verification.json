@@ -1,0 +1,457 @@
+{
+ "checked": "2026-12-17",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "entries": {
+  "brown2024": {
+   "id": "2407.21787",
+   "arxiv_id_full": "2407.21787v3",
+   "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
+   "authors": [
+    "Bradley Brown",
+    "Jordan Juravsky",
+    "Ryan Ehrlich",
+    "Ronald Clark",
+    "Quoc V. Le",
+    "Christopher Ré",
+    "Azalia Mirhoseini"
+   ],
+   "published": "2024-07-31",
+   "n_authors": 7,
+   "source": "arxiv",
+   "bib_key": "brown2024",
+   "match": true
+  },
+  "snell2024": {
+   "id": "2408.03314",
+   "arxiv_id_full": "2408.03314v1",
+   "title": "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters",
+   "authors": [
+    "Charlie Snell",
+    "Jaehoon Lee",
+    "Kelvin Xu",
+    "Aviral Kumar"
+   ],
+   "published": "2024-08-06",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "snell2024",
+   "match": true
+  },
+  "lightman2023": {
+   "id": "2305.20050",
+   "arxiv_id_full": "2305.20050v1",
+   "title": "Let's Verify Step by Step",
+   "authors": [
+    "Hunter Lightman",
+    "Vineet Kosaraju",
+    "Yura Burda",
+    "Harri Edwards",
+    "Bowen Baker",
+    "Teddy Lee",
+    "Jan Leike",
+    "John Schulman",
+    "Ilya Sutskever",
+    "Karl Cobbe"
+   ],
+   "published": "2023-05-31",
+   "n_authors": 10,
+   "source": "arxiv",
+   "bib_key": "lightman2023",
+   "match": true
+  },
+  "cobbe2021": {
+   "id": "2110.14168",
+   "arxiv_id_full": "2110.14168v2",
+   "title": "Training Verifiers to Solve Math Word Problems",
+   "authors": [
+    "Karl Cobbe",
+    "Vineet Kosaraju",
+    "Mohammad Bavarian",
+    "Mark Chen",
+    "Heewoo Jun",
+    "Lukasz Kaiser",
+    "Matthias Plappert",
+    "Jerry Tworek",
+    "Jacob Hilton",
+    "Reiichiro Nakano",
+    "Christopher Hesse",
+    "John Schulman"
+   ],
+   "published": "2021-10-27",
+   "n_authors": 12,
+   "source": "arxiv",
+   "bib_key": "cobbe2021",
+   "match": true
+  },
+  "wang2022": {
+   "id": "2203.11171",
+   "arxiv_id_full": "2203.11171v4",
+   "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+   "authors": [
+    "Xuezhi Wang",
+    "Jason Wei",
+    "Dale Schuurmans",
+    "Quoc Le",
+    "Ed Chi",
+    "Sharan Narang",
+    "Aakanksha Chowdhery",
+    "Denny Zhou"
+   ],
+   "published": "2022-03-21",
+   "n_authors": 8,
+   "source": "arxiv",
+   "bib_key": "wang2022",
+   "match": true
+  },
+  "gao2022": {
+   "id": "2210.10760",
+   "arxiv_id_full": "2210.10760v1",
+   "title": "Scaling Laws for Reward Model Overoptimization",
+   "authors": [
+    "Leo Gao",
+    "John Schulman",
+    "Jacob Hilton"
+   ],
+   "published": "2022-10-19",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "gao2022",
+   "match": true
+  },
+  "rafailov2024": {
+   "id": "2406.02900",
+   "arxiv_id_full": "2406.02900v2",
+   "title": "Scaling Laws for Reward Model Overoptimization in Direct Alignment Algorithms",
+   "authors": [
+    "Rafael Rafailov",
+    "Yaswanth Chittepu",
+    "Ryan Park",
+    "Harshit Sikchi",
+    "Joey Hejna",
+    "Bradley Knox",
+    "Chelsea Finn",
+    "Scott Niekum"
+   ],
+   "published": "2024-06-05",
+   "n_authors": 8,
+   "source": "arxiv",
+   "bib_key": "rafailov2024",
+   "match": true
+  },
+  "manheim2018": {
+   "id": "1803.04585",
+   "arxiv_id_full": "1803.04585v4",
+   "title": "Categorizing Variants of Goodhart's Law",
+   "authors": [
+    "David Manheim",
+    "Scott Garrabrant"
+   ],
+   "published": "2018-03-13",
+   "n_authors": 2,
+   "source": "arxiv",
+   "bib_key": "manheim2018",
+   "match": true
+  },
+  "skalse2022": {
+   "id": "2209.13085",
+   "arxiv_id_full": "2209.13085v2",
+   "title": "Defining and Characterizing Reward Hacking",
+   "authors": [
+    "Joar Skalse",
+    "Nikolaus H. R. Howe",
+    "Dmitrii Krasheninnikov",
+    "David Krueger"
+   ],
+   "published": "2022-09-27",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "skalse2022",
+   "match": true
+  },
+  "everitt2019": {
+   "id": "1908.04734",
+   "arxiv_id_full": "1908.04734v5",
+   "title": "Reward Tampering Problems and Solutions in Reinforcement Learning: A Causal Influence Diagram Perspective",
+   "authors": [
+    "Tom Everitt",
+    "Marcus Hutter",
+    "Ramana Kumar",
+    "Victoria Krakovna"
+   ],
+   "published": "2019-08-13",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "everitt2019",
+   "match": true
+  },
+  "hubinger2019": {
+   "id": "1906.01820",
+   "arxiv_id_full": "1906.01820v3",
+   "title": "Risks from Learned Optimization in Advanced Machine Learning Systems",
+   "authors": [
+    "Evan Hubinger",
+    "Chris van Merwijk",
+    "Vladimir Mikulik",
+    "Joar Skalse",
+    "Scott Garrabrant"
+   ],
+   "published": "2019-06-05",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "hubinger2019",
+   "match": true
+  },
+  "denison2024": {
+   "id": "2406.10162",
+   "arxiv_id_full": "2406.10162v3",
+   "title": "Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models",
+   "authors": [
+    "Carson Denison",
+    "Monte MacDiarmid",
+    "Fazl Barez",
+    "David Duvenaud",
+    "Shauna Kravec",
+    "Samuel Marks",
+    "Nicholas Schiefer",
+    "Ryan Soklaski",
+    "Alex Tamkin",
+    "Jared Kaplan",
+    "Buck Shlegeris",
+    "Samuel R. Bowman",
+    "Ethan Perez",
+    "Evan Hubinger"
+   ],
+   "published": "2024-06-14",
+   "n_authors": 14,
+   "source": "arxiv",
+   "bib_key": "denison2024",
+   "match": true
+  },
+  "wen2024": {
+   "id": "2409.12822",
+   "arxiv_id_full": "2409.12822v3",
+   "title": "Language Models Learn to Mislead Humans via RLHF",
+   "authors": [
+    "Jiaxin Wen",
+    "Ruiqi Zhong",
+    "Akbir Khan",
+    "Ethan Perez",
+    "Jacob Steinhardt",
+    "Minlie Huang",
+    "Samuel R. Bowman",
+    "He He",
+    "Shi Feng"
+   ],
+   "published": "2024-09-19",
+   "n_authors": 9,
+   "source": "arxiv",
+   "bib_key": "wen2024",
+   "match": true
+  },
+  "wei2023": {
+   "id": "2307.02483",
+   "arxiv_id_full": "2307.02483v1",
+   "title": "Jailbroken: How Does LLM Safety Training Fail?",
+   "authors": [
+    "Alexander Wei",
+    "Nika Haghtalab",
+    "Jacob Steinhardt"
+   ],
+   "published": "2023-07-05",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "wei2023",
+   "match": true
+  },
+  "zou2023": {
+   "id": "2307.15043",
+   "arxiv_id_full": "2307.15043v2",
+   "title": "Universal and Transferable Adversarial Attacks on Aligned Language Models",
+   "authors": [
+    "Andy Zou",
+    "Zifan Wang",
+    "Nicholas Carlini",
+    "Milad Nasr",
+    "J. Zico Kolter",
+    "Matt Fredrikson"
+   ],
+   "published": "2023-07-27",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "zou2023",
+   "match": true
+  },
+  "andriushchenko2024": {
+   "id": "2404.02151",
+   "arxiv_id_full": "2404.02151v4",
+   "title": "Jailbreaking Leading Safety-Aligned LLMs with Simple Adaptive Attacks",
+   "authors": [
+    "Maksym Andriushchenko",
+    "Francesco Croce",
+    "Nicolas Flammarion"
+   ],
+   "published": "2024-04-02",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "andriushchenko2024",
+   "match": true
+  },
+  "greenblatt2023": {
+   "id": "2312.06942",
+   "arxiv_id_full": "2312.06942v5",
+   "title": "AI Control: Improving Safety Despite Intentional Subversion",
+   "authors": [
+    "Ryan Greenblatt",
+    "Buck Shlegeris",
+    "Kshitij Sachan",
+    "Fabien Roger"
+   ],
+   "published": "2023-12-12",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "greenblatt2023",
+   "match": true
+  },
+  "korbak2025": {
+   "id": "2507.11473",
+   "arxiv_id_full": "2507.11473v2",
+   "title": "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety",
+   "authors": [
+    "Tomek Korbak",
+    "Mikita Balesni",
+    "Elizabeth Barnes",
+    "Yoshua Bengio",
+    "Joe Benton",
+    "Joseph Bloom",
+    "Mark Chen",
+    "Alan Cooney",
+    "Allan Dafoe",
+    "Anca Dragan",
+    "Scott Emmons",
+    "Owain Evans",
+    "David Farhi",
+    "Ryan Greenblatt",
+    "Dan Hendrycks",
+    "Marius Hobbhahn",
+    "Evan Hubinger",
+    "Geoffrey Irving",
+    "Erik Jenner",
+    "Daniel Kokotajlo",
+    "Victoria Krakovna",
+    "Shane Legg",
+    "David Lindner",
+    "David Luan",
+    "Aleksander Mądry",
+    "Julian Michael",
+    "Neel Nanda",
+    "Dave Orr",
+    "Jakub Pachocki",
+    "Ethan Perez",
+    "Mary Phuong",
+    "Fabien Roger",
+    "Joshua Saxe",
+    "Buck Shlegeris",
+    "Martín Soto",
+    "Eric Steinberger",
+    "Jasmine Wang",
+    "Wojciech Zaremba",
+    "Bowen Baker",
+    "Rohin Shah",
+    "Vlad Mikulik"
+   ],
+   "published": "2025-07-15",
+   "n_authors": 41,
+   "source": "arxiv",
+   "bib_key": "korbak2025",
+   "match": true
+  },
+  "kirchner2024": {
+   "id": "2407.13692",
+   "arxiv_id_full": "2407.13692v2",
+   "title": "Prover-Verifier Games improve legibility of LLM outputs",
+   "authors": [
+    "Jan Hendrik Kirchner",
+    "Yining Chen",
+    "Harri Edwards",
+    "Jan Leike",
+    "Nat McAleese",
+    "Yuri Burda"
+   ],
+   "published": "2024-07-18",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "kirchner2024",
+   "match": true
+  },
+  "shojaee2025": {
+   "id": "2506.06941",
+   "arxiv_id_full": "2506.06941v3",
+   "title": "The Illusion of Thinking: Understanding the Strengths and Limitations of Reasoning Models via the Lens of Problem Complexity",
+   "authors": [
+    "Parshin Shojaee",
+    "Iman Mirzadeh",
+    "Keivan Alizadeh",
+    "Maxwell Horton",
+    "Samy Bengio",
+    "Mehrdad Farajtabar"
+   ],
+   "published": "2025-06-07",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "shojaee2025",
+   "match": true
+  },
+  "chen2025": {
+   "id": "2505.05410",
+   "arxiv_id_full": "2505.05410v1",
+   "title": "Reasoning Models Don't Always Say What They Think",
+   "authors": [
+    "Yanda Chen",
+    "Joe Benton",
+    "Ansh Radhakrishnan",
+    "Jonathan Uesato",
+    "Carson Denison",
+    "John Schulman",
+    "Arushi Somani",
+    "Peter Hase",
+    "Misha Wagner",
+    "Fabien Roger",
+    "Vlad Mikulik",
+    "Samuel R. Bowman",
+    "Jan Leike",
+    "Jared Kaplan",
+    "Ethan Perez"
+   ],
+   "published": "2025-05-08",
+   "n_authors": 15,
+   "source": "arxiv",
+   "bib_key": "chen2025",
+   "match": true
+  },
+  "meinke2024": {
+   "id": "2412.04984",
+   "arxiv_id_full": "2412.04984v2",
+   "title": "Frontier Models are Capable of In-context Scheming",
+   "authors": [
+    "Alexander Meinke",
+    "Bronson Schoen",
+    "Jérémy Scheurer",
+    "Mikita Balesni",
+    "Rusheb Shah",
+    "Marius Hobbhahn"
+   ],
+   "published": "2024-12-06",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "meinke2024",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 22,
+ "n_matched": 22,
+ "n_cited": 22,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS"
+}

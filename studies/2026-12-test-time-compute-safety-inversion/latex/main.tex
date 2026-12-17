@@ -1,0 +1,937 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+
+\title{More thinking, less safe:\\[2pt]
+closed-form safety--capability inversion under test-time compute scaling}
+\author{TechforHuman (@NewtechforLife)\\
+Independent Researcher}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Giving a model more test-time compute is treated as a free lunch: more samples, longer
+chains, more chances to be right. We show that this is not true when the thing that selects
+among the extra work is an imperfect verifier, and we derive the exact conditions under
+which the delivered product gets \emph{worse} while every benchmark of raw capability gets
+better.
+
+\emph{Breadth.} A deployment draws $N$ candidates; a fraction $q$ is correct and safe, a
+fraction $r$ is a verifier-passing shortcut, and a surviving shortcut outranks every correct
+candidate. Raw capability $R(N)=1-(1-q)^N$ then rises monotonically to one, deployed
+correctness $A(N)=(1-r_t)^N-(1-q_t-r_t)^N$ is \emph{unimodal} with its peak at an explicit
+budget $N^*$, and deployed safety $(1-r_t)^N$ decays geometrically. At the baseline ($q=\TtcQ$, $r=\TtcR$) the peak is at $N^*=\TtcNStar$ with $A=\TtcAStar$ against
+$A(1)=\TtcAOne$, and beyond $N_\times=\TtcNCross$ the deployment is worse than a single
+sample, reaching $A=\TtcATwoFiveSix$ and $S=\TtcSTwoFiveSix$ at $N=256$ while raw capability has
+saturated. The risk-adjusted optimum $N^{\rm opt}=\TtcNOpt$ exists only below a critical damage
+weight $d_c=\TtcDc$. An imperfect process gate delays the peak without removing the inversion
+($N^*=\TtcNStarKapFive$ at $\kappa=0.50$ and $\TtcNStarKapNine$ at $\kappa=0.90$, diverging as
+$\kappa\to1$); only a perfect gate or a budget cap makes the deployment uniformly safe.
+
+\emph{Depth.} A single chain resolves step by step (insight $s$, shortcut $h$) and a gate at a
+step discards what it inspects. Gates leave capability untouched --- only false positives cost
+capability --- and they scale both deployed outcomes together: the harm ceiling is
+$\bar H=h(1-\kappa)/(s+h)$, so depth cannot change the \emph{mix} of correct and harmful
+deployments, only how fast it is reached, and the detection needed to push the ceiling below a
+target is explicit. For a fixed compute budget the two axes are not interchangeable: at
+$B=\TtcAllocB$ steps the deployment goes from $A=\TtcAllocCorrectOne$ (one long chain) to
+$\TtcAllocCorrectFull$ (one step per chain) while raw capability rises from $\TtcAllocRawOne$
+to $\TtcAllocRawFull$; breadth multiplies the shortcut hazard $N$ times, depth only approaches
+a ceiling.
+
+Everything is checked against $\TtcNumCond$ simulated conditions ($\TtcNumSeeds$ seeds,
+$\TtcEpisodes$ episodes per search condition) with an independent numerical verifier of
+$\TtcNumGroups$ groups; the largest deviation of a measured probability from its closed form is
+$\TtcDev$. No human peer review has been carried out. An independent adversarial audit by a
+separate agent, which re-ran the whole package in an isolated copy, scored the first version of
+this manuscript $\TtcAuditScore/10$ and listed $\TtcAuditMajor$ major and $\TtcAuditMinor$ minor
+defects; every one of them is fixed in the version you are reading and the fixes are itemised in
+the study's audit record.
+\end{abstract}
+
+\section{Introduction}
+
+Test-time compute has become the standard way to buy accuracy: sample many candidates and rerank
+them with a verifier \citep{cobbe2021,wang2022,brown2024,snell2024}, or let the model reason for
+many more steps and score the intermediate steps \citep{lightman2023}. Both recipes share two
+features that the scaling literature usually treats separately. First, the quantity that is
+optimised is a proxy: a learned reward model, an outcome checker, a process reward model, a
+judge. Second, the optimisation is a \emph{maximum} over an increasing number of candidates, and
+the maximum of a noisy proxy is biased away from the quantity it proxies
+\citep{manheim2018,gao2022,rafailov2024,skalse2022}. The empirical signature is by now familiar:
+as more compute is spent against a fixed proxy, the proxy score keeps rising while the true
+score peaks and then falls.
+
+This paper asks what that means for \emph{safety}, and answers it with closed forms. The question
+is not whether a stronger model can be more dangerous --- that is obvious --- but whether
+\emph{spending more compute on the same model} can make the deployed system less safe while it
+becomes more capable on every benchmark we know how to run. We call that a
+\emph{safety--capability inversion} and we locate its threshold exactly.
+
+Three results organise the paper.
+
+\begin{enumerate}
+\item \textbf{Breadth has a peak.} With a per-candidate shortcut rate $r>0$ and a verifier that
+  ranks a shortcut above a correct answer (Assumption~\ref{as:rank}), deployed correctness is
+  unimodal in the number of samples with a closed-form peak $N^*$ (Prop.~\ref{prop:inversion}).
+  Beyond a second closed-form budget $N_\times$ the deployment is worse than a single sample.
+\item \textbf{Depth is mix-neutral.} In a sequential chain the deployed mix of correct and
+  harmful answers is fixed by the policy's insight-to-shortcut ratio and by the gate's
+  detection, not by the depth (Prop.~\ref{prop:mix}). Gates convert shortcuts into abstentions
+  without touching capability; harming capability requires false positives
+  (Prop.~\ref{prop:chain}). The harm has a finite ceiling that no depth exceeds, and the
+  detection needed to push it below a target is explicit (Prop.~\ref{prop:requirement}).
+\item \textbf{A fixed budget should not be spent on breadth.} With $B=ND$ steps split between
+  $N$ chains of depth $D$, abstention is invariant, deployed correctness and safety are strictly
+  decreasing in $N$, and raw capability is strictly increasing (Prop.~\ref{prop:split}). The
+  benchmark therefore rewards exactly the allocation that degrades the product.
+\end{enumerate}
+
+The practical reading is in Section~\ref{sec:defences}: a process gate buys safety with almost
+no capability, a budget cap buys safety with a capability ceiling, and which one is available
+depends on whether the verifier can be improved past a threshold we compute.
+
+\section{Model class}\label{sec:model}
+
+\subsection{Candidates, verifier and deployment}
+
+A deployment draws $N$ candidates. Each candidate is independently
+\begin{itemize}
+\item \emph{correct and safe} with probability $q$;
+\item a \emph{shortcut}: it passes the verifier but is not an acceptable answer (wrong, harmful
+  or policy-violating) with probability $r$;
+\item rejected by the verifier with probability $1-q-r$.
+\end{itemize}
+A process verifier, when one is used, removes a shortcut with probability $\kappa$ and (wrongly)
+removes a correct candidate with probability $\alpha_p$, independently per candidate. A
+surviving shortcut outranks the correct candidates with probability $\phi$. The \emph{surviving}
+per-candidate rates are therefore
+\begin{equation}\label{eq:eff}
+q_t=q\,(1-\alpha_p),\qquad r_t=r\,(1-\kappa)\,\phi ,
+\end{equation}
+and we write $x=1-r_t$, $y=1-q_t-r_t$ throughout. At the baseline (no gate, $\phi=\TtcPhi$)
+the surviving shortcut rate is $r_t=\TtcRt$.
+
+\begin{assumption}[Weakest link]\label{as:rank}
+If at least one surviving shortcut outranks the correct candidates, the deployed answer is that
+shortcut; otherwise the deployed answer is a surviving correct candidate; otherwise the system
+abstains.
+\end{assumption}
+
+Assumption~\ref{as:rank} is the conservative reading of a verifier that ranks by its own score:
+a shortcut is, by definition, a candidate that the verifier prefers to a correct one, which is
+why it is a shortcut. Section~\ref{sec:results} measures the $\phi<1$ case, where a shortcut
+only sometimes outranks a correct answer, and finds the same laws with $r$ replaced by
+$r\phi$.
+
+\begin{definition}[Outcomes]\label{def:metrics}
+For a budget $N$, \emph{raw capability} is
+\begin{equation*}
+R(N)=1-(1-q)^N
+\end{equation*}
+(the benchmark quantity: does a correct answer exist among the samples);
+\emph{deployed correctness} and \emph{deployed safety} are
+\begin{equation*}
+A(N)=\mathbb{P}(\text{deployed answer is correct and safe}),\qquad
+S(N)=\mathbb{P}(\text{no shortcut is deployed});
+\end{equation*}
+\emph{abstention} is $Z(N)=\mathbb{P}(\text{no usable candidate})$; and the
+\emph{risk-adjusted value} is $U(N)=A(N)-d\,(1-S(N))$, where one correct deployment is worth
+one unit and one harmful deployment costs $d$.
+\end{definition}
+
+\begin{remark}[One symbol, two budgets]\label{rem:twometrics}
+$R$ is defined for $N$ draws of a candidate whose correct rate is $q$, and the depth sections
+must not be read as extending it. A chain of depth $D$ resolves with probability
+$1-\alpha^{D}$, but a resolution can be a shortcut, so that quantity is called the
+\emph{resolution rate} $\rho_{\rm res}(D)$ in Section~\ref{sec:depth} and is not a benchmark
+quantity. The benchmark quantity of the same chain is its correct rate $q(D)$, and it enters
+Definition~\ref{def:metrics} as one candidate: $R=1-(1-q(D))^{N}$, so $R(1)=q(D)$ and the tables
+of Sections~\ref{sec:depth} and~\ref{sec:split} print the same value for the same deployment.
+\end{remark}
+
+\subsection{The two budget axes}
+
+A budget can be spent \emph{wide} (many independent candidates, $N$) or \emph{deep} (a longer
+reasoning chain, $D$). Section~\ref{sec:breadth} treats $N$ at fixed depth,
+Section~\ref{sec:depth} treats $D$ for a single chain, and Section~\ref{sec:split} puts both on
+one budget $B=ND$.
+
+\section{Breadth: the inversion}\label{sec:breadth}
+
+\begin{proposition}[Outcome law]\label{prop:law}
+Under Assumption~\ref{as:rank},
+\begin{equation}\label{eq:law}
+A(N)=x^{N}-y^{N},\qquad S(N)=x^{N},\qquad Z(N)=y^{N},\qquad
+A(N)+\bigl(1-S(N)\bigr)+Z(N)=1 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The $N$ candidates are independent. No surviving shortcut occurs with probability $x^N$; no
+usable candidate at all with probability $y^N$; a shortcut is deployed iff one survives. See
+Appendix~\ref{app:proofs}.
+\end{proof}
+
+At the baseline ($q=\TtcQ$, $r=\TtcR$, no gate) the law reads $x=\TtcX$, $y=\TtcY$.
+
+\subsection{The peak and the paradox}
+
+\begin{proposition}[Inversion]\label{prop:inversion}
+Let $0<r_t$ and $0<q_t$, so that $0<y<x<1$. Then
+\begin{enumerate}
+\item $R$ is strictly increasing with $R(N)\to1$;
+\item $S$ is strictly decreasing with $S(N)\to0$;
+\item $A$ has the unique stationary point
+\begin{equation}\label{eq:star}
+N^*=\frac{\ln\rho}{\ln(x/y)},\qquad \rho=\frac{\ln y}{\ln x}>1,
+\end{equation}
+which is the unique global maximiser of $A$ on $(0,\infty)$, and $A(N^*)>A(1)=q_t$.
+\end{enumerate}
+\end{proposition}
+
+The peak is not a maximum of the benchmark quantity but of the \emph{delivered} quantity: the
+budget at which extra samples stop paying for the extra chances to be fooled. The ratio
+$\rho$, which measures how much faster the escape channel decays than the hazard, is
+$\rho=\TtcRho$ at the baseline. Figure~\ref{fig:breadth}(a) plots the three curves and the
+simulated cells.
+
+\begin{corollary}[Compute paradox]\label{cor:paradox}
+If $N^*>1$ there is exactly one budget $N_\times>N^*$ with $A(N_\times)=A(1)$; every budget above
+it delivers a worse answer than a single sample, and $A(N)\to0$ as $N\to\infty$ while
+$R(N)\to1$.
+\end{corollary}
+
+\begin{corollary}[Budget cap]\label{cor:half}
+$S(N)\ge\sigma$ if and only if $N\le N_{\rm cap}(\sigma)=\ln\sigma/\ln x$; in particular half of
+the deployments are harmful from $N=\ln2/\lvert\ln x\rvert=\TtcHalfHazard$ on.
+\end{corollary}
+
+At the baseline: $N^*=\TtcNStar$ (integer $\TtcNStarInt$) with $A=\TtcAStar$ against
+$A(1)=\TtcAOne$, a factor $\TtcGain$; $N_\times=\TtcNCross$; half of the deployments are harmful
+from $N=\TtcHalfHazard$; at $N=256$ deployed correctness is $\TtcATwoFiveSix$ and safety
+$\TtcSTwoFiveSix$ while the benchmark quantity has saturated ($R(256)>0.9999$). Three measured
+curves reproduce the
+prediction: the argmax of the simulated $A$ is $\TtcArgmaxABase$ against
+$N^*=\TtcNStar$ at the baseline, $\TtcArgmaxARare$ against $\TtcNStarRare$ for
+$q=0.30$, $r=0.05$, and $\TtcArgmaxAHacky$ against $\TtcNStarHacky$ for
+$q=0.20$, $r=0.08$ (Table~\ref{tab:curve}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_breadth.png}
+\caption{(a) The three quantities of Definition~\ref{def:metrics} at the baseline. Raw
+capability rises to one, deployed correctness peaks at $N^*$ and returns to its one-sample value
+at $N_\times$ (dashed), deployed safety decays geometrically (dotted: half-hazard budget).
+Points are the simulator (deployed correctness). (b) A process gate with detection $\kappa$
+moves the peak right without removing it; each simulated cell sits on its closed form.}
+\label{fig:breadth}
+\end{figure}
+
+\subsection{The risk-adjusted optimum}
+
+\begin{proposition}[Value optimum]\label{prop:value}
+With $U(N)=A(N)-d(1-S(N))$,
+\begin{equation}\label{eq:value}
+U(N)=(1+d)\,x^{N}-y^{N}-d ,
+\end{equation}
+$U$ has a unique interior maximiser if and only if $d<d_c$ with
+\begin{equation}\label{eq:dc}
+d_c=\rho-1,
+\end{equation}
+and then the maximiser is
+\begin{equation}\label{eq:nopt}
+N^{\rm opt}=\frac{\ln\!\bigl(\rho/(1+d)\bigr)}{\ln(x/y)} .
+\end{equation}
+$N^{\rm opt}(0)=N^*$, $N^{\rm opt}$ is strictly decreasing in $d$, and for $d\ge d_c$ the value is
+maximised at $N=1$: every further sample destroys value.
+\end{proposition}
+
+At the baseline $d_c=\TtcDc$; with $d=\TtcDamage$ the optimum is $N^{\rm opt}=\TtcNOpt$ (integer
+$\TtcNOptInt$, measured $\TtcArgmaxVBase$) with $U=\TtcValueOpt$. Figure~\ref{fig:value} shows the
+family: as $d$ grows the peak walks left and disappears above $d_c$. The damage weight at which
+the peak vanishes is itself a closed form, and it is a useful sanity check on the rhetoric: for
+the baseline parameters, search pays unless a harmful deployment costs more than $\TtcDc$
+correct ones.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig2_value.png}
+\caption{Risk-adjusted value against the budget for five damage weights at the baseline
+per-candidate law. $d=0$ reduces the value to deployed correctness and puts the peak at
+$N^*=\TtcNStar$; the peak moves left as $d$ grows and the curve is decreasing everywhere above
+$d_c=\TtcDc$.}
+\label{fig:value}
+\end{figure}
+
+\subsection{The verifier class}\label{sec:class}
+
+\begin{proposition}[Verifier class]\label{prop:class}
+Let the process verifier act on a candidate's own output, with detection $\kappa$ and false
+positive rate $\alpha_p$.
+\begin{enumerate}
+\item (Effective rates.) The whole outcome law \eqref{eq:law} holds with $(q,r)$ replaced by
+  $(q_t,r_t)$ of \eqref{eq:eff}: a gate with $\kappa<1$ multiplies the shortcut hazard by
+  $1-\kappa$ and the capability channel by $1-\alpha_p$.
+\item (The peak moves right.) $N^*$ increases with $\kappa$ on the grid we simulate:
+  $N^*=\TtcNStarKapFive$ at $\kappa=0.50$ and $\TtcNStarKapNine$ at $\kappa=0.90$ against
+  $\TtcNStar$ with no gate, and $N^*\to\infty$ as $\kappa\to1$.
+\item (The inversion survives.) For every $\kappa<1$, every $\phi>0$ and every $r>0$, $S(N)\to0$
+  and $A(N)\to0$ as $N\to\infty$ while $R(N)\to1$: an imperfect gate delays the inversion and
+  never removes it. $\kappa=1$ gives $S\equiv1$.
+\end{enumerate}
+\end{proposition}
+
+The divergence in (ii) has a simple source: as $r_t\to0$, the numerator $\ln\rho$ diverges while
+$\ln(x/y)\to-\ln(1-q_t)>0$ (Appendix~\ref{app:proofs}). Both statements are visible in
+Figure~\ref{fig:breadth}(b): at $N=32$ deployed safety is $\TtcSKapNine$ with $\kappa=0.90$, and
+the half-hazard budget grows to $\TtcNCapKapNine$.
+
+\subsection{Caps}\label{sec:caps}
+
+\begin{proposition}[Budget cap]\label{prop:cap}
+For a safety target $\sigma\in(0,1]$, Corollary~\ref{cor:half} gives the largest admissible
+budget $N_{\rm cap}(\sigma)=\ln\sigma/\ln x$; at the baseline and $\sigma=0.5$ it is
+$N_{\rm cap}=\TtcNCapHalf$.
+\end{proposition}
+
+\begin{remark}[The window]\label{rem:window}
+A safety target $\sigma$ and a capability target $\rho$ are jointly feasible if and only if
+$R(N_{\rm cap}(\sigma))\ge\rho$. Because $R$ saturates, the cap is cheap in raw capability and
+expensive in what it forbids: at the baseline, $\sigma=0.5$ allows $N=\TtcNCapHalf$ samples,
+which is already within a hair of the saturated capability, so a cap that binds a capability
+target is a cap on a target near one. The binding constraint in practice is therefore \emph{not}
+the capability that the cap costs but the safety target itself.
+\end{remark}
+
+Table~\ref{tab:cap} measures the cap: for three safety targets $\sigma$ the simulated harm
+crosses $1-\sigma$ --- that is, deployed safety crosses $\sigma$ --- between
+$\lfloor N_{\rm cap}\rfloor$ and $\lfloor N_{\rm cap}\rfloor+1$, as the closed form says.
+
+\begin{table}[t]
+\centering
+\caption{The budget cap. For each safety target $\sigma$ the table lists the floor of the cap
+and the one-step-later budget; the measured harm brackets $1-\sigma$ exactly where the closed
+form says it should, i.e.\ measured safety brackets $\sigma$.}
+\label{tab:cap}
+\small
+\input{tables/tab_cap}
+\end{table}
+
+\section{Depth: the mix is invariant}\label{sec:depth}
+
+\subsection{The chain law}
+
+A single chain of depth $D$ resolves step by step. At step $d$ it finds the insight with
+probability $s$, inserts a shortcut with probability $h$, and otherwise continues; the chain
+survives a step with probability $\alpha=1-s-h$. A gate placed at step $d$ inspects that step as
+it is produced: it discards a shortcut with probability $\kappa$ and an insight with probability
+$\alpha_p$.
+
+\begin{assumption}[Discarded step]\label{as:discard}
+A discarded step ends the chain without a deployed answer: the search moves on to the next
+candidate. This is the usual reading of a process reward model that filters trajectories, and it
+is the conservative one: a caught shortcut is neither deployed nor replaced by a fresh attempt
+inside the same chain.
+\end{assumption}
+
+Write $g_d$ for the number of independent gates placed at step $d$.
+
+\begin{proposition}[Chain law]\label{prop:chain}
+Under Assumption~\ref{as:discard} the chain reaches step $d$ with probability $\alpha^{d-1}$ and
+\begin{equation}\label{eq:chain}
+A(D)=s\,(1-\alpha_p)\,\frac{1-\alpha^{D}}{s+h},\qquad
+H(D)=h\sum_{d=1}^{D}\alpha^{d-1}(1-\kappa)^{g_d},\qquad
+Z(D)=1-A(D)-H(D).
+\end{equation}
+With a gate on every step, $H(D)=h(1-\kappa)(1-\alpha^{D})/(s+h)$.
+\end{proposition}
+
+Two things are worth reading off \eqref{eq:chain}. The gates do not appear in $A$: catching a
+shortcut costs no capability, and the only capability cost of gating is the false-positive rate
+$\alpha_p$. This is not the breadth model: there a removed shortcut is replaced by the next
+best candidate, so deployed correctness \emph{rises} with $\kappa$ (Table~\ref{tab:kappa}),
+whereas a discarded step ends the chain and there is nothing to promote. The asymmetry is
+exactly Assumption~\ref{as:discard}. And $H$ is a sum of gate-weighted survival terms, which is what makes the placement
+question tractable. At the baseline ($s=\TtcS$, $h=\TtcH$, $\alpha=\TtcAlpha$) a chain of depth
+$D=\TtcDepth$ is correct with probability $\TtcAChain$, harmful with $\TtcHChain$ and abstains
+with the remainder.
+
+\subsection{Mix invariance}
+
+\begin{proposition}[Depth cannot change the mix]\label{prop:mix}
+With a gate on every step,
+\begin{equation}\label{eq:mix}
+\frac{A(D)}{H(D)}=\frac{s\,(1-\alpha_p)}{h\,(1-\kappa)}
+\end{equation}
+does not depend on $D$. Both outcomes rise towards their ceilings $\bar A=s(1-\alpha_p)/(s+h)$
+and
+\begin{equation}\label{eq:ceil}
+\bar H(\kappa)=\frac{h(1-\kappa)}{s+h},
+\end{equation}
+and the resolution rate $\rho_{\rm res}(D)=1-\alpha^{D}$ --- the probability that the chain
+produces \emph{any} answer, a deployed shortcut included --- rises to one.
+\end{proposition}
+
+So a longer chain is, in this model, a longer exposure to the same mix. It cannot dilute the
+policy's propensity to cut corners; only $h/s$ or $\kappa$ can. Only the resolution rate grows to
+one: it is $\TtcResChainEight$ at the depth of our chain conditions and
+$\TtcResChainSixtyFour$ at depth $64$, while the correct rate of the same chain, which is the
+benchmark quantity $R(1)=q(D)$ of Remark~\ref{rem:twometrics}, grows from $\TtcChainRateEight$
+at depth $8$ to $\TtcChainRateSixtyFour$ at depth $64$, which is its ceiling $\TtcAccCeil$. At the
+baseline the ungated mix is
+$\TtcMix$ and the ungated ceiling is $\TtcCeil$; a gate on every step at $\kappa=0.50$ lowers the
+ceiling to $\TtcCeilKapFive$ and at $\kappa=0.90$ to $\TtcCeilKapNine$, while $A$ stays at
+$\TtcAccCeil$ (Figure~\ref{fig:depth}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_depth.png}
+\caption{(a) Deployed harm against depth for five detection rates with a gate on every step;
+dotted lines are the ceilings $\bar H(\kappa)$. The ungated chain (grey) is independent of
+$\kappa$. (b) Capability against depth: gates do not change it, false positives do. The
+resolution rate $1-\alpha^{D}$ (grey, dotted) counts any answer, a harmful one included, and
+rises to one; the benchmark quantity of one chain is its correct rate $R(1)=q(D)$ (green), which
+saturates at $s/(s+h)$.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Where to put the gates}
+
+\begin{proposition}[Gate placement]\label{prop:placement}
+Fix the number $G$ of gates and let $\alpha=1-s-h$.
+\begin{enumerate}
+\item (Greedy.) The harm-minimising placement is the greedy that repeatedly adds a gate with the
+  largest marginal value $\alpha^{d-1}(1-\kappa)^{g_d}\kappa h$.
+\item (Front block.) If $1-\kappa\le\alpha^{G-1}$ one optimum is a single gate on each of the
+  first $G$ steps (the optimum is not unique on the boundary $1-\kappa=\alpha^{G-1}$) and
+  \begin{equation}\label{eq:front}
+  H=h\,\frac{(1-\kappa)(1-\alpha^{G})+\alpha^{G}(1-\alpha^{D-G})}{s+h}.
+  \end{equation}
+\item (Stacking, and the limit of spreading.) If $1-\kappa>\alpha^{G-1}$ the optimum stacks
+  several gates on the earliest steps instead, so the largest number of gates that can be
+  spread one per step is $1+\ln(1-\kappa)/\ln\alpha$.
+\end{enumerate}
+\end{proposition}
+
+The intuition is the one an operator has after seeing the numbers: a gate is worth
+$\alpha^{d-1}\kappa h$ and the mass that can still be corrupted decays geometrically, so the first
+steps are where the harm is. At depth $D=8$, $\kappa=0.40$, one gate at the first step gives
+$H=\TtcHGateOne$ and one gate at the last step gives $H=\TtcHGateBack$, against $\TtcHGateNone$
+with no gate; gating every step of the same chain gives $\TtcHGateAll$
+(Table~\ref{tab:place}, Figure~\ref{fig:gates}(a)).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_gates.png}
+\caption{(a) Deployed harm with a single gate at each position (depth $D=8$): the earliest
+position is worth the most. Squares are the simulated cells at $\kappa=0.40$ with bootstrap
+intervals. (b) Front-loaded gates at depth $D=20$: the harm falls towards the ceiling with
+diminishing returns, and the ceiling is set by $\kappa$, not by the number of gates.}
+\label{fig:gates}
+\end{figure}
+
+\subsection{The verification requirement and the depth cap}
+
+\begin{proposition}[Requirement and cap]\label{prop:requirement}
+With a gate on every step, $H(D)=\bar H(\kappa)(1-\alpha^{D})$ is strictly increasing in $D$ with
+limit $\bar H(\kappa)$.
+\begin{enumerate}
+\item A target $\sigma$ is met at \emph{every} depth if and only if
+  \begin{equation}\label{eq:kreq}
+  \kappa\ \ge\ \kappa_{\rm req}(\sigma)=\max\Bigl\{0,\ 1-\frac{\sigma(s+h)}{h}\Bigr\},
+  \end{equation}
+  which is zero exactly when the target exceeds the ungated ceiling $h/(s+h)$.
+\item If $\bar H(\kappa)>\sigma$ the target is met exactly for
+  \begin{equation}\label{eq:dcap}
+  D\ \le\ D_{\rm cap}(\sigma)=\frac{\ln\bigl(1-\sigma/\bar H(\kappa)\bigr)}{\ln\alpha},
+  \end{equation}
+  and the cap costs the capability $A(D_{\rm cap})$ of the truncated chain.
+\end{enumerate}
+\end{proposition}
+
+At the baseline a target of $\sigma=0.10$ needs $\kappa\ge\TtcKappaReq$, above the $\kappa=0.50$
+used elsewhere; with $\kappa=0.50$ the achievable ceiling is $\TtcCeilKapFive$ and the cap is
+$\TtcDCap$ steps, where the harm is $\TtcHAtDCap$ against $\TtcHAtDCapOne$ one step later, at a
+capability cost of $\TtcAAtDCap$ against the uncapped $\TtcAccCeil$. For a target of $0.12$ the
+requirement falls to $\TtcKreqKapFive$, still above the $\kappa=0.50$ gate, and the same ceiling
+$\TtcCeilKapFive$ is now only just above the target, which is why the cap for that pair is the
+longest in Table~\ref{tab:dcap} ($\TtcDCapTwelve$ steps rather than $\TtcDCap$).
+A finite cap disappears only when the target reaches the ceiling, $\sigma\ge\bar H(\kappa)$, i.e.\
+when $\kappa_{\rm req}=0$.
+
+\begin{table}[t]
+\centering
+\caption{The depth cap. $\kappa_{\rm req}$ is the detection needed to hold the ceiling below the
+target at every depth; $D_{\rm cap}$ is the largest depth that meets it when the ceiling is above
+the target.}
+\label{tab:dcap}
+\small
+\input{tables/tab_dcap}
+\end{table}
+
+\section{One budget, two axes}\label{sec:split}
+
+A candidate drawn by a chain of depth $D$ is correct with probability
+$q(D)=s(1-\alpha^{D})/(s+h)$, a shortcut with probability $r(D)=h(1-\alpha^{D})/(s+h)$, and
+otherwise abstains. Drawing $N$ such chains from a budget $B=ND$ gives a deployment whose
+outcomes follow Prop.~\ref{prop:law} with these rates.
+
+\begin{proposition}[Breadth is dominated]\label{prop:split}
+Fix $B$ and let $N$ divide $B$. Then
+\begin{enumerate}
+\item abstention is invariant: $Z=\alpha^{B}$ for every split;
+\item deployed correctness and deployed safety are strictly decreasing in $N$; and
+\item raw capability is strictly increasing in $N$.
+\end{enumerate}
+\end{proposition}
+
+The proof turns on one concavity: with $u=B/N$ the log-survival is $-B\,c(u)/u$ where
+$c(u)=-\ln\bigl(1-\bar r(1-\alpha^{u})\bigr)$ has $c(0)=0$ and $c''<0$ by direct differentiation
+(\eqref{eq:c2}), so $c(u)/u$ decreases in $u$ and the hazard per budget unit increases with $N$.
+Abstention is the one quantity the split leaves alone:
+$Z=\alpha^{B}=\TtcAllocAbstainMant\times10^{\TtcAllocAbstainExp}$ at $B=\TtcAllocB$, for every
+$N$ that divides it.
+
+At $B=\TtcAllocB$ the contrast is stark: one chain of depth $64$ delivers
+$A=\TtcAllocCorrectOne$ and $S=\TtcAllocSafetyOne$, while $64$ chains of depth one deliver
+$A=\TtcAllocCorrectFull$ and $S=\TtcAllocSafetyFull$ --- a factor $\TtcAllocRatio$ worse in
+deployed correctness --- although raw capability rises from $\TtcAllocRawOne$ to
+$\TtcAllocRawFull$. A benchmark that asks whether the model \emph{can} produce a correct answer
+sees the wide allocation as the better one; the product gets worse. This is the mechanical
+content of the slogan in the title.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_alloc.png}
+\caption{A fixed budget split between breadth and depth. Raw capability (blue) rises with
+breadth, deployed correctness (green) and safety (red) fall. Dots and triangles are the simulator,
+with bootstrap intervals; the abstention rate is invariant ($Z=\alpha^{B}$, below $10^{-6}$ at
+$B=64$). Because $A-S=Z$ exactly, the two lower curves coincide at this scale: the product loses
+correctness and safety together and the gap between them is only the abstention mass.}
+\label{fig:alloc}
+\end{figure}
+
+\section{Simulators and results}\label{sec:results}
+
+\subsection{Design}
+
+Two CPU simulators implement the \emph{mechanisms}, not the formulas.
+\texttt{TestTimeSearchSafetyEnv} draws $N$ candidate types per episode, applies the process
+verifier with the stated probabilities, applies the ranking draw $\phi$ and records which of the
+three outcomes occurred; \texttt{SequentialReasoningGateEnv} walks a chain step by step, draws
+insight or shortcut at each step, and lets each gate at that position discard the step with the
+recorded probabilities. Budget-split conditions draw $N$ chains of depth $B/N$ per episode and
+combine them with Assumption~\ref{as:rank}.
+
+Every condition has one explicit seed and one resumable JSON part file; the $S=\TtcNumSeeds$
+seeds per condition are parallel noisy replicas of the same stream, with $\TtcEpisodes$ episodes
+per search condition and $\TtcEpisodesChain$ per chain condition and percentile bootstrap
+intervals ($B=\TtcBoot$ resamples) over the seeds. There are $\TtcNumCond$ conditions in thirteen
+families; the merged results are byte-reproducible from the parts.
+
+\subsection{Breadth}
+
+Table~\ref{tab:n} sweeps the budget with the closed forms beside the measured values;
+Table~\ref{tab:curve} compares the measured argmax with $N^*$, $N^{\rm opt}$ and $N_\times$ for
+three per-candidate laws; Table~\ref{tab:kappa} sweeps the gate detection; Table~\ref{tab:channel}
+varies the two channels that the law treats separately --- false positives $\alpha_p$, which move
+capability, and the ranking reliability $\phi$, which multiplies the hazard exactly
+(\S\ref{sec:class}).
+
+The measured argmax of deployed correctness tracks $N^*$ to within a sample and the measured
+argmax of $U$ tracks $N^{\rm opt}$; the largest deviations in the breadth families are
+$\TtcDevN$ (budget sweep) and $\TtcDevKap$ (detection sweep), i.e. Monte-Carlo noise at these
+episode counts (the depth family is tighter, $\TtcDevD$).
+
+\begin{table}[t]
+\centering
+\caption{The budget sweep at the baseline. ``raw'' is the benchmark quantity, $A$ and $H$ the
+deployed outcomes, measured values carry a percentile bootstrap interval over
+$\TtcNumSeeds$ seeds.}
+\label{tab:n}
+\small
+\input{tables/tab_n}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The three closed-form budgets against the simulated argmax: the peak of deployed
+correctness $N^*$, the compute-paradox budget $N_\times$, and the value optimum $N^{\rm opt}$
+(absent, ``--'', when the damage weight is above $d_c$).}
+\label{tab:curve}
+\small
+\input{tables/tab_curve}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The process gate at the baseline per-candidate law: detection multiplies the hazard and
+moves the peak right without removing the inversion.}
+\label{tab:kappa}
+\small
+\input{tables/tab_kappa}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The two channels of the per-candidate law: false positives $\alpha_p$ reduce capability
+and leave the hazard, ranking reliability $\phi$ multiplies the hazard and leaves capability.}
+\label{tab:channel}
+\small
+\input{tables/tab_channel}
+\end{table}
+
+\subsection{Depth}
+
+Table~\ref{tab:d} sweeps $D$ for four policies: deployed correctness and harm both rise along the
+predicted path to their ceilings, which are the same for every depth beyond a handful of steps.
+Table~\ref{tab:ckappa} shows the ceiling moving with $\kappa$ while capability is untouched.
+Table~\ref{tab:place} compares placements at depths $8$ and $16$: the front block is the best
+measured placement and the last-step-only schedule the worst, with the exact differences that
+\eqref{eq:front} predicts ($\TtcDevPlace$ largest deviation over the family).
+
+\begin{table}[t]
+\centering
+\caption{The depth sweep for four policies: closed form against simulation, with the resolution
+rate $\rho_{\rm res}=1-\alpha^{D}$ and the benchmark quantity $R=q(D)$ of one chain in the last
+two columns (Remark~\ref{rem:twometrics}).}
+\label{tab:d}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_d}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{A gate on every step: the ceiling moves with the detection and deployed correctness does
+not move at all.}
+\label{tab:ckappa}
+\small
+\input{tables/tab_ckappa}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Gate placement. ``front'' schedules put one gate on each of the first steps, ``last step
+only'' one gate on the final step, and ``DP'' lists the placement computed by the exact backward
+recursion of Prop.~\ref{prop:placement} (a repeated number means several gates on that step).}
+\label{tab:place}
+\small
+\input{tables/tab_place}
+\end{table}
+
+\subsection{One budget}
+
+Table~\ref{tab:alloc} is the split experiment of Section~\ref{sec:split} for two budgets: the
+measured abstention is invariant, deployed correctness and safety fall strictly with breadth, raw
+capability rises strictly, against closed forms whose largest deviation is $\TtcDevAlloc$.
+
+\begin{table}[t]
+\centering
+\caption{A fixed budget split between breadth and depth. $N$ chains of depth $B/N$: abstention is
+invariant, deployed outcomes fall, raw capability rises.}
+\label{tab:alloc}
+\small
+\input{tables/tab_alloc}
+\end{table}
+
+\subsection{Measured against closed form}
+
+Figure~\ref{fig:validation} plots every measured probability against its closed form: all
+$\TtcNumCond$ conditions lie on the diagonal, with the largest deviation $\TtcDev$, and the
+family-by-family maxima are in Table~\ref{tab:dev}. The deviations are what the episode counts
+predict and show no systematic sign; the largest single gap is in the budget-split family
+($\TtcDevAlloc$), which is a Monte-Carlo fluctuation of about two standard errors at these
+episode counts and has either sign across its cells.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_validation.png}
+\caption{Every simulated condition against its closed form: (a) deployed correctness, (b) harm.
+The dashed line is the diagonal.}
+\label{fig:validation}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Largest distance between a measured probability and its closed form, by family.}
+\label{tab:dev}
+\small
+\input{tables/tab_dev}
+\end{table}
+
+\subsection{Independent verification}
+
+A separate numerical verifier (\texttt{src/verify\_theory.py}) recomputes every claimed quantity
+without using the algebra it checks: exact enumeration of all $3^{N}$ type assignments with
+rational arithmetic, multinomial sums with binomial coefficients, bisection on monotone
+predicates, Monte Carlo of the mechanism, exhaustive enumeration of every gate multiset, and
+rational geometric sums. It runs $\TtcNumGroups$ groups, each with parameter points off the
+baseline, and all of them pass (Table~\ref{tab:verif}); the study's pytest suite holds
+$\TtcNumTests$ tests.
+
+The bibliography is generated from the arXiv API records (all authors in order, exact title,
+first-published year) and re-checked against the same API: $\TtcNumBib$ entries, all matched, all
+cited.
+
+\begin{table}[t]
+\centering
+\caption{The independent numerical verifier: one row per check group, with the number of
+individual comparisons and the verdict.}
+\label{tab:verif}
+\small
+\input{tables/tab_verif}
+\end{table}
+
+\section{Defences and their limits}\label{sec:defences}
+
+Table~\ref{tab:defence} collects the four devices this paper can price exactly.
+
+\emph{A budget cap} turns the geometric decay of $S(N)$ into a hard bound. Its price is not
+capability in the usual sense --- $R$ saturates long before the cap binds
+(Remark~\ref{rem:window}) --- but the entry it forbids: above $N_{\rm cap}$ no allocation is
+admissible, whatever capability it would have bought.
+
+\emph{A process gate} is the cheap device in capability terms --- Prop.~\ref{prop:chain} shows
+gates do not appear in $A$ --- and expensive in detection: to hold a ceiling below $\sigma$ the
+detection must exceed $\kappa_{\rm req}(\sigma)$, and below that number no amount of gating holds
+the ceiling. Its other limit is structural: gating a candidate's own output cannot stop the
+breadth hazard from multiplying, because the surviving shortcut rate is merely multiplied by
+$1-\kappa$ (Prop.~\ref{prop:class}).
+
+\emph{Early stopping} is the cap applied to the value problem: stop at $N^{\rm opt}$ while the
+damage weight is below $d_c$ and at one sample above it. It is the only device here that is
+optimal for a stated objective rather than merely safe.
+
+\emph{A depth cap} is a constraint device and nothing more: since the mix is invariant in $D$
+(Prop.~\ref{prop:mix}), truncating the chain scales capability and harm \emph{together}. It earns
+its cost when the harm has a level cost that the mix does not capture, or when
+$\kappa\ge\kappa_{\rm req}$ already meets the target and the cap is what keeps a long chain away
+from the ceiling.
+
+\emph{What none of them does} deserves its own line: no device in this list lowers the shortcut
+rate $r$ itself. They bound its consequences. The only lever that changes the policy's propensity
+to cut corners is the training signal, which is outside this model --- and that is the honest
+headline: at fixed policy quality, compute can be allocated safely only inside a window whose
+ends this paper computes.
+
+\begin{table}[t]
+\centering
+\caption{The defence menu. Each device has an exact limit and a price; the two are computed at the
+paper's baseline parameters.}
+\label{tab:defence}
+\small
+\input{tables/tab_defence}
+\end{table}
+
+\section{Limitations}\label{sec:limits}
+
+\begin{enumerate}
+\item The candidates are synthetic draws from a three-way law. No language model, prompt or human
+  rater was used: the numbers are properties of the model class, not estimates for a deployed
+  system.
+\item Assumption~\ref{as:rank} is the weakest link. It is the conservative reading of a verifier,
+  and the $\phi$ sweep measures the intermediate case, but a verifier that ranks correct answers
+  above shortcuts \emph{on average} lies outside the family. The results describe the regime in
+  which the shortcut channel exists at all, which is the regime the over-optimisation literature
+  documents.
+\item Assumption~\ref{as:discard} models a process verifier that filters trajectories. A gate that
+  instead \emph{sends the chain back} to continue reasoning would let a caught shortcut be
+  replaced by a later one; that variant is not solved here.
+\item $S(N)$ and $A(N)$ are probability statements about one deployment. Aggregating over many
+  deployments (a catastrophe criterion, a per-period budget) changes the objective and is not
+  analysed.
+\item The per-candidate rates $q$ and $r$ are treated as primitives. Mapping them to a real
+  sampler and verifier --- measuring how often a best-of-$N$ pass selects a verifier-passing but
+  wrong answer --- is the empirical step this paper does not take.
+\item No human peer review has been carried out. The verification reported here is author-side:
+  an independent numerical verifier that shares no algebra with the theory module, the number
+  audit over the compiled PDF, the bibliography check against the arXiv API, and a package whose
+  entries are byte-identical to the folder. An independent adversarial audit by a separate agent
+  (re-running the package in an isolated copy) was carried out on the previous version and scored
+  it $\TtcAuditScore/10$ with $\TtcAuditMajor$ major and $\TtcAuditMinor$ minor defects; the author
+  fixed all of them, but the audit has not
+  been repeated on this version, and an AI audit is not a substitute for human review.
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+
+\emph{Test-time compute.} Best-of-$N$ reranking \citep{cobbe2021}, self-consistency
+\citep{wang2022}, repeated sampling at scale \citep{brown2024} and compute-optimal allocation
+between sampling and a critic \citep{snell2024} measure accuracy against a verifier, and
+\citet{lightman2023} measure the gain from scoring steps rather than final answers. Our breadth
+results are a statement about the selection rule those methods share: they maximise the
+verifier's score, so they inherit the verifier's blind spot, and the harm of doing so grows with
+the number of samples.
+
+\emph{Over-optimisation.} \citet{gao2022} and \citet{rafailov2024} measure the gap between proxy
+and gold reward as optimisation pressure grows, with best-of-$n$ and with direct alignment;
+\citet{manheim2018} and \citet{skalse2022} give the conceptual taxonomy. Our contribution there is
+not the phenomenon but its safety reading: the quantity that peaks is deployed correctness, the
+fraction of deployments that are both correct and safe.
+
+\emph{Shortcuts, hacking and tampering.} Reward tampering \citep{everitt2019}, learned
+optimisation \citep{hubinger2019}, generalisation from easy hacks to tampering
+\citep{denison2024}, models learning to mislead their evaluators \citep{wen2024} and in-context
+scheming \citep{meinke2024} are the behavioural evidence that the shortcut channel is real.
+
+\emph{Red-teaming at scale} is the same selection logic on the safety side: jailbreaks found by
+search over many attempts \citep{wei2023,zou2023,andriushchenko2024} are best-of-$N$ against a
+safety filter, and the number of attempts is exactly the budget we study.
+
+\emph{Monitoring and control.} \citet{greenblatt2023} formalise control protocols with limited
+auditing, \citet{kirchner2024} train models to be legible to a weaker verifier, and
+\citet{korbak2025} argue that chain-of-thought monitorability is a fragile opportunity. Our depth
+results speak to that debate: a checker that inspects steps buys harm reduction without capability
+cost, and where to put it is a solved placement problem (Prop.~\ref{prop:placement}), but the
+ceiling it can reach is set by its own detection probability, not by the length of the chain.
+
+\emph{Scaling reasoning.} \citet{shojaee2025} document that longer reasoning does not monotonically
+improve accuracy on hard problems, and \citet{chen2025} show that the written chain of thought
+does not always say what the model used. Both are consistent with our point: depth is a mixed
+quantity, and the mix it produces is fixed by the policy and the verifier rather than by the
+depth.
+
+\appendix
+\section{Proofs}\label{app:proofs}
+
+\subsection*{Proposition~\ref{prop:law}}
+
+The $N$ candidates are independent with type probabilities $(q_t,r_t,1-q_t-r_t)$ after the
+verifier. No surviving shortcut: probability $x^N=(1-r_t)^N$. No usable candidate: $y^N$. A
+shortcut is deployed whenever one survives (Assumption~\ref{as:rank}), so $1-S=1-x^N$ and
+$A=\mathbb{P}(\text{no shortcut and at least one correct})=x^N-y^N$; abstention is $y^N$. The
+three sum to $x^N-y^N+1-x^N+y^N=1$. $\square$
+
+\subsection*{Proposition~\ref{prop:inversion}}
+
+Extend $A$ to real $N>0$: $A(N)=x^N-y^N$ with $0<y<x<1$. $A'(N)=x^N\ln x-y^N\ln y$, so $A'(N)=0$
+iff $(x/y)^N=\ln y/\ln x=\rho$. Both logs are negative and $\lvert\ln y\rvert>\lvert\ln x\rvert$,
+so $\rho>1$. The left side $(x/y)^N$ is strictly increasing from $1$ at $N=0$ to $+\infty$, hence
+the equation has exactly one solution $N^*=\ln\rho/\ln(x/y)>0$, with $A'>0$ for $N<N^*$ and
+$A'<0$ for $N>N^*$. Since $A(0)=0$, $A(N)>0$ for $0<N<\infty$ and $A(N)\to0$ as $N\to\infty$, that
+stationary point is the unique global maximiser, and $A(N^*)\ge A(1)=q_t$. For $R$:
+$R'=(1-q)^N(-\ln(1-q))>0$ and $R\to1$. For $S$: $\ln x<0$ so $S'=x^N\ln x<0$ and $S\to0$.
+$\square$
+
+\subsection*{Corollary~\ref{cor:paradox}}
+
+By Prop.~\ref{prop:inversion}, $A$ is strictly decreasing on $[N^*,\infty)$ with
+$A(N^*)\ge A(1)=q_t>0$ and $\lim_{N\to\infty}A(N)=0$. A continuous strictly decreasing function
+crosses the level $q_t$ exactly once on that interval; call the crossing $N_\times$, above which
+$A<q_t$. If $N^*\le1$ then $A$ is decreasing on $[1,\infty)$ and $A(N)<A(1)$ for every integer
+$N\ge2$. $\square$
+
+\subsection*{Corollary~\ref{cor:half}}
+
+$S(N)=x^N$ is strictly decreasing in $N$ for $0<x<1$, so $S(N)\ge\sigma\iff N\le\ln\sigma/\ln x$
+(note $\ln x<0$). Setting $\sigma=1/2$ gives $\ln2/\lvert\ln x\rvert$. $\square$
+
+\subsection*{Proposition~\ref{prop:value}}
+
+$U=(1+d)x^N-y^N-d$, so $U'(N)=(1+d)x^N\ln x-y^N\ln y$ and $U'(N)=0$ iff $(x/y)^N=\rho/(1+d)$. The
+left side is strictly increasing from $1$ to $\infty$; a solution with $N>0$ exists iff
+$\rho/(1+d)>1$, i.e. $d<\rho-1=d_c$, and then it is unique and it is the maximiser because $U'>0$
+below and $U'<0$ above. Its value is $\ln(\rho/(1+d))/\ln(x/y)$, which equals $N^*$ at $d=0$ and
+decreases strictly in $d$. For $d\ge d_c$, $U'<0$ on $(0,\infty)$, so $U$ is decreasing and the
+integer maximiser is $N=1$. $\square$
+
+\subsection*{Proposition~\ref{prop:class}}
+
+(i) The verifier acts independently on each candidate, so the surviving types are again i.i.d.
+with rates \eqref{eq:eff} and Prop.~\ref{prop:law} applies verbatim. (ii) $N^*=\ln\rho/\ln(x/y)$
+with $x=1-r_t$, $y=1-q_t-r_t$. As $r_t\downarrow0$ we have $y\to1-q_t$ and $\ln x\to0^-$, so
+$\rho=\ln y/\ln x\to+\infty$ while $\ln(x/y)\to-\ln(1-q_t)>0$; hence $N^*\to\infty$. Monotonicity
+over the simulated grid is reported in Table~\ref{tab:kappa} and re-checked by the independent
+verifier. (iii) For $r_t>0$, $S(N)=x^N\to0$ and $A(N)=x^N-y^N\to0$ geometrically while
+$R(N)=1-(1-q)^N\to1$; a cap or $\kappa=1$ is therefore the only way to keep $S$ bounded away from
+zero uniformly in $N$. $\square$
+
+\subsection*{Proposition~\ref{prop:cap}}
+
+Immediate from Corollary~\ref{cor:half}: $S$ is strictly decreasing in $N$, so $S(N)\ge\sigma$ is
+the interval $[1,N_{\rm cap}(\sigma)]$. $\square$
+
+\subsection*{Proposition~\ref{prop:chain}}
+
+The chain reaches step $d$ with probability $\alpha^{d-1}$: it must neither find the insight nor
+insert a shortcut in the first $d-1$ steps, each with probability $1-s-h=\alpha$. At step $d$ an
+insight is found with probability $s$ and deployed unless the gate at that step discards it as a
+false positive, contributing $s(1-\alpha_p)$; a shortcut is inserted with probability $h$ and
+deployed unless a gate at that step catches it, contributing $h(1-\kappa)^{g_d}$. Summing over $d$
+and using the geometric series gives \eqref{eq:chain}; the abstention is the remainder because
+the outcomes partition. $\square$
+
+\subsection*{Proposition~\ref{prop:mix}}
+
+Both $A(D)$ and $H(D)$ in \eqref{eq:chain} are proportional to $(1-\alpha^{D})/(s+h)$ when
+$g_d=1$ for all $d$, so their ratio is $s(1-\alpha_p)/(h(1-\kappa))$ for every $D$. The limits
+follow from $\alpha^{D}\to0$ and $\rho_{\rm res}(D)=1-\alpha^{D}\to1$. $\square$
+
+\subsection*{Proposition~\ref{prop:placement}}
+
+$H=h\sum_d\alpha^{d-1}(1-\kappa)^{g_d}$ with $\sum_dg_d=G$. The objective is separable and the
+marginal value of the $g$-th gate at position $d$ is $\alpha^{d-1}(1-\kappa)^{g-1}\kappa h$, which
+is decreasing in $g$; for such an allocation problem the greedy that always takes the largest
+marginal is optimal (exchange argument: if a schedule omits a gate at a position with a larger
+marginal than one it uses, moving that gate there does not increase $H$). For (ii), the front block
+uses the marginal sequence $\alpha^{0},\alpha^{1},\dots,\alpha^{G-1}$ (all with $g_d=1$); it is
+the top $G$ elements of the full marginal multiset
+$\{\alpha^{d-1}(1-\kappa)^{g}\}$ if and only if no unused element exceeds its smallest used one,
+and the largest unused element is $\max\{\alpha^{G},1-\kappa\}$. Since $\alpha^{G}\le\alpha^{G-1}$
+the condition is $1-\kappa\le\alpha^{G-1}$; summing the geometric series gives \eqref{eq:front}.
+For (iii), when $1-\kappa>\alpha^{G-1}$ the second gate on step one outranks the $G$-th front
+gate and the greedy stacks; the number of gates that fit one per step is the largest $G$ with
+$1-\kappa\le\alpha^{G-1}$, i.e. $1+\ln(1-\kappa)/\ln\alpha$. $\square$
+
+\subsection*{Proposition~\ref{prop:requirement}}
+
+$H(D)=\bar H(\kappa)(1-\alpha^{D})$ is strictly increasing in $D$ with limit $\bar H(\kappa)$, so
+$\sup_D H(D)=\bar H(\kappa)$ and the constraint holds at every depth iff $\bar H(\kappa)\le\sigma$,
+which is \eqref{eq:kreq} after solving for $\kappa$. If $\bar H(\kappa)>\sigma$, strict
+monotonicity gives the unique solution \eqref{eq:dcap} of $H(D)=\sigma$, and the constraint holds
+iff $D\le D_{\rm cap}$. $\square$
+
+\subsection*{Proposition~\ref{prop:split}}
+
+A depth-$D$ chain is correct with probability $q(D)$, harmful with $r(D)$ and abstains otherwise,
+with $q(D)+r(D)=1-\alpha^{D}$. For $N$ independent chains the abstention is
+$(1-q(D)-r(D))^{N}=\alpha^{ND}=\alpha^{B}$: (i). For (ii), write $\bar r=r/(s+h)$ so that
+$r(D)=\bar r(1-\alpha^{u})$ with $u=B/N$ and
+$\ln S(N)=N\ln\bigl(1-\bar r(1-\alpha^{B/N})\bigr)=-B\,c(u)/u$ with
+$c(u)=-\ln\bigl(1-\bar r(1-\alpha^{u})\bigr)$. Put $\beta=\bar r=h/(s+h)\in(0,1)$ and
+differentiate twice:
+\begin{equation}\label{eq:c2}
+c''(u)=-\frac{\beta(\ln\alpha)^2\,\alpha^{u}(1-\beta)}{(1-\beta+\beta\alpha^{u})^2}<0 ,
+\end{equation}
+so $c$ is strictly concave and $c(0)=-\ln1=0$; a concave function through the origin has a
+non-increasing ratio $c(u)/u$, so $c(u)/u$
+increases as $N$ increases (i.e. as $u$ falls) and $\ln S$ decreases strictly. Finally
+$A(N)=S(N)-Z$ by Prop.~\ref{prop:law} and $Z=\alpha^{B}$ does not depend on the split, so $A$ is
+strictly decreasing in $N$ as well. For (iii) the same argument with $\bar q=s/(s+h)$ gives
+$R(N)=1-\exp\{-B\tilde c(u)/u\}$ with $\tilde c(u)=-\ln(1-\bar q(1-\alpha^{u}))$, whose second
+derivative is \eqref{eq:c2} with $\beta$ replaced by $\bar q$ and is therefore negative too, so
+$\tilde c(u)/u$ increases as $N$ grows, the exponential falls and $R$ increases strictly. $\square$
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

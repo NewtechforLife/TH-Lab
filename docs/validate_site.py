@@ -8,7 +8,7 @@ counts:
   * images carry alt text and intrinsic width/height
   * each page has <html lang>, charset, viewport, title, stylesheet, site.js,
     a language toggle, and an equal number of Korean/English text nodes
-  * the two paper pages carry the Google Scholar (Highwire) meta tags and an
+  * every paper page carries the Google Scholar (Highwire) meta tags and an
     absolute citation_pdf_url
   * robots.txt and sitemap.xml exist and every page URL is listed
   * PDF and zip assets are real files of their type
@@ -70,6 +70,10 @@ PAPERS = {
     "papers/recursive-self-modification-collapse.html": {
         "pdf": "assets/recursive-self-modification-collapse.pdf",
         "title_fragment": "Two loops that eat themselves",
+    },
+    "papers/test-time-compute-safety-inversion.html": {
+        "pdf": "assets/test-time-compute-safety-inversion.pdf",
+        "title_fragment": "More thinking, less safe",
     },
 }
 REQUIRED_SCHOLAR = (
@@ -298,7 +302,8 @@ def check_assets() -> None:
                 "assets/sycophancy-truthfulness-collapse.pdf",
                 "assets/delegation-chain-moral-hazard.pdf",
                 "assets/ai-control-protocol-pareto.pdf",
-                "assets/recursive-self-modification-collapse.pdf"):
+                "assets/recursive-self-modification-collapse.pdf",
+                "assets/test-time-compute-safety-inversion.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -321,7 +326,7 @@ def check_assets() -> None:
                      "reward_hacking_package.zip", "deceptive_alignment_package.zip",
                      "scalable_oversight_package.zip", "sycophancy_truthfulness_package.zip",
                      "delegation_chain_package.zip", "ai_control_protocol_pareto_package.zip",
-                     "recursive_self_modification_package.zip"):
+                     "recursive_self_modification_package.zip", "test_time_compute_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -353,7 +358,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 12  # hub, R1, R3, Study 2–Study 9, kit
+    expected_pages = 13  # hub, R1, R3, Study 2–Study 10, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -376,6 +381,7 @@ def check_citations_consistency() -> None:
         "papers/delegation-chain-moral-hazard.html": ["6.5", "8.5", "121", "172", "0.4741", "0.025", "1.25", "0.0455", "0.998", "39"],
         "papers/ai-control-protocol-pareto.html": ["0.0883", "11.8470", "0.6349", "0.2710", "0.1500", "1.3581", "0.0347", "0.0027", "137", "374", "7.7", "9.4"],
         "papers/recursive-self-modification-collapse.html": ["0.7920", "0.9519", "2.97", "0.1919", "0.0101", "68.4", "0.9950", "0.9909", "0.1494", "0.9612", "4.537", "6.565", "0.300", "5.931", "201", "21/21", "7.5"],
+        "papers/test-time-compute-safety-inversion.html": ["10.99", "0.7357", "79.7", "0.0057", "11.30", "3.94", "0.2417", "3.000", "0.2500", "0.0250", "0.6000", "7.21", "0.1881", "0.2039", "0.7500", "0.0375", "0.0036", "85", "12/12", "8.5"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():
