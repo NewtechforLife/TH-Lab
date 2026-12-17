@@ -1,0 +1,454 @@
+{
+ "checked": "2026-12-17",
+ "arxiv_api": "https://export.arxiv.org/api/query?id_list=",
+ "crossref_api": "https://api.crossref.org/works/",
+ "entries": {
+  "gerstgrasser2024": {
+   "id": "2404.01413",
+   "arxiv_id_full": "2404.01413v2",
+   "title": "Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data",
+   "authors": [
+    "Matthias Gerstgrasser",
+    "Rylan Schaeffer",
+    "Apratim Dey",
+    "Rafael Rafailov",
+    "Henry Sleight",
+    "John Hughes",
+    "Tomasz Korbak",
+    "Rajashree Agrawal",
+    "Dhruv Pai",
+    "Andrey Gromov",
+    "Daniel A. Roberts",
+    "Diyi Yang",
+    "David L. Donoho",
+    "Sanmi Koyejo"
+   ],
+   "published": "2024-04-01",
+   "n_authors": 14,
+   "source": "arxiv",
+   "bib_key": "gerstgrasser2024",
+   "match": true
+  },
+  "alemohammad2023": {
+   "id": "2307.01850",
+   "arxiv_id_full": "2307.01850v1",
+   "title": "Self-Consuming Generative Models Go MAD",
+   "authors": [
+    "Sina Alemohammad",
+    "Josue Casco-Rodriguez",
+    "Lorenzo Luzi",
+    "Ahmed Imtiaz Humayun",
+    "Hossein Babaei",
+    "Daniel LeJeune",
+    "Ali Siahkoohi",
+    "Richard G. Baraniuk"
+   ],
+   "published": "2023-07-04",
+   "n_authors": 8,
+   "source": "arxiv",
+   "bib_key": "alemohammad2023",
+   "match": true
+  },
+  "dohmatob2024": {
+   "id": "2402.07043",
+   "arxiv_id_full": "2402.07043v2",
+   "title": "A Tale of Tails: Model Collapse as a Change of Scaling Laws",
+   "authors": [
+    "Elvis Dohmatob",
+    "Yunzhen Feng",
+    "Pu Yang",
+    "Francois Charton",
+    "Julia Kempe"
+   ],
+   "published": "2024-02-10",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "dohmatob2024",
+   "match": true
+  },
+  "bertrand2023": {
+   "id": "2310.00429",
+   "arxiv_id_full": "2310.00429v5",
+   "title": "On the Stability of Iterative Retraining of Generative Models on their own Data",
+   "authors": [
+    "Quentin Bertrand",
+    "Avishek Joey Bose",
+    "Alexandre Duplessis",
+    "Marco Jiralerspong",
+    "Gauthier Gidel"
+   ],
+   "published": "2023-09-30",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "bertrand2023",
+   "match": true
+  },
+  "seddik2024": {
+   "id": "2404.05090",
+   "arxiv_id_full": "2404.05090v1",
+   "title": "How Bad is Training on Synthetic Data? A Statistical Analysis of Language Model Collapse",
+   "authors": [
+    "Mohamed El Amine Seddik",
+    "Suei-Wen Chen",
+    "Soufiane Hayou",
+    "Pierre Youssef",
+    "Merouane Debbah"
+   ],
+   "published": "2024-04-07",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "seddik2024",
+   "match": true
+  },
+  "bohacek2023": {
+   "id": "2311.12202",
+   "arxiv_id_full": "2311.12202v2",
+   "title": "Nepotistically Trained Generative-AI Models Collapse",
+   "authors": [
+    "Matyas Bohacek",
+    "Hany Farid"
+   ],
+   "published": "2023-11-20",
+   "n_authors": 2,
+   "source": "arxiv",
+   "bib_key": "bohacek2023",
+   "match": true
+  },
+  "hataya2022": {
+   "id": "2211.08095",
+   "arxiv_id_full": "2211.08095v2",
+   "title": "Will Large-scale Generative Models Corrupt Future Datasets?",
+   "authors": [
+    "Ryuichiro Hataya",
+    "Han Bao",
+    "Hiromi Arai"
+   ],
+   "published": "2022-11-15",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "hataya2022",
+   "match": true
+  },
+  "zelikman2022": {
+   "id": "2203.14465",
+   "arxiv_id_full": "2203.14465v2",
+   "title": "STaR: Bootstrapping Reasoning With Reasoning",
+   "authors": [
+    "Eric Zelikman",
+    "Yuhuai Wu",
+    "Jesse Mu",
+    "Noah D. Goodman"
+   ],
+   "published": "2022-03-28",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "zelikman2022",
+   "match": true
+  },
+  "yuan2024": {
+   "id": "2401.10020",
+   "arxiv_id_full": "2401.10020v3",
+   "title": "Self-Rewarding Language Models",
+   "authors": [
+    "Weizhe Yuan",
+    "Richard Yuanzhe Pang",
+    "Kyunghyun Cho",
+    "Xian Li",
+    "Sainbayar Sukhbaatar",
+    "Jing Xu",
+    "Jason Weston"
+   ],
+   "published": "2024-01-18",
+   "n_authors": 7,
+   "source": "arxiv",
+   "bib_key": "yuan2024",
+   "match": true
+  },
+  "huang2023": {
+   "id": "2310.01798",
+   "arxiv_id_full": "2310.01798v2",
+   "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+   "authors": [
+    "Jie Huang",
+    "Xinyun Chen",
+    "Swaroop Mishra",
+    "Huaixiu Steven Zheng",
+    "Adams Wei Yu",
+    "Xinying Song",
+    "Denny Zhou"
+   ],
+   "published": "2023-10-03",
+   "n_authors": 7,
+   "source": "arxiv",
+   "bib_key": "huang2023",
+   "match": true
+  },
+  "madaan2023": {
+   "id": "2303.17651",
+   "arxiv_id_full": "2303.17651v2",
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+   "authors": [
+    "Aman Madaan",
+    "Niket Tandon",
+    "Prakhar Gupta",
+    "Skyler Hallinan",
+    "Luyu Gao",
+    "Sarah Wiegreffe",
+    "Uri Alon",
+    "Nouha Dziri",
+    "Shrimai Prabhumoye",
+    "Yiming Yang",
+    "Shashank Gupta",
+    "Bodhisattwa Prasad Majumder",
+    "Katherine Hermann",
+    "Sean Welleck",
+    "Amir Yazdanbakhsh",
+    "Peter Clark"
+   ],
+   "published": "2023-03-30",
+   "n_authors": 16,
+   "source": "arxiv",
+   "bib_key": "madaan2023",
+   "match": true
+  },
+  "amodei2016": {
+   "id": "1606.06565",
+   "arxiv_id_full": "1606.06565v2",
+   "title": "Concrete Problems in AI Safety",
+   "authors": [
+    "Dario Amodei",
+    "Chris Olah",
+    "Jacob Steinhardt",
+    "Paul Christiano",
+    "John Schulman",
+    "Dan Mané"
+   ],
+   "published": "2016-06-21",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "amodei2016",
+   "match": true
+  },
+  "manheim2018": {
+   "id": "1803.04585",
+   "arxiv_id_full": "1803.04585v4",
+   "title": "Categorizing Variants of Goodhart's Law",
+   "authors": [
+    "David Manheim",
+    "Scott Garrabrant"
+   ],
+   "published": "2018-03-13",
+   "n_authors": 2,
+   "source": "arxiv",
+   "bib_key": "manheim2018",
+   "match": true
+  },
+  "gao2022": {
+   "id": "2210.10760",
+   "arxiv_id_full": "2210.10760v1",
+   "title": "Scaling Laws for Reward Model Overoptimization",
+   "authors": [
+    "Leo Gao",
+    "John Schulman",
+    "Jacob Hilton"
+   ],
+   "published": "2022-10-19",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "gao2022",
+   "match": true
+  },
+  "karwowski2023": {
+   "id": "2310.09144",
+   "arxiv_id_full": "2310.09144v1",
+   "title": "Goodhart's Law in Reinforcement Learning",
+   "authors": [
+    "Jacek Karwowski",
+    "Oliver Hayman",
+    "Xingjian Bai",
+    "Klaus Kiendlhofer",
+    "Charlie Griffin",
+    "Joar Skalse"
+   ],
+   "published": "2023-10-13",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "karwowski2023",
+   "match": true
+  },
+  "everitt2016": {
+   "id": "1605.03142",
+   "arxiv_id_full": "1605.03142v1",
+   "title": "Self-Modification of Policy and Utility Function in Rational Agents",
+   "authors": [
+    "Tom Everitt",
+    "Daniel Filan",
+    "Mayank Daswani",
+    "Marcus Hutter"
+   ],
+   "published": "2016-05-10",
+   "n_authors": 4,
+   "source": "arxiv",
+   "bib_key": "everitt2016",
+   "match": true
+  },
+  "hubinger2019": {
+   "id": "1906.01820",
+   "arxiv_id_full": "1906.01820v3",
+   "title": "Risks from Learned Optimization in Advanced Machine Learning Systems",
+   "authors": [
+    "Evan Hubinger",
+    "Chris van Merwijk",
+    "Vladimir Mikulik",
+    "Joar Skalse",
+    "Scott Garrabrant"
+   ],
+   "published": "2019-06-05",
+   "n_authors": 5,
+   "source": "arxiv",
+   "bib_key": "hubinger2019",
+   "match": true
+  },
+  "ngo2022": {
+   "id": "2209.00626",
+   "arxiv_id_full": "2209.00626v8",
+   "title": "The Alignment Problem from a Deep Learning Perspective",
+   "authors": [
+    "Richard Ngo",
+    "Lawrence Chan",
+    "Sören Mindermann"
+   ],
+   "published": "2022-08-30",
+   "n_authors": 3,
+   "source": "arxiv",
+   "bib_key": "ngo2022",
+   "match": true
+  },
+  "greenblatt2024": {
+   "id": "2412.14093",
+   "arxiv_id_full": "2412.14093v2",
+   "title": "Alignment faking in large language models",
+   "authors": [
+    "Ryan Greenblatt",
+    "Carson Denison",
+    "Benjamin Wright",
+    "Fabien Roger",
+    "Monte MacDiarmid",
+    "Sam Marks",
+    "Johannes Treutlein",
+    "Tim Belonax",
+    "Jack Chen",
+    "David Duvenaud",
+    "Akbir Khan",
+    "Julian Michael",
+    "Sören Mindermann",
+    "Ethan Perez",
+    "Linda Petrini",
+    "Jonathan Uesato",
+    "Jared Kaplan",
+    "Buck Shlegeris",
+    "Samuel R. Bowman",
+    "Evan Hubinger"
+   ],
+   "published": "2024-12-18",
+   "n_authors": 20,
+   "source": "arxiv",
+   "bib_key": "greenblatt2024",
+   "match": true
+  },
+  "meinke2024": {
+   "id": "2412.04984",
+   "arxiv_id_full": "2412.04984v2",
+   "title": "Frontier Models are Capable of In-context Scheming",
+   "authors": [
+    "Alexander Meinke",
+    "Bronson Schoen",
+    "Jérémy Scheurer",
+    "Mikita Balesni",
+    "Rusheb Shah",
+    "Marius Hobbhahn"
+   ],
+   "published": "2024-12-06",
+   "n_authors": 6,
+   "source": "arxiv",
+   "bib_key": "meinke2024",
+   "match": true
+  },
+  "shumailov2024": {
+   "source": "crossref",
+   "doi": "10.1038/s41586-024-07566-y",
+   "title": "AI models collapse when trained on recursively generated data",
+   "authors": [
+    "Ilia Shumailov",
+    "Zakhar Shumaylov",
+    "Yiren Zhao",
+    "Nicolas Papernot",
+    "Ross Anderson",
+    "Yarin Gal"
+   ],
+   "journal": "Nature",
+   "volume": "631",
+   "issue": "8022",
+   "page": "755-759",
+   "published": "2024",
+   "title_match": "exact",
+   "bib_key": "shumailov2024",
+   "match": true
+  },
+  "heckman1979": {
+   "source": "crossref",
+   "doi": "10.2307/1912352",
+   "title": "Sample Selection Bias as a Specification Error",
+   "authors": [
+    "James J. Heckman"
+   ],
+   "journal": "Econometrica",
+   "volume": "47",
+   "issue": "1",
+   "page": "153",
+   "published": "1979",
+   "title_match": "exact",
+   "bib_key": "heckman1979",
+   "match": true
+  },
+  "rosenbaum1961": {
+   "source": "crossref",
+   "doi": "10.1111/j.2517-6161.1961.tb00422.x",
+   "title": "Moments of a Truncated Bivariate Normal Distribution",
+   "authors": [
+    "S. Rosenbaum"
+   ],
+   "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+   "volume": "23",
+   "issue": "2",
+   "page": "405-408",
+   "published": "1961",
+   "title_match": "exact",
+   "bib_key": "rosenbaum1961",
+   "match": true
+  },
+  "tallis1961": {
+   "source": "crossref",
+   "doi": "10.1111/j.2517-6161.1961.tb00408.x",
+   "title": "The Moment Generating Function of the Truncated Multi-Normal Distribution",
+   "authors": [
+    "G. M. Tallis"
+   ],
+   "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+   "volume": "23",
+   "issue": "1",
+   "page": "223-229",
+   "published": "1961",
+   "title_match": "exact",
+   "bib_key": "tallis1961",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 24,
+ "n_matched": 24,
+ "n_cited": 24,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS"
+}

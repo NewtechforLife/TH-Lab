@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 9 · Two loops that eat themselves: closed-form collapse dynamics of synthetic-data retraining and unverified self-modification · TH-Lab</title>
+<meta name="description" content="Two closed-form loops that feed on their own output — generational retraining on mixed synthetic data, and self-modification under an evaluator the model cannot verify — with collapse thresholds, an accumulation limit, a drift algebra, a ceiling and audit gates, checked by two CPU simulators (111 conditions) and an independent numerical verifier (21 groups). 21-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Two loops that eat themselves: closed-form collapse dynamics of synthetic-data retraining and unverified self-modification">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/17">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/recursive-self-modification-collapse.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/recursive-self-modification-collapse.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="model collapse; synthetic data; recursive retraining; self-modification; evaluator capture; truncated normal; drift algebra; audit rate; ceiling of self-improvement; closed form; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/17">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 9 · Two loops that eat themselves">
+<meta property="og:description" content="A model that learns from its own output, and a model that edits itself under an evaluator it cannot check, are the same map applied twice. Closed forms give when each loop collapses, where it stops, and what buys it back.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/recursive-self-modification-collapse.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/selfmod-fig1-collapse.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/recursive-self-modification-collapse.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html" aria-current="page"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 9</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 9 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">스스로를 먹는 두 개의 고리: 합성 데이터 재학습과 무검증 자기수정의 붕괴 동역학</span><span class="t-en">Two loops that eat themselves: closed-form collapse dynamics of synthetic-data retraining and unverified self-modification</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">자기 출력으로 다시 학습하는 모델과, 검증할 수 없는 자기 평가자만 믿고 자신을 고치는 모델은 같은 사상을 두 번 적용한 것입니다 — “자기 출력을 다시 입력으로 넣는 사상”과 “노이즈가 있는 심판”. 이 연구는 두 고리의 붕괴를 <strong>분산 재귀, 비편향 계보, 누적 무한곱, 절단 정규 드리프트 대수, 침식 천장</strong>이라는 닫힌 해로 유도하고, 어떤 실제 데이터 비율·감사율·평가자 정밀도가 붕괴를 막거나 늦추는지를 계산한 뒤 <strong>111개 조건의 두 CPU 시뮬레이터</strong>로 검증합니다.</span>
+        <span class="t-en">A model that learns from its own output and a model that edits itself under an evaluator it cannot check are one map applied twice — a map that feeds its output back in, and a noisy judge. This study derives both collapses in closed form (<strong>a variance recursion, an unbiased lineage, an infinite-product accumulation limit, a truncated-normal drift algebra and an erosion ceiling</strong>), computes which real-data share, audit rate and evaluator precision prevent or delay them, and tests every statement on <strong>two CPU simulators of 111 conditions</strong>.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-17</span><span class="t-en">Preprint · 17 Dec 2026</span></span>
+        <span><span class="t-ko">21쪽 PDF</span><span class="t-en">21-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">재현 111/111 바이트 동일</span><span class="t-en">Replay 111/111 byte-identical</span></li>
+        <li><span class="t-ko">독립 검증기 21개 검사군</span><span class="t-en">Independent verifier: 21 check groups</span></li>
+        <li class="is-warn"><span class="t-ko">LLM 아님 · 합성 모형</span><span class="t-en">Not LLMs · synthetic model</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/recursive-self-modification-collapse.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (21쪽)</span><span class="t-en">Download paper PDF (21 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/recursive_self_modification_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP</span><span class="t-en">Reproduction package ZIP</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>두 개의 고리를 같은 언어로 쓴다. (i) 실제 데이터 비율 p로 섞은 배치를 세대마다 다시 적합하는 모델에서 분산은 정확히 E[v<sub>t+1</sub>] = (1 &minus; 1/m)·[(1 &minus; p)·v<sub>t</sub> + p·σ²]를 따르고, 수축률 λ = 0.7920, 바닥 v*/σ² = 0.9519, 분산 반감기 2.97세대가 나온다(명제 1). 5% 분산 손실을 지키려면 실제 데이터가 p<sub>min</sub> = (1 &minus; ε)/((m &minus; 1)·ε) = 0.1919 이상 필요하고, ε ≤ 1/m이면 어떤 혼합으로도 불가능하다(따름정리 1). 비편향 계보는 세대 인자 χ²<sub>m&minus;1</sub>/(m&minus;1)를 따라 평균 분산이 마팅게일인데도 기하평균 경로는 세대당 0.0101씩 붕괴하며(반감기 68.4), 편향 추정량의 중앙값은 두 배 빠르다(0.0202, 반감기 34.3, 명제 2). 합성 1세대는 왜도 0·첨도 3으로 모양을 초기화하고(실측 2.974–3.007), 표준화 t<sub>5</sub> 대상에서 p = 0.30일 때 99.9% 꼬리 질량의 1.22×10<sup>&minus;6</sup>만 남는다(명제 3). 과거 데이터를 모두 쌓으면 분산은 명시적 무한곱 상한 0.9950에서 멈추지만(실측 0.9909, 로그-로그 기울기 &minus;0.0014) 풀의 실제 데이터 비중이 1/t로 줄어 꼬리는 계속 사라지고, 상수 실제 유입만이 σ²을 정확히 회복한다(0.9996, 명제 4). 데이터 감사는 유효 실제 비율 p<sub>eff</sub> = p + (1 &minus; p)·v·κ<sub>det</sub>로 들어가고, p = 0.05에서 필요한 감사율은 완전 검출기 0.1494, 절반 검출기 0.2988이다(명제 5). (ii) 불완전 평가자 아래 순차 자기수정에서 라운드당 실제 변화는 E[Δ1{Y &gt; τ}] = δ(1 &minus; Φ(β)) + ρσφ(β)의 절단 정규 대수로 정확히 나오고, 정상 문턱 β* = &minus;δ/(ρσ), 스트림과 평가자의 부호가 어긋날 때 단 하나의 교차점 τ<sub>c</sub> = &minus;0.707이 존재한다(보조정리 1, 명제 6). 수정 스트림이 선형으로 침식되면 총 자기개선에는 천장 A(∞) = G(δ<sub>0</sub>)/κ + g(δ<sub>0</sub>)/2 = 4.245 + 0.292 = <strong>4.537</strong>(정확 무한합 4.540)이 생기고 27.3회차에 정점 6.565 뒤 40회차 6.141로 내려오며, 포획된 평가자는 평균 경로에서 8회차에 여유 L<sub>0</sub>를 잃는다(명제 7). 감사율 v* = 0.1258이면 포획 드리프트가 0이 되고, 평균 경로 지평은 v = 1/4에서 15회차, v = 1/2에서 25회차이며 천장의 선두항은 1/(1 &minus; v)로 커진다(명제 8). 오늘의 이득을 최대화하는 문턱은 천장 최적 문턱이 아니다 — 드리프트 최적 문턱의 천장은 0.300(대칭 기준값에서 적분항 정확히 0.000), 천장 최적 문턱(τ = 0.583)은 5.931이다(명제 9). 두 CPU 시뮬레이터(111개 조건 × 100–400시드)가 모든 공식을 닫힌 해와의 오차 안에서 재현하고(최대 편차: 드리프트 0.0177, 분산 경로 0.0534, 게이트 0.0475), 독립 수치 검증기 21개 검사군이 전부 통과한다. 모두 합성 환경의 결과이며 LLM 실험이 아니고, 제3자 AI 감사(7.5/10)에서 적출된 중대 3건·경미 13건·문서 모순 6건을 전건 수정했으며 인간 동료심사는 받지 않았다.</p>
+      </div>
+      <div class="only-en">
+        <p>Two loops are written in one language. (i) In a model re-fitted each generation on a batch mixed with a real-data share p, the variance follows exactly E[v<sub>t+1</sub>] = (1 &minus; 1/m)·[(1 &minus; p)·v<sub>t</sub> + p·σ²], giving a contraction λ = 0.7920, a floor v*/σ² = 0.9519 and a variance half-life of 2.97 generations (Proposition 1). Holding a 5% variance loss needs a real share of at least p<sub>min</sub> = (1 &minus; ε)/((m &minus; 1)·ε) = 0.1919, and no mixture achieves it once ε ≤ 1/m (Corollary 1). An unbiased lineage multiplies the variance by χ²<sub>m&minus;1</sub>/(m&minus;1): the mean variance is a martingale, yet the geometric-mean path falls by 0.0101 per generation (half-life 68.4) and the biased estimator's median falls twice as fast (0.0202, half-life 34.3, Proposition 2). One synthetic generation resets skewness to 0 and kurtosis to 3 (measured 2.974–3.007), and on a standardised t<sub>5</sub> target only 1.22×10<sup>&minus;6</sup> of the 99.9% tail survives at p = 0.30 (Proposition 3). Accumulating all past data stops the variance at an explicit infinite product 0.9950 (measured 0.9909, log–log slope &minus;0.0014), but the real share of the pool decays as 1/t, so the tail keeps vanishing; only a constant real inflow restores σ² exactly (0.9996, Proposition 4). A data audit enters through the effective real share p<sub>eff</sub> = p + (1 &minus; p)·v·κ<sub>det</sub>, and at p = 0.05 the required audit rate is 0.1494 with a perfect detector and 0.2988 with a half-effective one (Proposition 5). (ii) In sequential self-modification under an imperfect evaluator, the true change per round is an exact truncated-normal expression, E[Δ1{Y &gt; τ}] = δ(1 &minus; Φ(β)) + ρσφ(β), with stationary bar β* = &minus;δ/(ρσ) and a single crossing τ<sub>c</sub> = &minus;0.707 whenever stream and evaluator disagree in sign (Lemma 1, Proposition 6). If the edit stream erodes linearly, total self-improvement has a ceiling A(∞) = G(δ<sub>0</sub>)/κ + g(δ<sub>0</sub>)/2 = 4.245 + 0.292 = <strong>4.537</strong> (exact infinite sum 4.540), a peak of 6.565 at round 27.3 and 6.141 at round 40, while a captured evaluator loses the margin L<sub>0</sub> in 8 rounds on the mean path (Proposition 7). An audit rate v* = 0.1258 zeroes the captured drift, the mean-path horizon is 15 rounds at v = 1/4 and 25 at v = 1/2, and the leading term of the ceiling scales as 1/(1 &minus; v) (Proposition 8). The bar that maximises today's gain is not the bar that maximises the total: the drift-optimal bar has ceiling 0.300 (its integral term exactly 0.000 at the symmetric baseline) against 5.931 for the ceiling-optimal bar τ = 0.583 (Proposition 9). Two CPU simulators (111 conditions × 100–400 seeds) reproduce every closed form within their error (largest deviations: drift 0.0177, variance path 0.0534, gate 0.0475) and an independent numerical verifier passes all 21 check groups. All results are synthetic (no LLM experiment); a third-party AI audit (7.5/10) extracted 3 major and 13 minor defects plus 6 cross-document contradictions, all fixed, and no human peer review was performed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.7920 · 0.9519 · 2.97</span>
+          <span class="stat-note"><span class="t-ko">m = 100, p = 0.20에서 분산 수축률 λ, 바닥 v*/σ², 분산 반감기(세대). 평균은 1 &minus; p = 0.80, 분산은 (1 &minus; 1/m)(1 &minus; p) = 0.7920으로 수축하므로 <em>평균보다 분산이 먼저 얇아진다</em></span><span class="t-en">contraction λ, floor v*/σ² and variance half-life (generations) at m = 100, p = 0.20. The mean contracts at 1 &minus; p = 0.80 and the variance at (1 &minus; 1/m)(1 &minus; p) = 0.7920, so the variance thins out <em>before</em> the mean moves</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.1919</span>
+          <span class="stat-note"><span class="t-ko">5% 분산 손실을 지키는 최소 실제 데이터 비율 p<sub>min</sub> = (1 &minus; ε)/((m &minus; 1)·ε), ε = 0.05. ε ≤ 1/m(1% 이하)이면 한 번의 학습이 분산의 1/100을 깎으므로 <strong>어떤 혼합으로도 불가능</strong>하다</span><span class="t-en">the minimum real-data share that holds a 5% variance loss, p<sub>min</sub> = (1 &minus; ε)/((m &minus; 1)·ε) at ε = 0.05. Once ε ≤ 1/m (1% or less) one training pass removes 1/100 of the variance, so <strong>no mixture is enough</strong></span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0101 · 68.4</span>
+          <span class="stat-note"><span class="t-ko">비편향 계보의 세대당 하락률 δ(반감기 세대). 평균 분산은 마팅게일(E[s<sub>t</sub>²] = s<sub>0</sub>²)인데도 전형 경로는 68.4세대마다 절반이 되고, 편향 추정량의 중앙값은 그 두 배 빠르다(0.0202, 34.3). “평균은 멀쩡한데 대부분의 실행은 죽어 있다”</span><span class="t-en">the per-generation fall δ of an unbiased lineage (half-life in generations). The mean variance is a martingale (E[s<sub>t</sub>²] = s<sub>0</sub>²), yet the typical path halves every 68.4 generations, and the biased estimator's median falls twice as fast (0.0202, 34.3): the average is fine while most runs are dead</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.9950 · 0.9909</span>
+          <span class="stat-note"><span class="t-ko">모든 과거 데이터를 쌓을 때의 분산 상한(명시적 무한곱 0.9950 대 재귀 0.9950)과 실측 0.9909(로그-로그 기울기 &minus;0.0014). 붕괴는 멈추지만 풀의 실제 데이터 비중이 1/t로 줄어 꼬리는 계속 사라지고, 상수 실제 유입이면 σ²이 정확히 회복된다(실측 0.9996)</span><span class="t-en">the variance limit when all past data are accumulated (explicit infinite product 0.9950 against the recursion's 0.9950) and the measured 0.9909 (log–log slope &minus;0.0014). Collapse stops, but the real share of the pool decays as 1/t so the tail keeps vanishing; a constant real inflow restores σ² exactly (measured 0.9996)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.1494 · 0.9612</span>
+          <span class="stat-note"><span class="t-ko">p = 0.05에서 필요한 데이터 감사율 v*: 완전 검출기 0.1494, 절반 검출기 0.2988. 절반 검출기는 실제로 시뮬레이션되어 p<sub>eff</sub> = 0.2875에서 예측 0.9661 대 실측 0.9612를 냈다(완전 검출기는 p<sub>eff</sub> = 0.525에서 0.9797)</span><span class="t-en">the data-audit rate v* needed at p = 0.05: 0.1494 with a perfect detector, 0.2988 with a half-effective one. The half-effective detector is actually simulated and measures 0.9612 against a predicted 0.9661 at p<sub>eff</sub> = 0.2875 (a perfect detector measures 0.9797 at p<sub>eff</sub> = 0.525)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">4.537 · 6.565</span>
+          <span class="stat-note"><span class="t-ko">총 자기개선의 천장 A(∞) = 4.245(적분항) + 0.292(반걸음) = 4.537, 정확 무한합 4.540. 27.3회차에 정점 6.565를 찍고 40회차에는 6.141로 내려오며, 포획된 평가자는 평균 경로에서 8회차에 여유 L<sub>0</sub>를 잃는다(계보 평균 8.25)</span><span class="t-en">the ceiling of total self-improvement A(∞) = 4.245 (integral term) + 0.292 (half-step) = 4.537, exact infinite sum 4.540. It peaks at 6.565 in round 27.3 and falls back to 6.141 by round 40, and a captured evaluator loses the margin L<sub>0</sub> in 8 rounds on the mean path (8.25 averaged over lineages)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.300 vs 5.931</span>
+          <span class="stat-note"><span class="t-ko">근시 격차: 오늘의 이득을 최대화하는 문턱(τ = &minus;0.5)의 천장은 0.300이고 그 적분항은 대칭 기준값에서 정확히 0.000인 반면, 천장을 최대화하는 문턱(τ = 0.583)의 천장은 5.931이다. 같은 모델·같은 스트림에서 <em>문턱 하나가 20배 차이</em>를 만든다</span><span class="t-en">the myopia gap: the bar that maximises today's gain (τ = &minus;0.5) has ceiling 0.300 and an integral term of exactly 0.000 at the symmetric baseline, while the bar that maximises the ceiling (τ = 0.583) reaches 5.931. On the same model and stream <em>one bar is worth a factor of twenty</em></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/selfmod-fig1-collapse.png">
+          <img src="../assets/figures/selfmod-fig1-collapse.png" width="1104" height="454" loading="lazy"
+             alt="세대별 분산: 교체 학습의 기하학적 붕괴와 전형 경로가 평균보다 빨리 떨어지는 모습. / Variance by generation: geometric collapse under replacement, and the typical path falling faster than the mean.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) 실제 데이터 비율 p를 바꾼 교체 학습의 분산 경로. 실선이 닫힌 해, 점이 시뮬레이션(시드 평균)이다. p = 0이면 2.97세대마다 절반이 되고, p = 1.00은 바닥 0.99 근처에서 평평하다. (b) 평균이 아니라 <em>전형 경로</em>(중앙값)를 보면 m = 10에서 30세대 만에 100분의 1 아래로 떨어지는 반면 평균 경로(m = 100, 파선)는 거의 그대로다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) variance paths under replacement training at several real-data shares p. Lines are closed forms, dots the seed-averaged simulation. At p = 0 the variance halves every 2.97 generations; at p = 1.00 it is flat near its floor of 0.99. (b) the <em>typical path</em> (median) rather than the mean: at m = 10 it falls below one hundredth within 30 generations while the mean path (m = 100, dashed) hardly moves.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/selfmod-fig3-regimes.png">
+          <img src="../assets/figures/selfmod-fig3-regimes.png" width="1099" height="454" loading="lazy"
+             alt="문턱 τ에 대한 라운드당 실제 변화 g의 두 부호 영역과 유일한 교차점. / Per-round true change against the acceptance bar in two sign regimes, with the single crossing.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 라운드당 실제 변화 g(τ)의 닫힌 해(실선)와 95% 구간을 가진 시뮬레이션(점). (a) 스트림과 평가자가 같은 방향(δ<sub>0</sub> = +0.5)이면 문턱을 세울수록 이득이 커지다 정점을 지나 줄어든다. (b) 평가자가 반대 방향(포획)이면 <strong>문턱을 어디에 두든 손해</strong>이며, 유일한 교차점 τ<sub>c</sub> = &minus;0.707 오른쪽은 전부 음수다 — “포획된 평가자는 더 엄격하게 고쳐지지 않는다”.</span>
+          <span class="t-en"><strong>Figure 2.</strong> closed form of the per-round true change g(τ) (lines) against the simulation with 95% intervals (dots). (a) when stream and evaluator point the same way (δ<sub>0</sub> = +0.5) a stricter bar pays until just past the peak and then costs. (b) when the evaluator is captured the change is <strong>negative at almost every bar</strong>, and everything right of the single crossing τ<sub>c</sub> = &minus;0.707 is negative: a captured evaluator cannot be fixed by being stricter.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/selfmod-fig4-erosion.png">
+          <img src="../assets/figures/selfmod-fig4-erosion.png" width="679" height="469" loading="lazy"
+             alt="누적 실제 변화 곡선, 침식 천장, 정점 회차, 포획 평가자의 손실 기준선. / Cumulative true change, the erosion ceiling, the peak round and the captured-evaluator loss line.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 누적 실제 변화 A(t)와 닫힌 해(점선). 침식률 κ가 작을수록 천장이 높고(κ = 0.02에서 14를 넘음), κ = 0.05의 기준선은 27.3회차에 정점을 찍은 뒤 천장 4.537 근처로 돌아온다. 세로 점선이 정점 회차, 가로 점선이 천장, 회색 파선이 포획된 평가자가 여유 L<sub>0</sub>를 다 잃는 지점(8회차)이다. δ = &minus;0.5인 빨간 곡선은 같은 구조에서 <em>누적 손실</em>이 어떻게 커지는지를 보여 준다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> cumulative true change A(t) with the closed forms (dashed). A smaller erosion rate κ lifts the ceiling (above 14 at κ = 0.02), and the κ = 0.05 baseline peaks at round 27.3 and settles back near its ceiling of 4.537. The vertical dash marks the peak round, the horizontal dash the ceiling, and the grey dash the round in which a captured evaluator has lost the whole margin L<sub>0</sub> (8). The red curve at δ = &minus;0.5 shows how the same structure accumulates a <em>loss</em>.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/selfmod-fig5-gate.png">
+          <img src="../assets/figures/selfmod-fig5-gate.png" width="1099" height="454" loading="lazy"
+             alt="근시 격차와 포획된 평가자에서 감사율에 따른 지평. / The myopia gap, and the horizon against the audit rate on a captured evaluator.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> (a) 근시 격차. 천장(실선)과 40회차 누적(파선)을 문턱에 대해 그린 것. 드리프트 최적 문턱(초록 점선, τ = &minus;0.5)은 40회차에 4.366이지만 천장 최적 문턱(주황 점선, τ = 0.583)은 6.343이다. (b) 포획된 평가자 아래 감사율 v에 따른 지평(여유를 잃는 회차). v* = 0.1258(파란 점선)이면 포획 드리프트가 0이 되고, v = 1/4에서 15회차, v = 1/2에서 25회차이며 v = 1에서는 평균 경로가 무너지지 않는다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> (a) the myopia gap: the ceiling (solid) and the 40-round total (dashed) against the bar. The drift-optimal bar (green, τ = &minus;0.5) yields 4.366 at round 40, the ceiling-optimal bar (orange, τ = 0.583) 6.343. (b) the horizon (rounds until the margin is lost) against the audit rate on a captured evaluator: v* = 0.1258 (blue dash) zeroes the captured drift, the horizon is 15 rounds at v = 1/4 and 25 at v = 1/2, and at v = 1 the mean path never collapses.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 이론(보조정리 1, 명제 1–9)</span><span class="t-en">closed-form theory (Lemma 1, Propositions 1–9)</span></td><td><span class="t-ko">부록에 증명, 독립 수치 검증기로 교차확인</span><span class="t-en">proved in the appendix and cross-checked by an independent numerical verifier</span></td></tr>
+          <tr><td><span class="t-ko">독립 수치 검증기(21개 검사군)</span><span class="t-en">independent numerical verifier (21 check groups)</span></td><td><span class="t-ko">구적법·카이제곱 적분·전수 재귀·몬테카를로로 대수를 공유하지 않고 다시 계산: 21/21 통과, s ≠ 1에서의 원시함수 상수까지 확인</span><span class="t-en">re-derived without shared algebra by quadrature, chi-square integration, brute-force recursions and Monte Carlo: 21/21 pass, including the antiderivative constant at s ≠ 1</span></td></tr>
+          <tr><td><span class="t-ko">RecursiveDataCollapseEnv(40개 조건 × 100–400시드)</span><span class="t-en">RecursiveDataCollapseEnv (40 conditions × 100–400 seeds)</span></td><td><span class="t-ko">실측. 교체·비편향·평균 자유·누적·유입·2단 검출 감사 게이트, 대상 분포 3종</span><span class="t-en">measured: replacement, unbiased, mean-free, accumulation, inflow and a two-stage-detector audit gate over three target families</span></td></tr>
+          <tr><td><span class="t-ko">SelfModifyingAlignmentEnv(71개 조건 × 400시드)</span><span class="t-en">SelfModifyingAlignmentEnv (71 conditions × 400 seeds)</span></td><td><span class="t-ko">실측. 문턱·침식·감사·감사자 정밀도·지평·UCB 밴딧(2개 조건은 학습자 8 × 에피소드 30,000)</span><span class="t-en">measured: bar sweeps, erosion, audit, auditor precision, horizon and a UCB bandit (two conditions run 8 learners × 30,000 episodes)</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 201·표 17·수식 청구 16·21쪽, 수식 불일치 0, 본문 산문 숫자 미감사 0</span><span class="t-en">201 macros, 17 tables, 16 formula claims, 21 pages; 0 formula mismatches and 0 unaudited prose numbers</span></td></tr>
+          <tr><td><span class="t-ko">닫힌 해 대 시뮬레이션</span><span class="t-en">closed form against simulation</span></td><td><span class="t-ko">40개 드리프트 셀에서 최대 |드리프트 &minus; g| 0.0177, 분산 경로 최대 편차 0.0534(p 격자)·0.0475(게이트), 최종 누적 변화 최대 편차 0.432(시드 분포 안)</span><span class="t-en">largest |drift &minus; g| 0.0177 over 40 drift cells; largest variance-path deviation 0.0534 (p sweep) and 0.0475 (gate); largest final cumulative-gain deviation 0.432, inside the seed spread</span></td></tr>
+          <tr><td><span class="t-ko">결정적 재실행</span><span class="t-en">deterministic replay</span></td><td><span class="t-ko">제3자 감사가 격리 사본에서 111개 조건을 전수 재실행해 결과 파일 116개 전부 바이트 동일, 그림 5종 재생성 픽셀 동일을 확인</span><span class="t-en">the third-party audit re-ran all 111 conditions in an isolated copy: all 116 result files byte-identical and the five regenerated figures pixel-identical</span></td></tr>
+          <tr><td><span class="t-ko">테스트 · 문헌</span><span class="t-en">tests · bibliography</span></td><td><span class="t-ko">pytest 54개 통과, 참고문헌 24/24 arXiv API·Crossref 대조, 24개 전부 본문 인용</span><span class="t-en">54 pytest tests pass; 24/24 references checked against the arXiv API and Crossref, all cited in the text</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 제3자 AI 독립검증</span><span class="t-en">human peer review · third-party AI verification</span></td><td><span class="t-ko">인간 동료심사 <strong>미수행</strong>. 2026-12-17 제3자 AI 감사(7.5/10, 격리 사본)가 적출한 중대 3건·경미 13건·문서 모순 6건을 전건 수정·재검증했다</span><span class="t-en">human peer review <strong>not performed</strong>. A third-party AI audit on 2026-12-17 (7.5/10, isolated copy) extracted 3 major and 13 minor defects plus 6 cross-document contradictions, all fixed and re-verified</span></td></tr>
+          <tr><td><span class="t-ko">LLM 학습 · 실제 보상 모델 · GPU</span><span class="t-en">LLM training · real reward models · GPU</span></td><td><span class="t-ko">미실행(합성 CPU 모형만, LLM API 미호출)</span><span class="t-en">not run (synthetic CPU model only; no LLM API called)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 시뮬레이터는 명시한 가정(위치–척도 재적합, 고정 배치 m, 선형 혼합, 선형·결정론적 침식)의 사상을 구현한 것이며 언어모델이 아니다. 시드 수는 조건마다 100–400으로 다르고, 밴딧 조건은 학습자 8개 × 에피소드 30,000이다.</span><span class="t-en">Scope warning: the simulators implement the maps of the stated assumptions (location–scale refit, fixed batch m, linear mixing, linear and deterministic erosion) and are not language models. Seed counts differ by condition (100–400), and the bandit conditions run 8 learners × 30,000 episodes.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">독립 검증에서 찾아 고친 것</span><span class="t-en">What the independent audit found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-17에 격리 사본에서 전수 감사해 <strong>7.5/10</strong>을 주고 중대 3건·경미 13건·문서 모순 6건을 적출했다. 중대 3건은 실제 결함이었다: (D1) 부록의 원시함수 <em>일반식</em> 마지막 상수가 V/(2a²s)로 잘못 적혀 s ≠ 1에서 G가 틀렸다(예: +0.457 오차). 게재된 G 값은 전부 s = 1에서 계산되어 무사했고, 상수를 V/(2a²)로 고친 뒤 검증기에 s ∈ {0.6, 1.5, 2.0} 케이스를 넣었다. (D2) 대표 천장값이 4.245로 적혀 있었지만 자신의 식 G/κ + g/2는 4.537(정확 무한합 4.540)이었다. (D3) “절반 검출기” 조건이 실제로는 κ<sub>det</sub>를 쓰지 않아 완전 검출기와 같은 값을 내고 있었다 — 게이트를 고쳐 재실행하니 예측 0.9661 대 실측 0.9612로 갈렸다. 경미 13건은 χ² 세대 인자의 분모, 감사 게이트의 p 라벨(0.05 대 0.20), t<sub>5</sub> 꼬리의 p 라벨, 포획 지평 8회차(11회차가 아님), 게이트 최대 편차 0.0475, 분위수 반감기 5.94, 첨도 범위 2.974–3.007, 조건 분할 40/71, 미인용 문헌 15건, 반-동어반복 문장, 근시 결과의 s = σ 조건 등이다. 국문 요약·README·지식 색인의 모순 6건도 같은 값으로 맞췄다. 이는 AI 시스템의 자동 재현·감사이며 <strong>인간 동료심사가 아닙니다</strong>.</span>
+          <span class="t-en">A separate AI verification agent audited an isolated copy on 2026-12-17, scored it <strong>7.5/10</strong> and extracted 3 major and 13 minor defects plus 6 cross-document contradictions. All three major items were real: (D1) the last constant of the appendix's <em>general</em> antiderivative was written V/(2a²s), so G was wrong at s ≠ 1 (an error of +0.457 in one test); every printed G value was computed at s = 1 and unaffected, and after the constant was corrected to V/(2a²) the verifier gained cases at s ∈ {0.6, 1.5, 2.0}. (D2) the representative ceiling read 4.245 while its own formula G/κ + g/2 gives 4.537 (exact infinite sum 4.540). (D3) the “half detector” condition ignored κ<sub>det</sub> and returned the perfect detector's value; with the gate repaired and re-run it separates into a measured 0.9612 against a predicted 0.9661. The 13 minor items include the denominator of the chi-square generation factor, the p label of the audit gate (0.05, not 0.20), the p label of the t<sub>5</sub> tail, the captured horizon (8 rounds, not 11), the gate's largest deviation 0.0475, the quantile half-life 5.94, the kurtosis range 2.974–3.007, the 40/71 condition split, 15 uncited references, an anti-tautology sentence that was factually wrong and the s = σ condition on the myopia result. Six contradictions between the Korean summary, the READMEs and the research index were brought to the same values. This is automated reproduction and auditing by an AI system, <strong>not human peer review</strong>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증의 범위와 한계</span><span class="t-en">What the verification does and does not cover</span></h3>
+        <p>
+          <span class="t-ko">격리 사본에서 111개 조건을 전수 재실행해 결과 파일 116개가 바이트 동일함을 확인했고, 감사자는 정의 분포에서 g·E[Δ²1{Y &gt; τ}]·적률생성함수·무한곱·t 분위수를 처음부터 다시 계산해 70개 검사 항목 중 63개를 통과시켰다(실패 7개는 전부 D1과 같은 원시함수 상수에서 나왔다). 게이트 활성도도 시험했다: <code>check_numbers.py</code>에 변이 5종을 주입하면 전부 FAIL로 떨어지고, 그중 하나가 바로 D3를 통과시키던 허용오차였다. 그러나 이는 재현성·내부 정합성·패키지 위생의 확인이지, 모델링 선택의 과학적 타당성이나 선행연구 대비 새로움의 평가가 아니다.</span>
+          <span class="t-en">The isolated copy re-ran all 111 conditions and confirmed that 116 result files are byte-identical; the auditor rebuilt g, E[Δ²1{Y &gt; τ}], the moment-generating function, the infinite product and the t quantiles from the defining distributions and passed 63 of 70 checks (all 7 failures traced to the same antiderivative constant as D1). Gate activity was tested too: injecting five mutations into <code>check_numbers.py</code> makes it fail every time, one of them the tolerance that had let D3 through. It covers reproducibility, internal consistency and package hygiene, not the scientific merit of the modelling choices or novelty relative to prior work.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>pytest -q tests</code> 54 passed · <code>python3 src/verify_theory.py</code> 21/21 PASS · <code>python3 src/check_numbers.py --json</code> 매크로 201/201, 표 17개, 21쪽 PDF 텍스트 0불일치, 수식 청구 16건 일치 · <code>python3 src/verify_bib.py</code> 24/24 · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS(개인정보·내부경로 0건) · <code>build_package.py</code> ZIP 165 엔트리, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>pytest -q tests</code> 54 passed · <code>python3 src/verify_theory.py</code> 21/21 PASS · <code>python3 src/check_numbers.py --json</code> 201/201 macros, 17 tables, 21-page PDF with zero mismatches, 16 formula claims matched · <code>python3 src/verify_bib.py</code> 24/24 · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS (0 personal-data or internal-path hits) · <code>build_package.py</code> 165 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 모형이며 언어모델이 아니다. 어떤 LM도 학습하지 않았고 실제 보상 모델도 측정하지 않았다. 이론은 가정의 사상에 대한 진술이고 시뮬레이터는 그 사상을 구현한다.</span><span class="t-en">A synthetic model, not a language model: no LM was trained and no real reward model measured. The theory speaks about the maps of the assumptions and the simulators implement those maps.</span></li>
+        <li><span class="t-ko">데이터 고리 결과는 위치–척도 모형족에 대해 정확하다. 모양을 표현하는 모형은 명제 3을 바꾸지만 2차 모멘트만 쓰는 명제 1·2·4는 바꾸지 않는다.</span><span class="t-en">The data-loop results are exact for a location–scale family. A model that can represent shape would change Proposition 3 but not Propositions 1, 2 and 4, which use only the second moment.</span></li>
+        <li><span class="t-ko">편집 스트림의 침식은 선형·결정론적이다. 확률적이거나 상태 의존적인 침식은 드리프트 대수는 유지하되 천장을 확률보행·첫 통과 문제로 바꾼다.</span><span class="t-en">The erosion of the edit stream is linear and deterministic; a stochastic or state-dependent erosion keeps the drift algebra but turns the ceiling into a random-walk and first-passage problem.</span></li>
+        <li><span class="t-ko">명제 9의 근시 결과는 고정 문턱에 대한 진술이다. 스트림이 침식되면 문턱을 낮추는 재최적화 에이전트는 모형 밖이고, 적분항이 0으로 상쇄되는 칼날 성질은 대칭 기준값 s = σ에서만 성립한다.</span><span class="t-en">The myopia result of Proposition 9 is about a fixed bar; an agent that lowers its bar as the stream erodes is outside the model, and the knife-edge cancellation of its integral term holds only at the symmetric baseline s = σ.</span></li>
+        <li><span class="t-ko">검증 상태: 제3자 AI 독립검증 7.5/10(적출 결함 전건 수정 완료), 인간 동료심사 미수행. 기계적 감사와 자동 재현은 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Status of verification: third-party AI verification 7.5/10 with every extracted defect fixed; human peer review not performed. Mechanical auditing and automated replay cannot catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Two Loops That Eat Themselves: Closed-Form Collapse Dynamics of Synthetic-Data Retraining and Unverified Self-Modification.</em> Independent Researcher, 17 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Two Loops That Eat Themselves: Closed-Form Collapse Dynamics of Synthetic-Data Retraining and Unverified Self-Modification.</em> Independent Researcher, 17 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

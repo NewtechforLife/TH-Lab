@@ -748,4 +748,139 @@ contract interventions).
 
 ---
 
-*Next id: L-51.*
+### L-51 · A stationary point is not a maximum: naming it after the value hid a sign (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** `theory.g_star` was described as "the largest achievable drift over the bar" and
+  was emitted as the target for a UCB bandit on a *captured* evaluator. At `a = -1` the function
+  returned -0.0998 while the bandit's most-lenient arm earned +0.2667 and the accept-everything
+  limit is +0.5; the paper's table compared the learner against a target it had already beaten.
+  The figure that revealed it also showed the "optimal" bar sitting on the *minimum* of the curve.
+- **Root cause.** `dg/dbeta = -phi(beta)(delta + rho s beta)` has a single stationary point
+  `beta* = -delta/(rho s)` whose second derivative has the sign of `-rho`. I derived the point,
+  verified that `g` is below it on a grid with the default `a = +1`, and named the value at it
+  `g_star`. On the captured evaluator the same point is a minimum and the supremum is only
+  approached at the end of the bar range.
+- **Defence rule.** Name a value after the object that defines it (`g_stationary`) and compute the
+  supremum separately with an explicit branch on the sign of the curvature (`rho > 0`: the
+  stationary value; `rho <= 0`: the boundary `max(delta,0)`), and test that the computed
+  supremum dominates a dense grid of the bar **for both signs of `a`** before it is used as a
+  target anywhere.
+
+### L-52 · An antiderivative's constant is not where you think: A2 -> 1/2, not 0 (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The first closed form for `G(delta) = int_{-inf}^{delta} g` differed from quadrature
+  by exactly `+1.0` at every point, so the "ceiling" `G(delta0)/kappa` was 242.45 against the
+  quadrature's 42.45 — and every downstream macro (ceiling, peak, audit table) inherited the
+  factor. The difference was a clean constant, which is the signature of a wrong integration
+  constant rather than a wrong integrand.
+- **Root cause.** I asserted that both antiderivatives vanish at `beta -> +inf`. `A1 = beta(1-Phi)
+  - phi -> 0` does, but `A2 = (beta^2/2)(1-Phi) + (Phi - beta phi)/2 -> 1/2`. The limit therefore
+  contributes `c2^2/2 = V/(2 a^2)`, and the constant that makes `G(-inf) = 0` is `V/(2 a^2)` —
+  one unit at the paper's baseline, where `V = 2`, `a = s = 1`. This entry first recorded the
+  limit as `c2/2` and the constant as `V/(2 a^2 s)`; the adversarial audit of 2026-12-17 showed
+  that `a^2 s` is wrong whenever `s != 1` (at `s = 1.5`, `sigma = 0.7` the printed form gave
+  1.165242 against quadrature's 0.708576 — an error of `(c2^2/2)(1 - 1/s)`). The fix is in
+  `theory.G_antiderivative`, and the verifier now carries `s in {0.6, 1.5, 2.0}` cases.
+- **Defence rule.** Evaluate an antiderivative's limit numerically at the far end (`delta = -40 s`,
+  where the integrand is below 1e-300) and subtract it, rather than reading the limit off the
+  formula; compare against quadrature at several interior points, not one, and check that the
+  *difference* is not a constant across points. Then move every parameter of the formula off its
+  baseline in at least one check (see L-56): a constant tuned at `s = 1` is wrong everywhere else.
+
+### L-53 · A crossing equation solved for the wrong side of the inverse Mills ratio (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** Two failures with one cause. (a) The paper claimed "with an informative evaluator
+  (`rho > 0`) and a harmful stream (`delta < 0`) the drift is positive at every bar"; the unit test
+  for the sign regimes failed with `g = -0.4216` at a lenient bar. (b) The crossing was computed
+  from `lambda(beta_c) = -rho s/delta` instead of `-delta/(rho s)`, giving `tau_c = 0.716` where
+  `g(tau_c) = 0.0974 != 0` — a crossing that does not cross.
+- **Root cause.** I reasoned from the two limits of `g(beta)` (`delta` at one end, 0 at the other)
+  plus the interior stationary point, which fixes the sign only when the stream and the evaluator
+  agree in sign. When they disagree the interior maximum lies above zero and the curve crosses
+  once. Separately, inverting `g = 0` I divided by the wrong factor: the equation is
+  `delta(1-Phi) = -rho s phi`, i.e. `phi/(1-Phi) = -delta/(rho s)`, and I wrote its reciprocal.
+- **Defence rule.** State a crossing as "the bar where `g = 0`", evaluate `g` **at** the computed
+  crossing in a test with a 1e-12 tolerance, and classify the regimes from the sign of
+  `-delta/(rho s)` rather than from the endpoints. Any "positive at every bar" claim must be
+  checked on a dense grid in both signs of `delta` and `a`.
+
+### L-54 · A ratio whose denominator is a knife-edge cancellation printed 5.7 billion (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The abstract printed "a factor of 5671684895.6" for the ratio of the ceiling at the
+  ceiling-optimal bar to the ceiling at the drift-optimal bar. The ratio was `5.672/1.1e-16`: at
+  the baseline the drift-optimal bar's ceiling cancels to machine zero because the margin gained
+  above the crossing is given back below it.
+- **Root cause.** The two ceilings are both legitimate numbers, but one of them happens to be
+  zero at the paper's parameter point, so the ratio is not a quantity — it measures rounding.
+  Nothing in the generator forbade dividing by a near-zero term, and `fmt_val` happily printed a
+  ten-digit number in a sentence about ceilings of order one.
+- **Defence rule.** Prefer a difference (or a ratio against the larger term) for any pair of
+  quantities that can vanish; add a sanity check on emitted magnitudes for bounded quantities
+  (ceiling, drift, variance ratio are all `O(1)` at these parameters, so `|v| > 1e3` is a bug
+  signal); and when a quantity is "exactly zero" numerically, say so and give the neighbouring
+  parameter point where it is not.
+
+### L-55 · The ensemble mean of a convex functional reports the outliers, not the typical model (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The data-loop tail metric — the model's probability mass above the target's 99.9%
+  quantile — averaged over seeds showed 0.0027 after thirty generations of pure replacement, while
+  the same quantity at the median variance of the same runs was 8.6e-06: a factor of three
+  hundred. The ensemble average of the tail was reporting the few runs whose variance had not yet
+  collapsed.
+- **Root cause.** The tail mass is `1 - Phi(q/sqrt(v))`, a convex function of `v`, and the
+  cross-seed distribution of `v` is close to log-normal with a standard deviation of order one in
+  the log by that horizon. Jensen's inequality then dominates the mean.
+- **Defence rule.** For any metric that is a nonlinear function of a noisy state, report the value
+  at the median state as well as the ensemble mean, and say which one the claim is about; a claim
+  of the form "the model keeps `x` of the tail" is a claim about a typical run, so it must be
+  computed at the median (or on the median trajectory), not as an average of the functional.
+
+### L-56 · A formula exercised only at its symmetric baseline is untested in one parameter (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The closed form for `G(delta)` and its constant passed the "independent" verifier
+  group and the unit tests, and still gave 1.165242 where quadrature gave 0.708576 whenever the
+  edit-effect scale `s` was not 1. The verifier's `G_quadrature` group varied `sigma` and `tau`
+  but left `s = a = 1`, which is exactly the point where the wrong constant `V/(2 a^2 s)`
+  coincides with the right one `V/(2 a^2)`.
+- **Root cause.** A baseline is a point, not a region. Every check of `G` was taken at
+  `a = s = 1`, so a factor of `s` in the integration constant was invisible; the same blindness
+  made the appendix "general formula" and the code agree with each other and disagree with
+  mathematics. The audit's non-unit-scale probe found it in one run.
+- **Defence rule.** For every closed form, list its parameters and require at least one test
+  point where each one is off its baseline (here `s in {0.6, 1.5, 2.0}`, `a` positive, `b != 0`),
+  and check the far-end limit `F(-inf) = 0` at those points as well as the interior values. A
+  verifier that shares a blind spot with the theory is not an independent check of that spot.
+
+### L-57 · The representative number must be generated by the formula it is quoted with (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The abstract, three propositions, both READMEs, the Korean summary and the research
+  index quoted `A(inf) = 4.245`. The formula printed three lines above them,
+  `G(delta_0)/kappa + g(delta_0)/2`, evaluates to 4.537, and the exact infinite sum is 4.540.
+  The 4.245 was `G/kappa` with the half-step term dropped, and one sentence called 4.537 (the
+  corrected ceiling) "the half-step term" when the half-step term is 0.292.
+- **Root cause.** Two quantities (`G/kappa` and `G/kappa + g/2`) were both called "the ceiling",
+  and the macro layer happily emitted whichever one the code happened to return. The number
+  audit traces every macro to the results JSON, but it cannot know that a macro is *named* after
+  a quantity it does not equal; and the READMEs and the index are outside the audit entirely, so
+  their copies of the value drifted (11 rounds for 8, 0.0321 for 0.0475, 5.95 for 5.94,
+  47/64 conditions for 40/71) with nothing to catch them.
+- **Defence rule.** Give each member of a family of related quantities its own name
+  (`ceiling_leading`, `ceiling`, `ceiling_v_leading`), emit the one the printed formula defines,
+  and name the components next to it (`RcCeilLead` + `RcCeilHalfTerm` = `RcCeil`, against the
+  exact sum `RcCeilSum`). Treat every summary document (README, README.ko, Korean summary,
+  `RESEARCH_INDEX.json`) as part of the audited surface: derive its numbers from the same macros
+  or diff them mechanically, because a passing number audit says nothing about the files it does
+  not read.
+
+### L-58 · An argument that is accepted and never used makes two conditions the same condition (recursive-self-modification-collapse, 2026-12-17)
+- **Symptom.** The gate mode of the data-loop simulator took `kappa_det` (the share of inspected
+  synthetic samples a detector actually catches), stored it in the condition record, printed it in
+  the table — and never used it. `gate_halfdet_v0p50` produced bit-identical measurements to
+  `gate_0p50` while the table compared them against different `p_eff` predictions, so a row of
+  numbers and a sentence ("the imperfection of the detector enters exactly through kappa_det")
+  described an experiment that had never been run. The number audit passed: the predictions were
+  consistent, only the measurement was missing.
+- **Root cause.** The parameter was threaded through the signature and the record but not into
+  the sampling loop, and no test asserted that changing it changes anything. A tolerance-based
+  agreement check cannot catch a comparison against the wrong prediction when both sides sit
+  inside the interval.
+- **Defence rule.** For every parameter a condition records, assert in a unit test that two
+  values of it produce different measurements (and, where the theory predicts a level, that the
+  measurement lands on the *new* level); and scan the condition grid for duplicated measurement
+  blocks — two conditions whose stored measurement arrays are identical are a bug signal unless
+  the theory says they must coincide.
+
+*Next id: L-59.*

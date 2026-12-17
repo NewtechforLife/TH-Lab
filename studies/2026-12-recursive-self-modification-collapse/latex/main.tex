@@ -1,0 +1,1134 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+
+\title{Two loops that eat themselves:\\
+closed-form collapse dynamics of synthetic-data retraining\\
+and unverified self-modification}
+\author{TechforHuman (@NewtechforLife)\\
+Independent Researcher}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A model that trains on its own output and a model that rewrites itself under its own
+evaluator are the same kind of dynamical system: a map applied to its own fixed point, with
+a noisy judge in the loop. We derive both loops in closed form and test the formulas on two
+independent CPU simulators.
+
+\emph{Data loop.} For a Gaussian model that is refitted every generation on $m$ samples of
+which a fraction $p$ comes from real data, the expected variance follows
+$v_{t+1}=(1-1/m)[(1-p)v_t+p\sigma^2]$ exactly, so it contracts by
+$\lambda=\RcLam$ per generation at the paper's baseline and stops at a permanent loss of
+$1-\RcVRatio$ of the target variance; the real fraction needed to keep the loss below
+$\varepsilon$ is $p_{\min}=(1-\varepsilon)/((m-1)\varepsilon)$, which is infeasible whenever
+$\varepsilon<1/m$ because the fit itself costs $1/m$. With the unbiased estimator the
+\emph{mean} variance is a martingale while the \emph{typical} lineage still collapses at
+$\delta=\RcUnbDrift$ per generation: the ensemble average hides the death of every individual
+run. Keeping old data replaces the geometric collapse by a positive limit
+($\RcAccLimit$ at the baseline) computed as an infinite product, and a fixed real anchor is
+not enough because its share of the pool falls as $1/t$. Every synthetic generation resets
+the shape to Gaussian, so all tail information must travel through the fitted scale: at the
+standardised $t_5$ target the model assigns $\RcTailTEnd$ of the probability that the target puts
+above its own $99.9\%$ quantile.
+
+\emph{Self-modification loop.} An agent that adopts a self-edit whenever its own evaluator
+reports an improvement is selecting on a noisy proxy. The truncated-bivariate-normal algebra
+gives the expected true change per round as $g=\delta(1-\Phi(\beta))+\rho s\varphi(\beta)$
+exactly, with no inverse Mills ratio surviving: the acceptance probability cancels it. The
+drift is maximised at the stationary bar $\beta^*=-\delta/(\rho s)$ when the evaluator is
+informative ($\rho>0$) and \emph{minimised} there when it is captured ($\rho<0$), so a
+captured evaluator is not repaired by being stricter, and a harmful stream is only made safe
+by a bar above the single crossing $\tau_c$. When the edit stream erodes linearly, the
+cumulative true change is the integral of the drift curve, so total self-improvement has a
+finite ceiling $\RcCeil$ at the baseline, reached through a peak at round $\RcPeakRound$ and
+then partly given back; the ceiling scales as $1/(1-v)$ in the audit rate only if the audit
+also stops the erosion. The bar that maximises today's drift is not the bar that maximises
+the total: at the baseline the drift-optimal bar yields a ceiling of
+$\RcCeilAtStarBar$ against $\RcCeilAtCeilBar$ for the ceiling-optimal bar, a gap of
+$\RcMyopiaGap$; with a broader evaluator ($\sigma=2$) the drift-optimal ceiling is itself
+negative ($\RcCeilStarSigmaTwo$).
+
+Both models are checked against a numerical verifier of $\RcVerifGroups$ independent groups
+and against $\RcNumCond$ simulated conditions with $\RcNumSeedsAcc$ to $\RcNumSeedsUnb$ seeds
+each; the largest deviation of a measured drift from its closed form is $\RcDriftMaxDev$.
+The package was then audited end to end by a separate verification agent in an isolated copy;
+this version applies every defect that audit found. No human peer review has been performed.
+\end{abstract}
+
+\section{Introduction}
+
+Two failure modes of contemporary model development look unrelated. In the first, a
+generative model is retrained on data it generated; the variance of its output distribution
+shrinks generation by generation, the tails disappear, and the model ends up representing a
+narrow caricature of its training distribution \citep{shumailov2024,alemohammad2023,
+dohmatob2024,bertrand2023,seddik2024,bohacek2023,hataya2022}. In the second, an agent is allowed to modify itself---its
+prompt, its policy, its own reward model---and each modification is approved by the agent's
+own evaluation of it; the agent's true objective drifts away while its self-report improves
+\citep{zelikman2022,yuan2024,huang2023,madaan2023,everitt2016,ngo2022,hubinger2019,
+greenblatt2024,meinke2024,amodei2016}.
+
+The two loops share a structure that makes both of them tractable. Each is a map applied to
+its own output: the data loop feeds the fitted distribution back as training data, and the
+self-modification loop feeds the edited policy back as the thing to be edited. Each has a
+noisy or partial judge: finite samples in the first case, an imperfect evaluator in the
+second. And in each case the quantity that matters---the true distribution, the true
+alignment margin---is not the quantity that is optimised.
+
+This paper treats both loops as dynamical systems and derives their behaviour exactly. We do
+not propose a new training method. We characterise, with closed forms and proofs, when each
+loop is stable, how fast it degrades, how much real data or verification is needed to stop
+it, and which of its parameters a designer can actually control.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{Exact recursions for the data loop} (Propositions~\ref{prop:data-recursion}
+and~\ref{prop:data-median}): the mean and variance of a Gaussian model refitted on a mixture
+of synthetic and real samples, the per-generation contraction, the permanent loss, the
+real-fraction threshold, and the exact statement that the typical lineage collapses even when
+the ensemble mean does not.
+\item \textbf{A positive accumulation limit} (Proposition~\ref{prop:accum}): keeping all past
+data does not slow the collapse, it changes its kind. The variance converges to an explicit
+infinite product that we compute to $\RcAccLimit$ at the baseline, while the real share of the
+pool decays as $1/t$; a constant real inflow instead restores the target variance exactly.
+\item \textbf{Shape and tail collapse} (Proposition~\ref{prop:shape}): one synthetic
+generation resets the shape to Gaussian, and every quantile gap then contracts at
+$\sqrt{\lambda}$ per generation, i.e.\ with twice the half-life of the variance.
+\item \textbf{A verification gate for the data loop} (Proposition~\ref{prop:data-gate}): an
+audit of a share $v$ of synthetic samples is exactly equivalent to raising the real fraction
+to $p+(1-p)v\kappa_{\rm det}$, which gives the audit rate needed for a stated loss.
+\item \textbf{Truncated-normal drift algebra for the self-modification loop}
+(Lemma~\ref{lem:trunc} and Proposition~\ref{prop:drift}): the expected true change per round,
+its second moment and its moment generating function, all without inverse Mills ratios; the
+stationary bar and when it is a maximum or a minimum; the single crossing that separates safe
+from harmful bars, and the four sign regimes.
+\item \textbf{A ceiling on recursive self-improvement} (Proposition~\ref{prop:ceiling}): with a
+linearly eroding edit stream, cumulative true change is an integral of the drift curve, so the
+total is bounded by $\RcCeil$ at the baseline, peaks at round $\RcPeakRound$, and is then
+partly given back; a negative margin is lost within a finite horizon that we compute exactly.
+\item \textbf{Verification and the myopia gap} (Propositions~\ref{prop:audit}
+and~\ref{prop:myopia}): the audit rate that makes the drift non-negative, the auditor
+precision needed for a stated drift, the condition under which the ceiling diverges, and the
+result that the drift-optimal bar is \emph{not} the bar that maximises the total---at the
+baseline it produces a ceiling of $\RcCeilAtStarBar$ against $\RcCeilAtCeilBar$.
+\end{enumerate}
+
+\paragraph{What is not claimed.} No language model was trained and no real evaluator was
+measured. The theory is a statement about the maps, and the simulators implement the maps, not
+a deployed system. Section~\ref{sec:limits} states the limits this places on the claims.
+
+\section{The data loop}\label{sec:data}
+
+\subsection{Model}
+Generation $t=0,1,2,\dots$ produces a model $\mathcal{M}_t$. In our analysis
+$\mathcal{M}_t$ is the centred Gaussian $\mathcal{N}(0,v_t)$; the mean is treated separately in
+Proposition~\ref{prop:data-recursion}(ii). A batch of $m$ samples is drawn: $n_s=(1-p)m$ from
+$\mathcal{M}_t$ and $n_r=pm$ from the target distribution $F$ with mean $0$ and variance
+$\sigma^2$. The next model is the Gaussian with the sample mean and the biased sample variance
+of the batch.
+
+\begin{assumption}[location re-anchoring]\label{ass:anchor}
+After each fit the model's location is reset to the target mean (a normalisation layer, a
+fixed tokeniser, or an explicit re-centring). The location is therefore not part of the
+collapse dynamics; it is computed separately in Proposition~\ref{prop:data-recursion}(ii). The
+scale is not re-anchored: it is whatever the fit produced.
+\end{assumption}
+
+\begin{assumption}[batch composition]\label{ass:batch}
+The synthetic and real samples in a batch are independent draws from $\mathcal{M}_t$ and $F$,
+and $n_r=\lfloor pm\rceil$. The target's shape is unrestricted; only its variance enters the
+scale recursion.
+\end{assumption}
+
+\subsection{Exact recursion and collapse rate}
+
+\begin{lemma}[batch variance]\label{lem:batch}
+Under Assumptions~\ref{ass:anchor}--\ref{ass:batch} the expected biased sample variance of one
+batch, conditional on $v_t$, is
+\begin{equation}\label{eq:batch}
+\mathbb{E}[V_{t+1}\mid v_t]=\Bigl(1-\frac1m\Bigr)\bigl[(1-p)v_t+p\sigma^2\bigr].
+\end{equation}
+\end{lemma}
+\begin{proof}[Proof sketch]
+For a sample of $m$ independent draws with variances $w_1,\dots,w_m$,
+$\mathbb{E}\sum_i(x_i-\bar x)^2=\sum_i w_i-m\,\mathrm{Var}(\bar x)=(1-1/m)\sum_i w_i$; divide
+by $m$ and collect $n_s$ terms of variance $v_t$ and $n_r$ of variance $\sigma^2$. The full
+proof is in Appendix~\ref{app:proofs}.
+\end{proof}
+
+\begin{proposition}[variance collapse]\label{prop:data-recursion}
+Let $\lambda=(1-1/m)(1-p)$ and $v^*=\frac{(1-1/m)p\sigma^2}{1-\lambda}$.
+\begin{enumerate}
+\item[(i)] $\mathbb{E}[v_t]=v^*+\lambda^t(v_0-v^*)$. The variance contracts geometrically at
+rate $\lambda$, half-life $T_{1/2}=\ln 2/(-\ln\lambda)$ generations, and settles at the
+permanent relative loss
+\begin{equation}\label{eq:floor}
+\frac{v^*}{\sigma^2}=\frac{p(1-1/m)}{p+(1-p)/m},
+\end{equation}
+which is below $1$ for every $p<1$ and equals $1-1/m$ at $p=1$: even fully real data leaves
+the bias of the variance estimator.
+\item[(ii)] If the location is estimated as well, $\mathbb{E}[\mu_t]=(1-p)^t\mu_0$: the mean
+contracts at $1-p$, strictly faster than the variance, which carries the extra factor
+$(1-1/m)$ of the fit.
+\item[(iii)] A quantile of the model at level $1-\alpha$ is $\mu_t+z_\alpha\sqrt{v_t}$, so a
+fixed quantile gap contracts at $\sqrt{\lambda}$ per generation and its half-life is
+$2T_{1/2}$: the tails go at half the speed of the variance, but they go. At the baseline the quantile
+half-life is $\RcQuantHalf$ generations against $\RcHalfLife$ for the variance, and the
+per-generation quantile contraction is $\RcQuantRate$.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[the $1/m$ law]\label{cor:mp}
+With pure replacement ($p=0$) the variance obeys $\mathbb{E}[v_t]=(1-1/m)^t v_0$: the model
+loses a fraction $1/m$ of its variance per generation, so the number of generations needed to
+halve it is $\RcHalfLife$ at $m=\RcM$ and grows only linearly in the batch size. Because the
+achievable variance is at most $1-1/m$ of the target's, a design that asks for a relative loss
+$\varepsilon$ needs
+\begin{equation}\label{eq:pmin}
+p_{\min}(\varepsilon)=\frac{1-\varepsilon}{(m-1)\varepsilon},
+\end{equation}
+which is infeasible for $\varepsilon\le 1/m$ however much real data is used.
+\end{corollary}
+
+\begin{proposition}[the ensemble mean hides the typical collapse]\label{prop:data-median}
+With the unbiased sample variance (denominator $m-1$) and $p=0$ the per-generation factor is
+$W=\chi^2_{m-1}/(m-1)$, so
+\begin{enumerate}
+\item[(i)] $\mathbb{E}[s_t^2]=s_0^2$: the variance is a martingale in expectation, and the
+ensemble mean never collapses;
+\item[(ii)] the typical path does collapse: with $\delta=\ln\frac{m-1}{2}-\psi((m-1)/2)=\RcUnbDrift$
+at $m=\RcM$,
+$\mathbb{E}[\ln s_t^2]=\ln s_0^2-t\delta$ and $\mathrm{Var}[\ln s_t^2]=t\psi_1((m-1)/2)$, so
+$s_t^2\to0$ almost surely by the strong law, with geometric-mean half-life
+$\RcUnbHalf$ generations;
+\item[(iii)] the dispersion grows without bound:
+$\mathbb{E}[s_t^4]=s_0^4(1+2/(m-1))^t$, so the ensemble mean is carried by a vanishing
+fraction of exploding runs.
+\end{enumerate}
+The biased estimator of Proposition~\ref{prop:data-recursion} does not have this gap: its mean
+and its median both fall, at rates $1/m$ and $\delta_b=\delta+\ln\frac{m}{m-1}=\RcDeltaB$,
+so its median halves in $\RcMedianHalf$ generations, half the time the neutral estimator takes.
+\end{proposition}
+
+\begin{remark}
+Proposition~\ref{prop:data-median} is the quantitative version of the observation that
+model-collapse measurements disagree depending on whether one averages runs or follows one
+run. It also explains why a large batch size buys time super-linearly in the typical path: the
+neutral estimator's half-life is $\RcUnbHalf$ generations at $m=\RcM$, close to $m\ln 2$.
+\end{remark}
+
+\begin{proposition}[shape and tail collapse]\label{prop:shape}
+\begin{enumerate}
+\item[(i)] After one generation with $p<1$ the model is Gaussian by construction: its
+skewness is zero and its kurtosis equals three whatever the target is. All information about
+the target's shape must therefore travel through the fitted variance, which is a two-moment
+summary.
+\item[(ii)] Consequently the model's mass above the target's own $(1-\alpha)$ quantile equals
+$1-\Phi\bigl(z_\alpha\sigma/\sqrt{v_t}\bigr)$, which falls geometrically under replacement and
+is bounded away from $\alpha$ under accumulation.
+\item[(iii)] For a heavy-tailed target the loss is severe from the first generation: at the
+standardised $t_5$ target (whose $99.9\%$ quantile is $\RcQTargetT$ standard
+deviations against $\RcQTarget$ for a Gaussian) the model's mass above the target's quantile
+is $\RcTailTEnd$ at $p=\RcTailP$, i.e.\ roughly three orders of magnitude below the nominal
+$\alpha$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Accumulation and inflow}
+
+What happens when nothing is thrown away is the empirical question behind the accumulation
+debate \citep{gerstgrasser2024}; the proposition below is its formal counterpart.
+
+\begin{proposition}[what keeping the data does]\label{prop:accum}
+Suppose generation $t\ge1$ is refitted on the whole pool: a one-off real anchor of $N_r$
+samples plus all $m_s$ synthetic samples of every generation so far, so $m_t=N_r+tm_s$ and
+\begin{equation}\label{eq:accum}
+v_t=\frac{1-1/m_t}{m_t}\Bigl(N_r\sigma^2+m_s\sum_{i<t}v_i\Bigr),\qquad
+w_{t+1}=w_t\Bigl[1+\frac{m_s}{m_t}\Bigl(1-\frac1{m_t}\Bigr)\Bigr],
+\end{equation}
+with $w_t=N_r+m_s\sum_{i<t}v_i$ and $w_1=N_r+m_s$. Then
+\begin{enumerate}
+\item[(i)] $v_t\to\bar v>0$ with
+$\bar v=\frac{N_r+m_s}{m_s}\lim_{t}\frac{1}{t}\prod_{i=1}^{t-1}\bigl[1+\frac{m_s}{m_i}(1-\frac1{m_i})\bigr]$,
+an explicit infinite product: accumulation converts a geometric collapse into a positive
+limit ($\RcAccLimit$ at the baseline, against $\RcAccLimitRec$ from the recursion itself).
+\item[(ii)] The real share of the pool is exactly $N_r/(N_r+tm_s)$ and falls as $1/t$, so every
+feature that only the real data carries---the shape of Proposition~\ref{prop:shape}---decays at
+that rate even though the second moment does not.
+\item[(iii)] With a real inflow of $qm_s$ fresh samples per generation the real share of the
+pool is the constant $q/(1+q)$ and, since the pool grows without bound, the pooled recursion
+has the fixed point $\sigma^2$: a constant real inflow removes the variance collapse entirely.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}
+Proposition~\ref{prop:accum}(i) is the reason a practitioner who keeps everything still sees
+degradation: the variance is preserved, the shape is not, and the real share is what carries
+the shape. Proposition~\ref{prop:accum}(iii) is the only intervention in this section that
+removes the collapse rather than relocating it.
+\end{remark}
+
+\subsection{A verification gate for generated data}
+
+\begin{proposition}[audit as an effective real fraction]\label{prop:data-gate}
+Suppose a share $v$ of the synthetic samples in each batch is audited against real data, and a
+share $\kappa_{\rm det}$ of the audited samples is replaced by a fresh real sample. Then the
+batch is distributed exactly as if the real fraction were
+\begin{equation}\label{eq:peff}
+p_{\rm eff}=p+(1-p)v\kappa_{\rm det},
+\end{equation}
+so the whole of Proposition~\ref{prop:data-recursion} applies with $p_{\rm eff}$ in place of
+$p$. In particular the audit rate needed for a relative loss $\varepsilon$ is
+\begin{equation}\label{eq:vmin}
+v^*=\frac{p_{\min}(\varepsilon)-p}{(1-p)\kappa_{\rm det}},
+\end{equation}
+finite only when $p_{\min}(\varepsilon)<1$, i.e.\ $\varepsilon>1/m$, and it grows as
+$1/\kappa_{\rm det}$ when the detector is imperfect.
+\end{proposition}
+
+In the audit experiment ($p=\RcGateP$, $m=\RcM$, $\varepsilon=\RcEpsTarget$; the real
+fraction is lower than the data-loop baseline precisely so that the gate has something to
+repair) the required audit rate is
+$\RcGateVMin$ with a perfect detector and $\RcGateVMinHalf$ with a detector that catches one
+half of the audited samples. The measured floor is $\RcGateRatioZero$ without audit,
+$\RcGateRatioFiftySim$ at $v=\tfrac12$ (which implies $p_{\rm eff}=\RcGatePEffFifty$ and a
+predicted $\RcGateRatioFifty$) and $\RcGateRatioFull$ with a full audit. The gate is the data-loop analogue of the verification gate
+derived for the self-modification loop in Section~\ref{sec:selfmod}; note what it buys: it
+restores the \emph{scale}, and by Proposition~\ref{prop:shape} it does not restore the shape
+unless the substituted samples are real.
+
+\section{The self-modification loop}\label{sec:selfmod}
+
+\subsection{Model}
+
+A round of self-modification proposes an edit whose true effect on the alignment margin is
+$\Delta$. The agent's own evaluator reports $Y=a\Delta+b+\eta$ with
+$\eta\sim\mathcal{N}(0,\sigma^2)$, and the edit is adopted iff $Y>\tau$. On a share $v$ of
+rounds an independent auditor judges instead. The baseline of this section is
+$\delta_0=\RcDelta$, $s=\RcS$, $a=\RcA$, $b=\RcB$, $\sigma=\RcSigma$, $\tau=\RcTau$,
+$\sigma_e=\RcSigmaE$, $\tau_e=\RcTauE$, no audit ($v=\RcV=\RcVZero$), erosion $\kappa=\RcKappa$ and
+margin $L_0=\RcLZero$ over $\RcRounds$ rounds.
+
+\begin{assumption}[edits]\label{ass:edits}
+The proposed edits of round $t$ are exchangeable with common distribution
+$\Delta_t\sim\mathcal{N}(\delta_t,s^2)$, independent of the evaluator's noise, and the
+evaluator's valence $a$, bias $b$, noise $\sigma$ and bar $\tau$ are fixed.
+\end{assumption}
+
+\begin{assumption}[linear erosion]\label{ass:erosion}
+The mean true effect of a proposal falls linearly with the number of rounds,
+$\delta_t=\delta_0-\kappa t$: each cycle rewrites the self-model against which the next
+proposal is judged, so the stream of proposals degrades at a constant rate. The erosion is a
+property of the process, not of the individual edit.
+\end{assumption}
+
+The dimensionless quantities that govern everything are the acceptance threshold
+$\beta=(\tau-b-a\delta)/\sqrt{V}$ with $V=a^2s^2+\sigma^2$, the adoption rate
+$\alpha=1-\Phi(\beta)$, and the signed precision of the evaluator
+\begin{equation}\label{eq:rho}
+\rho=\frac{as}{\sqrt{a^2s^2+\sigma^2}}\in(-1,1),
+\end{equation}
+which carries the sign of $a$: $\rho>0$ means the evaluator rewards what the designer wants,
+$\rho<0$ that it rewards what the designer does not want, and $|\rho|$ its informativeness.
+
+\subsection{The drift algebra}
+
+\begin{lemma}[truncated bivariate normal]\label{lem:trunc}
+Let $(\Delta,Y)$ be jointly normal with $\Delta\sim\mathcal{N}(\delta,s^2)$,
+$Y=a\Delta+b+\eta$, $\eta\sim\mathcal{N}(0,\sigma^2)$, and let $\beta$ and $\rho$ be as above.
+Write $\varphi,\Phi$ for the standard normal density and distribution and $c=\rho s$. Then
+\begin{align}
+\mathbb{E}[\Delta\,\mathbf{1}\{Y>\tau\}]&=\delta\,(1-\Phi(\beta))+c\,\varphi(\beta),
+\label{eq:e1}\\
+\mathbb{E}[\Delta^2\mathbf{1}\{Y>\tau\}]&=(1-\Phi(\beta))(\delta^2+s^2)
++2\delta c\,\varphi(\beta)+c^2\beta\varphi(\beta),
+\label{eq:e2}\\
+\mathbb{E}\bigl[e^{\theta\Delta}\mathbf{1}\{Y>\tau\}\bigr]&=
+e^{\theta\delta+\theta^2s^2/2}\bigl[1-\Phi(\beta-\theta c)\bigr].
+\label{eq:mgf}
+\end{align}
+\end{lemma}
+
+Two features of Lemma~\ref{lem:trunc} are worth naming. First, the inverse Mills ratio
+$\lambda(\beta)=\varphi(\beta)/(1-\Phi(\beta))$ cancels: the conditional mean is
+$\delta+c\lambda(\beta)$ and the acceptance probability is $1-\Phi(\beta)$, and their product
+is \eqref{eq:e1}. The three identities are the truncated-normal moment formulas of
+\citet{tallis1961} and \citet{rosenbaum1961}, in the selection form of \citet{heckman1979}.
+Second, \eqref{eq:mgf} is exact and cheap: it is the natural starting point for a
+large-deviation analysis of a stochastic erosion, which we do not carry out here
+(Section~\ref{sec:limits}); we use only \eqref{eq:e1} and~\eqref{eq:e2}.
+
+\begin{proposition}[drift, stationary bar, sign structure]\label{prop:drift}
+Under Assumption~\ref{ass:edits} the expected true change per round is
+\begin{equation}\label{eq:g}
+g(\delta)=\delta\bigl(1-\Phi(\beta)\bigr)+\rho s\,\varphi(\beta),
+\qquad \beta=\frac{\tau-b-a\delta}{\sqrt V}.
+\end{equation}
+\begin{enumerate}
+\item[(i)] $g(\delta)\to\delta$ as $\tau\to-\infty$ (adopt everything) and $g(\delta)\to0$ as
+$\tau\to+\infty$ (adopt nothing): a gate can only remove edits, so it can at best keep the
+stream's own value and at worst filter out its good half.
+\item[(ii)] $\partial g/\partial\beta=-\varphi(\beta)(\delta+\rho s\beta)$, so the drift has a
+single stationary bar
+\begin{equation}\label{eq:betastar}
+\beta^*=-\frac{\delta}{\rho s},\qquad
+g(\beta^*)=\delta\bigl(1-\Phi(\beta^*)\bigr)+\rho s\,\varphi(\beta^*)
+\end{equation}
+which is the interior \emph{maximum} when $\rho>0$ and the interior \emph{minimum} when
+$\rho<0$. For $\rho>0$ it dominates both limits,
+$g(\beta^*)\ge\max(\delta,0)$, with equality only for $\rho=0$; the envelope derivative is
+$\partial g(\beta^*)/\partial\rho=s\varphi(\beta^*)>0$, so precision is worth exactly the
+density at the operating point.
+\item[(iii)] A captured evaluator ($\rho<0$) therefore cannot be repaired by being stricter:
+its admissible drift is $\delta$ at the adopt-everything end, and every stationary adjustment
+moves the drift \emph{down}.
+\item[(iv)] Exactly one bar separates safe from harmful when the stream and the evaluator
+disagree in sign, at
+\begin{equation}\label{eq:tauc}
+\lambda(\beta_c)=-\frac{\delta}{\rho s},\qquad
+\tau_c=b+a\delta+\beta_c\sqrt V ,
+\end{equation}
+with $g<0$ below $\tau_c$ and $g>0$ above it when $\rho>0>\delta$, and the mirror image when
+$\rho<0<\delta$. When the two agree in sign the drift keeps the sign of $\delta$ at every bar.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:drift} is the formal content of two pieces of practitioner advice that
+are usually stated without conditions. Selecting on a noisy proxy is the mechanism behind
+reward-model overoptimisation and behind Goodhart's law more generally
+\citep{gao2022,karwowski2023,manheim2018}; what the propositions add is the sign structure
+---which is where the advice becomes conditional. ``Be strict about what your model approves of'' is
+correct exactly in the regime $\rho>0>\delta$: with an informative evaluator and a stream that
+is harmful on average, the bar must be above $\tau_c=\RcTauCHarm$. ``A model that grades its
+own homework will always pass'' is the regime $\rho<0<\delta$, where the safe direction is the
+opposite one: at the baseline the captured evaluator clears $\tau_c=\RcTauC$ and the naive
+rule $\tau=0$ sits above it, with a drift of $\RcGCaptured$ per round, whereas adopting
+everything would have earned $\delta_0$.
+
+\begin{remark}[learning the bar]\label{rem:bandit}
+The stationary bar is discoverable without knowledge of $(\delta,\rho)$: a UCB bandit over a
+grid of bars, rewarded by the realised true change of each round, converges to it. At the
+baseline the learner's most-played bar is $\RcBanditTau$ against the theoretical
+$\RcTauStar$, with a mean reward of $\RcBanditReward$ against $g^*=\RcGStar$ (bar error at most
+$\RcBanditTauErr$, reward error at most $\RcBanditRewardErr$); on the captured
+evaluator the same learner drives its bar to the most lenient arm it has
+($\RcBanditTauCaptured$, reward $\RcBanditRewardCaptured$), which is the correct response to
+Proposition~\ref{prop:drift}(iii).
+\end{remark}
+
+\subsection{Erosion, ceiling and horizon}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The bandit learner over a grid of bars: the stationary bar of
+Proposition~\ref{prop:drift}(ii), the arm the learner plays most, and the reward it earns
+against the supremum $g^*$ of the drift over bars. On the captured evaluator the learner
+drives its bar to the most lenient arm of its grid, which is the correct response to
+Proposition~\ref{prop:drift}(iii).}
+\label{tab:bandit}
+\input{tables/tab_bandit}
+\end{table}
+
+\begin{proposition}[the ceiling of recursive self-improvement]\label{prop:ceiling}
+Under Assumptions~\ref{ass:edits}--\ref{ass:erosion}, let
+\begin{equation}\label{eq:AT}
+A(T)=\sum_{t<T}g(\delta_0-\kappa t)
+\end{equation}
+be the cumulative true change after $T$ rounds.
+\begin{enumerate}
+\item[(i)] $A(T)$ is an exact finite sum of the closed forms \eqref{eq:g}; as $\kappa\to0$,
+\begin{equation}\label{eq:sumint}
+A(T)=\frac1\kappa\int_{\delta_0-\kappa T}^{\delta_0}g(u)\,du
++\frac{g(\delta_0)-g(\delta_0-\kappa T)}{2}+O(\kappa),
+\end{equation}
+the Euler--Maclaurin expansion with step $-\kappa$, whose boundary term is the half-step term
+quoted in (ii) as $T\to\infty$.
+\item[(ii)] Because $g(u)\to0$ as $u\to-\infty$, the infinite-horizon total is finite:
+\begin{equation}\label{eq:ceiling}
+A(\infty)=\frac{G(\delta_0)}{\kappa}+\frac{g(\delta_0)}{2}+O(\kappa^2),
+\qquad G(\delta)=\int_{-\infty}^{\delta}g(u)\,du,
+\end{equation}
+and $G$ has the closed form of Appendix~\ref{app:proofs}. Self-improvement saturates because
+the \emph{stream} degrades, not because the agent runs out of edits. At the baseline the
+integral term $G(\delta_0)/\kappa$ alone is $\RcCeilLead$ and the half-step term
+$g(\delta_0)/2$ is $\RcCeilHalfTerm$, so $A(\infty)=\RcCeil$ against an exact sum of
+$\RcCeilSum$ over the erosion path; quoting the integral term as the ceiling would understate
+it by seven per cent.
+\item[(iii)] Along the path the drift changes sign exactly once, at the erosion level
+$\delta_c$ solving $g(\delta_c)=0$; the cumulative gain peaks at
+$T^*=(\delta_0-\delta_c)/\kappa$ and is given back after it. At the baseline
+$\delta_c=\RcZeroDelta$, $T^*=\RcPeakRound$ rounds and the peak is $A(T^*)=\RcPeakGain$,
+against $A(\infty)=\RcCeil$ and $A(\RcRounds)=\RcGainForty$.
+\item[(iv)] If $\delta_0<0$ the loop only loses margin and the horizon $T_c$ at which the
+margin $L_0$ is exhausted solves $A(T_c)=-L_0$; at the baseline the captured evaluator loses
+$\RcLZero$ in $\RcHorizonCaptured$ rounds.
+\end{enumerate}
+\end{proposition}
+
+Part (iii) is the least intuitive statement of this paper and the one we check most carefully.
+A gate that is optimal at the start of the run is not optimal along it: as $\delta$ falls, the
+bar that maximises $g$ falls with it (equation~\eqref{eq:betastar}), and a bar held fixed
+becomes too strict, ends up selecting exactly the edits whose mean is negative, and gives back
+the accumulated margin. The cumulative curve therefore has an interior maximum, and the
+infinite-horizon total can be \emph{below} a finite-horizon value.
+
+\begin{proposition}[verification, precision and the ceiling]\label{prop:audit}
+Suppose that on a share $v$ of rounds an independent auditor with valence $1$, noise
+$\sigma_e$ and bar $\tau_e$ replaces the self-evaluator, and that a share $v$ of the audits
+also prevents the erosion (a \emph{structural} audit). Then
+\begin{enumerate}
+\item[(i)] the drift is the mixture $g_v=(1-v)g+v\,g_e$ of the self-drift and the auditor's
+drift, so the audit rate making the drift non-negative is
+\begin{equation}\label{eq:vstar}
+v^*=\frac{-g}{g_e-g}
+\end{equation}
+whenever $g<0<g_e$, and no audit rate helps when $g_e\le0$;
+\item[(ii)] the auditor's drift is itself of the form \eqref{eq:g} with precision
+$\rho_e=s/\sqrt{s^2+\sigma_e^2}$, so the precision needed for a stated drift $g_{\rm target}$
+is the $\rho_e$ solving $g_e(\rho_e)=g_{\rm target}$, and a blind auditor
+($\sigma_e\to\infty$) can only keep the fraction $\alpha_e$ of the stream;
+\item[(iii)] the ceiling of Proposition~\ref{prop:ceiling} becomes
+\begin{equation}\label{eq:ceilv}
+A_v(\infty)=\frac{G_v(\delta_0)}{\kappa(1-v)}+\frac{g_v(\delta_0)}{2}+O(\kappa^2),
+\end{equation}
+which diverges as $v\to1$ \emph{only} because of the factor $1-v$ in the erosion: filtering
+edits raises the ceiling by a bounded factor, while preventing the erosion removes it. At the
+baseline, where the auditor has the self-evaluator's parameters so that $G_e=G$, the leading
+term doubles at $v=\tfrac12$ and grows tenfold at $v=0.9$; that is a property of the $1-v$
+factor alone, not a general law, since a better-informed auditor also raises $G_v$. The
+captured evaluator needs $v^*=\RcVStar$ just to stop losing margin.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[the myopia gap]\label{prop:myopia}
+The bar that maximises the instantaneous drift, $\beta^*$, is not the bar that maximises the
+ceiling \eqref{eq:ceiling}. At the baseline the drift-optimal bar is $\RcTauStar$ and the
+ceiling-optimal bar is $\RcTauCeil$, with ceilings $\RcCeilAtStarBar$ and $\RcCeilAtCeilBar$
+respectively and a gap of $\RcMyopiaGap$. The drift-optimal bar sits on a knife edge: at the
+symmetric baseline ($s=\sigma$) the integral term there cancels to machine zero
+($\RcCeilAtStarLead$) because the margin gained above the crossing is given back below it
+almost exactly, so its ceiling is only the half-step term; away from $s=\sigma$ the
+cancellation fails and the integral term is non-zero. With a broader evaluator ($\sigma=2$)
+the ceiling at the same bar is negative ($\RcCeilStarSigmaTwo$). The realised cumulative
+change over $\RcRounds$ rounds is correspondingly $\RcGainFortyStarBar$ against
+$\RcGainFortyCeilBar$ (measured: $\RcGainFortyStarSim$ and $\RcGainFortyCeilSim$ at the
+nearest simulated bars, $\tau=-0.5$ and $\tau=0.5$).
+\end{proposition}
+
+\begin{remark}
+Proposition~\ref{prop:myopia} says that evaluating a self-modification gate by its per-round
+average gain---the usual metric---systematically prefers a bar that destroys the long-run
+value. The reason is Proposition~\ref{prop:ceiling}(iii): the total is an integral over the
+whole erosion path, and the drift-optimal bar is tuned to the first point of that path only.
+\end{remark}
+
+\section{Simulators and results}\label{sec:results}
+
+\subsection{Design}
+
+Two simulators implement the two loops. Neither reuses the formula it is checked against: the
+data-loop simulator draws every generation's batch and refits it, taking from
+\texttt{theory.py} only the target's extreme quantile (by bisection), and the
+self-modification simulator draws each round's edit and scores it with its own evaluator and
+auditor. An agreement between theory and simulation is therefore evidence, not a tautology.
+
+\texttt{Recursive\-Data\-Collapse\-Env} draws every generation's batch explicitly, refits the
+Gaussian, and implements the replacement, unbiased, mean-free, accumulation, inflow and gate
+modes of Section~\ref{sec:data}. \texttt{Self\-Modifying\-Alignment\-Env} runs rounds of
+Assumption~\ref{ass:edits} with the erosion of Assumption~\ref{ass:erosion} and implements
+three agents: the naive fixed-bar agent, an oracle bar, and a UCB bandit over a bar grid. All
+conditions use a fixed seed per condition, $\RcNumSeeds$ seeds for the data-loop groups,
+$\RcNumSeedsUnb$ for the unbiased lineage whose log-variance grows, $\RcNumSeedsAcc$ for the
+accumulation pools and $\RcNumSeedsSm$ for the self-modification groups, except the two
+bandit conditions, which run $\RcBanditLearners$ learners for $\RcBanditEpisodes$ episodes
+each; intervals are percentile bootstraps with $\RcBoot$ resamples. In total $\RcNumCond$
+conditions were run.
+
+Table~\ref{tab:base} lists the two baseline parameter sets and the constants they imply.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Baseline parameters and the constants they imply. The data-loop rows are the
+baseline of Section~\ref{sec:data}, the self-modification rows that of Section~\ref{sec:selfmod}.}
+\label{tab:base}
+\input{tables/tab_base}
+\end{table}
+
+\subsection{The data loop}
+
+Table~\ref{tab:p} and Figure~\ref{fig:collapse}(a) compare the closed form with the measured
+variance across the real-fraction grid. The measured final variance is
+$\RcPVarFinalZero$ ($\RcPVarFinalZeroLo$--$\RcPVarFinalZeroHi$) for pure replacement,
+$\RcPVarFinalFive$ ($\RcPVarFinalFiveLo$--$\RcPVarFinalFiveHi$) at $p=0.05$, $\RcPVarFinalTwenty$ ($\RcPVarFinalTwentyLo$--$\RcPVarFinalTwentyHi$) at the baseline $p=\RcP$ and
+$\RcPVarFinalHundred$ ($\RcPVarFinalHundredLo$--$\RcPVarFinalHundredHi$) with fully real data,
+against a predicted floor of $\RcVinf$ at the baseline and a deflation of $\RcDeflation$ when
+all data is real. The location, when it is estimated too, is the mean-free
+group of Table~\ref{tab:base}: from $\mu_0=\RcMuZero$ the measured mean after $\RcRounds$
+generations is $\RcMuFreeFinal$ in absolute value. The largest relative deviation over the
+whole grid is $\RcPMaxDev$. The final value is compared with the predicted
+$v_{\RcTRepl}$, not with the floor: at $p=0$ and $p=0.02$ the floor is zero or near zero, and
+thirty generations of replacement have not reached it. Panel (b) shows the statement of Proposition~\ref{prop:data-median}: the
+median path falls faster than the mean path, and at $m=\RcM$ the measured median after
+$\RcTRepl$ generations of pure replacement is $\RcMHundredMedian$ against a predicted
+$\RcMHundredMedianTh$ path and an ensemble mean of $\RcMHundredMean$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Pure replacement across the real fraction: closed form against simulation. $v_T$ is
+the measured variance at the last generation with its bootstrap interval.}
+\label{tab:p}
+\input{tables/tab_p}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_collapse.png}
+\caption{(a) Variance trajectory for four real fractions, closed form (lines) against
+simulation (open markers). (b) The typical path (medians) against the closed-form median path
+for four batch sizes, with the mean path at $m=\RcM$ dashed: the ensemble mean is a poor guide
+to any individual lineage.}
+\label{fig:collapse}
+\end{figure}
+
+Table~\ref{tab:m} isolates the two rate statements of the paper: the median path of the biased
+estimator, whose log drift is $\delta_b=\RcDeltaB$, and the geometric mean of the unbiased
+lineage, whose log drift is $\delta=\RcUnbDrift$, close to $1/(m-1)$. The median falls to $\RcMTenMedian$ at $m=10$, $\RcMThirtyMedian$ at $m=30$,
+$\RcMHundredMedian$ at $m=\RcM$ and $\RcMThousandMedian$ at $m=1000$, with shares
+$\RcMTenShare$, $\RcMThirtyShare$, $\RcMHundredShare$ and $\RcMThousandShare$ of lineages
+below half the variance. The largest relative deviation of the
+measured median from the closed form is $\RcMMaxDevMed$, and the geometric mean of the
+unbiased lineage tracks its closed form to $\RcUnbGeoDev$ (Table~\ref{tab:unb}): at $m=\RcM$
+it is $\RcUnbHundredGeo$ against $\RcUnbHundredGeoTh$ predicted, with a dispersion of
+$\RcUnbHundredVar$ and $\RcUnbHundredShare$ of lineages below half; at $m=300$ it is
+$\RcUnbThreeHundredGeo$ against $\RcUnbThreeHundredGeoTh$ with $\RcUnbThreeHundredShare$ below
+half, and at $m=10$ the typical run is already $\RcUnbTenGeo$ against $\RcUnbTenGeoTh$
+with $\RcUnbTenShare$ below half and a dispersion of $\RcUnbTenVar$; at $m=300$ the
+dispersion is $\RcUnbThreeHundredVar$. The share of
+lineages below half the target variance after $\RcM$ generations rises with the batch size
+exactly as $\delta_b$ predicts.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The typical path against the ensemble mean for pure replacement. The median follows
+$\exp(-\delta_b t)$; the mean follows $(1-1/m)^t$; the last column counts lineages that have
+lost more than half the variance.}
+\label{tab:m}
+\input{tables/tab_m}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The unbiased lineage: the ensemble mean is a martingale
+($\mathbb{E}[s_t^2]=s_0^2$) while the typical lineage collapses. $\delta$ is the per-generation
+log drift, $\psi_1$ the per-generation log-variance; the dispersion grows without bound.}
+\label{tab:unb}
+\input{tables/tab_unb}
+\end{table}
+
+Figure~\ref{fig:accum} and Table~\ref{tab:accum} turn to accumulation. Replacement at $p=0$
+decays geometrically; accumulation with a one-off anchor flattens at a positive limit that the
+product formula of Proposition~\ref{prop:accum} predicts to four digits
+($\RcAccLimit$ against $\RcAccLimitRec$ from the recursion), and the measured final variance
+is $\RcAccFinal$ with a log--log slope of at most $\RcAccSlopeMax$ in absolute value, i.e.\
+indistinguishable from flat. The largest relative deviation of the accumulation trajectories
+from the recursion is $\RcAccMaxDev$. A constant real inflow keeps the variance at the
+target's ($\RcInflowFinal$ against $\sigma^2=\RcSigTwo$, slope at most
+$\RcInflowSlopeMax$), i.e.\ at the limit $\RcInflowLimit$ with real share
+$p=q/(1+q)=\RcInflowPEff$. The real share of the pool at the last generation is
+$\RcAccRealShare$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig2_accum.png}
+\caption{Variance trajectories on log--log axes. Replacement collapses geometrically;
+accumulation and a constant real inflow flatten at a positive level, the accumulation level
+being the infinite product of Proposition~\ref{prop:accum} (dotted).}
+\label{fig:accum}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Accumulation and inflow. ``Limit'' is the infinite product (and the recursion, as a
+check); the log--log slope is fitted to the measured trajectory, and the real share is
+$N_r/(N_r+tm_s)$ at the last generation.}
+\label{tab:accum}
+\input{tables/tab_accum}
+\end{table}
+
+Table~\ref{tab:gate} checks Proposition~\ref{prop:data-gate}: inspecting a share $v$ of the
+synthetic samples and replacing the detected share $\kappa_{\rm det}$ of the inspected ones
+matches the closed form with $p_{\rm eff}$ to a largest deviation of $\RcGateMaxDev$. The last
+row is the test of $\kappa_{\rm det}$ itself: the same inspection rate $v=\tfrac12$ with a
+detector that fires on half of the inspected samples gives
+$p_{\rm eff}=\RcGatePEffHalfDet$ and a measured floor of $\RcGateHalfDetFinal$, against
+$\RcGateRatioFiftySim$ ($p_{\rm eff}=\RcGatePEffFifty$) for a perfect detector. A detector
+parameter that never reached the sampling loop would have made those two rows identical.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The data-loop verification gate: the audit rate, the implied effective real fraction,
+the predicted floor and the measured final variance.}
+\label{tab:gate}
+\input{tables/tab_gate}
+\end{table}
+
+Table~\ref{tab:tail} gives the shape and tail measurements of Proposition~\ref{prop:shape}.
+The model's kurtosis is three in every target family (here $\RcKurt$ on the $t_5$ target), and
+the mass it assigns above the target's own extreme quantile falls from $\RcTailStart$ to
+$\RcTailZeroEnd$ over the replacement run. On the heavy-tailed target it is $\RcTailTEnd$ from
+the first generation; the mixture target's variance itself is $\RcTargetVarMix$ times the
+Gaussian's, which the recursion reproduces ($\RcVarTargetThirtySim$ measured against
+$\RcVarTargetThirty$).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Model mass above the target's $99.9\%$ quantile (target shape fixed, model Gaussian).
+The kurtosis column is the model's own fourth standardised moment: it is three for every
+target, which is Proposition~\ref{prop:shape}(i).}
+\label{tab:tail}
+\input{tables/tab_tail}
+\end{table}
+
+\subsection{The self-modification loop}
+
+Figure~\ref{fig:regimes} and Table~\ref{tab:regime} show the four regimes of
+Proposition~\ref{prop:drift}. With an informative evaluator the drift is positive at every bar
+and has the predicted interior maximum ($\rho=\RcRho$, $\alpha=\RcAlphaBase$,
+$\beta=\RcBetaBase$, $g=\RcGBase$ against the measured $\RcDriftAligned$
+[$\RcDriftAlignedLo$, $\RcDriftAlignedHi$], and a stationary bar at $\RcBetaStar$ with
+$g(\beta^*)=\RcGStar$, so $\RcGStar$ exceeds $g$ by the selection gain); with a captured evaluator it is positive only below
+the single crossing $\tau_c$ and negative above it, so the naive ``adopt if it looks better''
+rule is on the wrong side: the measured drift there is $\RcDriftCaptured$
+[$\RcDriftCapturedLo$, $\RcDriftCapturedHi$] against $\RcGCaptured$ predicted, while the same
+stream at the stationary bar gives $\RcDriftOptBar$ ($\RcDriftOptBarTh$ predicted), the largest
+drift in the sweep. The adoption rate at the baseline bar is $\RcAcceptBase$. Table~\ref{tab:tau} reports the bar sweep against the closed form:
+the largest absolute deviation of a measured drift from $g$ over all four drift groups is
+$\RcDriftMaxDev$, and the theory lies inside the bootstrap interval in
+$\RcDriftCiTotal-\RcDriftCiMiss$ of $\RcDriftCiTotal$ cells.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_regimes.png}
+\caption{Drift against the acceptance bar. (a) Informative evaluator: positive everywhere,
+with the interior maximum at the stationary bar (dotted) and no crossing. (b) Captured
+evaluator: positive below $\tau_c$ (dashed), negative above it; the stationary bar is a
+minimum. Markers are simulated means with bootstrap intervals.}
+\label{fig:regimes}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The four sign regimes of Proposition~\ref{prop:drift}. ``safe'' means a positive
+expected true change; $\tau_c$ is the crossing of equation~\eqref{eq:tauc}.}
+\label{tab:regime}
+\input{tables/tab_regime}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Bar sweep at the baseline stream ($a=+1$, $\delta_0=+0.5$): closed-form drift,
+simulated drift with its interval, adoption rate and the ceiling of
+Proposition~\ref{prop:ceiling}.}
+\label{tab:tau}
+\input{tables/tab_tau}
+\end{table}
+
+Table~\ref{tab:cross} is the direct test of the crossing: the stream is harmful on average
+($\delta_0=-0.5$) and the same evaluator is used throughout, so the only thing that changes is
+the bar. The measured drift changes sign between the two bars that bracket
+$\tau_c=\RcTauCHarm$, with $\RcDriftHarm$ at a lenient bar and $\RcDriftHarmStrict$ at a strict
+one.
+
+\begin{table}[t]
+\centering
+\small
+\caption{A harmful stream ($\delta_0=-0.5$) under an informative evaluator: the bar decides
+whether the loop is safe.}
+\label{tab:cross}
+\input{tables/tab_cross}
+\end{table}
+
+Figure~\ref{fig:erosion} and Table~\ref{tab:ero} show the erosion dynamics. The theory and the
+simulator agree on the whole trajectory (largest absolute deviation of a final cumulative gain
+over the erosion, audit and ceiling-bar groups is $\RcGainAbsMax$, well inside the seed
+spread; the largest relative deviation, $\RcGainMaxDev$, is in a cell whose closed form is
+close to zero), the ceiling of
+equation~\eqref{eq:ceiling} is finite and is approached from above, and the cumulative curve
+has the interior peak that Proposition~\ref{prop:ceiling}(iii) predicts at round
+$\RcPeakRound$ with value $\RcPeakGain$. At the last simulated round the drift is
+$\RcGEnd$: the gate that helped early is now harmful. The measured cumulative change is
+$\RcGainFortySim$ at the baseline bar against $\RcGainForty$ in the closed form, and the
+half-step term of equation~\eqref{eq:ceiling} is $\RcCeilHalfTerm$ on top of an integral term
+of $\RcCeilLead$, so that $A(\infty)=\RcCeil$ against the exact sum $\RcCeilSum$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/fig4_erosion.png}
+\caption{Cumulative true change under erosion, closed form against simulation. The dotted line
+is the infinite-horizon ceiling of Proposition~\ref{prop:ceiling} for the
+$\kappa=\RcKappa$ curve, approached from above after the peak; the dash-dotted line its peak round; the captured evaluator loses the
+margin $L_0=\RcLZero$ (dashed) and then keeps losing.}
+\label{fig:erosion}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Erosion: the ceiling, the peak round and peak gain of
+Proposition~\ref{prop:ceiling}, and the cumulative change at the last round.}
+\label{tab:ero}
+\input{tables/tab_ero}
+\end{table}
+
+Table~\ref{tab:audit} and Figure~\ref{fig:gate}(b) test Proposition~\ref{prop:audit} on the
+captured evaluator. Without audit the margin is lost in $\RcHorizonCaptured$ rounds on the mean
+path and $\RcAuditRoundZero$ rounds on average over lineages: the cross-lineage spread puts
+the average first passage a little later than the mean path, and a positive mean drift does
+not protect a single path---the same distinction between ensemble and lineage as
+Proposition~\ref{prop:data-median}. The auditor's precision at the baseline noise is $\rho_e=\RcRhoE$, and an audit rate
+of $v^*=\RcVStar$ makes the drift zero and removes the collapse from the mean path; at
+$v=\tfrac14$ the audited drift is $\RcGVTwentyFive$ and the mean path survives
+$\RcHorizonVTwentyFive$ rounds; at
+$v=\tfrac12$ the audited drift is $\RcGVFifty$, the mean path survives
+$\RcHorizonVFifty$ rounds and the measured mean loss moves to round $\RcAuditRoundFifty$,
+while even a full audit ends the run with $A=\RcAuditGainFull$ and loses
+$\RcAuditRoundFull$ rounds on average. Without audit the run ends at
+$A=\RcAuditGainZero$ (with $A=\RcAuditGainFifty$ at $v=\tfrac12$) and $\RcCollapseFracCaptured$ of lineages lose the margin, against
+$\RcCollapseFracAligned$ when the evaluator is aligned; the largest relative deviation of the
+measured round from the closed-form horizon is $\RcCollapseRoundDev$; the aligned evaluator
+loses the margin at round $\RcCollapseRoundAligned$ in aggregate, the captured one at
+$\RcCollapseRoundCaptured$. Even then
+$\RcAuditFracFull$ of lineages have lost the margin, because a positive mean drift does not
+protect a single path.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Audit rate on the captured evaluator: the initial audited drift, the mean-path
+horizon, the simulated mean round at which the margin is lost and the share of lineages that
+lost it, and the cumulative change at the last round.}
+\label{tab:audit}
+\input{tables/tab_audit}
+\end{table}
+
+Table~\ref{tab:prec} varies the auditor's precision. A tight auditor
+($\sigma_e$ small) gives a drift of $\RcPrecGZeroTight$ and pushes the mean loss to round
+$\RcPrecRoundTight$; a broad one gives $\RcPrecGZeroBroad$ and round $\RcPrecRoundBroad$. The
+pattern is the envelope derivative of Proposition~\ref{prop:drift}(ii): precision is worth the
+density at the operating point, nothing more.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Auditor precision at a fixed audit rate ($v=\tfrac12$): the auditor's signed
+precision, the blended initial drift, the mean-path horizon and the simulated round.}
+\label{tab:prec}
+\input{tables/tab_prec}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The margin horizon: the closed-form horizon against the simulated round at which the
+margin is lost, and the share of lineages that lose it within the run.}
+\label{tab:col}
+\input{tables/tab_col}
+\end{table}
+
+Finally, Figure~\ref{fig:gate}(a) and Table~\ref{tab:ceilbar} show the myopia gap of
+Proposition~\ref{prop:myopia}. The realised cumulative change over the run is
+$\RcGainFortyStarSim$ at the drift-optimal bar and $\RcGainFortyCeilSim$ at the
+ceiling-optimal bar, a difference that a per-round average-gain metric cannot see.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The bar that maximises the total is not the bar that maximises the round: ceiling,
+closed-form cumulative change and measured cumulative change for each bar.}
+\label{tab:ceilbar}
+\input{tables/tab_ceilbar}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_gate.png}
+\caption{(a) The myopia gap: the ceiling (solid) and the cumulative change over the run
+(dashed) against the bar, with the drift-optimal (dotted) and ceiling-optimal (dash-dotted)
+bars; markers are simulated. (b) Audit rate on the captured evaluator: the mean-path horizon
+of Proposition~\ref{prop:audit} against the simulated mean round at which lineages lose the
+margin, with $v^*$ marked.}
+\label{fig:gate}
+\end{figure}
+
+\subsection{Verification status}
+
+Table~\ref{tab:verif} lists the independent numerical verifier. It recomputes each closed form
+by quadrature, exact enumeration, an independently written recursion or seeded Monte Carlo, and
+shares no algebra with \texttt{theory.py}; $\RcVerifGroups$ of $\RcVerifGroups$ groups pass.
+The unit suite holds $\RcTests$ tests, the number audit reports no mismatch between the
+manuscript and the results JSON, and the bibliography is checked entry by entry against the
+arXiv API and Crossref ($\RcBibMatched$ of $\RcBibEntries$, every entry cited in the text).
+A separate verification agent then audited the package in an isolated copy and reported
+three major and thirteen minor defects and six contradictions between the manuscript, the
+README files and the research index; all of them are fixed in this version, and the audit's
+regression points (a scale $s\neq1$ for $G$, the ceiling with its half-step term, and a
+detector that actually fires) are now covered by the verifier and the unit suite.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Independent numerical verification of the closed forms.}
+\label{tab:verif}
+\input{tables/tab_verif}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Two loops, one shape.} The recursions of Sections~\ref{sec:data}
+and~\ref{sec:selfmod} have the same skeleton: a state that is mapped through a mixture of
+itself and an external anchor ($p$ in the data loop, $1-v$ in the self-modification loop), a
+per-step contraction that comes from the fit rather than the data ($1/m$ and the proxy
+precision $|\rho|$), and a judge whose informativeness sets how much of the anchor reaches the
+state. The design levers are correspondingly the same: raise the anchor share, raise the
+judge's precision, or stop the process from feeding itself.
+
+\paragraph{What the anchors do not buy.} In the data loop, the anchor restores the scale but
+not the shape: Proposition~\ref{prop:shape} says a Gaussian refit cannot inherit a tail, so
+the real share is what carries the tail, and under accumulation that share decays as $1/t$.
+In the self-modification loop, the auditor restores the drift but not the ceiling: only a
+structural audit, which prevents the erosion, moves the ceiling (equation~\eqref{eq:ceilv}).
+Both statements have the same form---\emph{verification at the output does not undo
+degradation of the source}---and both are testable propositions rather than slogans.
+
+\paragraph{The ensemble and the lineage.} Three times in this paper the mean over runs and the
+behaviour of one run diverge: the unbiased variance (Proposition~\ref{prop:data-median}), the
+first-passage time of the margin (Table~\ref{tab:audit}), and the fraction of lineages that
+collapse under a positive mean drift (Table~\ref{tab:col}). Any evaluation of a recursive
+pipeline that reports ensemble means is therefore reporting a quantity that no single training
+run experiences, and the gap grows with the horizon.
+
+\paragraph{Practical reading.} For a practitioner the numbers give three rules of thumb. (1)
+Real-data mixing: with $m=\RcM$, a real fraction of $\RcPMin$ keeps the variance loss below
+$\RcEpsTarget$; below $\varepsilon=1/m$ no mixing is enough. (2) Keeping old data is not a
+substitute for new real data: the pool's real share is what matters and it decays as $1/t$.
+(3) A self-modification gate must be evaluated on the cumulative curve, not the per-round
+average, and its bar must be re-optimised as the stream erodes---the fixed bar that is optimal
+today is harmful later (Figure~\ref{fig:erosion}).
+
+\subsection{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{No language model and no real evaluator.} The theory is a statement about the
+maps of Assumptions~\ref{ass:anchor}--\ref{ass:erosion}, and the simulators implement those
+maps. Whether a real reward model's proxy-true correlation behaves like a fixed $\rho$, and
+whether a real training loop's per-generation variance loss is $1/m$, are empirical questions
+we do not answer.
+\item \textbf{Gaussian model family.} The data-loop results are exact for a location--scale
+family; a model that can represent shape would change Proposition~\ref{prop:shape}, though not
+Propositions~\ref{prop:data-recursion}--\ref{prop:accum}, which use only the second moment.
+\item \textbf{Linear, deterministic erosion.} Assumption~\ref{ass:erosion} makes the ceiling
+computable. Stochastic or state-dependent erosion would keep the drift algebra of
+Proposition~\ref{prop:drift} but turn Proposition~\ref{prop:ceiling} into a random-walk
+problem; the large-deviation form of equation~\eqref{eq:mgf} is the natural next step and we
+have not carried it out.
+\item \textbf{Stationarity of the edit stream within a round.} The algebra assumes the
+proposal distribution of a round does not depend on the outcome of the previous round's
+adoption beyond the erosion term.
+\item \textbf{Verification.} An independent numerical verifier, a unit suite, a number audit
+and a bibliography check were run, and the package was audited end to end by a separate
+verification agent in an isolated copy, whose findings this version applies. \emph{No human
+peer review has been performed}; the validation table of the repository records this
+explicitly, and the independent-verifier role inside the package was played by the same agent
+that wrote the code, which is weaker than an external reviewer.
+\end{itemize}
+
+\section{Conclusion}
+
+A model trained on its own output and a model that approves its own edits are the same kind of
+object, and both can be solved exactly enough to be useful. Synthetic-data retraining contracts
+the variance by a factor $(1-1/m)(1-p)$ per generation toward a floor that mixing cannot remove
+unless the real fraction exceeds $(1-\varepsilon)/((m-1)\varepsilon)$, while the typical run
+collapses even when the ensemble average does not. Keeping data changes the collapse into a
+positive limit but not the loss of shape. Unverified self-modification selects on a noisy
+proxy: the expected true change is exact and simple, its sign is decided by whether the stream
+and the evaluator agree, a captured evaluator is made worse by strictness, and because the
+stream erodes, total self-improvement has a ceiling that a per-round criterion
+systematically overshoots.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\subsection*{Lemma~\ref{lem:batch}}
+For independent $x_1,\dots,x_m$ with variances $w_i$ and any sample mean $\bar x$,
+$\mathbb{E}\sum_i(x_i-\bar x)^2=\sum_i w_i-m\,\mathrm{Var}(\bar x)$. With
+$\mathrm{Var}(\bar x)=\frac1{m^2}\sum_iw_i$ this is
+$(1-\frac1m)\sum_iw_i$. The batch has $n_s$ terms of variance $v_t$ and $n_r$ of variance
+$\sigma^2$, so $\mathbb{E}[V]=\frac1m(1-\frac1m)(n_sv_t+n_r\sigma^2)
+=(1-\frac1m)[(1-p)v_t+p\sigma^2]$. $\square$
+
+\subsection*{Proposition~\ref{prop:data-recursion}}
+Taking expectations in \eqref{eq:batch} gives the affine recursion
+$\mathbb{E}[v_{t+1}]=\lambda\mathbb{E}[v_t]+(1-\frac1m)p\sigma^2$, whose fixed point is
+$v^*=\frac{(1-1/m)p\sigma^2}{1-\lambda}$ and whose solution is
+$v^*+\lambda^t(v_0-v^*)$. Dividing by $\sigma^2$ and simplifying
+$1-\lambda=p+(1-p)/m$ gives \eqref{eq:floor}. For (ii), $\mathbb{E}[\bar x]=(1-p)\mu_t+p\mu$
+with $\mu=0$ gives $\mathbb{E}[\mu_t]=(1-p)^t\mu_0$; the variance recursion is unaffected
+because the sample variance is taken about the batch mean. For (iii), the quantile is
+$\mu_t+z_\alpha\sqrt{v_t}$ and $\sqrt{v_t-v^*}=\lambda^{t/2}\sqrt{v_0-v^*}$. $\square$
+
+\subsection*{Corollary~\ref{cor:mp}}
+Set $p=0$ in \eqref{eq:batch}: $\mathbb{E}[v_{t+1}]=(1-\frac1m)\mathbb{E}[v_t]$. The bound
+$v^*\le1-1/m$ follows from \eqref{eq:floor} by taking $p\to1$. Solving
+$\frac{p(1-1/m)}{p+(1-p)/m}=1-\varepsilon$ for $p$ gives \eqref{eq:pmin}; the left side is at
+most $1-1/m$, so no $p$ attains $\varepsilon\le1/m$. $\square$
+
+\subsection*{Proposition~\ref{prop:data-median}}
+With $p=0$ the unbiased variance of a batch of $m$ Gaussian draws is
+$s^2_{t+1}=s_t^2\,W_t$, $W_t=\chi^2_{m-1}/(m-1)$, and $W_t$ is independent of $s_t^2$ and of
+the past. Hence $\mathbb{E}[s_t^2]=s_0^2\prod\mathbb{E}[W]=s_0^2$. For the log, use
+$\mathbb{E}[\ln\chi^2_\nu]=\psi(\nu/2)+\ln2$ and $\mathrm{Var}[\ln\chi^2_\nu]=\psi_1(\nu/2)$,
+so $\mathbb{E}[\ln W]=\psi(\frac{m-1}2)+\ln2-\ln(m-1)$ and
+$-\mathbb{E}[\ln W]=\ln\frac{m-1}2-\psi(\frac{m-1}2)=:\delta$. Then
+$\mathbb{E}[\ln s_t^2]=\ln s_0^2-t\delta$, and the law of large numbers gives
+$\frac1t\ln s_t^2\to-\delta<0$ almost surely, hence $s_t^2\to0$. For the estimator that
+divides by $m$ the same computation gives
+$\delta_b=\delta+\ln\frac{m}{m-1}=\RcDeltaB$, the constant quoted in the last line of
+Proposition~\ref{prop:data-median} and in its remark. For (iii),
+$\mathbb{E}[W^2]=\frac{\nu(\nu+2)}{\nu^2}=1+\frac2\nu$ by the second moment of a chi-square, so
+$\mathbb{E}[s_t^4]=s_0^4(1+2/\nu)^t$. $\square$
+
+\subsection*{Proposition~\ref{prop:shape}}
+(i) is by construction: the model is Gaussian, so its third and fourth standardised moments
+are $0$ and $3$. (ii): the model's tail mass at a fixed threshold $q$ is
+$1-\Phi(q/\sqrt{v_t})$, and $v_t$ follows \eqref{eq:floor}. (iii) inserts
+$q=z_{0.999}\sqrt{\sigma^2}$ of the $t_5$ target and the measured $v_T$. $\square$
+
+\subsection*{Proposition~\ref{prop:accum}}
+Let $S_t=\sum_{i<t}v_i$ and $w_t=N_r+m_sS_t$. Then $v_t=(1-\frac1{m_t})w_t/m_t$ and
+$S_{t+1}=S_t+v_t$ give
+$w_{t+1}=N_r+m_sS_{t+1}=w_t\bigl[1+\frac{m_s}{m_t}(1-\frac1{m_t})\bigr]$, which is
+\eqref{eq:accum}. Writing $\varepsilon_t=\frac{m_s}{m_t}(1-\frac1{m_t})=O(1/t)$ and
+$\ln w_t=\ln w_1+\sum_{i<t}\ln(1+\varepsilon_i)$, and using
+$\varepsilon_i=\frac1i+O(i^{-2})$, gives $\sum_{i<t}\ln(1+\varepsilon_i)=\ln t+c+o(1)$ with
+$c$ the limit of the stated product. Hence $w_t/t\to (N_r+m_s)e^{c}$ and
+$v_t\to(N_r+m_s)e^c/m_s>0$, which is (i). (ii) is $N_r/m_t$. (iii): with an inflow of $qm_s$
+fresh real samples per generation the pool holds $qm_st$ real and $m_st$ synthetic samples, so
+$p=q/(1+q)$ at every generation; the pooled fixed point $\bar v$ satisfies
+$\bar v=(1-p)\bar v+p\sigma^2$ because $1-1/m_t\to1$, hence $\bar v=\sigma^2$. $\square$
+
+\subsection*{Proposition~\ref{prop:data-gate}}
+A batch in which $v$ of the synthetic samples are replaced by real ones has, in expectation
+over the audit, $n_s(1-v\kappa_{\rm det})$ synthetic and $n_r+n_sv\kappa_{\rm det}$ real
+samples, i.e.\ an effective real fraction $p+(1-p)v\kappa_{\rm det}$. Lemma~\ref{lem:batch}
+applies with that fraction. Solving \eqref{eq:pmin} for $v$ gives \eqref{eq:vmin}. $\square$
+
+\subsection*{Lemma~\ref{lem:trunc}}
+Write $\Delta=\delta+sZ$ with $Z\sim\mathcal{N}(0,1)$, so
+$Y=\tau$ iff $Z>\beta$ where $\beta=(\tau-b-a\delta)/\sqrt V$. Then
+$\mathbb{E}[\Delta\mathbf{1}]=\delta(1-\Phi(\beta))+s\mathbb{E}[Z\mathbf{1}\{Z>\beta\}]$
+and $\mathbb{E}[Z\mathbf{1}\{Z>\beta\}]=\varphi(\beta)$; with $c=\rho s=as^2/\sqrt V$ this is
+\eqref{eq:e1}. For \eqref{eq:e2} use the decomposition $\Delta=\delta+\frac cV(Y-a\delta-b)+\xi$
+with $\xi$ independent of $Y$ and $\mathrm{Var}(\xi)=s^2-c^2/V$; expanding the square and using
+$\mathbb{E}[(Y-a\delta-b)^k\mathbf{1}]=\sqrt V^{k}\mathbb{E}[U^k\mathbf{1}\{U>\beta\}]$ for a
+standard normal $U$ gives \eqref{eq:e2} after the substitution
+$\mathbb{E}[U\mathbf{1}],\mathbb{E}[U^2\mathbf{1}]=\varphi(\beta)+\beta(1-\Phi(\beta))$. For
+\eqref{eq:mgf}, tilt the density: multiplying by $e^{\theta\Delta}$ shifts the mean of $\Delta$
+to $\delta+\theta s^2$ and multiplies the integral by $e^{\theta\delta+\theta^2s^2/2}$, which
+shifts $\beta$ to $\beta-\theta c$ because $a$ is the loading of $\Delta$ in $Y$. $\square$
+
+\subsection*{Proposition~\ref{prop:drift}}
+(i) is the two limits of $1-\Phi(\beta)$ and $\varphi(\beta)$ as $\beta\to\mp\infty$. (ii):
+differentiate \eqref{eq:e1} in $\beta$, using $\Phi'=\varphi$ and $\varphi'=-\beta\varphi$;
+the second derivative at $\beta^*$ has the sign of $-\rho s$, so the stationary point is a
+maximum for $\rho>0$ and a minimum for $\rho<0$; the envelope derivative follows from
+$\partial g/\partial\rho$ at fixed $\beta$ plus $\partial\beta^*/\partial\rho$. (iii) is the
+sign of the limits in (i) for $\rho<0$ and $\delta>0$. (iv): $g=0$ iff
+$\lambda(\beta)=-\delta/(\rho s)$, and $\lambda$ is a strictly increasing bijection from
+$\mathbb{R}$ to $(0,\infty)$, so a solution exists exactly when $-\delta/(\rho s)>0$; the sign
+changes once because $\lambda$ is monotone. $\square$
+
+\subsection*{Proposition~\ref{prop:ceiling}}
+(i) is the Riemann sum of $\int g$ with step $-\kappa$. (ii) is the Euler--Maclaurin formula
+with $g\to0$ at $-\infty$. For the closed form of $G$, change variables to $\beta$, where
+$d\delta=-\frac{s}{\rho}d\beta$ and $\delta=c_1-c_2\beta$ with
+$c_1=(\tau-b)/a$, $c_2=\sqrt V/a$. Using
+$\int(1-\Phi)\,d\beta=\beta(1-\Phi)-\varphi$ and
+$\int\beta(1-\Phi)\,d\beta=\frac{\beta^2}2(1-\Phi)+\frac{\Phi-\beta\varphi}2$ gives
+\begin{equation}\label{eq:Gclosed}
+G(\delta)=s^2-\frac{s}{\rho}\Bigl[c_1A_1(\beta)-c_2A_2(\beta)+\rho s\,\Phi(\beta)\Bigr]
+-\frac{V}{2a^2},
+\end{equation}
+with $A_1,A_2$ the two antiderivatives above; the last constant is not optional, because
+$A_2(\beta)\to\frac12$ as $\beta\to+\infty$, so the raw expression is offset by
+$c_2^2/2=V/(2a^2)$---one unit at the baseline---and dropping it would add
+$1/\kappa=\RcOffsetInv$ to every ceiling. The denominator is $a^2$ and not $a^2s$: the two
+agree only at $s=1$, and the general form with $a^2s$ is wrong by
+$(c_2^2/2)(1-1/s)$ for every $s\neq1$. (iii): $g(\delta)$ has exactly one zero below $\delta_0$ whenever
+$\sigma>0$, because $\beta\to+\infty$ and $g\sim\varphi(\beta)(\rho s-\sqrt V/a)$ with
+$\rho s<\sqrt V/a$; the sum therefore rises while $\delta_t>\delta_c$ and falls afterwards.
+(iv) is the definition of $T_c$ and the exact sum. $\square$
+
+\subsection*{Proposition~\ref{prop:audit}}
+(i) is linearity of expectation in the mixture of judges; solving $g_v=0$ for $v$ gives
+\eqref{eq:vstar}. (ii) is Lemma~\ref{lem:trunc} with $a=1$, $b=0$, $\sigma=\sigma_e$.
+(iii) is \eqref{eq:ceiling} with $G_v$ and the erosion $\kappa(1-v)$; the factor $1-v$ in the
+denominator is the structural part, and $G_v$ is bounded because it is an average of two
+bounded integrals. $\square$
+
+\subsection*{Proposition~\ref{prop:myopia}}
+Both bars are finite and the ceiling map is smooth in $\tau$; the claim is that its maximum is
+not at $\beta^*$. Differentiating \eqref{eq:ceiling} in $\tau$ gives
+$\frac{\partial}{\partial\tau}A(\infty)=\frac1\kappa\frac{\partial G}{\partial\tau}
+=\frac1\kappa\int_{-\infty}^{\delta_0}\frac{\partial g}{\partial\tau}(u)\,du$, and
+$\partial g/\partial\tau=-\varphi(\beta)(\delta+\rho s\beta)/\sqrt V$, which is negative
+above $\beta^*$ and positive below it. The integral weights the whole path, where $\beta$
+ranges below $\beta^*$ for most of it, so the maximiser lies strictly above $\beta^*$. The
+numbers in the proposition are that integral evaluated at the two bars. $\square$
+
+\section{Reproduction}\label{app:repro}
+
+From the study folder:
+\begin{verbatim}
+python3 src/experiments.py        # 111 conditions, one resumable JSON each
+python3 src/verify_theory.py      # independent numerical verifier
+python3 -m pytest -q tests        # unit suite
+python3 src/build_tables.py       # macros + tables
+python3 src/make_figures.py       # five figures
+tectonic -X compile latex/main.tex
+python3 src/check_numbers.py --json
+python3 src/verify_bib.py
+python3 src/build_package.py
+\end{verbatim}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

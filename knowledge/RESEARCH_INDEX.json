@@ -1185,7 +1185,7 @@
      "author-side deterministic replay: 8 conditions re-run identical excluding runtime_s; merged JSON byte-identical on re-merge"
     ],
     "not_run": [
-       "human peer review",
+     "human peer review",
      "LLM agents, human data, GPU runs",
      "human-subject tests of the blame-diffusion prediction (not run)"
     ],
@@ -1227,11 +1227,11 @@
     "studies/2026-12-delegation-chain-moral-hazard/results/bib_verification.json",
     "studies/2026-12-delegation-chain-moral-hazard/delegation_chain_package.zip",
     "studies/2026-12-delegation-chain-moral-hazard/writeback/research_index_entry.json",
-   "docs/papers/delegation-chain-moral-hazard.html",
-   "docs/assets/delegation-chain-moral-hazard.pdf",
-   "docs/assets/delegation_chain_package.zip",
-   "docs/assets/figures/delegation-chain-fig1-boundary.png",
-   "docs/assets/figures/delegation-chain-fig2-tip.png"
+    "docs/papers/delegation-chain-moral-hazard.html",
+    "docs/assets/delegation-chain-moral-hazard.pdf",
+    "docs/assets/delegation_chain_package.zip",
+    "docs/assets/figures/delegation-chain-fig1-boundary.png",
+    "docs/assets/figures/delegation-chain-fig2-tip.png"
    ],
    "updated": "2026-12-17"
   },
@@ -1395,7 +1395,7 @@
     "studies/2026-12-ai-control-protocol-pareto/README.md",
     "studies/2026-12-ai-control-protocol-pareto/README.ko.md",
     "studies/2026-12-ai-control-protocol-pareto/AUDIT_CHECKLIST.md",
-  "studies/2026-12-ai-control-protocol-pareto/independent_verification_report.md",
+    "studies/2026-12-ai-control-protocol-pareto/independent_verification_report.md",
     "studies/2026-12-ai-control-protocol-pareto/manuscript_kr.md",
     "studies/2026-12-ai-control-protocol-pareto/requirements.txt",
     "studies/2026-12-ai-control-protocol-pareto/latex/main.tex",
@@ -1432,6 +1432,157 @@
     "docs/assets/figures/ai-control-fig1-frontier.png",
     "docs/assets/figures/ai-control-fig2-validation.png",
     "docs/assets/figures/ai-control-fig5-shadow.png"
+   ],
+   "updated": "2026-12-17"
+  },
+  {
+   "id": "S9",
+   "study_group": "2026-12-recursive-self-modification-collapse",
+   "title": "Two loops that eat themselves: closed-form collapse dynamics of synthetic-data retraining and unverified self-modification",
+   "title_ko": "스스로를 먹는 두 개의 고리: 합성 데이터 재학습과 무검증 자기수정의 붕괴 동역학",
+   "folder": "studies/2026-12-recursive-self-modification-collapse",
+   "landing_page": "studies/2026-12-recursive-self-modification-collapse/README.md",
+   "pdf": "studies/2026-12-recursive-self-modification-collapse/latex/main.pdf",
+   "package": "studies/2026-12-recursive-self-modification-collapse/recursive_self_modification_package.zip",
+   "question": "When does a model that retrains on its own synthetic data, or that edits itself under an evaluator it cannot verify, collapse — and what closed-form conditions on real-data mixing, verification rate and evaluator precision prevent it?",
+   "method": "Two closed-form models with appendix proofs: (i) a generational Gaussian refit on a mixed synthetic/real batch (mean and variance recursions, unbiased lineage, accumulation limit as an infinite product, data-loop audit gate) and (ii) a sequential self-modification loop under a noisy proxy (truncated-bivariate-normal moment and mgf identities, drift and stationary bar, erosion, ceiling and horizon, audit rate and precision). Two independent CPU simulators (RecursiveDataCollapseEnv, SelfModifyingAlignmentEnv with a UCB bandit over bars), 111 conditions x 100-400 seeds, an independent numerical verifier with 21 groups, 54 pytest tests, a number audit, a statement-level formula check and a bibliography check; every defect of the independent verification report of 2026-12-17 (3 major, 13 minor, 6 cross-document contradictions) is applied in the second pass.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "variance contraction and floor (m=100, p=0.2)",
+     "value": "lambda = 0.7920, v*/sigma^2 = 0.9519, half-life 2.97 generations",
+     "grade": "A"
+    },
+    {
+     "label": "real fraction needed for a 5% variance-loss target",
+     "value": "p_min = 0.1919; infeasible for eps <= 1/m",
+     "grade": "A"
+    },
+    {
+     "label": "unbiased lineage",
+     "value": "E[s_t^2] = s_0^2 (martingale) while the typical (geometric-mean) path falls at delta = 0.0101 per generation (half-life 68.4); the biased estimator's median falls twice as fast (delta_b = 0.0202, half-life 34.3)",
+     "grade": "A"
+    },
+    {
+     "label": "accumulation limit",
+     "value": "0.9950 (infinite product) vs 0.9950 (recursion) vs 0.9909 measured; log-log slope -0.0014; constant real inflow restores sigma^2 (0.9996 measured)",
+     "grade": "A"
+    },
+    {
+     "label": "data-loop audit gate",
+     "value": "p_eff = p + (1-p) v kappa_det at p = 0.05; v* = 0.1494 with a perfect detector, 0.2988 with a half-effective one; the half-effective detector is simulated and measures 0.9612 against a predicted 0.9661 at p_eff = 0.2875",
+     "grade": "A"
+    },
+    {
+     "label": "expected true change per self-edit",
+     "value": "g = delta(1-Phi(beta)) + rho s phi(beta); 0.5841 closed form vs 0.5698 measured (95% CI 0.556-0.583)",
+     "grade": "A"
+    },
+    {
+     "label": "stationary bar and crossing",
+     "value": "beta* = -delta/(rho s); one crossing tau_c = -0.707 when stream and evaluator disagree in sign (harmful stream delta_0 = -0.5)",
+     "grade": "A"
+    },
+    {
+     "label": "ceiling of recursive self-improvement",
+     "value": "A(inf) = G(delta_0)/kappa + g(delta_0)/2 = 4.537 at the baseline (integral term 4.245 + half-step 0.292; exact infinite sum 4.540), peak 6.565 at round 27.3, A(40) = 6.141; the captured evaluator loses L_0 in 8 rounds on the mean path (8.25 over lineages)",
+     "grade": "A"
+    },
+    {
+     "label": "audit rate on a captured evaluator",
+     "value": "v* = 0.1258; mean-path horizon 15 rounds at v=1/4 and 25 at v=1/2; the leading term of the ceiling scales as 1/(1-v)",
+     "grade": "A"
+    },
+    {
+     "label": "myopia gap",
+     "value": "drift-optimal bar ceiling 0.300 (its integral term is exactly 0.000 at the symmetric baseline) vs ceiling-optimal bar (tau = 0.583) 5.931; at sigma=2 the drift-optimal ceiling is -65.503",
+     "grade": "A"
+    },
+    {
+     "label": "closed form vs simulation",
+     "value": "max |drift - g| 0.0177 over 40 cells; max absolute final cumulative-gain deviation 0.432 (inside every bootstrap interval); max variance-path deviation 0.0534 (p sweep) and 0.0475 (gate)",
+     "grade": "A"
+    },
+    {
+     "label": "tail of a heavy-tailed target",
+     "value": "model keeps 1.22e-06 of the target's 99.9% tail on a standardised t_5 target at p = 0.30; kurtosis 3 in every family (measured 2.974-3.007)",
+     "grade": "A"
+    },
+    {
+     "label": "mechanical gates",
+     "value": "21/21 verifier groups (including G at s != 1), 54 pytest tests, number audit PASS (201 macros, 17 tables, 21-page PDF, 0 mismatches), bibliography 24/24 and all 24 cited",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "No language model was trained and no real reward model was measured; the theory is a statement about the maps of Assumptions 1-4 and the simulators implement those maps.",
+    "The data-loop results are exact for a location-scale model family; a model that can represent shape would change Proposition 3 but not Propositions 1, 2 and 4.",
+    "The erosion of the edit stream is linear and deterministic; stochastic or state-dependent erosion would turn the ceiling into a random-walk problem.",
+    "The proposal distribution within a round is independent of the previous round's outcome beyond the erosion term.",
+    "The myopia result concerns a fixed bar; an agent that re-optimises its bar as the stream erodes is outside the model, and the knife-edge cancellation of its integral term holds only at the symmetric baseline s = sigma.",
+    "The independent numerical verifier and the adversarial audit were both carried out by AI agents, not by human reviewers; no human peer review was performed."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Lemma 1, Propositions 1-9) proved in the appendix and re-derived by an independent numerical verifier of 21 groups (quadrature, chi-square integration, brute-force recursions, seeded Monte Carlo), including the antiderivative constant at s != 1",
+     "RecursiveDataCollapseEnv: 40 conditions x 100-400 seeds (replacement, unbiased, mean-free, accumulation, inflow, audit gate with a two-stage detector, three target families)",
+     "SelfModifyingAlignmentEnv: 71 conditions x 400 seeds (bar sweeps, erosion, audit, auditor precision, margin horizon, UCB bandit; the two bandit conditions run 8 learners x 30,000 episodes)",
+     "54 pytest tests; number audit PASS with 0 mismatches (201 macros, 17 tables, 21-page PDF, 16 formula claims, 0 unaudited prose numbers); bibliography 24/24 against the arXiv API and Crossref, all cited",
+     "third-party adversarial audit of the package in an isolated copy (2026-12-17): 3 major and 13 minor defects plus 6 cross-document contradictions, all applied and re-verified"
+    ],
+    "not_run": [
+     "human peer review",
+     "language-model training and real reward-model measurement",
+     "stochastic or state-dependent erosion"
+    ],
+    "estimate": []
+   },
+   "open_gaps": [
+    "test the drift algebra and the ceiling against a language model and a learned reward model, estimating (delta, s, a, sigma, kappa) from a real self-training loop",
+    "stochastic and state-dependent erosion: the mgf identity of Lemma 1 gives the large-deviation rate directly, and the finite ceiling becomes a first-passage problem",
+    "an agent that re-optimises its bar along the erosion path (the myopia gap of Proposition 9 is a fixed-bar statement, not an optimal-control result)",
+    "a model family that can represent shape, to separate the variance results of Propositions 1-2 from the shape loss of Proposition 3",
+    "quantile-level predictions for the data loop with real corpora, where the per-generation variance loss is not 1/m",
+    "endogenous evaluator capture: let a depend on how many self-edits have already been adopted"
+   ],
+   "artefacts": [
+    "studies/2026-12-recursive-self-modification-collapse/README.md",
+    "studies/2026-12-recursive-self-modification-collapse/README.ko.md",
+    "studies/2026-12-recursive-self-modification-collapse/independent_verification_report.md",
+    "studies/2026-12-recursive-self-modification-collapse/AUDIT_CHECKLIST.md",
+    "studies/2026-12-recursive-self-modification-collapse/manuscript_kr.md",
+    "studies/2026-12-recursive-self-modification-collapse/requirements.txt",
+    "studies/2026-12-recursive-self-modification-collapse/latex/main.tex",
+    "studies/2026-12-recursive-self-modification-collapse/latex/main.pdf",
+    "studies/2026-12-recursive-self-modification-collapse/latex/refs.bib",
+    "studies/2026-12-recursive-self-modification-collapse/src/theory.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/env_data.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/env_selfmod.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/experiments.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/verify_theory.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/check_numbers.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/formula_claims.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/build_tables.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/make_figures.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/verify_bib.py",
+    "studies/2026-12-recursive-self-modification-collapse/src/build_package.py",
+    "studies/2026-12-recursive-self-modification-collapse/tests/test_recursive_collapse.py",
+    "studies/2026-12-recursive-self-modification-collapse/results/recursive_collapse_results.json",
+    "studies/2026-12-recursive-self-modification-collapse/results/theory_verification.json",
+    "studies/2026-12-recursive-self-modification-collapse/results/bib_verification.json",
+    "studies/2026-12-recursive-self-modification-collapse/figures/fig1_collapse.png",
+    "studies/2026-12-recursive-self-modification-collapse/figures/fig2_accum.png",
+    "studies/2026-12-recursive-self-modification-collapse/figures/fig3_regimes.png",
+    "studies/2026-12-recursive-self-modification-collapse/figures/fig4_erosion.png",
+    "studies/2026-12-recursive-self-modification-collapse/figures/fig5_gate.png",
+    "studies/2026-12-recursive-self-modification-collapse/recursive_self_modification_package.zip",
+    "docs/papers/recursive-self-modification-collapse.html",
+    "docs/assets/recursive-self-modification-collapse.pdf",
+    "docs/assets/recursive_self_modification_package.zip",
+    "docs/assets/figures/selfmod-fig1-collapse.png",
+    "docs/assets/figures/selfmod-fig3-regimes.png",
+    "docs/assets/figures/selfmod-fig4-erosion.png",
+    "docs/assets/figures/selfmod-fig5-gate.png"
    ],
    "updated": "2026-12-17"
   }
