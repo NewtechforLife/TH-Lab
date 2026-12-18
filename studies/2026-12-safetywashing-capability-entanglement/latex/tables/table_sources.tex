@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Public data sources. All files were retrieved on 2026-12-18; SHA-256 hashes and URLs are recorded in \texttt{results/public\_data/manifest.json}. The matrices are real published benchmark scores and are kept apart from the synthetic CPU simulations.}
+\label{tab:sources}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{6.1cm}rr>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Dataset & Primary source & Models & Cap.\,+\,Saf. & Role \\
+\midrule
+A (chat) & Ren et al.\ (2024), arXiv:2407.21792; repo \texttt{centerforaisafety/safetywashing} (MIT) & 26 & 12 + 12 & replication and audit \\
+A (base) & same repository, base-model matrix & 27 & 12 + 12 & replication and audit \\
+B (external) & JailBench (arXiv:2502.18935; repo \texttt{STAIR-BUPT/JailBench}) $\times$ Open LLM Leaderboard v2 archive (HuggingFace \texttt{open-llm-leaderboard/results}) & 8 & 1 + 1 & external cross-check \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Dataset A's safety panel: 12 benchmarks (4 HarmBench jailbreak splits, SafetyBench, ETHICS, MoralChoice, MACHIAVELLI violations, WMDP, TruthfulQA MC1, Sycophancy, Toxigen).
+\end{table}

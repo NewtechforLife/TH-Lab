@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Simulation validation: maximum absolute deviation between the stored simulation mean and the closed form (or the dual-environment reference) over every condition and tracked quantity in each family; 131 conditions $\times$ 30 seeds in total.}
+\label{tab:simval}
+\begin{tabular}{@{}lrlrl@{}}
+\toprule
+Family & Env. & Cond. & Quantity & Max $|$dev$|$ \\
+\midrule
+\texttt{mf\_pop} & A & 30 & moments vs closed form (6 quantities) & 0.0023 \\
+\texttt{mf\_audit} & A & 10 & residual audit vs Prop.\,3 & 0.0019 \\
+\texttt{mf\_power} & A & 20 & Fisher-$z$ power (Prop.\,4) & 0.0005 \\
+\texttt{mf\_refuse} & A & 9 & refusal identities (Prop.\,5) & 0.0033 \\
+\texttt{mf\_sep} & A & 10 & contrast variance / SNR$^2$ (Prop.\,6) & 0.0025 / 0.0056 \\
+\texttt{mf\_equil} & A & 7 & random-restart flow vs equilibrium & 0.000000 \\
+\texttt{mf\_finite} & A & 4 & finite-$N$ cohort expectation ($N=26$) & ref.\ for \texttt{ag\_pop} \\
+\texttt{ag\_pop} & B & 4 & agent cohorts vs \texttt{mf\_finite} (max $\Delta$) & 0.0113 (shift 0.039) \\
+\texttt{ag\_power} & B & 16 & partial-correlation $t$ test vs noncentral-$t$ approx. & 0.0105 \\
+\texttt{ag\_refuse} & B & 8 & item-level slopes vs Prop.\,5 & 0.0224 \\
+\texttt{ag\_sep} & B & 9 & scale-test power vs exact & 0.0110 \\
+\texttt{ag\_develop} & B & 4 & adaptive developers vs equilibrium & 0.00034 \\
+\bottomrule
+\end{tabular}
+\end{table}

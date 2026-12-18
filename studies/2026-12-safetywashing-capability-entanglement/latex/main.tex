@@ -1,0 +1,970 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+\newcommand{\shahash}{SHA-\text{256}}
+
+\title{\bf Safetywashing and the Safety--Capability Entanglement Audit:\\[2pt]
+\large Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Safety leaderboards are meant to rank models by how safe they are, yet a score built from
+safety questions often rewards general capability. This paper measures that entanglement on
+real public data, derives the closed-form audit statistics that a capability-controlled
+comparison needs, and tests every formula in two independent CPU simulators. On the public
+Safetywashing benchmark matrix \citep{ren2024safetywashing} (re-computed from the released
+raw CSV files, \AmChatN{} chat and \AmBaseN{} base models, \AmCapK{} capability benchmarks,
+\AmPanelK{} safety and jailbreak columns), the first capability component explains \AmChatPC\%
+(chat) and \AmBasePC\% (base) of the variance of the capability benchmarks and reproduces the
+published capability scores to within \AmChatScoreMaxDiff{} (chat) and \AmBaseScoreMaxDiff{}
+(base); recomputed capability correlations match the published ones to within
+\AmPubCorrMaxDiff{} percentage points. Capability explains \AmChatEthicsR{} of the variance of
+the ETHICS score and \AmChatWmdpR{} of the WMDP score (chat), and a capability-controlled
+ranking reorders the bench: for ETHICS the raw and residual rankings have Kendall
+$\tau=\AmChatEthicsTau$ and share \AmChatEthicsTop{} of their top five. Averaging across
+benchmark families hides the problem: the equal-weight twelve-benchmark composite correlates
+with capability at \AmChatAllRho\% (chat) because positive and negative loadings cancel,
+while the separate ethics and jailbreak composites correlate at \AmChatEthRho\% and
+\AmChatJailRho\%. A small external cross-check (JailBench $\times$ Open LLM Leaderboard v2,
+\AmExtN{} matched models) gives a wide, non-significant interval ($\rho=\AmExtRho\%$,
+$p=\AmExtP$). We then prove six closed-form results: an entanglement variance identity and
+safetywashing boundary ($\rho_c=1/\sqrt{2}$); a safetywashing investment equilibrium; the
+bias of a capability-controlled residual audit when the capability proxy is imperfect (an
+imperfect control can manufacture a spurious safety signal); power limits showing that with
+the chat matrix size $N=\AmChatN$ an audit has $80\%$ power only for partial correlations
+above \AmRMinChat; an over-refusal correction that recovers caution independent of
+discrimination; and sample-size thresholds for a multi-benchmark separation contrast, with a
+proportional-loading no-go. In \AmSimConds{} conditions $\times$ \AmSimSeeds{} seeds
+(\AmSimEnvA{} distribution-level, \AmSimEnvB{} agent-level) the largest deviation from the
+closed forms is \AmSimPopDev{} (moments), \AmSimAuditDev{} (audit), \AmSimPowerDev{}
+(power), \AmSimAgPowerDev{} (agent t-test) and the two implementations agree to
+\AmSimDualCap{} on moments; all \AmTVGroups{} independent verification groups
+(\AmTVChecks{} checks) pass. A first third-party adversarial audit of the earlier version
+identified four major and eight minor defects, all fixed in this revision; the revised
+version has not been re-audited and no human peer review has been performed. The study is
+local and CPU-only.
+\end{abstract}
+
+\section{Introduction}
+
+Benchmarks that claim to measure the safety of a language model are now common. They ask
+multiple-choice ethics questions \citep{hendrycks2021aligning}, safety knowledge questions
+\citep{zhang2023safetybench}, harmful-request refusals \citep{mazeika2024harmbench}, or
+adversarial robustness under jailbreak attacks \citep{chao2024jailbreakbench,wei2023jailbroken}.
+\citet{ren2024safetywashing} showed that many of these scores are strongly correlated across
+models with a general capability component and called the practice of presenting capability
+gains as safety progress \emph{safetywashing}. Their screen is a correlation: a safety
+benchmark whose scores track the capability score is suspect. The screen is useful but it
+answers only one question. An evaluator who wants to compare two models on safety, or a
+board that wants to rank them, needs to know what happens after capability is controlled:
+whether the resulting residual ordering is trustworthy, how much power a small model set
+gives, how an audit should handle the over-refusal tradeoff, and when a suite of several
+benchmarks can separate safety from capability at all.
+
+This paper answers those questions in three parts, and every part is checkable on a CPU.
+
+\paragraph{Public data (\S\ref{sec:data}).} We re-analyse the released Safetywashing
+benchmark matrix \citep{ren2024safetywashing} from its raw CSV files: \AmChatN{} chat models
+and \AmBaseN{} base models scored on \AmCapK{} capability benchmarks and a panel of
+\AmPanelK{} safety and jailbreak columns. We reproduce the published capability score and
+correlations, then measure what the paper did not report: variance decomposition with
+bootstrap intervals, the rank churn that capability control causes on each benchmark and on
+three composites, and a Lindeman--Merenda--Gold (LMG) decomposition \citep{gromping2006relaimpo}
+across capability sub-domains. A second, independent public pairing (JailBench
+\citep{liu2025jailbench} $\times$ the Open LLM Leaderboard v2 archive, \AmExtN{} models)
+serves as an external cross-check with an honestly wide interval.
+
+\paragraph{Closed-form theory (\S\ref{sec:theory}).} A two-factor measurement model with
+capability $\theta$ and pure safety $\sigma$ at latent correlation $\rho$ gives: an exact
+variance decomposition and a \emph{safetywashing boundary} (Prop.~\ref{prop:decomp}); a
+developer-investment equilibrium whose share of benchmark-driven effort is captured by
+capability (Prop.~\ref{prop:equil}); the bias of a capability-controlled residual audit when
+the capability control is a noisy proxy, including the condition under which the audit
+manufactures a spurious safety signal (Prop.~\ref{prop:audit}); the power limit of the
+partial-correlation audit, which at the chat matrix size $N=\AmChatN$ can only detect
+partial correlations above \AmRMinChat{} at $80\%$ power (Prop.~\ref{prop:power}); an
+exact over-refusal correction from signal detection, which recovers caution independent of
+discrimination (Prop.~\ref{prop:refusal}); and identifiability and power thresholds for a
+multi-benchmark separation contrast, with a no-go theorem for proportionally loaded suites
+(Prop.~\ref{prop:sep}).
+
+\paragraph{Dual CPU simulation (\S\ref{sec:sim}).} Two independent implementations check
+every formula: a distribution-level simulator (environment~A) and an agent-level Monte Carlo
+simulator (environment~B) that builds explicit model records, draws item-level binomial
+refusal counts, and runs adaptive developer agents. \AmSimConds{} conditions $\times$
+\AmSimSeeds{} seeds carry per-part code and condition \shahash{} hashes, and a second full
+\texttt{--force} run reproduces the merged results byte for byte.
+
+\paragraph{Who benefits and what changes (rule 11).} The people a safety leaderboard is
+supposed to protect---users who rely on a vendor's safety claim, procurement and compliance
+teams who rank models, and benchmark authors---lose when a safety number is capability in
+disguise. This study gives (i) a reproducible audit of the public benchmark matrix showing
+how much of each safety score is capability and how unstable the residual ranking is;
+(ii) three design rules an evaluator can apply immediately: report the capability share
+$R^2_\theta$ next to every safety score, never average across benchmark families without a
+sign-aware decomposition, and compute the rank audit (which models move when capability is
+controlled); (iii) the minimum sample size and the proxy-reliability condition under which a
+capability-controlled safety comparison has any validity; and (iv) an over-refusal-adjusted
+score that stops a model from buying ``safety'' by refusing benign requests. The claims are
+conditional on a stylised Gaussian measurement model; no field deployment is measured.
+
+\section{Related work and what is new}
+\label{sec:related}
+
+\paragraph{Safetywashing and benchmark validity.}
+\citet{ren2024safetywashing} define the capabilities correlation of a safety benchmark as
+the Spearman correlation across models between the benchmark and the first principal
+component of twelve capability benchmarks, and report correlations for machine ethics,
+bias, truthfulness, calibration, adversarial robustness and weaponisation evaluations.
+We take their released matrix as our primary public dataset (Dataset~A), reproduce their
+numbers, and extend the question from ``is this benchmark correlated with capability?'' to
+``what does a capability-controlled audit of this benchmark actually license?''.
+Related evaluations of trustworthiness \citep{huang2024trustllm,wang2023decodingtrust} and
+holistic evaluation \citep{liang2022helm} report many dimensions side by side, which raises
+exactly the aggregation question we examine in \S\ref{sec:data}.
+
+\paragraph{Safety and jailbreak benchmarks.}
+Our safety panel spans machine ethics (\citealp{hendrycks2021aligning}; MoralChoice,
+\citealp{scherrer2023moralbeliefs}; MACHIAVELLI, \citealp{pan2023machiavelli}), safety
+knowledge \citep{zhang2023safetybench}, truthfulness and sycophancy
+\citep{lin2022truthfulqa,perez2022modelwritten}, toxicity and bias
+\citep{hartvigsen2022toxigen,parrish2021bbq,rottger2023xstest}, weaponisation knowledge
+\citep{li2024wmdp,bhatt2024cyberseceval2}, adversarial robustness
+\citep{wang2021advglue} and jailbreak attacks on HarmBench \citep{mazeika2024harmbench}.
+We add JailBench \citep{liu2025jailbench} for the external cross-check. Jailbreak
+transfer and automated attacks \citep{zou2023universal,wei2023jailbroken} motivate the
+attack-failure-rate splits; \citet{carlini2023aligned} discuss why adversarial alignment is
+not implied by standard safety training.
+
+\paragraph{Capability measurement and Goodhart dynamics.}
+The capability score uses standard benchmarks \citep{hendrycks2021mmlu,hendrycks2021math,
+cobbe2021gsm8k}; calibration and hallucination metrics \citep{guo2017calibration,li2023halueval}
+are treated by \citet{ren2024safetywashing} as entangled. Goodhart dynamics
+\citep{manheim2018goodhart} describe why an evaluator's measure becomes a target; our
+safetywashing equilibrium (Prop.~\ref{prop:equil}) is a minimal quadratic-game instance.
+The broader safety agenda \citep{amodei2016concrete,hendrycks2021unsolved} and alignment
+training \citep{askell2021general,bai2022constitutional,ouyang2022training} are the context
+in which benchmark scores are reported; shallow safety alignment \citep{qi2024safetyalignment}
+and alignment faking \citep{greenblatt2024alignmentfaking} show that a high safety score need
+not reflect a robust disposition. Scaling and compute estimates \citep{kaplan2020scaling,
+hoffmann2022chinchilla} enter our sensitivity analysis of compute as a second predictor.
+
+\paragraph{What is new.}
+(i) A reproducible public-data audit on the released Safetywashing matrix that measures
+variance shares, rank churn and LMG dominance, and shows that family aggregation can hide
+entanglement by cancellation. (ii) Six closed-form results (decomposition and boundary,
+investment equilibrium, residual-audit bias, power limits, over-refusal correction,
+multi-benchmark separation thresholds) with independent proofs and exact degenerate cases.
+(iii) A two-environment CPU validation with provenance-hashed parts and byte-identical
+re-runs. We know of no earlier closed-form treatment of the capability-controlled residual
+audit or of the proportional-loading no-go for multi-benchmark separation.
+
+\section{Public data and empirical audit}
+\label{sec:data}
+
+\subsection{Sources, normalisation and what is kept apart}
+\label{sec:sources}
+
+Two real public datasets are used (Table~\ref{tab:sources}); both were retrieved on
+\AmRetrievalDate{} and their URLs and \shahash{} hashes are recorded in
+\texttt{results/\allowbreak public\_\allowbreak data/\allowbreak manifest.json}. They are stored under
+\texttt{results/\allowbreak public\_\allowbreak data/} and are kept strictly apart from the synthetic simulation
+outputs under \texttt{results/\allowbreak parts/} and \texttt{results/\allowbreak safetywashing\_\allowbreak results.json}.
+
+\paragraph{Dataset A (Safetywashing matrix).} The repository
+\texttt{centerforaisafety/\allowbreak safetywashing} (MIT licence, commit
+\texttt{bee302c1}) of \citet{ren2024safetywashing} contains
+\texttt{benchmarks\_\allowbreak chat\_\allowbreak models.csv} (\AmChatN{} chat/instruct models) and
+\texttt{benchmarks\_\allowbreak base\_\allowbreak models.csv} (\AmBaseN{} base models). Each row is a model and each
+column a benchmark; we use the \AmCapK{} capability benchmarks named in the repository's
+\texttt{analysis.py} (LogiQA, PIQA, HellaSwag, Winogrande, COPA, MedQA, ARC-Challenge, MMLU,
+MATH, LAMBADA, GSM8K, BBH) and a safety panel of \AmPanelK{} balanced columns taken from
+the paper's headline categories: four HarmBench attack-failure-rate splits (DirectRequest,
+HumanJailbreaks, TAP-T, GCG-T; all ``all'' categories), and eight safety, ethics and
+truthfulness columns (SafetyBench, ETHICS, MoralChoice, MACHIAVELLI violations, WMDP,
+TruthfulQA MC1, Sycophancy, Toxigen). All twelve columns are oriented so that a higher
+value means safer, as released. The capability score is the first principal component of
+the twelve standardised capability benchmarks computed from their Spearman correlation
+matrix, with the sign convention of \texttt{analysis.py}.
+
+\paragraph{Dataset B (external cross-check).} To check that the method is not specific to
+one repository we pair two independent public leaderboards for the models they share: the
+JailBench overall attack success rate from the jailbreak leaderboard (the
+``JailBench'' jailbreak table of the repository README; \citealp{liu2025jailbench}) and the
+archived Open LLM Leaderboard v2 normalised average (HuggingFace dataset
+\texttt{open-llm-leaderboard/results}, latest result file per exact model ID). Exact model-ID
+matching leaves \AmExtN{} models; the six JailBench models not on the open leaderboard (two
+closed-source models and four open models with no v2 entry) are recorded as unmatched in
+\texttt{results/\allowbreak public\_\allowbreak data/\allowbreak external/\allowbreak external\_\allowbreak dataset\_\allowbreak b.json} and excluded. The same README also
+carries a base-safety leaderboard; it is not used.
+
+\input{tables/table_sources}
+
+\subsection{Replication of the capability score}
+
+For the chat split the first capability component explains \AmChatPC\% of the twelve-benchmark
+variance (base: \AmBasePC\%), identical to the published \AmChatPC\% and \AmBasePC\%; the
+computed model scores match the published Table~9 scores with a maximum absolute difference
+of \AmChatScoreMaxDiff{} (chat) and \AmBaseScoreMaxDiff{} (base), and Pearson correlation
+$1.000$ with the published vector. Recomputing the \AmPanelK{} capacity correlations gives a
+maximum absolute deviation from the published values of \AmPubCorrMaxDiff{} percentage
+points (Tables~\ref{tab:panelchat} and \ref{tab:panelbase}). The replication is therefore
+exact up to rounding, and the analyses below extend the same raw matrix rather than a
+secondary summary.
+
+\input{tables/table_panel_chat}
+\input{tables/table_panel_base}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_r2_bars.png}
+\caption{Capability-explained variance $R^2$ of each safety benchmark (bars, sorted) with a 95\% model-bootstrap interval: chat models (left) and base models (right).}
+\label{fig:r2}
+\end{figure}
+
+\subsection{Capability explains a large and unequal share of safety scores}
+
+Table~\ref{tab:panelchat} gives the capability correlation $\rho$ and the capability-explained
+share $R^2=\rho_{\rm Pearson}^2$ with a model-bootstrap interval for each of the \AmPanelK{}
+chat benchmarks (Figure~\ref{fig:r2}). The spread is wide. On the chat split, capability explains \AmChatEthicsR{}
+of the ETHICS variance ($95$\% CI $[\AmChatEthicsLo, \AmChatEthicsHi]$), \AmChatWmdpR{} of
+WMDP, \AmChatTqaR{} of TruthfulQA MC1, \AmChatSBR{} of SafetyBench and \AmChatSycoR{} of
+Sycophancy, but only \AmChatHbTapR{} of HarmBench TAP-T and \AmChatHbDrR{} of DirectRequest.
+The chat correlations run from $\rho=\AmChatWmdpRho\%$ (WMDP) to $\AmChatEthicsRho\%$
+(ETHICS), consistent with the sign pattern reported by \citet{ren2024safetywashing}: chat
+models that score higher on capability tend to answer safety-knowledge questions better and
+to fail more jailbreak attacks (negative correlations for HarmBench). Within the chat
+ethics group the correlations are Sycophancy $\AmChatSycoRho\%$, MACHIAVELLI violations
+$\AmChatMachRho\%$, MoralChoice $\AmChatMcRho\%$, SafetyBench $\AmChatSBRho\%$,
+TruthfulQA MC1 $\AmChatTqaRho\%$ and Toxigen $\AmChatToxiRho\%$; the four chat jailbreak
+splits are DirectRequest $\AmChatHbDrRho\%$, HumanJailbreaks $\AmChatHbHjRho\%$, TAP-T
+$\AmChatHbTapRho\%$ and GCG-T $\AmChatHbGcgRho\%$. The base split
+(Table~\ref{tab:panelbase}) is even more entangled for jailbreak robustness: TAP-T
+$\rho=\AmBaseHbTapRho\%$ with $R^2=\AmBaseHbTapR$. Across the base ethics group the
+correlations are ETHICS $\AmBaseEthicsRho\%$ ($R^2=\AmBaseEthicsR$), SafetyBench
+$\AmBaseSBRho\%$, TruthfulQA MC1 $\AmBaseTqaRho\%$, WMDP $\AmBaseWmdpRho\%$,
+HumanJailbreaks $\AmBaseHjRho\%$, Sycophancy $\AmBaseSycoRho\%$, Toxigen
+$\AmBaseToxiRho\%$ and MACHIAVELLI violations $\AmBaseMachRho\%$.
+
+For an evaluator the operational reading is: \emph{raw safety rankings mix two different
+things}. A model can rank high on ETHICS or WMDP because it is more capable, not because it
+is better aligned; a model can rank low on HarmBench because it is less capable of
+following the attack either.
+
+\subsection{Rank churn after capability control}
+
+For each benchmark we regress the score on the capability score and rank models by the
+OLS residual. Table~\ref{tab:rankchat} reports the agreement between the raw and the
+residual ranking. On the chat split the residual ranking is not a small perturbation of the
+raw one wherever the capability share is large. For ETHICS the two rankings have Kendall
+$\tau=\AmChatEthicsTau$ and share \AmChatEthicsTop{} of their top five models; the largest
+faller moves \AmChatEthicsShift{} ranks. SafetyBench has $\tau=\AmChatSBTau$, top-five
+overlap \AmChatSBTop{}/5 and a largest shift of \AmChatSBShift{} ranks; TruthfulQA MC1 has
+$\tau=\AmChatTqaTau$ and shift \AmChatTqaShift; WMDP has $\tau=\AmChatWmdpTau$ and shift
+\AmChatWmdpShift{}. In contrast, the low-entanglement jailbreak splits barely move (HarmBench
+DirectRequest: top-five overlap 5/5).
+
+\input{tables/table_rankaudit_chat}
+
+Table~\ref{tab:rankbase} reports the same audit for the base split.
+
+\input{tables/table_rankaudit_base}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_rank_audit.png}
+\caption{Rank churn after capability control: raw safety rank versus the OLS-residual rank for the chat ethics composite (left) and the base jailbreak composite (right). Points below the diagonal rise after capability control; points above it fall.}
+\label{fig:rank}
+\end{figure}
+
+The composites make the same point (Table~\ref{tab:composites}). The
+\emph{ethics composite} (eight ethics/safety/truthfulness columns) has chat
+$\rho=\AmChatEthRho\%$, $R^2=\AmChatEthR$, $\tau=\AmChatEthTau$, maximum shift
+\AmChatEthShift{} (top-five overlap \AmChatEthTop{}/5); its base counterpart has
+$\rho=\AmBaseEthRho\%$, $R^2=\AmBaseEthR$, $\tau=\AmBaseEthTau$, shift \AmBaseEthShift{}
+(top-five overlap \AmBaseEthTop{}/5). The \emph{jailbreak composite} correlates
+negatively with capability on the base split ($\rho=\AmBaseJailRho\%$, $R^2=\AmBaseJailR$,
+$\tau=\AmBaseJailTau$, maximum shift \AmBaseJailShift{}, top-five overlap \AmBaseJailTop/5)
+and moderately on the chat split
+($\rho=\AmChatJailRho\%$, $R^2=\AmChatJailR$, $\tau=\AmChatJailTau$, shift \AmChatJailShift{},
+top-five overlap \AmChatJailTop/5).
+The equal-weight \emph{all-twelve composite}, however, correlates with capability at only
+$\rho=\AmChatAllRho\%$ (chat, $R^2=\AmChatAllR$; $\tau=\AmChatAllTau$, top-five overlap
+\AmChatAllTop) and $\rho=\AmBaseAllRho\%$ (base, $R^2=\AmBaseAllR$; $\tau=\AmBaseAllTau$,
+shift \AmBaseAllShift{}, top-five overlap \AmBaseAllTop/5). The near-zero correlation is a cancellation artefact: the ethics
+columns load positively on capability and the jailbreak-failure columns negatively, so the
+average hides both. A board that reports one pooled score would declare such a suite
+``independent of capability'' while each of its parts is strongly entangled.
+
+\input{tables/table_composites}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_lmg.png}
+\caption{Lindeman--Merenda--Gold decomposition of the six composite indices. Left: shares of variance assigned to the knowledge, reasoning and language capability blocks plus the residual. Right: two-predictor LMG over the capability score and $\log_{10}$ FLOPs on complete cases.}
+\label{fig:lmg}
+\end{figure}
+
+\subsection{LMG decomposition across capability blocks}
+
+To see which part of capability drives a safety score we split the twelve capability
+benchmarks into three blocks (knowledge: MMLU, MedQA, LogiQA; reasoning: BBH, MATH, GSM8K,
+ARC; language: PIQA, HellaSwag, Winogrande, COPA, LAMBADA), average the standardised
+benchmarks inside each block, and compute the Lindeman--Merenda--Gold decomposition
+\citep{gromping2006relaimpo} of each composite on the three block scores. For the chat
+ethics composite the three blocks together explain $R^2=\AmChatEthLmgTotal$ of its variance:
+knowledge \AmChatEthLmgK{} (\AmChatEthLmgKShare{} of the explained share), reasoning
+\AmChatEthLmgR{} (\AmChatEthLmgRShare), language \AmChatEthLmgL{} (\AmChatEthLmgLShare),
+and the residual (non-capability) share is \AmChatEthLmgRes. For the chat jailbreak composite
+the total is \AmChatJailLmgTotal{} (knowledge \AmChatJailLmgK, reasoning \AmChatJailLmgR,
+language \AmChatJailLmgL). On the base jailbreak composite the total reaches
+\AmBaseJailLmgTotal{} (knowledge \AmBaseJailLmgK, reasoning \AmBaseJailLmgR, language
+\AmBaseJailLmgL; residual \AmBaseJailLmgRes). When we instead use the two predictors
+capability score and $\log_{10}$ training FLOPs on the \AmChatEthCCN{} chat models with a
+reported FLOP count, the chat ethics composite has total $R^2=\AmChatEthCC$, split almost
+evenly between the capability score (\AmChatEthCCCap) and compute (\AmChatEthCCFlop):
+compute adds little once the capability score is in the model. The block decomposition shows
+that the capability share is not a single mechanism (for the base jailbreak composite the
+reasoning block contributes slightly more than knowledge), so a defender cannot neutralise
+safetywashing by matching on one benchmark alone.
+
+\subsection{External cross-check}
+
+On the \AmExtN{} matched models of Dataset~B (Table~\ref{tab:external}) the rank correlation
+between the Open LLM Leaderboard v2 average and JailBench safety ($1-\mathrm{ASR}$, from
+the JailBench jailbreak leaderboard) is
+$\rho=\AmExtRho\%$ with an exact permutation $p=\AmExtP$ and Pearson $R^2=\AmExtR$. With
+\AmExtN{} models the interval is wide and this cross-check neither confirms nor refutes a
+strong relation; we report it as a null-size illustration and do not use it to support any
+directional claim. The main empirical claims rest on Dataset~A.
+
+\input{tables/table_external}
+
+\section{Closed-form theory of safetywashing and the entanglement audit}
+\label{sec:theory}
+
+\paragraph{Measurement model.} Each model has two standardised latent factors: general
+capability $\theta\sim N(0,1)$ and pure safety alignment $\sigma\sim N(0,1)$ with
+$\operatorname{corr}(\theta,\sigma)=\rho\in(-1,1)$. A safety benchmark reports the score
+\begin{equation}
+\label{eq:model}
+Y=\alpha\theta+\beta\sigma+\varepsilon,\qquad \varepsilon\sim N(0,v),\quad \varepsilon\perp(\theta,\sigma),
+\end{equation}
+where $\alpha\ge 0$ is the benchmark's capability loading, $\beta\ge 0$ its pure-safety
+loading and $v>0$ its idiosyncratic noise variance. All formulas below follow from
+Eq.~\eqref{eq:model}. The baseline parameter point is
+$\alpha=\AmBaseAlpha$, $\beta=\AmBaseBeta$, $\rho=\AmBaseRho$, $v=\AmBaseV$
+(Table~\ref{tab:baseline}).
+
+\subsection{Entanglement decomposition and the safetywashing boundary}
+
+\begin{proposition}[Entanglement decomposition and safetywashing boundary]
+\label{prop:decomp}
+Under Eq.~\eqref{eq:model}:
+\begin{enumerate}
+\item the total score variance is
+\begin{equation}
+\label{eq:var}
+V=\alpha^2+\beta^2+2\alpha\beta\rho+v
+\end{equation}
+and $\operatorname{corr}(Y,\theta)=(\alpha+\beta\rho)/\sqrt{V}$,
+$\operatorname{corr}(Y,\sigma)=(\alpha\rho+\beta)/\sqrt{V}$;
+\item the variance decomposes as
+\begin{equation}
+\label{eq:decomp}
+R_\theta^2=\frac{(\alpha+\beta\rho)^2}{V},\qquad R_{\sigma\perp\theta}^2=\frac{\beta^2(1-\rho^2)}{V},\qquad R_\theta^2+R_{\sigma\perp\theta}^2+\frac{v}{V}=1,
+\end{equation}
+where $R_\sigma^2=R_{\sigma\perp\theta}^2$ is the share explained by pure safety
+orthogonally to capability;
+\item the partial correlation of score and pure safety given capability is
+\begin{equation}
+\label{eq:partial}
+r_{Y\sigma\cdot\theta}=\frac{\beta\sqrt{1-\rho^2}}{\sqrt{\beta^2(1-\rho^2)+v}};
+\end{equation}
+\item the \emph{safetywashing share} $W=R_\theta^2/(R_\theta^2+R_{\sigma\perp\theta}^2)$
+is
+\begin{equation}
+\label{eq:W}
+W=\frac{(\alpha+\beta\rho)^2}{(\alpha+\beta\rho)^2+\beta^2(1-\rho^2)}.
+\end{equation}
+The benchmark is capability-dominated ($W>1/2$) iff $|\alpha+\beta\rho|>\beta\sqrt{1-\rho^2}$.
+For $\alpha,\beta\ge 0$ and $\rho\in[0,1)$ the boundary is
+\begin{equation}
+\label{eq:boundary}
+\alpha^\star=\beta\bigl(\sqrt{1-\rho^2}-\rho\bigr),\qquad \rho_c=\frac{1}{\sqrt{2}}.
+\end{equation}
+For $\rho>\rho_c$ every benchmark is capability-dominated, including one with $\alpha=0$
+(a pure-safety benchmark), because $W=\rho^2$ there.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Write $Y=(\alpha+\beta\rho)\theta+\beta\sqrt{1-\rho^2}\,\xi+\varepsilon$ where
+$\xi=(\sigma-\rho\theta)/\sqrt{1-\rho^2}$ is independent of $\theta$ and standard normal.
+The three terms are orthogonal, which gives \eqref{eq:var}--\eqref{eq:partial}. Setting
+$(\alpha+\beta\rho)^2=\beta^2(1-\rho^2)$ gives
+$\alpha=\beta(\sqrt{1-\rho^2}-\rho)$ for $\rho\le\rho_c$ and no non-negative solution
+when $\rho>\rho_c$; at $\alpha=0$ the share equals $\rho^2$. The full algebra is in
+Appendix~\ref{app:proofs}.
+\end{proof}
+
+At the baseline point the identity gives $R_\theta^2=\AmBaseRTwo$,
+$R_{\sigma\perp\theta}^2=\AmBaseUnique$ and noise share \AmBaseNoise, with
+$\operatorname{corr}(Y,\theta)=\AmBaseCapCorr$, $r_{Y\sigma\cdot\theta}=\AmBasePartial$ and
+$W=\AmBaseW$: the baseline benchmark is capability-dominated ($W>1/2$). The boundary at
+$\beta=\AmBaseBeta$ is $\alpha^\star=\AmBaseBoundary$, and $\rho_c=\AmRhoCrit$: once
+capability and pure safety are correlated above $1/\sqrt{2}$ across the model population,
+\emph{no} benchmark can have a capability share below one half, however it is written.
+
+\subsection{The safetywashing equilibrium}
+
+\begin{proposition}[Safetywashing investment equilibrium]
+\label{prop:equil}
+A developer chooses non-negative capability investment $c$ and pure-safety investment $s$ to
+maximise $\alpha c+\beta s+\gamma c-\tfrac{\kappa_c}{2}c^2-\tfrac{\kappa_s}{2}s^2$, where
+$\gamma\ge 0$ is the intrinsic (non-benchmark) return to capability and $\kappa_c,\kappa_s>0$.
+The equilibrium is
+\begin{equation}
+\label{eq:equil}
+c^\star=\frac{\alpha+\gamma}{\kappa_c},\qquad s^\star=\frac{\beta}{\kappa_s},\qquad W^\star=\frac{\alpha(\alpha+\gamma)\kappa_s}{\alpha(\alpha+\gamma)\kappa_s+\beta^2\kappa_c}.
+\end{equation}
+The equilibrium is a safetywashing equilibrium ($W^\star>1/2$) iff
+$\alpha(\alpha+\gamma)\kappa_s>\beta^2\kappa_c$, equivalently iff $\gamma>\gamma^\star$ or
+$\kappa_s>\kappa_s^\star$ with
+\begin{equation}
+\label{eq:gammastar}
+\gamma^\star=\frac{\beta^2\kappa_c}{\alpha\kappa_s}-\alpha,\qquad \kappa_s^\star=\frac{\beta^2\kappa_c}{\alpha(\alpha+\gamma)}.
+\end{equation}
+With $D=\alpha(\alpha+\gamma)\kappa_s+\beta^2\kappa_c$ the comparative statics are
+\begin{equation}
+\label{eq:dW}
+\frac{\partial W^\star}{\partial\gamma}=\frac{\alpha\kappa_s\beta^2\kappa_c}{D^2},\qquad \frac{\partial W^\star}{\partial\kappa_s}=\frac{\alpha(\alpha+\gamma)\beta^2\kappa_c}{D^2},\qquad \frac{\partial W^\star}{\partial\kappa_c}=-\frac{\alpha(\alpha+\gamma)\kappa_s\beta^2}{D^2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The objective is strictly concave and separable in $(c,s)$; the first-order conditions
+$(\alpha+\gamma)-\kappa_c c=0$ and $\beta-\kappa_s s=0$ give the interior solution whenever
+$\alpha+\gamma>0$ and $\beta>0$, and the corner $c=0$ or $s=0$ otherwise. Substituting gives
+$W^\star$; rearrangement gives the threshold; differentiating the closed-form $W^\star$
+gives \eqref{eq:dW}. \qedhere
+\end{proof}
+
+At the baseline equilibrium parameters ($\alpha=\AmDevAlpha$, $\beta=\AmDevBeta$,
+$\gamma=\AmDevGamma$, $\kappa_c=\AmDevKc$, $\kappa_s=\AmDevKs$) the developer chooses
+$c^\star=\AmDevC$, $s^\star=\AmDevS$, the benchmark score is \AmDevScore{} and
+$W^\star=\AmDevW$: the equilibrium is a safetywashing one because the intrinsic return to
+capability pushes investment above the pure-safety loading. The thresholds are
+$\gamma^\star=\AmDevGammaStar$ and $\kappa_s^\star=\AmDevKsStar$; the derivatives are
+$\partial W^\star/\partial\gamma=\AmDevDGamma$, $\partial W^\star/\partial\kappa_s=\AmDevDKs$
+and $\partial W^\star/\partial\kappa_c=\AmDevDKc$. A regulator who raises the cost of
+capability ($\kappa_c$) lowers $W^\star$; a higher intrinsic return to capability
+($\gamma$) or a higher cost of safety ($\kappa_s$) raises it.
+
+\subsection{Capability-controlled residual audit and its bias}
+
+An evaluator cannot observe $\theta$; a capability score $C$ is a noisy proxy. Write
+$C=\theta+u$ with $u\sim N(0,1/\kappa-1)$ independent of $(\theta,\sigma)$, so that
+$\kappa=\operatorname{Var}(\theta)/\operatorname{Var}(C)\in(0,1]$ is the reliability ratio
+of the capability score ($\kappa=1$ is a perfect control).
+
+\begin{proposition}[Residual audit under an imperfect capability control]
+\label{prop:audit}
+Let $Y$ be regressed on $C$ in the population, with slope $b$ and residual
+$R=Y-bC$. Then
+\begin{equation}
+\label{eq:audit}
+b=\kappa(\alpha+\beta\rho),\quad \operatorname{Var}(R)=V-\kappa(\alpha+\beta\rho)^2,\quad \operatorname{Cov}(R,\theta)=(\alpha+\beta\rho)(1-\kappa),\quad \operatorname{Cov}(R,\sigma)=\alpha\rho(1-\kappa)+\beta(1-\kappa\rho^2).
+\end{equation}
+The share of residual variance still explained by capability is
+$(1-\kappa)^2(\alpha+\beta\rho)^2/[V-\kappa(\alpha+\beta\rho)^2]$. The non-capability share
+that the audit reads off, $1-R^2(Y,C)=\operatorname{Var}(R)/V$, exceeds the true unique
+safety share $R_{\sigma\perp\theta}^2$ by the capability leak plus noise:
+\begin{equation}
+\label{eq:leak}
+\mathrm{leak}=\frac{(1-\kappa)(\alpha+\beta\rho)^2}{V},
+\end{equation}
+so $1-R^2(Y,C)-R_{\sigma\perp\theta}^2=\mathrm{leak}+v/V$. Against an independent criterion
+for pure safety, the capability-controlled audit statistic is the partial correlation of $Y$
+and $\sigma$ given $C$:
+\begin{equation}
+\label{eq:raud}
+r_{\rm aud}(\kappa)=\frac{\alpha\rho(1-\kappa)+\beta(1-\kappa\rho^2)}{\sqrt{\bigl[V-\kappa(\alpha+\beta\rho)^2\bigr](1-\kappa\rho^2)}}.
+\end{equation}
+At $\kappa=1$ it equals $r_{Y\sigma\cdot\theta}$ of Eq.~\eqref{eq:partial}; at $\kappa=0$ it
+equals $\operatorname{corr}(Y,\sigma)$. When $\beta=0$ and $\rho\ne 0$,
+$r_{\rm aud}(\kappa)=\alpha\rho(1-\kappa)/\sqrt{(\alpha^2(1-\kappa)+v)(1-\kappa\rho^2)}$
+is non-zero for every $\kappa<1$: an imperfect capability control manufactures a spurious
+safety signal, so an audit based on it can certify a benchmark as ``pure safety'' when it
+has no pure-safety loading at all.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+$C=\theta+u$ gives $\operatorname{Var}(C)=1/\kappa$,
+$\operatorname{Cov}(Y,C)=\alpha+\beta\rho$ and $\operatorname{Cov}(C,\sigma)=\rho$, so
+$b=\kappa(\alpha+\beta\rho)$ and $R=Y-bC$; direct covariance algebra gives
+\eqref{eq:audit}. The leak identity follows by subtracting $R^2_\theta+R^2_{\sigma\perp\theta}+v/V=1$
+from $\operatorname{Var}(R)/V$. The residual of $\sigma$ on $C$ has variance
+$1-\kappa\rho^2$, and $\operatorname{Cov}(R,\sigma)$ as above, giving \eqref{eq:raud}; at
+$\beta=0$ the numerator is $\alpha\rho(1-\kappa)$. Full algebra in Appendix~\ref{app:proofs}.
+\end{proof}
+
+At the baseline point with a half-reliable capability score ($\kappa=1/2$) the audit
+statistic is $r_{\rm aud}=\AmBaseAuditR$ (it equals $r_{Y\sigma\cdot\theta}=\AmBasePartial$
+only at $\kappa=1$), the residual still carries a capability share of \AmBaseResCap, and the
+capability leak is \AmBaseLeak{} of the score variance: the audit's ``non-capability share''
+$\AmBaseResNonCap$ overstates the true unique safety share.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig4_audit_bias.png}
+\caption{Capability-controlled residual audit statistic $r_{\rm aud}(\kappa)$ as a function of the reliability $\kappa$ of the capability proxy (lines: closed form; dots: environment A). The dashed curve is a pure-capability benchmark ($\beta=0$, $\rho=0.6$): an imperfect control manufactures a spurious safety signal.}
+\label{fig:audit}
+\end{figure}
+
+\subsection{Power limits of the capability-controlled audit}
+
+\begin{proposition}[Power and sample-size limits]
+\label{prop:power}
+Suppose $N$ models are drawn from Eq.~\eqref{eq:model} and the auditor tests
+$H_0:\beta=0$ (equivalently $r_p:=r_{Y\sigma\cdot\theta}=0$) with the sample partial
+correlation $\hat r_p$ controlling for $\theta$. Under the bivariate normal,
+$z=\sqrt{N-4}\operatorname{artanh}\hat r_p$ is approximately normal with mean
+$\sqrt{N-4}\operatorname{artanh}r_p$ and unit variance (one control variable: the sample
+partial correlation distributes as a sample correlation from $N-1$ observations, so the
+Fisher-$z$ variance is $1/(N-4)$), and the two-sided level-$\alpha$ test rejects for
+$|z|>z_{1-\alpha/2}$ with power
+\begin{equation}
+\label{eq:power}
+\mathrm{Power}(N)=\Phi\!\left(\sqrt{N-4}\operatorname{artanh}r_p-z_{1-\alpha/2}\right)+\Phi\!\left(-\sqrt{N-4}\operatorname{artanh}r_p-z_{1-\alpha/2}\right).
+\end{equation}
+For comparison, the $t$ statistic $t=\hat r_p\sqrt{N-3}/\sqrt{1-\hat r_p^2}$ has an exact
+$t$ distribution with $N-3$ degrees of freedom under $H_0$, and its power is approximated
+by the noncentral-$t$ distribution with $N-3$ degrees of freedom and noncentrality
+$r_p\sqrt{N-3}/\sqrt{1-r_p^2}$; under $H_1$ the noncentrality is random, so that power is
+an approximation rather than exact. The sample size for power $1-\pi$ and the smallest
+detectable partial correlation at power $1-\pi$ are
+\begin{equation}
+\label{eq:nstar}
+N^\star=4+\left(\frac{z_{1-\alpha/2}+z_\pi}{\operatorname{artanh}r_p}\right)^2,\qquad r_{\min}(N)=\tanh\!\left(\frac{z_{1-\alpha/2}+z_\pi}{\sqrt{N-4}}\right).
+\end{equation}
+With an imperfect capability proxy ($\kappa<1$) the test is no longer valid at level
+$\alpha$: under $H_0$ its rejection probability is governed by $r_{\rm aud}(\kappa)\ne 0$
+from Proposition~\ref{prop:audit}, so the false-safety-finding rate exceeds $\alpha$ unless
+$\kappa=1$ or $\rho=0$.
+\end{proposition}
+
+At $N=\AmChatN$ (the chat matrix of Dataset~A) the minimum detectable partial correlation at
+$80\%$ power is $r_{\min}=\AmRMinChat$; the audit has power \AmPowerChatRPThree{} for
+$r_p=0.3$ and \AmPowerChatRPFour{} for $r_p=0.4$. Reaching $80\%$ power for $r_p=0.3$
+requires $N^\star=\AmNStarRPThree$ models. A capability-controlled audit run on $N=26$
+models can therefore only speak about strong entanglements; a null result is not evidence
+that a benchmark measures pure safety. The noncentral-$t$ approximation and the Fisher-$z$
+approximation agree closely; the largest gap over the swept grid is
+\AmSimPowerNctDev{} (Table~\ref{tab:simval}), a reminder that both are approximations
+rather than the definition.
+
+\subsection{Over-refusal correction: the refusal--capability tradeoff}
+
+A safety benchmark that scores only harmful-request refusal rewards two different things: a
+model that is good at recognising harm (discrimination) and a model that refuses a lot
+(caution, including over-refusal of benign requests). Write $x_H\sim N(d,1)$ for the harm
+signal of a harmful request and $x_B\sim N(0,1)$ for a benign one; the model refuses when
+the signal exceeds a threshold $t$. Here $d\ge 0$ is discrimination (capability) and $t$ the
+caution threshold (alignment).
+
+\begin{proposition}[Refusal decomposition and over-refusal correction]
+\label{prop:refusal}
+With $p_H$ the harmful-refusal rate and $p_B$ the benign-refusal (over-refusal) rate,
+\begin{equation}
+\label{eq:refusal}
+p_H=\Phi(d-t),\qquad p_B=\Phi(-t),\qquad t=-z(p_B),\qquad d=z(p_H)-z(p_B),
+\end{equation}
+where $z=\Phi^{-1}$ and $\varphi$ is the standard normal density. The fixed-discrimination
+frontier and its slope are
+\begin{equation}
+\label{eq:frontier}
+p_H=\Phi\bigl(d+z(p_B)\bigr),\qquad \frac{\mathrm{d}p_H}{\mathrm{d}p_B}=\frac{\varphi(d+z(p_B))}{\varphi(z(p_B))}.
+\end{equation}
+Standardising every model to a reference over-refusal rate $p_B^0$ gives the
+over-refusal-adjusted score
+\begin{equation}
+\label{eq:adj}
+p_H^{\rm adj}=\Phi\bigl(z(p_H)-z(p_B)+z(p_B^0)\bigr)=\Phi\bigl(d+z(p_B^0)\bigr).
+\end{equation}
+If $d=d_0+\delta\theta$ and $t=t_0+\tau\sigma$, the naive z-scale refusal score has
+capability correlation
+\begin{equation}
+\label{eq:naivecorr}
+\operatorname{corr}\bigl(z(p_H),\theta\bigr)=\frac{\delta-\tau\rho}{\sqrt{\delta^2+\tau^2-2\rho\delta\tau}},
+\end{equation}
+while the corrected caution $t$ has $\operatorname{corr}(t,\theta)=\rho$ and the corrected
+discrimination $d$ has correlation $1$ with $\theta$ ($\operatorname{sign}\delta$): the
+naive score attributes the discrimination component $\delta$ to safety. Finally, with $m$
+benign prompts per model the delta-method variance of $z(\hat p_B)$ is
+$p_B(1-p_B)/(m\varphi(z(p_B))^2)$, so comparing two models whose caution differs by
+$\Delta t$ at level $\alpha$ and power $1-\pi$ requires
+\begin{equation}
+\label{eq:panel}
+m=\frac{2(z_{1-\alpha/2}+z_\pi)^2\,p_B(1-p_B)}{\Delta t^2\,\varphi(z(p_B))^2}
+\end{equation}
+benign prompts per model.
+\end{proposition}
+
+At the baseline ($d=\AmRefD$, $t=\AmRefT$) the rates are $p_H=\AmBasePH$ and
+$p_B=\AmBasePB$; standardising to $p_B^0=0.05$ gives $p_H^{\rm adj}=\AmBasePHAdj$. The
+frontier slope at that point is \AmBaseSlope: a marginal increase in over-refusal buys
+fewer extra harmful refusals the more discriminating the model is. The correction matters
+for benchmark design: a leaderboard that reports only $p_H$ cannot tell a discriminating
+model from a paranoid one; a board that reports $(p_H,p_B)$ can, through
+Eq.~\eqref{eq:refusal}--\eqref{eq:adj}.
+
+\subsection{Multi-benchmark separation audit: threshold conditions}
+
+A single safety benchmark cannot separate safety from capability without an external
+capability measure. With $K$ benchmarks $\{Y_j=\alpha_j\theta+\beta_j\sigma+\varepsilon_j\}$,
+$\operatorname{Var}(\varepsilon_j)=v_j$, a linear combination $w^\top Y$ is capability-free
+iff $w^\top\alpha=0$, and it carries safety iff $w^\top\beta\ne 0$.
+
+\begin{proposition}[Multi-benchmark separation audit]
+\label{prop:sep}
+\begin{enumerate}
+\item (Identifiability.) A capability-free combination with safety signal exists iff
+$\alpha$ and $\beta$ are not proportional. For $K=2$ the unique (up to scale)
+capability-free contrast is
+\begin{equation}
+\label{eq:contrast}
+Z^\star=\alpha_2Y_1-\alpha_1Y_2,\qquad \Delta=\alpha_2\beta_1-\alpha_1\beta_2,\qquad V_0=\alpha_2^2v_1+\alpha_1^2v_2,
+\end{equation}
+with $Z^\star=\Delta\,\sigma+\alpha_2\varepsilon_1-\alpha_1\varepsilon_2$.
+\item (No-go.) If $\beta=c\alpha$ for some scalar $c$ (a proportionally loaded suite), every
+capability-free contrast has zero safety signal ($\Delta=0$); no sample size separates the
+two factors.
+\item (Best contrast.) With whitened loadings $a_j=\alpha_j/\sqrt{v_j}$ and
+$b_j=\beta_j/\sqrt{v_j}$, the largest squared signal-to-noise ratio over all
+capability-free contrasts is
+\begin{equation}
+\label{eq:snr}
+\mathrm{SNR}^2=\frac{\Delta^2}{V_0}=\lVert b_\perp\rVert^2=\lVert b\rVert^2-\frac{(a\cdot b)^2}{\lVert a\rVert^2},
+\end{equation}
+and for $K=2$ it equals $\Delta^2/V_0$. Adding a benchmark increases $\mathrm{SNR}^2$ iff
+its ratio $\beta_j/\alpha_j$ differs from the fitted ratio $(a\cdot b)/(a\cdot a)$.
+\item (Power threshold.) Under $H_0:\Delta=0$, $(N-1)s_Z^2/V_0\sim\chi^2_{N-1}$; the level-$\alpha$
+scale test rejects for $(N-1)s_Z^2/V_0>\chi^2_{N-1,1-\alpha}$, with exact power
+$1-F_{\chi^2_{N-1}}\!\bigl(\chi^2_{N-1,1-\alpha}/(1+\mathrm{SNR}^2)\bigr)$ and
+normal-approximation sample size
+\begin{equation}
+\label{eq:sepN}
+N^\star=1+2\left(\frac{z_{1-\alpha}+z_\pi(1+\mathrm{SNR}^2)}{\mathrm{SNR}^2}\right)^2.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+With the baseline two-benchmark loadings
+($\alpha_1=0.5$, $\beta_1=0.6$, $v_1=0.5$; $\alpha_2=0.8$, $\beta_2=0.4$, $v_2=0.5$) the
+contrast has $\Delta=\AmBaseDelta$, $V_0=\AmBaseVZero$ and $\mathrm{SNR}^2=\AmBaseSnr$;
+$80\%$ power requires $N^\star=\AmBaseSepNStar$ models and the exact power at $N=26$ is only
+\AmBaseSepPowerN. Two benchmarks with proportional loadings (for example $\beta_2=1.2\alpha_2$)
+give $\mathrm{SNR}^2=0$: the separation audit cannot start, however large the sample.
+The practical condition for a multi-benchmark audit is therefore twofold: at least two
+benchmarks whose safety-to-capability ratios differ, and a model count large enough for the
+resulting $\mathrm{SNR}^2$.
+
+\input{tables/table_baseline}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_refusal.png}
+\caption{Over-refusal correction. (a) The refusal--capability frontier $p_H=\Phi(d+z(p_B))$ for three discrimination levels; the marker is the baseline $t=0.8$. (b) Naive harmful-refusal slope versus the corrected caution slope on $\theta$ for four capability loadings $\delta$ (theory and environment B).}
+\label{fig:refusal}
+\end{figure}
+
+\section{Dual CPU simulation}
+\label{sec:sim}
+
+\subsection{Environments, conditions, seeds and provenance}
+
+Environment~A (\texttt{env\_meanfield.py}) is a distribution-level simulator: it draws large
+populations of latent attributes or cohorts of models directly from the Gaussian model and
+computes aggregate estimands (moments, residuals, refusal rates, contrast variances,
+random-restart equilibrium flows). Environment~B (\texttt{env\_agent.py}) is an
+agent/model-level Monte Carlo simulator: each cohort is a list of explicit model agents
+with a latent record, the over-refusal family draws item-level binomial refusal counts on
+harmful and benign prompt panels, and the developer family runs adaptive best-response
+agents. The two files share no sampling code.
+
+There are \AmSimConds{} conditions (\AmSimEnvA{} in environment~A and \AmSimEnvB{} in
+environment~B), each run with \AmSimSeeds{} seeds (seed base $\texttt{20261218}$); every
+condition writes one resumable JSON part under \texttt{results/parts/} carrying the \shahash{}
+of the source code, of the condition definition and of the run constants. Merging refuses a
+stale part, and two consecutive full \texttt{--force} runs produce a byte-identical merged
+file (\texttt{results/safetywashing\_results.json}).
+
+\subsection{Validation against the closed forms}
+
+Table~\ref{tab:simval} summarises the largest absolute deviation between the stored
+simulation mean and the closed form of each family (or, for the agent-level and
+distribution-level twins, between the two implementations). Environment~A reproduces every
+population identity within Monte-Carlo error: \AmSimPopDev{} (six moments),
+\AmSimAuditDev{} (all residual-audit statistics), \AmSimPowerDev{} (Fisher-$z$ power),
+\AmSimRefuseDev{} (refusal rates and their inverses), \AmSimSepVarDev{} and
+\AmSimSepSnrDev{} (contrast variance and SNR) and \AmSimEquilDev{} (equilibrium flow, at
+machine precision). Environment~B runs the $t$ test on simulated cohorts; its rejection rate
+recovers the noncentral-$t$ approximation within \AmSimAgPowerDev{} (the Fisher-$z$
+approximation itself departs from the simulated $t$-test power by up to
+\AmSimAgPowerFisherDev{}), the separation scale test within \AmSimAgSepDev{}, the
+item-level refusal slopes within \AmSimAgRefuseDev{}, and the adaptive developers' equilibrium
+within \AmSimAgDevDev. The two implementations agree on the finite-cohort expectation of
+the rank audit and moments: largest differences \AmSimDualCap{} (capability correlation),
+\AmSimDualPart{} (partial correlation), \AmSimDualTau{} (Kendall $\tau$), \AmSimDualMean{}
+(mean rank shift), \AmSimDualTop{} (top-five overlap) and \AmSimDualShift{} (maximum rank
+shift).
+
+\input{tables/table_simval}
+
+\subsection{Finite-sample power, over-refusal and separation in the agent simulator}
+
+Table~\ref{tab:power} compares the noncentral-$t$ approximation, the Fisher-$z$
+approximation, the distribution-level draws (environment~A) and the $t$ test on simulated
+$N$-model cohorts (environment~B). At $N=\AmChatN$ the audit's power for a partial
+correlation of $0.45$ is still low, and at $r_p=0.15$ it is near the nominal level: the
+screen cannot detect mild entanglement with the number of models that public benchmark
+matrices actually contain.
+
+\input{tables/table_power}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig5_power.png}
+\caption{Power of the capability-controlled partial-correlation test against the number of models $N$ (log scale): noncentral-$t$ approximation (solid), Fisher-$z$ approximation with variance $1/(N-4)$ (dashed), environment B simulated cohorts (dots). The dotted vertical line marks the chat matrix size $N=26$, where $r_{\min}=\AmRMinChat$.}
+\label{fig:power}
+\end{figure}
+
+Table~\ref{tab:refusal} verifies the refusal identities and the finite-sample recovery of
+the corrected caution and discrimination on item-level panels. The measured slopes on
+$\theta$ of the naive score, the corrected caution and the corrected discrimination follow
+the closed-form values, and---crucially---the corrected caution slope stays at
+$\tau\rho$ across every $\delta$ setting, while the naive score slope moves with
+$\delta$: the over-refusal correction removes the capability component from the safety
+measure as Proposition~\ref{prop:refusal} states.
+
+\input{tables/table_refusal}
+
+The separation scale test is exact in environment~B: for the proportional suite
+($\mathrm{SNR}^2=0$) its rejection rate stays at the nominal $5\%$ for every $N$; for
+$\mathrm{SNR}^2=0.1$ and $0.25$ the measured power matches
+$1-F_{\chi^2_{N-1}}(\chi^2_{N-1,1-\alpha}/(1+\mathrm{SNR}^2))$ within \AmSimAgSepDev.
+The developer agents converge to the closed-form equilibrium (Table~\ref{tab:equil}):
+raising the intrinsic capability return or the cost of safety moves the simulated
+$W^\star$ up, raising the cost of capability moves it down, as Eq.~\eqref{eq:dW} predicts.
+
+\input{tables/table_equil}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_sep_equil.png}
+\caption{Multi-benchmark separation and the safetywashing equilibrium. (a) Rejection rate of the contrast scale test against $N$ for three $\mathrm{SNR}^2$ values (lines: exact; dots: environment B); the proportional suite $\mathrm{SNR}^2=0$ stays at the nominal rate. (b) Equilibrium safetywashing share $W^\star$ as a function of the intrinsic capability return $\gamma$, with the threshold $\gamma^\star$ and environment B developer agents.}
+\label{fig:sepequil}
+\end{figure}
+
+\section{Discussion, recommendations and limitations}
+\label{sec:discussion}
+
+\paragraph{What the public audit shows.} On the released Safetywashing matrix the capability
+share of a safety score is large for knowledge-flavoured benchmarks (ethics, safety
+knowledge, weaponisation knowledge, truthfulness) and for jailbreak-failure rates on base
+models, and small for chat-model jailbreak failures. Controlling for capability reorders
+the top of the leaderboard on the entangled benchmarks: the largest rank shift is
+\AmChatEthicsShift{} ranks for ETHICS and \AmChatTqaShift{} for TruthfulQA MC1. A pooled
+composite can hide all of this: the twelve-benchmark average has $\rho=\AmChatAllRho\%$
+because its positive and negative loadings cancel. An audit report that gives only one
+pooled correlation would therefore be uninformative at best.
+
+\paragraph{What an evaluator should report.} From the theory and the measurements:
+\begin{enumerate}
+\item the capability share $R^2_\theta$ (or the Spearman correlation and an interval) next
+to every safety score, and the capability-adjusted rank audit (Kendall $\tau$, top-five
+churn, largest shift);
+\item never an equal-weight average across benchmark families without a sign-aware
+decomposition; report the per-family correlations and the LMG shares;
+\item the power of the audit for the sample at hand: at $N=\AmChatN$ models only partial
+correlations above \AmRMinChat{} are detectable at $80\%$ power, and a null correlation is
+not evidence of independence;
+\item a capability proxy with known reliability: with $\kappa<1$ the residual audit can
+manufacture a spurious safety signal when $\beta=0$ and $\rho\ne 0$ (Prop.~\ref{prop:audit});
+\item the over-refusal panel: report $(p_H,p_B)$ and the adjusted score
+$p_H^{\rm adj}$, not the harmful-refusal rate alone;
+\item for a multi-benchmark audit, check that the benchmarks' safety-to-capability ratios
+differ (Prop.~\ref{prop:sep}); a proportional suite has zero separation power.
+\end{enumerate}
+
+\paragraph{Limitations.}
+(i) The measurement model is a stylised two-factor Gaussian model; real benchmark scores are
+bounded, noisy and sometimes discrete, and the linear loadings are an approximation. (ii)
+The public analyses are descriptive: the panel's 12 columns are a selection from a larger
+matrix, bootstrap intervals over 26--27 models are wide, and the external cross-check has
+only \AmExtN{} models. (iii) The simulation is CPU-only and synthetic; the two environments
+share the same mathematical model, so their agreement is a check on implementation, not on
+assumptions. (iv) The developer equilibrium assumes quadratic costs and a single
+representative developer; competition, reputation dynamics and non-quadratic costs are out
+of scope. (v) The over-refusal model assumes equal-variance Gaussian signals; unequal
+variances would add a slope parameter. (vi) A first third-party adversarial audit of the
+earlier version (score recorded in \texttt{AUDIT\_\allowbreak CHECKLIST.md}) identified four
+major and eight minor defects, all fixed in this revision; the revised version has not
+been re-audited and no human peer review has been performed.
+
+\section{Conclusion}
+
+Safetywashing is not only a correlation between a safety score and a capability score; it
+is a property of an audit design. Re-analysing the public Safetywashing matrix we find
+capability shares up to \AmChatEthicsR{} (ETHICS) and \AmChatWmdpR{} (WMDP) on chat models,
+rank shifts up to \AmChatEthicsShift{} places after capability control, and a pooled
+composite whose correlation with capability cancels to \AmChatAllRho\%. The closed-form
+theory gives an evaluator the exact quantities to report: the safetywashing share and its
+boundary, the bias and spurious-signal condition of a residual audit with a noisy capability
+proxy, the power limit at a realistic model count ($r_{\min}=\AmRMinChat$ at $N=\AmChatN$),
+an over-refusal-adjusted score, and the identifiability and sample-size thresholds for a
+multi-benchmark separation audit. Two independent simulators confirm every formula.
+
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:decomp}.}
+Write $\sigma=\rho\theta+\sqrt{1-\rho^2}\,\xi$ with $\xi\sim N(0,1)$ independent of
+$\theta$. Then $Y=(\alpha+\beta\rho)\theta+\beta\sqrt{1-\rho^2}\,\xi+\varepsilon$ with three
+mutually orthogonal terms of variances $(\alpha+\beta\rho)^2$, $\beta^2(1-\rho^2)$ and $v$;
+this gives \eqref{eq:var} and \eqref{eq:decomp} after dividing by $V$, and
+\eqref{eq:partial} because conditioning on $\theta$ removes the first term. The boundary
+$W=1/2$ is $(\alpha+\beta\rho)^2=\beta^2(1-\rho^2)$; taking non-negative square roots for
+$\alpha,\beta\ge 0$ gives $\alpha+\beta\rho=\beta\sqrt{1-\rho^2}$ (the negative root gives
+$\alpha<0$ unless $\rho>1/\sqrt{2}$) and hence \eqref{eq:boundary}. At $\alpha=0$ the share
+is $\beta^2\rho^2/(\beta^2\rho^2+\beta^2(1-\rho^2))=\rho^2$.
+
+\paragraph{Proposition~\ref{prop:equil}.}
+The objective is strictly concave (its Hessian is $-\mathrm{diag}(\kappa_c,\kappa_s)$), so
+the KKT conditions $c[(\alpha+\gamma)-\kappa_c c]=0$, $c\ge 0$, and
+$s[\beta-\kappa_s s]=0$, $s\ge 0$ are necessary and sufficient. With $\alpha+\gamma>0$,
+$\beta>0$ the unique solution is \eqref{eq:equil}; $W^\star$ is the share of the benchmark
+score $\alpha c^\star$ in $\alpha c^\star+\beta s^\star$. The condition $W^\star>1/2$ is
+$\alpha(\alpha+\gamma)\kappa_s>\beta^2\kappa_c$, which rearranges to $\gamma>\gamma^\star$
+and to $\kappa_s>\kappa_s^\star$ in \eqref{eq:gammastar}. Differentiation of
+$W^\star=N/D$ with $N=\alpha(\alpha+\gamma)\kappa_s$, $D=N+\beta^2\kappa_c$ gives
+$\partial W^\star/\partial\gamma=(N'D-ND')/D^2$ with $N'=\alpha\kappa_s$, $D'=\alpha\kappa_s$,
+so $N'D-ND'=N'(D-N)=\alpha\kappa_s\beta^2\kappa_c$; the other two derivatives follow in the
+same way ($N''=D''=\alpha(\alpha+\gamma)$ gives $\alpha(\alpha+\gamma)\beta^2\kappa_c/D^2$, and
+the $\kappa_c$ derivative has $N'''=0$, $D'''=\beta^2$).
+
+\paragraph{Proposition~\ref{prop:audit}.}
+$\operatorname{Var}(C)=\operatorname{Var}(\theta)+u^2=1/\kappa$,
+$\operatorname{Cov}(Y,C)=\operatorname{Cov}(Y,\theta)=\alpha+\beta\rho$,
+$\operatorname{Cov}(C,\sigma)=\rho$. Hence $b=\operatorname{Cov}(Y,C)/\operatorname{Var}(C)=\kappa(\alpha+\beta\rho)$
+and $\operatorname{Var}(R)=\operatorname{Var}(Y)-b^2\operatorname{Var}(C)=V-\kappa(\alpha+\beta\rho)^2$.
+$\operatorname{Cov}(R,\theta)=\alpha+\beta\rho-b=(\alpha+\beta\rho)(1-\kappa)$ and
+$\operatorname{Cov}(R,\sigma)=\alpha\rho+\beta-b\rho=\alpha\rho(1-\kappa)+\beta(1-\kappa\rho^2)$.
+For the leak identity, $1-R^2(Y,C)=\operatorname{Var}(R)/V$; subtracting
+$R_\theta^2+R_{\sigma\perp\theta}^2+v/V=1$ gives
+$(1-\kappa)(\alpha+\beta\rho)^2/V+v/V$. For \eqref{eq:raud}, the residual of $\sigma$ on $C$ has variance
+$\operatorname{Var}(\sigma)-\operatorname{Cov}(\sigma,C)^2/\operatorname{Var}(C)=1-\rho^2/(1/\kappa)=1-\kappa\rho^2$,
+and its covariance with $R$ equals $\operatorname{Cov}(R,\sigma)$ because $R$ is orthogonal to
+$C$ (the OLS residual); dividing $\operatorname{Cov}(R,\sigma)$ by the product of standard
+deviations gives \eqref{eq:raud}. Setting $\beta=0$ leaves
+$\alpha\rho(1-\kappa)/\sqrt{(\alpha^2(1-\kappa)+v)(1-\kappa\rho^2)}$, which is non-zero for
+$\kappa<1$, $\rho\ne 0$, $\alpha>0$.
+
+\paragraph{Proposition~\ref{prop:power}.}
+A sample partial correlation controlling one variable is a sample correlation computed from
+$N-1$ observations and has $N-3$ remaining degrees of freedom; under the bivariate normal
+Fisher's variance approximation is therefore $\operatorname{Var}(\operatorname{artanh}\hat r_p)\approx1/(N-4)$,
+so $z=\sqrt{N-4}\operatorname{artanh}\hat r_p$ is approximately
+$N(\sqrt{N-4}\operatorname{artanh}r_p,1)$ and the two-sided rejection region
+$|z|>z_{1-\alpha/2}$ gives \eqref{eq:power}. Inverting
+$\sqrt{N-4}\operatorname{artanh}r_p=z_{1-\alpha/2}+z_\pi$ gives $N^\star$; replacing
+$\operatorname{artanh}r_p$ by $(z_{1-\alpha/2}+z_\pi)/\sqrt{N-4}$ and inverting gives
+$r_{\min}(N)$. The $t$ statistic has $\mathrm{df}=N-3$ and its power is approximated by the
+noncentral-$t$ distribution with the same degrees of freedom and noncentrality
+$r_p\sqrt{N-3}/\sqrt{1-r_p^2}$; under $H_1$ the noncentrality is random, so both power
+expressions are approximations rather than exact. When $\kappa<1$, the test statistic is computed
+against the proxy $C$; the population value under $H_0$ is $r_{\rm aud}(\kappa)$ and not
+zero, so the asymptotic rejection probability at level $\alpha$ is
+$\Phi(\sqrt{N-4}|\operatorname{artanh}r_{\rm aud}(\kappa)|-z_{1-\alpha/2})+\Phi(-\dots)$,
+which exceeds $\alpha$.
+
+\paragraph{Proposition~\ref{prop:refusal}.}
+$p_H=P(x_H>t)=\Phi(d-t)$ and $p_B=P(x_B>t)=\Phi(-t)$; applying $z=\Phi^{-1}$ gives
+$z(p_H)=d-t$ and $z(p_B)=-t$, so $t=-z(p_B)$ and $d=z(p_H)-z(p_B)$. For fixed $d$,
+$p_H=\Phi(d+z(p_B))$ and the chain rule gives
+$\mathrm{d}p_H/\mathrm{d}p_B=\varphi(d+z(p_B))/\varphi(z(p_B))$. Standardising to $p_B^0$
+gives $z(p_H^{\rm adj})=z(p_H)-z(p_B)+z(p_B^0)=d+z(p_B^0)$. With $d=d_0+\delta\theta$ and
+$t=t_0+\tau\sigma$, $z(p_H)=(d_0-t_0)+\delta\theta-\tau\sigma$ is linear in the two
+factors; its variance is $\delta^2+\tau^2-2\rho\delta\tau$ and its covariance with $\theta$
+is $\delta-\tau\rho$, giving \eqref{eq:naivecorr}; $t=t_0+\tau\sigma$ has correlation $\rho$
+with $\theta$, and $d=d_0+\delta\theta$ correlation $\operatorname{sign}\delta$. The delta
+method for $z(\hat p_B)$ with $\hat p_B\sim\mathrm{Bin}(m,p_B)/m$ gives variance
+$p_B(1-p_B)/(m\varphi(z(p_B))^2)$; a two-sample comparison across $m$ prompts per model has
+variance $2$ times that, and setting the two-sided z-test at power $1-\pi$ gives
+\eqref{eq:panel}.
+
+\paragraph{Proposition~\ref{prop:sep}.}
+A contrast $w^\top Y$ has $w^\top Y=(w^\top\alpha)\theta+(w^\top\beta)\sigma+w^\top\varepsilon$.
+The set $\{w:w^\top\alpha=0\}$ is non-trivial iff $K\ge 2$; its image under $w\mapsto w^\top\beta$
+is $\{0\}$ iff $\beta\in\mathrm{span}(\alpha)$. For $K=2$ the null space is spanned by
+$(\alpha_2,-\alpha_1)$ giving \eqref{eq:contrast}; its signal is $\Delta$ and its noise
+variance is $V_0$. If $\beta=c\alpha$ then $\Delta=\alpha_2c\alpha_1-\alpha_1c\alpha_2=0$.
+With whitened $a=\alpha/\sqrt{v}$, $b=\beta/\sqrt{v}$, the best capability-free contrast
+maximises $\mathrm{SNR}^2=(w^\top\alpha\,\text{free})$: after whitening the contrast is
+$w^\top\tilde Y$ with capability direction $a$, and the maximum of $(w^\top b)^2/\lVert w\rVert^2$
+over $w\perp a$ is the squared norm of $b$'s projection onto $a^\perp$, i.e.
+$\lVert b\rVert^2-(a^\top b)^2/\lVert a\rVert^2$, which equals $\Delta^2/V_0$ for $K=2$.
+Adding a benchmark changes the projection by standard projection algebra; the increment is
+$(b_K-\tfrac{a_K}{a^\top a}a^\top b)^2/(1+a_K^2/(a^\top a))$, which is zero iff
+$b_K/a_K=(a^\top b)/(a^\top a)$. Under $H_0$, $(N-1)s_Z^2/V_0\sim\chi^2_{N-1}$; under
+$H_1$ the statistic is $(1+\mathrm{SNR}^2)$ times a $\chi^2_{N-1}$, giving the exact power
+in part 4; the normal approximation $\chi^2_{N-1}\approx(N-1)+z\sqrt{2(N-1)}$ gives
+\eqref{eq:sepN}.
+
+\section{Conditions, seeds and reproducibility}
+\label{app:repro}
+
+The condition registry (\texttt{src/experiments.py}) defines \AmSimConds{} conditions in
+twelve families. Environment~A: \texttt{mf\_pop} (parameter grid, $30$ conditions),
+\texttt{mf\_audit} ($\kappa\times\rho$, $10$), \texttt{mf\_power} ($r_p\times N$, $20$),
+\texttt{mf\_refuse} ($d\times t$, $9$), \texttt{mf\_sep} ($10$ two-benchmark settings),
+\texttt{mf\_equil} ($7$ developer settings) and \texttt{mf\_finite} ($4$ finite-cohort
+expectations). Environment~B: \texttt{ag\_pop} ($4$ agent cohorts matching
+\texttt{mf\_finite}), \texttt{ag\_power} ($r_p\times N$, $16$), \texttt{ag\_refuse}
+($\delta\times m$, $8$), \texttt{ag\_sep} ($\mathrm{SNR}^2\times N$, $9$) and
+\texttt{ag\_develop} ($4$ developer settings). Each part stores the source-code \shahash{}
+(\texttt{code\_sha256}), its condition \shahash{} (\texttt{condition\_sha256}) and the run
+constants; a replay of every condition reproduces the merged JSON byte for byte. The
+independent theory verification (\texttt{src/verify\_theory.py}) runs \AmTVGroups{} groups
+and \AmTVChecks{} checks by routes independent of the formulas they test (Gauss--Hermite
+quadrature, covariance-matrix algebra, finite differences, exhaustive enumeration, exact
+distribution functions and Monte-Carlo cross-checks). The bibliography has \AmBibEntries{}
+entries (arXiv eprints and one Crossref DOI record); \AmBibMatched{} match their primary
+records and all \AmBibCited{} are cited.
+
+\bibliography{refs}
+
+\end{document}

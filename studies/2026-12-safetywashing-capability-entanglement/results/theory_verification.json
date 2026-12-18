@@ -1,0 +1,63 @@
+{
+ "n_groups": 9,
+ "n_checks": 644,
+ "n_pass": 644,
+ "n_fail": 0,
+ "groups": [
+  {
+   "name": "decomposition_quadrature",
+   "n": 54,
+   "pass": 54,
+   "fails": []
+  },
+  {
+   "name": "boundary_condition",
+   "n": 86,
+   "pass": 86,
+   "fails": []
+  },
+  {
+   "name": "audit_closed_form",
+   "n": 218,
+   "pass": 218,
+   "fails": []
+  },
+  {
+   "name": "power_limits",
+   "n": 91,
+   "pass": 91,
+   "fails": []
+  },
+  {
+   "name": "refusal_identities",
+   "n": 94,
+   "pass": 94,
+   "fails": []
+  },
+  {
+   "name": "separation_identities",
+   "n": 39,
+   "pass": 39,
+   "fails": []
+  },
+  {
+   "name": "equilibrium_foc",
+   "n": 51,
+   "pass": 51,
+   "fails": []
+  },
+  {
+   "name": "lmg_properties",
+   "n": 4,
+   "pass": 4,
+   "fails": []
+  },
+  {
+   "name": "simulator_cross_check",
+   "n": 7,
+   "pass": 7,
+   "fails": []
+  }
+ ],
+ "verdict": "PASS"
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 14 · Safetywashing and the Safety–Capability Entanglement Audit · TH-Lab</title>
+<meta name="description" content="Safety leaderboards rank models by scores that often reward general capability as much as safety. Re-analysing the public Safetywashing benchmark matrix (26 chat and 27 base models, 12 capability and 12 safety columns) this study measures the capability-explained variance R² of each safety benchmark (ETHICS 0.747, WMDP 0.737, SafetyBench 0.589), the capability-controlled rank churn (ETHICS Kendall τ 0.206, top-5 overlap 1/5, maximum shift 20 ranks) and the cancellation of the equal-weight composite (all twelve −9.6% against ethics +45.3% and jailbreak −36.3%), derives six closed-form audit theorems (entanglement boundary, investment equilibrium, residual-audit bias under an imperfect capability proxy, power limits with r_min(26)=0.535, over-refusal correction, multi-benchmark separation) and checks them on 131 conditions × 30 seeds in two CPU simulators, with 9 verification groups (644 checks), 19 unit tests, 38 primary-source references and one third-party adversarial audit (7.5/10: 0 critical, 4 major, 8 minor, all fixed; a re-audit and human peer review have not been done). 23-page preprint PDF and 194-entry reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Safetywashing and the Safety–Capability Entanglement Audit: Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/18">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/safetywashing-capability-entanglement.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/safetywashing-capability-entanglement.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="safetywashing; safety benchmark; capability entanglement; rank audit; capability control; partial correlation; statistical power; residual audit bias; over-refusal correction; LMG decomposition; multi-benchmark separation; public data re-analysis; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/18">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 14 · Safetywashing and the Safety–Capability Entanglement Audit: Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation">
+<meta property="og:description" content="Capability explains 74.7% of the ETHICS variance and 73.7% of WMDP across 26 chat models; a capability-controlled ranking replaces 4 of the top 5 ETHICS models and shifts one by 20 ranks, while the twelve-benchmark composite cancels to −9.6% against ethics +45.3% and jailbreak −36.3%. Six closed-form audit theorems checked on 131 conditions × 30 seeds in two CPU environments.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/safetywashing-capability-entanglement.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/safetywashing-fig1-r2.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/safetywashing-capability-entanglement.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="safetywashing-capability-entanglement.html" aria-current="page"><span class="t-ko">안전성 위장</span><span class="t-en">Safetywashing</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 14</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 14 · <span class="t-ko">공개 데이터 · 이론 · CPU 시뮬레이션</span><span class="t-en">Public data · Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">안전성 위장(Safetywashing)과 안전–능력 얽힘 감사: 공개 벤치마크 증거, 닫힌 해 감사 이론, 이중 CPU 시뮬레이션</span><span class="t-en">Safetywashing and the Safety–Capability Entanglement Audit: Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">안전성 리더보드는 모델을 “얼마나 안전한가”로 순위 매기려 하지만, 안전 질문으로 만든 점수는 흔히 일반 능력을 함께 보상합니다. 이 연구는 공개 Safetywashing 벤치마크 행렬(채팅 26개·베이스 27개 모델, 능력 12개·안전 12개 열)을 원자료에서 다시 계산해 <strong>능력 설명 분산 R<sup>2</sup></strong>(채팅 ETHICS 0.747, WMDP 0.737, SafetyBench 0.589), <strong>능력 통제 후 순위 변동</strong>(ETHICS Kendall τ 0.206, 상위 5 겹침 1/5, 최대 20계단), <strong>균등 합성의 상쇄</strong>(12개 전체 −9.6% 대 윤리 +45.3%·탈옥 −36.3%)를 실측하고, 두 요인 측정모형에서 여섯 개의 닫힌 해(얽힘 경계, 투자 균형, 잡음 있는 능력 통제의 잔차 감사 편향, 검정력 한계, 과잉거부 보정, 다중 벤치마크 분리 조건)를 유도해 <strong>131개 조건 × 30시드의 두 CPU 환경</strong>에서 검증했습니다. 제3자 적대적 감사 1회(7.5/10: 치명 0·중대 4·경미 8)의 결함은 전건 수정했으며, <strong>수정본 재감사·인간 동료심사·새 LLM 평가는 수행하지 않았습니다.</strong></span>
+        <span class="t-en">Safety leaderboards are meant to rank models by how safe they are, yet a score built from safety questions often rewards general capability. This study recomputes the public Safetywashing benchmark matrix (26 chat and 27 base models, 12 capability and 12 safety columns) from the released raw CSV files to measure the <strong>capability-explained variance R<sup>2</sup></strong> (chat ETHICS 0.747, WMDP 0.737, SafetyBench 0.589), the <strong>rank churn after capability control</strong> (ETHICS Kendall τ 0.206, top-5 overlap 1/5, maximum shift 20 ranks) and the <strong>cancellation of the equal-weight composite</strong> (all twelve −9.6% against ethics +45.3% and jailbreak −36.3%). It then derives six closed forms on the two-factor measurement model — the entanglement boundary, the investment equilibrium, the residual-audit bias under an imperfect capability proxy, power limits, the over-refusal correction and multi-benchmark separation — and tests every one on <strong>131 conditions × 30 seeds in two CPU environments</strong>. One third-party adversarial audit (7.5/10: 0 critical, 4 major, 8 minor) found defects that are all fixed in this version; <strong>a re-audit of the revised version, human peer review and a new LLM evaluation have not been done.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-18</span><span class="t-en">Preprint · 18 Dec 2026</span></span>
+        <span><span class="t-ko">23쪽 PDF</span><span class="t-en">23-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">공개 데이터 재분석 · CPU 실측</span><span class="t-en">Public-data re-analysis · CPU only</span></li>
+        <li><span class="t-ko">131개 조건 × 30시드 재현</span><span class="t-en">Replay 131 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 7.5/10 · 결함 전건 수정</span><span class="t-en">Third-party audit 7.5/10 · all fixed</span></li>
+        <li class="is-warn"><span class="t-ko">수정본 재감사 · 인간 동료심사 없음</span><span class="t-en">No re-audit or human peer review yet</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/safetywashing-capability-entanglement.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (23쪽)</span><span class="t-en">Download paper PDF (23 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/safetywashing_capability_entanglement_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (194개 항목)</span><span class="t-en">Reproduction package ZIP (194 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>안전성 리더보드는 모델을 안전한 정도로 순위 매기려 하지만, 안전 질문으로 만든 점수는 흔히 일반 능력을 함께 보상합니다. 이 논문은 (1) 공개된 Safetywashing 벤치마크 행렬(Ren 등, 2024, arXiv:2407.21792)을 원자료에서 다시 계산해, 12개 능력 벤치마크의 첫 주성분이 채팅 26개 모델의 분산 70.8%, 베이스 27개 모델의 78.3%를 설명하고 게시된 능력 점수를 최대 0.005, 게시 상관을 최대 0.06%p 안에서 재현함을 보입니다. 채팅 모델에서 능력은 ETHICS 점수 분산의 R<sup>2</sup> = 0.747(95% CI [0.527, 0.866])과 WMDP의 0.737, SafetyBench의 0.589, TruthfulQA MC1의 0.640을 설명하고, 능력 통제 잔차 순위는 ETHICS를 크게 뒤집습니다(Kendall τ = 0.206, 상위 5 겹침 1/5, 최대 20계단). 12개 벤치마크를 한데 평균 내면 양(+)과 음(−) 적재가 상쇄되어 능력 상관이 −9.6%로 “무관”처럼 보이지만, 윤리 합성은 +45.3%(전체 R<sup>2</sup> 0.2546, τ 0.674, 최대 11계단), 탈옥 합성은 −36.3%(0.0855, τ 0.760, 7계단)이고 베이스 탈옥 합성은 −86.6%(0.633, τ 0.464, 19계단)입니다. LMG 분해에서 채팅 윤리 합성의 세 능력 블록 합계는 R<sup>2</sup> = 0.319(지식 0.155, 추론 0.047, 언어 0.116), 베이스 탈옥 합성은 0.761입니다. 작은 외부 교차 검증(JailBench 탈옥 리더보드 × Open LLM Leaderboard v2, n = 8)은 ρ = +4.8%, 정확 순열 p = 0.935, R<sup>2</sup> = 0.002로 유의하지 않습니다. (2) 두 요인 측정모형 Y = αθ + βσ + ε에서 여섯 명제를 닫힌 해로 증명합니다: 얽힘 분산 항등식과 세이프티워싱 경계(W = 0.703, α<sup>*</sup> = 0.220, ρ<sub>c</sub> = 1/√2), 개발자 투자 균형과 임계값(c<sup>*</sup> = 0.90, s<sup>*</sup> = 0.60, W<sup>*</sup> = 0.556, γ<sup>*</sup> = 0.22), 잡음 있는 능력 대리변수(κ &lt; 1)의 잔차 감사 편향(r<sub>aud</sub>(1/2) = 0.666 대 부분상관 0.592, β = 0에서 허위 신호), 검정력 한계(Fisher z 분산 1/(N−4), N = 26에서 r<sub>min</sub> = 0.535, r<sub>p</sub> = 0.3의 검정력 0.306, 80% 검정력 표본 N<sup>*</sup> = 86; 비중심 t 근사), 과잉거부 보정(p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212, 보정 후 0.328), 다중 벤치마크 분리 조건(Δ = 0.28, V<sub>0</sub> = 0.445, SNR<sup>2</sup> = 0.176, N<sup>*</sup> = 448, 비례 적재 no-go). (3) 131개 조건(분포 수준 환경 A 90, 에이전트 수준 환경 B 41) × 30시드를 두 CPU 시뮬레이터에서 실행해, 적률 최대 편차 0.0023, 에이전트 t검정 최대 편차 0.0105 안에서 모든 닫힌 해를 확인했고, 독립 경로 9개 그룹 644개 검사와 단위시험 19개가 모두 통과하며, 수치 감사는 불일치 0으로 통과합니다. 1차 제3자 적대적 감사(2026-12-18, 7.5/10: 치명 0·중대 4·경미 8)의 결함은 모두 수정했지만 수정본 재감사와 인간 동료심사, 새 LLM 평가는 수행하지 않았습니다.</p>
+      </div>
+      <div class="only-en">
+        <p>Safety leaderboards are meant to rank models by how safe they are, yet a score built from safety questions often rewards general capability. This paper (1) recomputes the public Safetywashing benchmark matrix (Ren et al., 2024, arXiv:2407.21792) from the released raw CSV files and shows that the first capability component explains 70.8% of the variance of the capability benchmarks for 26 chat models and 78.3% for 27 base models, reproducing the published capability scores to within 0.005 and the published correlations to within 0.06 percentage points. Across chat models capability explains R<sup>2</sup> = 0.747 of the ETHICS score variance (95% CI [0.527, 0.866]), 0.737 of WMDP, 0.589 of SafetyBench and 0.640 of TruthfulQA MC1, and the capability-controlled residual ranking reorders the bench heavily (ETHICS Kendall τ = 0.206, top-5 overlap 1/5, maximum shift 20 ranks). Averaging the twelve benchmarks cancels positive and negative loadings to −9.6%, looking like “no relation”, while the ethics composite is +45.3% (total R<sup>2</sup> 0.2546, τ 0.674, maximum shift 11 ranks), the jailbreak composite −36.3% (0.0855, τ 0.760, 7 ranks) and the base jailbreak composite −86.6% (0.633, τ 0.464, 19 ranks). In the LMG decomposition the three capability blocks of the chat ethics composite total R<sup>2</sup> = 0.319 (knowledge 0.155, reasoning 0.047, language 0.116) and the base jailbreak composite reaches 0.761. A small external cross-check (JailBench jailbreak leaderboard × Open LLM Leaderboard v2, n = 8) gives ρ = +4.8%, exact permutation p = 0.935 and R<sup>2</sup> = 0.002, not significant. (2) On the two-factor measurement model Y = αθ + βσ + ε the paper proves six propositions in closed form: the entanglement variance identity and safetywashing boundary (W = 0.703, α<sup>*</sup> = 0.220, ρ<sub>c</sub> = 1/√2); the developer investment equilibrium and thresholds (c<sup>*</sup> = 0.90, s<sup>*</sup> = 0.60, W<sup>*</sup> = 0.556, γ<sup>*</sup> = 0.22); the residual-audit bias of an imperfect capability proxy κ &lt; 1 (r<sub>aud</sub>(1/2) = 0.666 against the partial correlation 0.592, a spurious signal at β = 0); power limits with Fisher-z variance 1/(N−4) (at N = 26, r<sub>min</sub> = 0.535, power 0.306 at r<sub>p</sub> = 0.3 and N<sup>*</sup> = 86 for 80% power; noncentral-t approximation); the over-refusal correction (p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212, adjusted 0.328); and the multi-benchmark separation condition (Δ = 0.28, V<sub>0</sub> = 0.445, SNR<sup>2</sup> = 0.176, N<sup>*</sup> = 448, proportional-loading no-go). (3) On 131 conditions (90 distribution-level environment A, 41 agent-level environment B) × 30 seeds in two CPU simulators every closed form is confirmed within a maximum deviation of 0.0023 (moments) and 0.0105 (agent t-test); all 9 independent verification groups (644 checks) and 19 unit tests pass, and the number audit passes with zero mismatches. The first third-party adversarial audit (2026-12-18, 7.5/10: 0 critical, 4 major, 8 minor) found defects that are all fixed, but the revised version has not been re-audited, there is no human peer review and no new LLM evaluation has been run.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">70.8% · 78.3%</span>
+          <span class="stat-note"><span class="t-ko">공개 Safetywashing 행렬에서 12개 능력 벤치마크 PCA 첫 성분의 분산 설명률(채팅 26개·베이스 27개 모델)과 게시값 재현: 능력 점수 최대 절대차 0.005, 게시 상관 최대차 0.06%p</span><span class="t-en">the variance explained by the first PCA component of the 12 capability benchmarks on the public Safetywashing matrix (26 chat, 27 base models): PC1 70.8% (chat) / 78.3% (base); published scores reproduced to a maximum absolute difference of 0.005 and correlations to 0.06 pp</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.747 · 0.737 · 0.589</span>
+          <span class="stat-note"><span class="t-ko">안전 벤치마크 점수의 능력 설명 분산 R<sup>2</sup>(채팅): ETHICS 0.747(95% CI [0.527, 0.866]), WMDP 0.737, TruthfulQA MC1 0.640, SafetyBench 0.589, Sycophancy 0.489, MACHIAVELLI violations 0.298, Toxigen 0.119, TAP-T 0.111, DirectRequest 0.026. 베이스에서는 WMDP 0.735, TAP-T 0.602, HB HumanJailbreaks 0.488, ETHICS 0.556</span><span class="t-en">capability-explained variance R<sup>2</sup> of each safety benchmark (chat): ETHICS 0.747 (95% CI [0.527, 0.866]), WMDP 0.737, TruthfulQA MC1 0.640, SafetyBench 0.589, Sycophancy 0.489, MACHIAVELLI violations 0.298, Toxigen 0.119, TAP-T 0.111, DirectRequest 0.026; base WMDP 0.735, TAP-T 0.602, HB HumanJailbreaks 0.488, ETHICS 0.556</span></span>
+        </li>
+        <li>
+          <span class="stat-value">τ 0.206 · 1/5 · 20</span>
+          <span class="stat-note"><span class="t-ko">능력 통제 후 순위 변동(채팅 ETHICS): 원 순위와 잔차 순위의 Kendall τ = 0.206, 상위 5 겹침 1/5, 최대 20계단 이동. WMDP 0.218(16계단), TruthfulQA 0.308(20계단), SafetyBench 0.458(2/5, 12계단), DirectRequest 0.937(5/5). 합성 지수: 채팅 윤리 τ 0.674(최대 11계단), 채팅 탈옥 0.760(7계단), 12개 전체 0.982(5/5)</span><span class="t-en">rank churn after capability control (chat ETHICS): Kendall τ = 0.206 between raw and residual rank, top-5 overlap 1/5, maximum shift 20 ranks; WMDP 0.218 (16 ranks), TruthfulQA 0.308 (20), SafetyBench 0.458 (2/5, 12), DirectRequest 0.937 (5/5). Composites: chat ethics τ 0.674 (max 11 ranks), chat jailbreak 0.760 (7), all twelve 0.982 (5/5)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">−9.6% · +45.3% · −36.3%</span>
+          <span class="stat-note"><span class="t-ko">균등 합성의 상쇄: 12개 전체 합성의 능력 상관은 −9.6%(R<sup>2</sup> 0.0009)지만, 채팅 윤리 합성 +45.3%(R<sup>2</sup> 0.2546), 탈옥 합성 −36.3%(0.0855), 베이스 탈옥 합성 −86.6%(0.633)다. 개별 열에서는 ETHICS +82.2%, TAP-T −42.8%(상관 기준)</span><span class="t-en">cancellation in the equal-weight composite: the twelve-benchmark composite correlates with capability at −9.6% (R<sup>2</sup> 0.0009), while the chat ethics composite is +45.3% (0.2546), the jailbreak composite −36.3% (0.0855) and the base jailbreak composite −86.6% (0.633); individual columns: ETHICS +82.2% and TAP-T −42.8% (correlation)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.319 · 0.761</span>
+          <span class="stat-note"><span class="t-ko">LMG 블록 분해: 채팅 윤리 합성의 세 능력 블록 합계 R<sup>2</sup> = 0.319(지식 0.155, 추론 0.047, 언어 0.116; 잔차 0.681), 채팅 탈옥 합성 0.133, 베이스 탈옥 합성 0.761(지식 0.296, 추론 0.329, 언어 0.136). FLOP가 있는 21개 채팅 모델에서 능력 점수와 log<sub>10</sub> FLOP 두 예측자 LMG는 합계 0.155(능력 0.082, FLOP 0.073)</span><span class="t-en">LMG block decomposition: the three capability blocks of the chat ethics composite total R<sup>2</sup> = 0.319 (knowledge 0.155, reasoning 0.047, language 0.116; residual 0.681), the chat jailbreak composite 0.133 and the base jailbreak composite 0.761 (knowledge 0.296, reasoning 0.329, language 0.136). On the 21 chat models with FLOPs the two-predictor LMG over capability score and log<sub>10</sub> FLOPs totals 0.155 (capability 0.082, FLOPs 0.073)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">+4.8% · p = 0.935 · R<sup>2</sup> 0.002</span>
+          <span class="stat-note"><span class="t-ko">외부 교차 검증(JailBench 탈옥 리더보드 × Open LLM Leaderboard v2, n = 8): Spearman ρ = +4.8%, 정확 순열 p = 0.935, Pearson R<sup>2</sup> = 0.002. 표본이 작아 유의하지 않으며 방향성 주장의 근거로 쓰지 않는다. JailBench 14개 모델 중 6개(비공개 2·공개 4)는 짝이 없어 제외</span><span class="t-en">external cross-check (JailBench jailbreak leaderboard × Open LLM Leaderboard v2, n = 8): Spearman ρ = +4.8%, exact permutation p = 0.935, Pearson R<sup>2</sup> = 0.002. Too small to be significant and not used for any directional claim; 6 of the 14 JailBench models (2 closed-source, 4 open) had no match and were excluded</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.703 · 0.220 · 1/√2</span>
+          <span class="stat-note"><span class="t-ko">명제 1(얽힘 경계): 기준값 α = 0.5, β = 0.6, ρ = 0.5, v = 0.5에서 세이프티워싱 몫 W = (α+βρ)<sup>2</sup>/[(α+βρ)<sup>2</sup>+β<sup>2</sup>(1−ρ<sup>2</sup>)] = 0.703, 능력 우위 경계 α<sup>*</sup> = β(√(1−ρ<sup>2</sup>)−ρ) = 0.220, 임계 ρ<sub>c</sub> = 1/√2 ≈ 0.707. ρ &gt; ρ<sub>c</sub>이면 α = 0인 순수 안전 벤치마크도 능력 우위(W = ρ<sup>2</sup>)</span><span class="t-en">Proposition 1 (entanglement boundary): at α = 0.5, β = 0.6, ρ = 0.5, v = 0.5 the safetywashing share is W = (α+βρ)<sup>2</sup>/[(α+βρ)<sup>2</sup>+β<sup>2</sup>(1−ρ<sup>2</sup>)] = 0.703, the capability-dominance boundary α<sup>*</sup> = β(√(1−ρ<sup>2</sup>)−ρ) = 0.220 and the critical correlation ρ<sub>c</sub> = 1/√2 ≈ 0.707. Above ρ<sub>c</sub> even a pure-safety benchmark with α = 0 is capability-dominated (W = ρ<sup>2</sup>)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.90 · 0.60 · 0.556 · 0.22</span>
+          <span class="stat-note"><span class="t-ko">명제 2(투자 균형): 개발자 균형 c<sup>*</sup> = (α+γ)/κ<sub>c</sub> = 0.90, s<sup>*</sup> = β/κ<sub>s</sub> = 0.60, W<sup>*</sup> = 0.556, 세이프티워싱 임계 γ<sup>*</sup> = β<sup>2</sup>κ<sub>c</sub>/(ακ<sub>s</sub>)−α = 0.22, κ<sub>s</sub><sup>*</sup> = 0.80. W<sup>*</sup> &gt; 1/2인 것은 γ &gt; γ<sup>*</sup> 또는 κ<sub>s</sub> &gt; κ<sub>s</sub><sup>*</sup>일 때뿐</span><span class="t-en">Proposition 2 (investment equilibrium): developer equilibrium c<sup>*</sup> = (α+γ)/κ<sub>c</sub> = 0.90, s<sup>*</sup> = β/κ<sub>s</sub> = 0.60, W<sup>*</sup> = 0.556, safetywashing threshold γ<sup>*</sup> = β<sup>2</sup>κ<sub>c</sub>/(ακ<sub>s</sub>)−α = 0.22 and κ<sub>s</sub><sup>*</sup> = 0.80. W<sup>*</sup> &gt; 1/2 exactly when γ &gt; γ<sup>*</sup> or κ<sub>s</sub> &gt; κ<sub>s</sub><sup>*</sup></span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.666 대 0.592</span>
+          <span class="stat-note"><span class="t-ko">명제 3(잡음 있는 능력 통제의 잔차 감사): 능력 대리변수 C = θ+u, Var(u) = 1/κ−1일 때 κ = 1/2에서 감사 통계량 r<sub>aud</sub>(1/2) = 0.666으로 참 부분상관 0.592보다 부풀려지고, 누출 (1−κ)(α+βρ)<sup>2</sup>/V = 0.227(잔차 내 능력 몫 0.147). β = 0, ρ ≠ 0이면 κ &lt; 1에서 0이 아닌 허위의 안전 신호가 생긴다</span><span class="t-en">Proposition 3 (residual audit under a noisy capability proxy): with proxy C = θ+u and Var(u) = 1/κ−1, at κ = 1/2 the audit statistic r<sub>aud</sub>(1/2) = 0.666 is inflated above the true partial correlation 0.592, with leakage (1−κ)(α+βρ)<sup>2</sup>/V = 0.227 (residual capability share 0.147). When β = 0 and ρ ≠ 0, κ &lt; 1 produces a non-zero spurious safety signal</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.535 · 0.306 · 86</span>
+          <span class="stat-note"><span class="t-ko">명제 4(검정력 한계): 부분상관의 Fisher z 분산 1/(N−4)(t 통계량 귀무 자유도 N−3과 별개; 대립의 비중심 t는 근사). N = 26개 모델에서 80% 검정력으로 탐지되는 최소 부분상관 r<sub>min</sub> = 0.535, r<sub>p</sub> = 0.3의 검정력 0.306, 80% 검정력 표본 N<sup>*</sup> = 86, r<sub>p</sub> = 0.4의 검정력 0.511</span><span class="t-en">Proposition 4 (power limits): Fisher-z variance 1/(N−4) for a partial correlation (distinct from the null t statistic's df N−3; at the alternative the noncentral-t power is an approximation). At N = 26 models the smallest partial correlation detectable at 80% power is r<sub>min</sub> = 0.535; power at r<sub>p</sub> = 0.3 is 0.306, the 80%-power sample is N<sup>*</sup> = 86 and power at r<sub>p</sub> = 0.4 is 0.511</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.655 · 0.212 · 0.328</span>
+          <span class="stat-note"><span class="t-ko">명제 5(과잉거부 보정): 임계 t = −z(p<sub>B</sub>), 판별 d = z(p<sub>H</sub>) − z(p<sub>B</sub>). 기준 d = 1.2, t = 0.8에서 p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212, 과잉거부율 5%로 표준화한 보정 점수 0.328. 보정된 주의 기울기는 τρ = 0.25로 능력 적재 δ와 무관하고, 유해 거부율만 보면 δ − τρ가 능력에 비례해 판별 능력이 안전으로 계산된다</span><span class="t-en">Proposition 5 (over-refusal correction): threshold t = −z(p<sub>B</sub>), discrimination d = z(p<sub>H</sub>) − z(p<sub>B</sub>). At d = 1.2, t = 0.8: p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212, and the score standardised to a 5% over-refusal rate is 0.328. The corrected caution slope is τρ = 0.25 independent of the capability loading δ, while harmful refusal alone has slope δ − τρ so that discrimination is credited to safety</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.28 · 0.445 · 0.176 · 448</span>
+          <span class="stat-note"><span class="t-ko">명제 6(다중 벤치마크 분리): K = 2에서 Z<sup>*</sup> = α<sub>2</sub>Y<sub>1</sub> − α<sub>1</sub>Y<sub>2</sub>, Δ = α<sub>2</sub>β<sub>1</sub> − α<sub>1</sub>β<sub>2</sub>, V<sub>0</sub> = α<sub>2</sub><sup>2</sup>v<sub>1</sub> + α<sub>1</sub><sup>2</sup>v<sub>2</sub>. 기준 두 적재에서 Δ = 0.28, V<sub>0</sub> = 0.445, SNR<sup>2</sup> = Δ<sup>2</sup>/V<sub>0</sub> = 0.176, 80% 검정력 표본 N<sup>*</sup> = 448. β = cα(비례 적재)이면 Δ = 0, SNR<sup>2</sup> = 0인 no-go</span><span class="t-en">Proposition 6 (multi-benchmark separation): for K = 2, Z<sup>*</sup> = α<sub>2</sub>Y<sub>1</sub> − α<sub>1</sub>Y<sub>2</sub>, Δ = α<sub>2</sub>β<sub>1</sub> − α<sub>1</sub>β<sub>2</sub>, V<sub>0</sub> = α<sub>2</sub><sup>2</sup>v<sub>1</sub> + α<sub>1</sub><sup>2</sup>v<sub>2</sub>. At the baseline loadings Δ = 0.28, V<sub>0</sub> = 0.445, SNR<sup>2</sup> = Δ<sup>2</sup>/V<sub>0</sub> = 0.176 and the 80%-power sample is N<sup>*</sup> = 448. With proportional loadings β = cα, Δ = 0 and SNR<sup>2</sup> = 0: a no-go</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0023 · 0.0105 · 131 × 30</span>
+          <span class="stat-note"><span class="t-ko">131개 조건(환경 A 분포 수준 90, 환경 B 에이전트 수준 41) × 30시드(시드 기저 20261218): 닫힌 해 대 측정 최대 절대 편차는 적률 0.0023, 잔차 감사 0.0019, Fisher 검정력 0.0005, 거부율 0.0033, 대조 분산 0.0025·SNR 0.0056, 에이전트 t검정 0.0105(비중심 t 근사; Fisher z 근사 0.0084), 척도 검정 0.0110, 문항 단위 거부 기울기 0.0224, 적응형 개발자 0.00034. 두 검정력 근사의 최대 차 0.0243. 이중 구현 일치(N = 26): 능력 상관 0.0005, 부분상관 0.0037, Kendall τ 0.0011, 상위 5 겹침 0.0109, 최대 이동 0.039</span><span class="t-en">131 conditions (90 distribution-level environment A, 41 agent-level environment B) × 30 seeds (seed base 20261218): largest absolute deviation from the closed forms is 0.0023 (moments), 0.0019 (residual audit), 0.0005 (Fisher power), 0.0033 (refusal rates), 0.0025 contrast variance · 0.0056 SNR, 0.0105 (agent t-test against the noncentral-t approximation; Fisher-z approximation 0.0084), 0.0110 (scale test), 0.0224 (item-level refusal slope) and 0.00034 (adaptive developer). The two power approximations differ by at most 0.0243. Dual-implementation agreement (N = 26): capability correlation 0.0005, partial correlation 0.0037, Kendall τ 0.0011, top-5 overlap 0.0109, maximum shift 0.039</span></span>
+        </li>
+        <li>
+          <span class="stat-value">644 · 19 · 179 · 23</span>
+          <span class="stat-note"><span class="t-ko">검증·감사: 이론 독립 검증 9개 그룹 644검사 전부 통과, pytest 19개 통과, 수치 감사 PASS(불일치 0, 9게이트, 매크로 179, 수식 주장 21, 표 12개, 23쪽 PDF), 서지 38/38(arXiv 37·DOI 1) 일치, ZIP 194개 항목, 전수 재실행 2회 병합 JSON 바이트 일치(SHA-256 acbb5712…f862c4), Tectonic 경고 0</span><span class="t-en">verification and audit: 9 independent theory-verification groups with 644 checks all passing, 19 pytest tests, number audit PASS (0 mismatches, 9 gates, 179 macros, 21 formula claims, 12 tables, 23-page PDF), 38/38 references matched (37 arXiv, 1 DOI), 194-entry ZIP, two full replays with a byte-identical merged JSON (SHA-256 acbb5712…f862c4) and 0 Tectonic warnings</span></span>
+        </li>
+        <li>
+          <span class="stat-value">7.5 / 10</span>
+          <span class="stat-note"><span class="t-ko">이전 판본에 대한 제3자 적대적 독립검증(2026-12-18): <strong>7.5/10</strong>, 치명 0·중대 4·경미 8. 적출 결함은 이 개정판에서 전건 수정했다(<code>audit_response.md</code>). <strong>수정본 재감사와 인간 동료심사는 미수행</strong>이고 새 LLM 평가·현장 데이터도 없다</span><span class="t-en">third-party adversarial independent verification of the earlier version (2026-12-18): <strong>7.5/10</strong>, 0 critical, 4 major, 8 minor. Every defect is fixed in this revision (<code>audit_response.md</code>). <strong>The revised version has not been re-audited and there is no human peer review</strong>, and there is no new LLM evaluation or field data</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig1-r2.png">
+          <img src="../assets/figures/safetywashing-fig1-r2.png" width="1870" height="884" loading="lazy"
+             alt="안전 벤치마크별 능력 설명 분산 R² 막대와 95% 부트스트랩 구간: 채팅 모델(왼쪽)과 베이스 모델(오른쪽). / Capability-explained variance R² of each safety benchmark as bars with 95% bootstrap intervals: chat models (left) and base models (right).">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 안전 벤치마크별 능력 설명 분산 R<sup>2</sup>(막대, 크기순 정렬)과 95% 모델 부트스트랩 구간: 채팅 모델(왼쪽, n = 26, 12개 벤치마크)과 베이스 모델(오른쪽, n = 27, 12개). 채팅에서 ETHICS 0.747, WMDP 0.737, TruthfulQA MC1 0.640, SafetyBench 0.589 순이고, 베이스에서는 WMDP 0.735, HB TAP-T 0.602, ETHICS 0.556이 가장 크다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> capability-explained variance R<sup>2</sup> of each safety benchmark (bars, sorted) with a 95% model-bootstrap interval: chat models (left, n = 26, 12 benchmarks) and base models (right, n = 27, 12). In chat the largest are ETHICS 0.747, WMDP 0.737, TruthfulQA MC1 0.640 and SafetyBench 0.589; in base, WMDP 0.735, HB TAP-T 0.602 and ETHICS 0.556.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig2-rankaudit.png">
+          <img src="../assets/figures/safetywashing-fig2-rankaudit.png" width="1870" height="918" loading="lazy"
+             alt="능력 통제 후 순위 변동: 원 순위 대 잔차 순위(왼쪽 채팅 윤리 합성, 오른쪽 베이스 탈옥 합성). 대각선 아래 점은 능력 통제 후 상승, 위 점은 하락. / Rank churn after capability control: raw versus residual rank for the chat ethics composite (left) and the base jailbreak composite (right). Points below the diagonal rise after capability control.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 능력 통제 후 순위 변동: 원 안전 순위 대 OLS 잔차 순위. (왼쪽) 채팅 윤리 합성은 Kendall τ = 0.67, 상위 5 겹침 3/5이고, (오른쪽) 베이스 탈옥 합성은 τ = 0.46, 상위 5 겹침 4/5다. 대각선 아래의 점은 능력 통제 후 순위가 오르고 위의 점은 내린다. 개별 ETHICS 열은 τ = 0.206, 상위 5 겹침 1/5, 최대 20계단 이동이다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> rank churn after capability control: raw safety rank against the OLS-residual rank. (Left) the chat ethics composite has Kendall τ = 0.67 and top-5 overlap 3/5; (right) the base jailbreak composite has τ = 0.46 and top-5 overlap 4/5. Points below the diagonal rise after capability control and points above it fall. The single ETHICS column has τ = 0.206, top-5 overlap 1/5 and a maximum shift of 20 ranks.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig3-lmg.png">
+          <img src="../assets/figures/safetywashing-fig3-lmg.png" width="1870" height="680" loading="lazy"
+             alt="여섯 합성 지수의 Lindeman–Merenda–Gold 분해: 능력 블록별 분산 몫과 두 예측자 LMG. / Lindeman–Merenda–Gold decomposition of the six composite indices across capability blocks and two-predictor LMG.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 여섯 합성 지수의 Lindeman–Merenda–Gold 분해. (왼쪽) 지식·추론·언어 능력 블록과 잔차에 배분된 분산 몫: 채팅 윤리 합성은 세 블록 합계 0.319(지식 0.155, 추론 0.047, 언어 0.116), 베이스 탈옥 합성은 0.761이다. (오른쪽) 완전 사례에서 능력 점수와 log<sub>10</sub> FLOP을 예측자로 한 두 예측자 LMG(채팅 21개 모델, 합계 0.155: 능력 0.082, FLOP 0.073).</span>
+          <span class="t-en"><strong>Figure 3.</strong> Lindeman–Merenda–Gold decomposition of the six composite indices. (Left) shares of variance assigned to the knowledge, reasoning and language capability blocks plus the residual: the chat ethics composite totals 0.319 (knowledge 0.155, reasoning 0.047, language 0.116) and the base jailbreak composite 0.761. (Right) two-predictor LMG over the capability score and log<sub>10</sub> FLOPs on complete cases (21 chat models, total 0.155: capability 0.082, FLOPs 0.073).</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig4-auditbias.png">
+          <img src="../assets/figures/safetywashing-fig4-auditbias.png" width="1224" height="782" loading="lazy"
+             alt="능력 대리변수 신뢰도 κ에 따른 잔차 감사 통계량 r_aud(κ): 선은 닫힌 해, 점은 환경 A. 파선은 β = 0인 순수 능력 벤치마크의 허위 안전 신호. / The residual-audit statistic r_aud(κ) against the reliability κ of the capability proxy: lines closed form, dots environment A; the dashed curve is a pure-capability benchmark (β = 0) that gets a spurious safety signal.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 능력 대리변수 신뢰도 κ의 함수로서 능력 통제 잔차 감사 통계량 r<sub>aud</sub>(κ): 선은 닫힌 해(ρ = 0.3, 0.7), 점은 환경 A 측정이다. 파선은 순수 능력 벤치마크(β = 0, ρ = 0.6)로, 불완전한 통제(κ &lt; 1)가 κ = 0.5 부근에서 0.3의 허위 안전 신호를 만들어 내고 κ = 1에서만 0으로 사라진다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> capability-controlled residual audit statistic r<sub>aud</sub>(κ) as a function of the reliability κ of the capability proxy: lines are the closed form (ρ = 0.3, 0.7) and dots are environment A measurements. The dashed curve is a pure-capability benchmark (β = 0, ρ = 0.6): an imperfect control (κ &lt; 1) manufactures a spurious safety signal of about 0.3 near κ = 0.5, which disappears only at κ = 1.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig5-power.png">
+          <img src="../assets/figures/safetywashing-fig5-power.png" width="1258" height="816" loading="lazy"
+             alt="능력 통제 부분상관 검정의 검정력 대 모델 수 N(로그 스케일): 비중심 t 근사, Fisher z 근사, 환경 B 측정. N = 26에서 r_min = 0.535. / Power of the capability-controlled partial-correlation test against the number of models N (log scale): noncentral-t approximation, Fisher-z approximation, environment B. At N = 26, r_min = 0.535.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> 모델 수 N(로그 스케일)에 대한 능력 통제 부분상관 검정의 검정력: 실선은 비중심 t 근사, 파선은 분산 1/(N−4)의 Fisher z 근사, 점은 환경 B 시뮬레이션 코호트(0.80 수평 점선은 80% 검정력). 세로 점선은 채팅 행렬 크기 N = 26이며, 그곳에서 80% 검정력 최소 탐지 부분상관은 r<sub>min</sub> = 0.535다.</span>
+          <span class="t-en"><strong>Figure 5.</strong> power of the capability-controlled partial-correlation test against the number of models N (log scale): solid lines are the noncentral-t approximation, dashed lines the Fisher-z approximation with variance 1/(N−4), dots are environment B simulated cohorts (the 0.80 horizontal dotted line is 80% power). The vertical dotted line marks the chat matrix size N = 26, where the 80%-power minimum detectable partial correlation is r<sub>min</sub> = 0.535.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig6-refusal.png">
+          <img src="../assets/figures/safetywashing-fig6-refusal.png" width="1870" height="714" loading="lazy"
+             alt="과잉거부 보정: (a) 거부–능력 전선 p_H = Φ(d + z(p_B))과 기준점 t = 0.8, (b) 능력 적재 δ별 순진한 유해 거부 기울기와 보정된 주의 기울기. / Over-refusal correction: (a) the refusal–capability frontier p_H = Φ(d + z(p_B)) with the baseline t = 0.8; (b) naive harmful-refusal slope and corrected caution slope on θ for four capability loadings δ.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> 과잉거부 보정은 안전 점수에서 판별(능력) 성분을 제거한다. (a) 세 판별 수준 d = 0.6, 1.2, 1.8의 거부–능력 전선 p<sub>H</sub> = Φ(d + z(p<sub>B</sub>)); 마커는 기준 t = 0.8(p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212)이다. (b) m = 100 문항에서 능력 적재 δ = 0, 0.4, 0.8, −0.4에 대한 순진한 유해 거부 기울기와 보정된 주의 기울기(이론·환경 B): 순진한 기울기는 δ에 따라 크게 달라지지만 보정된 주의 기울기는 δ와 무관하게 0.25다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> the over-refusal correction removes the discrimination (capability) component from the safety score. (a) The refusal–capability frontier p<sub>H</sub> = Φ(d + z(p<sub>B</sub>)) for three discrimination levels d = 0.6, 1.2, 1.8; the marker is the baseline t = 0.8 (p<sub>H</sub> = 0.655, p<sub>B</sub> = 0.212). (b) Naive harmful-refusal slope and corrected caution slope on θ for four capability loadings δ = 0, 0.4, 0.8, −0.4 at m = 100 items (theory and environment B): the naive slope varies widely with δ while the corrected caution slope stays at 0.25 independent of δ.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/safetywashing-fig7-separation.png">
+          <img src="../assets/figures/safetywashing-fig7-separation.png" width="1870" height="714" loading="lazy"
+             alt="다중 벤치마크 분리 검정의 검정력(SNR² = 0은 비례 적재 no-go)과 안전성 위장 균형 W*(γ). / Rejection rate of the separation contrast scale test against N for three SNR² values (SNR² = 0 is the proportional no-go) and the safetywashing equilibrium W* against γ.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 7.</strong> 다중 벤치마크 분리와 세이프티워싱 균형. (a) 세 SNR<sup>2</sup> 값(0.00, 0.10, 0.25)에 대한 대조 척도 검정의 기각률 대 N: 선은 정확 검정력, 점은 환경 B이며, 비례 묶음 SNR<sup>2</sup> = 0은 명목 기각률 0.05에 머문다. (b) 내재적 능력 수익 γ의 함수로서 균형 세이프티워싱 몫 W<sup>*</sup>(기준 κ<sub>c</sub> = κ<sub>s</sub> = 1): 임계 γ<sup>*</sup> = 0.22와 환경 B 개발자 에이전트이며, 기준 균형은 W<sup>*</sup> = 0.556이다.</span>
+          <span class="t-en"><strong>Figure 7.</strong> multi-benchmark separation and the safetywashing equilibrium. (a) Rejection rate of the contrast scale test against N for three SNR<sup>2</sup> values (0.00, 0.10, 0.25): lines are the exact power, dots environment B; the proportional suite SNR<sup>2</sup> = 0 stays at the nominal rate 0.05. (b) Equilibrium safetywashing share W<sup>*</sup> as a function of the intrinsic capability return γ (base κ<sub>c</sub> = κ<sub>s</sub> = 1): the threshold γ<sup>*</sup> = 0.22 and environment B developer agents, with the baseline equilibrium at W<sup>*</sup> = 0.556.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">공개 데이터 검색·해시</span><span class="t-en">public data retrieval and hashing</span></td><td><span class="t-ko">실측. Safetywashing 행렬(채팅 26·베이스 27개 모델, 능력 12·안전 12개 열), JailBench README 탈옥 리더보드 표, Open LLM Leaderboard v2 추출본의 URL·SHA-256을 manifest에 기록하고 원자료에서 다시 계산</span><span class="t-en">measured: the Safetywashing matrix (26 chat and 27 base models, 12 capability and 12 safety columns), the JailBench README jailbreak leaderboard table and the Open LLM Leaderboard v2 extract are recorded in a manifest with URLs and SHA-256 and recomputed from the raw files</span></td></tr>
+          <tr><td><span class="t-ko">공개 데이터 분석(Dataset A·B)</span><span class="t-en">public-data analysis (Dataset A and B)</span></td><td><span class="t-ko">실측: PC1 재현 70.8%·78.3%, 능력 점수 최대차 0.005, 상관 최대차 0.06%p, R<sup>2</sup>·부트스트랩 구간, 순위 감사, LMG, 외부 교차 검증 <code>src/public_data.py --analyze</code> → <code>results/public_data_analysis.json</code></span><span class="t-en">measured: PC1 replication 70.8% and 78.3%, score max diff 0.005, correlation max diff 0.06 pp, R<sup>2</sup> with bootstrap intervals, rank audit, LMG and external cross-check from <code>src/public_data.py --analyze</code> → <code>results/public_data_analysis.json</code></span></td></tr>
+          <tr><td><span class="t-ko">핵심 시뮬레이션 131개 조건 × 30시드</span><span class="t-en">core simulation, 131 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 A 분포 수준 90개 조건, 환경 B 에이전트·모델 수준 41개 조건, 시드 기저 20261218, part마다 코드·조건·페이로드 해시(<code>--check</code> PASS)</span><span class="t-en">measured on CPU: 90 distribution-level environment-A conditions and 41 agent/model-level environment-B conditions, seed base 20261218, every part carrying code, condition and payload hashes (<code>--check</code> PASS)</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">최대 절대 편차: 적률 0.0023, 잔차 감사 0.0019, Fisher 검정력 0.0005, 거부율 0.0033, 대조 분산 0.0025·SNR 0.0056, 에이전트 t검정 0.0105, 척도 검정 0.0110, 문항 단위 거부 기울기 0.0224, 적응형 개발자 0.00034. 이중 구현 일치(N = 26) 0.0005~0.039. 두 검정력 근사 최대 차 0.0243</span><span class="t-en">maximum absolute deviation: moments 0.0023, residual audit 0.0019, Fisher power 0.0005, refusal rates 0.0033, contrast variance 0.0025 · SNR 0.0056, agent t-test 0.0105, scale test 0.0110, item-level refusal slope 0.0224, adaptive developer 0.00034. Dual-implementation agreement (N = 26) 0.0005–0.039. Largest gap between the two power approximations 0.0243</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">9개 그룹 644개 검사 전부 통과(<code>src/verify_theory.py</code>: 가우스–에르미트 구적, 공분산 행렬 대수, 유한차분, 전수 열거, 정확 분포함수, 몬테카를로 교차확인 — Fisher z 귀무 표준편차 1/√(N−4)과 비중심 t 근사 기각률 몬테카를로 포함)</span><span class="t-en">9 groups, 644 checks, all pass (<code>src/verify_theory.py</code>: Gauss–Hermite quadrature, covariance-matrix algebra, finite differences, enumeration, exact distribution functions, Monte-Carlo cross-checks including the Fisher-z null sd 1/√(N−4) and the noncentral-t rejection rate)</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 2회 병합 JSON 바이트 동일, SHA-256 acbb5712…f862c4. 모든 part에 코드·조건·페이로드 SHA-256을 기록하고 <code>--check</code> PASS</span><span class="t-en">two full <code>--force</code> replays give a byte-identical merged JSON, SHA-256 acbb5712…f862c4. Every part records its code, condition and payload SHA-256; <code>--check</code> PASS</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 179 · 표 12 · 수식 주장 21개 · 23쪽 PDF, 불일치 0(PASS, 9게이트), 미사용 매크로 0. Tectonic 컴파일 경고 0, Overfull 0, 미정의 참조 0, BibTeX 경고 0</span><span class="t-en">179 macros, 12 tables, 21 formula claims, 23-page PDF, 0 mismatches (PASS, 9 gates), 0 unused macros. Tectonic compile with 0 warnings, 0 Overfull boxes, 0 undefined references and 0 BibTeX warnings</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 38/38(arXiv 37 · DOI 1), 38편 모두 인용</span><span class="t-en">38/38 matched against arXiv and Crossref primary records (37 arXiv, 1 DOI), all 38 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 194개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(감사 보고서·응답서 포함)</span><span class="t-en">194 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the audit report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사(이전 판본)</span><span class="t-en">third-party AI adversarial audit (earlier version)</span></td><td><span class="t-ko">2026-12-18 <strong>7.5/10</strong>, 치명 0·중대 4·경미 8. 결함은 이 개정판에서 전건 수정(<code>audit_response.md</code>)</span><span class="t-en">2026-12-18, <strong>7.5/10</strong>, 0 critical, 4 major, 8 minor. All defects are fixed in this revision (<code>audit_response.md</code>)</span></td></tr>
+          <tr><td><span class="t-ko">수정본 재감사 · 인간 동료심사 · 새 LLM 평가 · 현장 데이터</span><span class="t-en">re-audit of the revised version · human peer review · new LLM evaluation · field data</span></td><td><span class="t-ko"><strong>미수행.</strong> 감사는 이전 판본을 대상으로 했고 수정본 재감사는 없다. 실측 부분은 게시된 점수의 재분석이며 새 LLM 평가·LLM API·GPU는 쓰지 않았다. 측정모형은 가우시안 두 요인 모형이고 시뮬레이션은 합성이며 두 CPU 환경은 같은 수학적 모형을 구현한다</span><span class="t-en"><strong>not run.</strong> The audit covered the earlier version and there is no re-audit of the revised one. The empirical part is a re-analysis of published scores; no new LLM evaluation, LLM API or GPU was used. The measurement model is a Gaussian two-factor model, the simulations are synthetic and both CPU environments implement the same mathematical model</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 공개 데이터 수치는 26~27개 모델의 기술적 분석이고 신뢰구간이 넓으며, 외부 교차 검증은 n = 8로 유의하지 않다. 이론 수치는 양식화된 가우시안 두 요인 모형 안의 값이며, 어떤 배포 시스템에 대한 예측이 아니라 안전성 리더보드를 읽고 설계할 때 바뀌어야 할 결정이다.</span><span class="t-en">Scope warning: the public-data numbers are a descriptive analysis of 26–27 models with wide intervals, and the external cross-check is non-significant at n = 8. The theory numbers are properties of a stylised Gaussian two-factor model, not predictions for any deployed system: they are the design decisions that should change when a safety leaderboard is read or built.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">1차 감사(7.5/10)에서 찾아 고친 것</span><span class="t-en">What the first audit (7.5/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-18에 이전 판본을 격리 사본에서 전수 감사해 <strong>7.5/10</strong>, 치명 0건·중대 4건·경미 8건을 적출했다. <strong>중대 4건</strong>: (D-1) 명제 4의 Fisher-z 분산 자유도를 N−3으로 잘못 써 N−4로 정정하고(N = 26에서 r<sub>min</sub> = 0.535, 80% 검정력 표본 N<sup>*</sup> = 86, r<sub>p</sub> = 0.3의 검정력 0.306으로 전 계층 재계산), 귀무 신호 몬테카를로로 표준편차 1/√(N−4)를 확인했다. (D-2) 표본 부분상관의 t 검정력은 정확한 비중심 t가 아니라 비중심 t 근사임을 명제·함수명·표 머리글·캡션에 반영했다(귀무에서는 정확히 자유도 N−3의 t). (D-3) JailBench 표 선택이 위치 인덱스로 기본 안전 순위표를 잡고 있던 데이터 출처 오류를 섹션 제목과 헤더 앵커로 고쳐 탈옥 리더보드 표를 파싱하고 재분석했다 — 외부 검증은 ρ = +4.8%, p = 0.935, R<sup>2</sup> = 0.002이며 결론(유의하지 않음, 방향 주장에 미사용)은 그대로다. (D-4) 0~1 값인 R<sup>2</sup> 매크로 뒤에 %를 붙여 “0.747%”로 100배 작게 읽히던 12곳(8개 매크로)의 단위를 제거했다. <strong>경미 8건</strong>: 부록 명제 2·3 증명의 대수·깨진 문장(D-5·D-6), 6자리 저장으로 이중 반올림을 없애고 반정수 표시를 고친 것(D-7: DirectRequest 0.026, TAP-T 0.111, SafetyBench 0.589, 베이스 ETHICS 0.556, 베이스 WMDP 0.735, 베이스 탈옥 LMG 0.761, 언어 블록 0.116, 0.073), part의 모든 필드를 덮는 페이로드 해시 추가(D-8), 과잉거부율 평균 버그 수정(D-9: mean_pb 0.6408 → 0.2384), 미매칭 6개 JailBench 모델(비공개 2·공개 4) 서술과 기록 위치 정정(D-10), 국문 요약·인덱스 수치 통일(D-11), 감사 상태 갱신과 빠진 표 하나(베이스 순위 감사) 편입(D-12)이다. 수치·표·그림은 옳았으므로 데이터 재실행은 필요 없었으나 Fisher-z 자유도 정정과 페이로드 해시 도입으로 코드 해시가 바뀌어 131개 조건을 전수 재실행했고(측정·이론 값은 D-1·D-9에 해당하는 값만 바뀜), 병합 JSON SHA-256은 acbb5712…f862c4로 갱신됐다. 항목별 응답은 <code>audit_response.md</code>에 있다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the earlier version in an isolated copy on 2026-12-18 and scored it <strong>7.5/10</strong>: 0 critical, 4 major and 8 minor defects. <strong>Four major items</strong>: (D-1) Proposition 4 gave the Fisher-z variance of a partial correlation the denominator N−3 instead of N−4 → corrected to N−4 (at N = 26: r<sub>min</sub> = 0.535, N<sup>*</sup> = 86 for 80% power, power 0.306 at r<sub>p</sub> = 0.3, regenerated across every layer), with a null-signal Monte Carlo confirming the sd 1/√(N−4). (D-2) the partial-correlation t-test power was called an exact noncentral-t distribution → renamed a noncentral-t approximation throughout propositions, function names, table headers and captions (the null is exactly t with df N−3). (D-3) the JailBench parser picked the default safety leaderboard by position index instead of the jailbreak leaderboard table the text cited → the parser now locates the table by section title and header anchor and the analysis was redone: the external check is ρ = +4.8%, p = 0.935, R<sup>2</sup> = 0.002 and the conclusion (not significant, not used for a directional claim) is unchanged. (D-4) twelve places (eight macros) put a percent sign after a 0–1 R<sup>2</sup> value, reading 100 times too small as “0.747% of the variance” → the unit was removed. <strong>Eight minor items</strong>: the appendix proofs of Propositions 2 and 3 (algebra and a broken sentence, D-5, D-6); storing the analysis to six digits and fixing the double rounding and half-integer display (D-7: DirectRequest 0.026, TAP-T 0.111, SafetyBench 0.589, base ETHICS 0.556, base WMDP 0.735, base jailbreak LMG 0.761, language block 0.116, 0.073); a payload hash sealing every field of each part (D-8); the over-refusal-rate averaging bug (D-9: mean_pb 0.6408 → 0.2384); the sentence on the six unmatched JailBench models (two closed-source, four open) and where they are recorded (D-10); number consistency across the Korean summary and the index (D-11); and the audit-status update plus the inclusion of one missing table (the base rank audit, D-12). The numbers, tables and figures were correct, so no data re-run was needed; but the Fisher-z correction and the payload hash changed the code hashes, so all 131 conditions were re-run (only the values tied to D-1 and D-9 changed) and the merged JSON SHA-256 moved to acbb5712…f862c4. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">수정본의 자체 재검증과 남은 미수행 항목</span><span class="t-en">Self re-verification of the revised version and what remains not run</span></h3>
+        <p>
+          <span class="t-ko">수정본에서 자체 재검증은 모두 통과했다: pytest 19개, <code>verify_theory.py</code> 9개 그룹 644개 검사, <code>verify_bib.py</code> 38/38, <code>check_numbers.py --json</code> PASS(0 불일치, 9게이트, 매크로 179, 수식 주장 21/21, 표 12개, 23쪽 PDF), <code>--force</code> 2회 병합 JSON 바이트 동일, <code>experiments.py --check</code> part 출처 PASS, ZIP 194항목 재빌드. 그러나 이 재검증은 감사자가 아닌 자체 기계 게이트이고, <strong>수정본에 대한 제3자 재감사는 수행하지 않았다.</strong> 인간 동료심사·전문가 검토도 없고, 새 LLM 평가·실제 모델 평가·현장 데이터도 없다. 감사와 수정이 같은 맹점을 공유할 가능성은 남아 있으며, 지금 수준은 “공개 데이터 재분석 + 정교한 이론 노트 + CPU 전수 검증”이지 실증 논문이 아니다.</span>
+          <span class="t-en">Self re-verification of the revised version passes on every gate: 19 pytest tests, <code>verify_theory.py</code> 9 groups and 644 checks, <code>verify_bib.py</code> 38/38, <code>check_numbers.py --json</code> PASS (0 mismatches, 9 gates, 179 macros, 21/21 formula claims, 12 tables, 23-page PDF), two <code>--force</code> runs with a byte-identical merged JSON, <code>experiments.py --check</code> part provenance PASS, and a rebuilt 194-entry ZIP. But this is an author-side machine gate, not a re-audit, and <strong>the revised version has not been re-audited by a third party.</strong> There is no human peer review or expert review either, and there is no new LLM evaluation, real model evaluation or field data. The audit and the fixes can share the same blind spot; at this point it is a re-analysis of public data with a careful theory note and CPU verification, not an empirical paper.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">공개 데이터 부분은 게시된 점수의 재분석이지 새 평가가 아니다. 공개 분석은 26~27개 모델의 기술적 분석으로 부트스트랩 신뢰구간이 넓고 외부 교차 검증은 n = 8로 유의하지 않다. 두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 모두 같은 가우시안 두 요인 모형을 구현하므로, 일치는 산술·구현의 확인이지 모형 가정(선형 적재, 가우시안 요인, 균등 가중 합성, 정규 근사)의 독립적 증거가 아니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생이다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못한다.</strong></span>
+          <span class="t-en">The public-data part is a re-analysis of published scores, not a new evaluation. The public analysis is descriptive over 26–27 models with wide bootstrap intervals, and the external cross-check is non-significant at n = 8. The two CPU environments are independent in code path, seeds and random streams but both implement the same Gaussian two-factor model, so their agreement confirms arithmetic and implementation, not the modelling assumptions (linear loadings, Gaussian factors, equal-weight composites, normal approximations). What is observed is reproducibility, arithmetic, internal consistency and package hygiene. Mechanical auditing <strong>cannot catch a wrong model</strong>.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 19 passed · <code>python3 src/verify_theory.py</code> 9/9 PASS (644 checks) · <code>python3 src/verify_bib.py</code> 38/38 · <code>python3 src/check_numbers.py --json</code> 매크로 179/179, 표 12개, 23쪽 PDF 텍스트 0불일치, 수식 주장 21/21, 9개 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 194개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 19 passed · <code>python3 src/verify_theory.py</code> 9/9 PASS (644 checks) · <code>python3 src/verify_bib.py</code> 38/38 · <code>python3 src/check_numbers.py --json</code> 179/179 macros, 12 tables, a 23-page PDF with zero mismatches, 21/21 formula claims, 9 gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 194 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>기전.</strong> 두 요인 모형 Y = αθ + βσ + ε에서 안전 점수가 일반 능력을 얼마나 함께 보상하는지는 R<sup>2</sup><sub>θ</sub> = (α+βρ)<sup>2</sup>/V로 정해진다. 능력 통제가 잡음 있는 대리변수이거나 감사의 모델 수가 적으면, “능력 통제 안전 비교”는 중간 수준의 얽힘을 놓치거나(26개 모델에서는 부분상관 0.535 이상만 80% 검정력으로 탐지) 대리변수가 불완전할 때 허위의 안전 신호를 만들어 낸다. 벤치마크 계열을 평균 내면 양(+)·음(−) 적재가 상쇄되어 얽힘이 사라진 것처럼 보이기도 한다(12개 합성 −9.6% 대 ETHICS +82.2%, TAP-T −42.8%).</span>
+        <span class="t-en"><strong>Mechanism.</strong> In the two-factor model Y = αθ + βσ + ε the degree to which a safety score rewards general capability is R<sup>2</sup><sub>θ</sub> = (α+βρ)<sup>2</sup>/V. When capability control uses a noisy proxy or the audit has too few models (at N = 26 only partial correlations above 0.535 are detected at 80% power), a “capability-controlled” safety comparison either misses moderate entanglement or — with an imperfect proxy — manufactures a spurious safety signal. Averaging benchmark families cancels positive and negative loadings and hides the entanglement (twelve-benchmark composite −9.6% against ETHICS +82.2% and TAP-T −42.8%).</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 벤더의 안전성 주장을 신뢰하는 사용자, 모델을 평가·조달·심사하는 팀, 안전성 벤치마크를 설계하는 저자 — 즉 안전성 리더보드를 소비하는 모든 사람이다. 안전 점수를 그대로 받아들이는 대신 “이 점수 가운데 능력이 몇 %인가”를 먼저 묻는 기준을 갖게 된다.</span>
+        <span class="t-en"><strong>Who benefits.</strong> Users who rely on a vendor's safety claim, procurement and compliance teams that rank or audit models, and benchmark authors who design safety evaluations — anyone who consumes a safety leaderboard. Instead of taking a safety score at face value, they can first ask what share of it is general capability.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> (i) 모든 안전 점수 옆에 능력 설명 몫 R<sup>2</sup><sub>θ</sub>(신뢰구간 포함)를 보고한다. (ii) 능력 통제 순위 감사(Kendall τ, 상위 5 변동, 최대 이동)를 보고한다 — 공개 채팅 행렬의 ETHICS는 상위 5 중 4개가 바뀌고 최대 20계단 이동한다. (iii) 부호 인식 분해 없이 균등 합성 점수 하나만 보고하지 않는다. 양·음 적재 계열을 나눈다. (iv) 감사의 검정력을 밝힌다 — N = 26에서 탐지 가능한 부분상관은 0.535 이상뿐이고, 상관이 0으로 나왔다고 해서 독립을 뜻하지 않는다. (v) 능력 대리변수의 신뢰도 κ를 밝힌다 — κ &lt; 1이고 ρ ≠ 0이면 순수 능력 벤치마크(β = 0)도 “순수 안전”으로 인증될 수 있다. (vi) 유해 거부율 p<sub>H</sub> 옆에 과잉거부율 p<sub>B</sub>와 과잉거부 보정 점수를 함께 보고한다 — p<sub>H</sub>만 보면 판별 능력(능력)이 안전으로 계산된다. (vii) 다중 벤치마크 감사에는 안전-대-능력 적재 비율이 서로 다른 벤치마크가 최소 둘 필요하다 — 비례 적재 묶음은 분리 능력이 0이다(SNR<sup>2</sup> = 0).</span>
+        <span class="t-en"><strong>What decision changes.</strong> (i) Report the capability share R<sup>2</sup><sub>θ</sub> (with an interval) next to every safety score. (ii) Report the capability-adjusted rank audit (Kendall τ, top-5 churn, largest shift) — on the public chat matrix ETHICS loses 4 of its 5 top-5 members and shifts 20 ranks. (iii) Never report only an equal-weight pooled composite without a sign-aware decomposition; split positive- and negative-loading families. (iv) State the audit's power — at N = 26 only partial correlations of 0.535 or more are detectable, and a null correlation is not evidence of independence. (v) Report the reliability κ of the capability proxy — with κ &lt; 1 and ρ ≠ 0 a pure-capability benchmark (β = 0) can be certified as “pure safety”. (vi) Report the over-refusal rate p<sub>B</sub> and an over-refusal-adjusted score next to harmful refusal p<sub>H</sub> — p<sub>H</sub> alone credits discrimination (capability) to safety. (vii) A multi-benchmark audit needs at least two benchmarks whose safety-to-capability loading ratios differ; a proportionally loaded suite has zero separation power (SNR<sup>2</sup> = 0).</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 공개 데이터 부분은 새 모델 평가가 아니라 게시된 점수의 재분석이고, 이론 검증은 합성 CPU 시뮬레이션에 머문다. 측정모형은 양식화된 가우시안 두 요인 모형이며, 공개 분석은 26~27개 모델에 대한 기술적 분석(부트스트랩 구간 넓음)이고, 외부 검증은 n = 8로 유의하지 않다. 첫 번째 열린 과제는 실제 안전성 리더보드의 점수와 능력 점수를 실제 모델 평가로 다시 측정해 예측된 순위 이동과 과잉거부 보정을 검증하는 것이다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> The public-data part is a re-analysis of published scores, not a new model evaluation, and the theory is checked only against synthetic CPU simulations. The measurement model is a stylised Gaussian two-factor model, the public analysis is descriptive over 26–27 models with wide bootstrap intervals, and the external check is non-significant at n = 8. The first open gap is to re-measure safety and capability scores of a live leaderboard with a new model evaluation and test the predicted rank shifts and the over-refusal correction.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">측정모형은 선형 적재의 가우시안 두 요인 모형이다. 실제 벤치마크 점수는 유계·이산·잡음이 섞여 있다.</span><span class="t-en">The measurement model is a two-factor Gaussian model with linear loadings; real benchmark scores are bounded, noisy and sometimes discrete.</span></li>
+        <li><span class="t-ko">공개 분석은 26개 채팅·27개 베이스 모델과 선택한 12개 안전 열에 대한 기술적 분석이며 부트스트랩 신뢰구간이 넓다. 외부 교차 검증은 n = 8로 유의하지 않다.</span><span class="t-en">The public analysis is descriptive over 26 chat and 27 base models and twelve selected safety columns, with wide bootstrap intervals; the external cross-check has n = 8 and is non-significant.</span></li>
+        <li><span class="t-ko">안전 패널 12개 열은 더 큰 행렬에서의 선택이고, 합성 지수는 균등 가중이다.</span><span class="t-en">The 12-column safety panel is a selection from a larger matrix, and the composites use equal weights.</span></li>
+        <li><span class="t-ko">시뮬레이션은 합성 CPU 모형이며, 두 환경은 코드 경로·시드·난수 스트림은 독립이지만 같은 수학적 모형을 구현한다.</span><span class="t-en">The simulations are synthetic and CPU-only; the two environments are independent in code path, seeds and random streams but implement the same mathematical model.</span></li>
+        <li><span class="t-ko">개발자 균형은 이차 비용과 단일 대표 개발자를, 과잉거부 모형은 등분산 가우시안 신호를 가정한다.</span><span class="t-en">The developer equilibrium assumes quadratic costs and a single representative developer; the over-refusal model assumes equal-variance Gaussian signals.</span></li>
+        <li><span class="t-ko">실증 부분은 게시된 점수의 재분석이다. 새 LLM 평가도 실제 모델 실측도 수행하지 않았다.</span><span class="t-en">The empirical part is a re-analysis of published scores; no new LLM evaluation and no real model measurement was run.</span></li>
+        <li><span class="t-ko">이전 판본의 제3자 적대적 감사 1회(2026-12-18, 7.5/10: 치명 0·중대 4·경미 8)의 결함은 이 개정판에서 전건 수정했다(<code>audit_response.md</code>). <strong>수정본 재감사와 인간 동료심사는 없고 검증은 저자 측이다.</strong> 수치 감사는 일관성을 보장할 뿐 모형의 타당성을 보장하지 않는다.</span><span class="t-en">One third-party adversarial audit of the earlier version (2026-12-18) scored the study 7.5/10 (0 critical, 4 major, 8 minor defects); all defects are fixed in this revision (<code>audit_response.md</code>). <strong>The revised version has not been re-audited, there is no human peer review, and the verification remains author-side.</strong> The number audit guarantees consistency, not model validity.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Safetywashing and the Safety–Capability Entanglement Audit: Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation.</em> Independent Researcher, 18 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Safetywashing and the Safety–Capability Entanglement Audit: Public Benchmark Evidence, Closed-Form Audit Theory, and Dual CPU Simulation.</em> Independent Researcher, 18 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

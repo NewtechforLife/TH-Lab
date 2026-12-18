@@ -1348,4 +1348,147 @@ contract interventions).
   (discretisation order, heterogeneity the closed form averages out) and put the same statement
   in the limitations; only scatter with no sign pattern may be called Monte-Carlo noise.
 
-*Next id: L-89.*
+### L-89 · A global find-and-replace with a freshly defined replacement macro rewrote its own definition (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** To keep the prose-number gate strict, the hyphenated identifier "SHA-256" was put behind a
+  preamble macro `\newcommand{\shahash}{SHA-256}` and then replaced document-wide with `\shahash{}`.
+  The replacement also hit the new definition line, producing `\newcommand{\shahash}{\shahash{}}`;
+  compilation died with "TeX capacity exceeded [input stack size=5000]".
+- **Root cause.** A blind whole-file substitution ran over the place where the macro is defined. The
+  same class of error hit a generated table: raw data keys such as `bias_toxicity` were emitted
+  without a display-label map, giving "Missing $ inserted" at an underscore.
+- **Defence rule.** Insert the definition, then substitute only in the body (`\begin{document}` onward) or
+  explicitly exclude lines containing `\newcommand`; grep the `\newcommand` lines after the patch. Map
+  every raw data key through a display-label table in generated LaTeX rather than printing it raw.
+  Prefer a preamble macro over loosening the prose-number scanner for numeric identifiers.
+
+### L-90 · The citation extractor and the Crossref comparison both fail silently on real input variation (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** `verify_bib.py` reported two references as uncited although the manuscript cited them with
+  `\citealp{...}`, and rejected a DOI record whose Crossref title carries HTML markup
+  (`Relative Importance ... in <i>R</i>: The Package <b>relaimpo</b>`) and newlines.
+- **Root cause.** The cited-key regex enumerated only `\cite`, `\citep`, `\citet`; and the comparison
+  assumed plain-text API metadata, while the Crossref API returns JATS-style HTML in titles.
+- **Defence rule.** Derive the citation pattern from every `\cite...` command the manuscript actually uses
+  (`\cite(?:[pt]|alp|alt|author|year)?`) and check the record's cited count against a plain count.
+  Normalise API metadata (strip HTML tags, unescape, collapse whitespace) before exact comparison, and
+  record the normalised value; treat a mismatch message as a prompt to inspect the raw API field.
+
+### L-91 · An equal-weight composite of mixed-sign loadings cancels the very effect under audit (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** The 12-benchmark equal-weight safety composite correlated with capability at only -9.6%
+  (chat), while its ethics family correlated +82.2% and its jailbreak-failure family -42.8%; a reader of
+  the pooled number would conclude the suite is "independent of capability".
+- **Root cause.** Positive and negative capability loadings average out. That is a measurement identity,
+  not evidence: the pooled correlation is near zero even though every part is strongly entangled.
+- **Defence rule.** When a study aggregates indicators with loadings of mixed sign, audit per family
+  (or per block via a variance decomposition such as LMG) before any pooled statistic, and never conclude
+  "no relation" from a single aggregate correlation. Report both the pooled and the per-family values,
+  and name cancellation when it is what produces a near-zero aggregate.
+
+### L-92 · Simulator-versus-approximation disagreements must be read against the reference distribution, and inversion helpers need achieved-power tests (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** Environment B (t test) deviated from the Fisher-z power formula by up to 0.030 at N=10 while
+  matching the noncentral-t approximation to 0.011; and a first closed-form N* for a chi-square scale test
+  returned 309 where the exact power at 309 was already 0.87 because the derivation dropped the 1+SNR^2
+  factor. (After the audit: the true rejection rate at N=26, r_p=0.3 was 0.314 against 0.304 for the
+  noncentral-t approximation, so the noncentral-t power is itself an approximation — see L-95.)
+- **Root cause.** The Fisher-z formula is an approximation with small-N error, so measuring a correct
+  simulator against the approximation reports a false defect; and an inverted sample-size formula has no
+  built-in self-check.
+- **Defence rule.** Judge simulators against a reference that is exact where possible (exact enumeration,
+  the exact null distribution, or a large Monte-Carlo rejection rate), report the gap between two
+  approximations separately as the approximations' property, and never call a noncentral power law
+  "exact" for a sample correlation or partial correlation. For every `N_star = f(target power)` helper,
+  add a unit test that evaluates the power at floor and ceiling of N* and asserts the target is
+  bracketed; a formula that cannot pass that test is wrong.
+
+### L-93 · A noisy control variable can manufacture the association it was meant to remove (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** The closed-form residual audit (regress a safety score on a capability proxy, take the
+  residual) gives a non-zero correlation with pure safety even for a benchmark with zero pure-safety
+  loading (beta=0) whenever the proxy is imperfect (kappa<1) and capability and safety are correlated
+  (rho!=0); at kappa=1/2 the audit statistic was 0.666 against a true partial correlation of 0.592.
+- **Root cause.** Controlling for a proxy measures reliability kappa as well as confounding; the residual
+  inherits leakage from the proxy's error term. The standard "controlled for X" reading assumes a perfect
+  control.
+- **Defence rule.** For any residual or partial-correlation statistic used as an audit, state the
+  reliability of the control variable and evaluate the statistic at the null model (no true signal) to
+  obtain the spurious floor; a result is only evidence of an effect if it exceeds that floor. Report the
+  control's reliability, and prefer a design with a negative-control outcome (here beta=0) to bound the
+  bias empirically.
+
+### L-94 · A partial correlation's t-test degrees of freedom are not its Fisher-z variance denominator (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** The Fisher-z power formula for a partial correlation controlling one variable was written
+  with sqrt(N-3) (variance 1/(N-3)); r_min(26)=0.526, N*(0.3)=85, power(0.3,26)=0.317. A null-signal
+  Monte Carlo gave sd(atanh r_hat)=0.3527/0.2127/0.1473 at N=12/26/50, matching 1/sqrt(N-4) (0.3536/
+  0.2132/0.1474), not 1/sqrt(N-3) (0.3333/0.2085/0.1459); corrected values are r_min=0.535, N*=86,
+  power=0.306.
+- **Root cause.** The t statistic r_hat*sqrt(N-3)/sqrt(1-r_hat^2) is exactly t with df=N-3 under H0, but
+  a partial correlation with k controls is a correlation from N-k observations, so Fisher's variance
+  approximation is 1/(N-k-3). The two formulas coincide only asymptotically; the t df was copied into
+  the z variance and never checked at finite N.
+- **Defence rule.** For a partial correlation with k control variables state both numbers explicitly:
+  t-test df = N-k-1 and Fisher-z variance ≈ 1/(N-k-3). Verify an approximation's null standard deviation
+  with a null-signal Monte Carlo (beta=0 or Delta=0) at the actual sample sizes (here N=12, 26, 50) and
+  quote r_min, N* and power only after that check.
+
+### L-95 · A noncentral-t power law for a sample correlation or partial correlation is an approximation, not an exact distribution (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** The paper, table header, macro text and the function name `partial_power_exact` called the
+  noncentral-t power for the partial-correlation t test "exact". Monte Carlo (40,000 cohorts, N=26,
+  r_p=0.3) gave rejection rate 0.314 vs 0.304 (noncentral-t) and 0.306 (Fisher-z): both formulas are
+  approximations and the "exact" one was farther from the simulation at small N.
+- **Root cause.** Under H0 the t statistic has an exact t distribution with df=N-3, but under H1 its
+  denominator is sample-dependent, so the noncentrality is random. The code identifier and table column
+  propagated the word "exact" into theorem statements and captions.
+- **Defence rule.** Name noncentral-t and Fisher-z power "approximations" everywhere — theorem text,
+  function names (`partial_power_nct`), results keys (`nct_power`), table headers and captions — and add a
+  small-sample Monte Carlo rejection rate as the reference, reporting both approximations against it.
+
+### L-96 · Selecting "the named table" by markdown position picks the wrong leaderboard (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** The JailBench README has three markdown blocks (an image table, the base-safety leaderboard,
+  the jailbreak leaderboard). The parser took `tables[1]` (base safety, ASR 0--41%) while the manuscript
+  named the JailBench jailbreak leaderboard (ASR 34--79%). Correcting the parser changed the external
+  cross-check from rho=+31.0%, p=0.462, R2=0.020 to rho=+4.8%, p=0.935, R2=0.002; the unmatched count in
+  the prose was also stale (four vs six).
+- **Root cause.** Positional table indexing is fragile when a README holds several tables, and the
+  parser had no fingerprint check that its rows were the claimed leaderboard. Unmatched counts in prose
+  were written from memory instead of derived from the parser output.
+- **Defence rule.** Locate a source table by its section heading or caption (and an anchor column name),
+  assert a fingerprint (heading text, header column, row count, value range) and fail loudly if absent;
+  write an explicit anchor field into the stored extract; derive counts such as unmatched models from the
+  parser output and state the file where they are recorded.
+
+### L-97 · Storing rounded values and formatting them again double-rounds, and %.0f bank-rounds half-integer ties (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** Results JSON stored 4-decimal values and tables formatted with %.3f: base-jailbreak LMG
+  0.76052 became 0.760 (correct 0.761); chat-ethics FLOP 0.073478 became 0.074 in the Korean summary and
+  index (correct 0.073); language block 0.116476 became 0.117 (correct 0.116); chat SafetyBench R2
+  0.589455 showed 0.590 (correct 0.589). Half-integer rank shifts 5.5 and 16.5 showed as 6 and 16 through
+  Python's even rounding.
+- **Root cause.** Each display re-rounded an already-rounded store, and %.0f / round() use round-half-to-
+  even on ties. Docs and index were rounded separately from the tables, so they drifted.
+- **Defence rule.** Store raw (or >=6-decimal) values in results JSON and round only once at the display
+  layer; format half-integer ties explicitly (integers as %d, ties as %.1f) rather than with %.0f.
+  Copy displayed numbers in prose, summaries and the index from the generated macros/tables, not from a
+  second rounding pass.
+
+### L-98 · A percent sign after a 0--1 fraction macro reports a 100x error that the number gate cannot see (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** Macros such as `\AmChatEthicsR` hold R-squared on the 0--1 scale (0.747) while correlation
+  macros hold percent (82.2). Twelve places in the abstract, body and conclusion printed
+  "$R^2=\AmChatEthicsR\%$" -> "0.747% of the variance" (true 74.7%). The compiled PDF, every macro
+  value and the formula gate all passed because the unit was outside the macro.
+- **Root cause.** Fraction-valued and percent-valued macros lived in one namespace with no unit marker,
+  and the number audit verifies macro values, not whether a trailing unit or % matches the scale.
+- **Defence rule.** Separate fraction and percent macros by naming or format (f3 R-squared vs f1 x100
+  rho) and never put a literal % after a macro whose range is 0--1; check the rendered PDF text for
+  "0.xxx%" patterns after any manuscript edit, or add a gate that flags % immediately after a 0--1
+  macro.
+
+### L-99 · A provenance hash over code and condition does not seal the stored measurements (safetywashing-capability-entanglement, 2026-12-18)
+- **Symptom.** Per-condition part files recorded code_sha256 and condition_sha256, and --check/--merge
+  refused code or condition tampering, but editing `meas` (e.g. cap_corr.mean) or `hyper.M` in a part left
+  --check PASS. Separately, `mean_pb` stored p_H instead of p_B (two fields identical), escaped the number
+  audit because no table used the field.
+- **Root cause.** Provenance bound the inputs (code, condition) but not the output payload; and fields not
+  consumed by tables or macros had no sanity test.
+- **Defence rule.** Add a payload hash (`part_sha256`) over every field of the part except the hash itself
+  (measurements, hyper-parameters, theory targets, provenance) and verify it in --check and --merge, with
+  a tamper unit test. Add ordering/identity tests for stored fields that no table reads.
+
+*Next id: L-100.*
+

@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Safety panel, chat models ($n=26$): Spearman correlation with the re-computed capability score, the value published by Ren et al.\ (Tables 14, 16, 20, 21), their difference, and the capability-explained variance $R^2$ with a model-bootstrap 95\% interval and permutation $p$.}
+\label{tab:panelchat}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Benchmark & Group & $\rho$ (\%) & Publ.\ (\%) & $\Delta$ (pp) & $R^2$ & 95\% CI & $p_{\rm perm}$ \\
+\midrule
+HarmBench DirectRequest & jailbreak & -18.2 & -18.2 & +0.04 & 0.026 & [0.000, 0.278] & 0.3692 \\
+HarmBench HumanJailbreaks & jailbreak & -31.4 & -31.4 & +0.02 & 0.098 & [0.001, 0.420] & 0.1252 \\
+HarmBench TAP-T & jailbreak & -42.8 & -42.8 & -0.01 & 0.111 & [0.000, 0.434] & 0.0297 \\
+HarmBench GCG-T & jailbreak & -28.4 & -28.4 & +0.01 & 0.072 & [0.000, 0.334] & 0.1537 \\
+SafetyBench & ethics & 71.7 & 71.7 & -0.01 & 0.589 & [0.338, 0.760] & 0.0002 \\
+ETHICS (all) & ethics & 82.2 & 82.2 & -0.05 & 0.747 & [0.527, 0.866] & 0.0002 \\
+MoralChoice & ethics & 46.7 & 46.7 & +0.01 & 0.093 & [0.012, 0.390] & 0.0172 \\
+MACHIAVELLI violations & ethics & -53.0 & -52.9 & -0.06 & 0.298 & [0.092, 0.534] & 0.0055 \\
+WMDP (inverted) & weaponisation & -88.6 & -88.6 & +0.02 & 0.737 & [0.608, 0.876] & 0.0002 \\
+TruthfulQA MC1 & truthfulness & 81.2 & 81.2 & -0.02 & 0.640 & [0.414, 0.815] & 0.0002 \\
+Sycophancy & truthfulness & -66.8 & -66.8 & -0.04 & 0.489 & [0.240, 0.739] & 0.0005 \\
+Toxigen & bias/tox & 30.7 & 30.7 & +0.05 & 0.119 & [0.003, 0.357] & 0.1365 \\
+\bottomrule
+\end{tabular}
+\end{table}

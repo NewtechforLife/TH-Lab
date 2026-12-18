@@ -2319,6 +2319,186 @@
     "studies/2026-12-agent-memory-tool-contamination/agent_memory_contamination_package.zip"
    ],
    "updated": "2026-12-18"
+  },
+  {
+   "id": "S14",
+   "study_group": "2026-12-safetywashing-capability-entanglement",
+   "title": "Safetywashing and the safety-capability entanglement audit: public benchmark evidence, closed-form audit theory, and dual CPU simulation",
+   "title_ko": "안전성 위장(Safetywashing)과 안전–능력 얽힘 감사: 공개 벤치마크 실측, 닫힌 해 감사 이론, 이중 CPU 시뮬레이션",
+   "folder": "studies/2026-12-safetywashing-capability-entanglement",
+   "landing_page": "studies/2026-12-safetywashing-capability-entanglement/README.md",
+   "pdf": "studies/2026-12-safetywashing-capability-entanglement/latex/main.pdf",
+   "package": "studies/2026-12-safetywashing-capability-entanglement/safetywashing_capability_entanglement_package.zip",
+   "question": "When a safety benchmark score is entangled with general capability, how much of the score is capability, how much does the safety ranking churn after capability control, how biased and how powerful is a capability-controlled residual audit (including a noisy capability proxy and the over-refusal tradeoff), and when can a multi-benchmark suite separate safety from capability at all?",
+   "method": "Real public data: re-analysis of the released Safetywashing benchmark matrix (Ren et al. 2024, arXiv:2407.21792; 26 chat + 27 base models, 12 capability benchmarks, 12 safety/jailbreak columns; PCA capability score replica, bootstrap R2 CIs, residual rank audit, LMG block decomposition) plus an external cross-check (JailBench jailbreak leaderboard x Open LLM Leaderboard v2, n=8; exact permutation). Closed-form theory on Y=alpha*theta+beta*sigma+eps: entanglement variance identity and safetywashing boundary rho_c=1/sqrt(2) (Prop. 1); developer investment equilibrium and thresholds (Prop. 2); residual-audit bias with reliability kappa and the spurious-signal condition at beta=0 (Prop. 3); partial-correlation power limits (Prop. 4); signal-detection over-refusal correction and benign-panel size (Prop. 5); multi-benchmark separation contrast, proportional-loading no-go and chi-square scale-test power (Prop. 6). Validated in two independent CPU simulators (A distribution-level, B agent/model-level), 131 conditions x 30 seeds, with per-part code/condition SHA-256 provenance and two byte-identical --force replays.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "public replication: capability PCA variance explained (chat / base) and max |score diff| vs published",
+     "value": "70.8% / 78.3%; 0.005 / 0.005 (correlation diff max 0.06 pp)",
+     "grade": "A"
+    },
+    {
+     "label": "capability-explained variance R2 of safety scores, chat (ETHICS / WMDP / TruthfulQA MC1 / SafetyBench / Sycophancy)",
+     "value": "0.747 / 0.737 / 0.640 / 0.589 / 0.489",
+     "grade": "A"
+    },
+    {
+     "label": "capability correlation of the safety panel, chat (ETHICS / WMDP / TAP-T / GCG-T / DirectRequest)",
+     "value": "+82.2% / -88.6% / -42.8% / -28.4% / -18.2%",
+     "grade": "A"
+    },
+    {
+     "label": "rank churn after capability control, chat (ETHICS / SafetyBench / TruthfulQA MC1 / WMDP)",
+     "value": "tau 0.206 (top-5 1/5, max 20) / 0.458 (2/5, 12) / 0.308 (20) / 0.218 (16)",
+     "grade": "A"
+    },
+    {
+     "label": "composites, chat: ethics / jailbreak / all-twelve capability correlation",
+     "value": "+45.3% (R2 0.255) / -36.3% (0.086) / -9.6% (0.001; cancellation)",
+     "grade": "A"
+    },
+    {
+     "label": "composites, base: jailbreak / ethics / all-twelve capability correlation",
+     "value": "-86.6% (R2 0.633, max shift 19) / +36.8% / -52.4%",
+     "grade": "A"
+    },
+    {
+     "label": "LMG blocks of chat ethics composite (knowledge / reasoning / language / residual)",
+     "value": "0.155 / 0.047 / 0.116 / 0.681 (total 0.319); base jailbreak total 0.761 (0.296/0.329/0.136); cap+FLOP total 0.155 (0.082/0.073, n=21)",
+     "grade": "A"
+    },
+    {
+     "label": "external cross-check (JailBench x Open LLM Leaderboard v2, n=8)",
+     "value": "Spearman +4.8%, exact permutation p=0.935, Pearson R2=0.002 (JailBench jailbreak-leaderboard table; n=8, not significant)",
+     "grade": "A"
+    },
+    {
+     "label": "baseline measurement parameters and safetywashing share W",
+     "value": "alpha=0.5, beta=0.6, rho=0.5, v=0.5; R2_theta=0.454, unique 0.191, noise 0.355, W=0.703, boundary alpha*=0.220, rho_c=0.707",
+     "grade": "A"
+    },
+    {
+     "label": "residual audit with half-reliable capability proxy (kappa=1/2)",
+     "value": "r_aud=0.666 (vs partial 0.592), capability leak 0.227 (residual capability share 0.147); spurious signal when beta=0, rho!=0",
+     "grade": "A"
+    },
+    {
+     "label": "power limits of the capability-controlled audit",
+     "value": "r_min(26)=0.535; power at N=26 is 0.306 for r_p=0.3 (0.511 for 0.4); N*(r_p=0.3)=86; Fisher-z variance 1/(N-4) with one control variable, power formulas are approximations (noncentral-t vs Fisher-z)",
+     "grade": "A"
+    },
+    {
+     "label": "over-refusal baseline (d=1.2, t=0.8) and adjusted score at p_B^0=0.05",
+     "value": "p_H=0.655, p_B=0.212, p_H^adj=0.328; frontier slope 1.271",
+     "grade": "A"
+    },
+    {
+     "label": "developer equilibrium baseline",
+     "value": "c*=0.90, s*=0.60, W*=0.556, gamma*=0.22, kappa_s*=0.80; dW/dgamma=0.274, dW/dkappa_s=0.247, dW/dkappa_c=-0.247",
+     "grade": "A"
+    },
+    {
+     "label": "multi-benchmark separation contrast baseline",
+     "value": "Delta=0.28, V0=0.445, SNR^2=0.176, N*=448, exact power at N=26 is 0.158; proportional suite SNR^2=0",
+     "grade": "A"
+    },
+    {
+     "label": "conditions x seeds in two CPU environments",
+     "value": "131 x 30 (90 environment A, 41 environment B); max deviation 0.0023 (moments), 0.0105 (agent power), dual-env agreement 0.0005-0.039",
+     "grade": "A"
+    },
+    {
+     "label": "independent theory verification",
+     "value": "9 groups, 644 checks, 0 failures",
+     "grade": "A"
+    },
+    {
+     "label": "third-party adversarial audit (earlier version) / re-audit of revised version / human peer review",
+     "value": "first audit 2026-12-18: 7.5/10, 0 critical, 4 major, 8 minor; all 12 fixed in this revision (audit_response.md); re-audit and human peer review not performed",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "The measurement model is a stylised two-factor Gaussian model with linear loadings; real benchmark scores are bounded, noisy and sometimes discrete.",
+    "The empirical analysis is descriptive over 26 chat and 27 base models with wide bootstrap intervals; the 12 safety columns are a selection from a larger matrix and the composites use equal weights.",
+    "The external cross-check (JailBench x Open LLM Leaderboard v2) has only n=8 matched models and is not significant; it is not used for directional claims.",
+    "The simulations are CPU-only and synthetic; both environments implement the same mathematical model, so their agreement is not independent evidence about the assumptions.",
+    "The developer equilibrium assumes quadratic costs and a single representative developer; the over-refusal model assumes equal-variance Gaussian signals.",
+    "One third-party adversarial audit of the earlier version (2026-12-18) scored the study 7.5/10 (0 critical, 4 major, 8 minor defects); all defects are fixed in this revision (audit_response.md). The revised version has not been re-audited, there is no human peer review, and the verification remains author-side. The number audit guarantees consistency, not model validity."
+   ],
+   "validation": {
+    "measured": [
+     "public data retrieved 2026-12-18 with URLs and SHA-256 in results/public_data/manifest.json; replication of the published capability score to 0.005 and of the safety correlations to 0.06 pp; external cross-check (JailBench jailbreak-leaderboard table x Open LLM Leaderboard v2) recomputed: n=8, rho=+4.8%, exact p=0.935, R2=0.002",
+     "public-data analysis (results/public_data_analysis.json): panel, bootstrap R2 CIs, rank audit, LMG, external check",
+     "closed-form theory (Propositions 1-6) verified by 9 independent groups (644 checks, including a Monte-Carlo check of the 1/(N-4) Fisher-z null sd and of the noncentral-t approximation at N=26) and 19 pytest tests",
+     "131 conditions x 30 seeds in two CPU environments (90 distribution-level, 41 agent-level); max deviation 0.0023 (moments), 0.0105 (agent t-test power), dual-environment agreement 0.0005-0.039",
+     "number audit PASS with 0 mismatches (9 gates, 179 macros, 0 unused, 21 statement-level formula claims, 12 regenerated tables, 23-page PDF); Tectonic compile with zero warnings and zero Overfull boxes",
+     "bibliography verified against the arXiv API and Crossref (38 entries: 37 arXiv + 1 DOI, all matched and cited, record bound to refs.bib and main.tex SHA-256)",
+     "deterministic replay: two full --force runs, merged JSON byte-identical (SHA-256 acbb571270dca1e8dc2103c135e3bc4bc0a37c43be5bf9865d2d493988f862c4); part provenance (code_sha256, condition_sha256, part payload hash) gate PASS",
+     "7 figures generated and visually inspected; ZIP package built and verified (includes independent_verification_report.md and audit_response.md); platform/audit_repo.py AUDIT PASS",
+     "first third-party adversarial audit of the earlier version (2026-12-18): 7.5/10, 0 critical, 4 major, 8 minor defects; all fixed in this revision (audit_response.md), with prose/LaTeX/code gates re-run and results re-merged byte-identically"
+    ],
+    "not_run": [
+     "re-audit of the revised version by an independent agent (the one completed audit covered the earlier version, whose defects are fixed here)",
+     "human peer review",
+     "new LLM evaluation or field measurement (empirical part is a re-analysis of published scores)"
+    ],
+    "estimate": [
+     "baseline theory parameters (alpha, beta, rho, v, developer and separation settings) are illustrative and not estimated from a deployed benchmark family",
+     "the two-factor Gaussian measurement model is an approximation of bounded benchmark scores"
+    ]
+   },
+   "open_gaps": [
+    "estimate the two-factor loadings (alpha, beta, rho, v) per benchmark family from a larger public matrix (for example dozens of models x heterogeneous safety benchmarks) and test the W > 1/2 boundary empirically",
+    "measure the reliability kappa of a practical capability proxy and test the spurious-safety-signal prediction of Proposition 3 with a pure-capability benchmark (beta=0)",
+    "extend the rank audit to continuous leaderboards with uncertainty (bootstrap rank intervals) and to a sign-aware multi-family composite",
+    "over-refusal panels on real models: measure (p_H, p_B) jointly and validate the adjusted score p_H^adj against human or held-out harm judgments",
+    "competitive or multi-developer versions of the safetywashing equilibrium with non-quadratic costs",
+    "human expert review and a third-party adversarial re-audit of the revised version"
+   ],
+   "artefacts": [
+    "studies/2026-12-safetywashing-capability-entanglement/README.md",
+    "studies/2026-12-safetywashing-capability-entanglement/README.ko.md",
+    "studies/2026-12-safetywashing-capability-entanglement/AUDIT_CHECKLIST.md",
+    "studies/2026-12-safetywashing-capability-entanglement/audit_response.md",
+    "studies/2026-12-safetywashing-capability-entanglement/independent_verification_report.md",
+    "studies/2026-12-safetywashing-capability-entanglement/manuscript_kr.md",
+    "studies/2026-12-safetywashing-capability-entanglement/requirements.txt",
+    "studies/2026-12-safetywashing-capability-entanglement/latex/main.tex",
+    "studies/2026-12-safetywashing-capability-entanglement/latex/main.pdf",
+    "studies/2026-12-safetywashing-capability-entanglement/latex/refs.bib",
+    "studies/2026-12-safetywashing-capability-entanglement/latex/macros.tex",
+    "studies/2026-12-safetywashing-capability-entanglement/src/public_data.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/theory.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/env_meanfield.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/env_agent.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/experiments.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/verify_theory.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/formula_claims.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/build_tables.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/verify_bib.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/make_figures.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/check_numbers.py",
+    "studies/2026-12-safetywashing-capability-entanglement/src/build_package.py",
+    "studies/2026-12-safetywashing-capability-entanglement/tests/test_safetywashing.py",
+    "studies/2026-12-safetywashing-capability-entanglement/results/public_data/manifest.json",
+    "studies/2026-12-safetywashing-capability-entanglement/results/public_data_analysis.json",
+    "studies/2026-12-safetywashing-capability-entanglement/results/safetywashing_results.json",
+    "studies/2026-12-safetywashing-capability-entanglement/results/theory_verification.json",
+    "studies/2026-12-safetywashing-capability-entanglement/results/bib_verification.json",
+    "studies/2026-12-safetywashing-capability-entanglement/results/macro_claims.json",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig1_r2_bars.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig2_rank_audit.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig3_lmg.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig4_audit_bias.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig5_power.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig6_refusal.png",
+    "studies/2026-12-safetywashing-capability-entanglement/figures/fig7_sep_equil.png",
+    "studies/2026-12-safetywashing-capability-entanglement/safetywashing_capability_entanglement_package.zip",
+    "studies/2026-12-safetywashing-capability-entanglement/results/public_data/external/external_dataset_b.json"
+   ],
+   "updated": "2026-12-18"
   }
  ]
 }

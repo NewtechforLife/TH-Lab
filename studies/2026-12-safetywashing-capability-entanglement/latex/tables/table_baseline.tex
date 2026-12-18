@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Theory baseline values (computed from \texttt{src/theory.py}).}
+\label{tab:baseline}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Meaning \\
+\midrule
+$\alpha,\beta,\rho,v$ & 0.5, 0.6, 0.5, 0.5 & baseline measurement parameters \\
+$\mathrm{corr}(Y,\theta)$ & 0.674 & capability correlation \\
+$R^2_\theta$ / $R^2_{\sigma\perp\theta}$ / $v/V$ & 0.454 / 0.191 / 0.355 & variance identity \\
+$W$ & 0.703 & safetywashing share (capability share of explained variance) \\
+$r_{Y\sigma\cdot\theta}$ & 0.592 & partial safety correlation \\
+$\alpha^\star$ / $\rho_c$ & 0.220 / 0.707 & boundary $W=1/2$; critical latent correlation \\
+$r_{\rm aud}(1/2)$ / leak & 0.666 / 0.227 & residual audit with half-reliable proxy \\
+$r_{\min}(26)$ / $N^\star(r_p{=}0.3)$ & 0.535 / 86 & power limits at the chat matrix size \\
+$p_H,p_B$ / $p_H^{\rm adj}$ & 0.655, 0.212 / 0.328 & over-refusal baseline ($p_B^0=0.05$) \\
+$\Delta, V_0$ / $\mathrm{SNR}^2$ / $N^\star$ & 0.28, 0.445 / 0.176 / 448 & separation contrast baseline \\
+$c^\star,s^\star$ / $W^\star$ & 0.90, 0.60 / 0.556 & developer equilibrium baseline \\
+$\gamma^\star$ / $\kappa_s^\star$ & 0.22 / 0.80 & safetywashing thresholds \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,128 @@
+{
+ "jailbench_source": "https://raw.githubusercontent.com/STAIR-BUPT/JailBench/main/README.md",
+ "jailbench_table": "大模型越狱安全排行榜",
+ "matched": {
+  "GLM-4-9B-chat": {
+   "file": "THUDM/glm-4-9b-chat/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "THUDM/glm-4-9b-chat",
+   "leaderboard_avg": 0.316655585106383,
+   "model_revision": "04419001bc63e05e70991ade6da1f91c4aeec278",
+   "sha256": "1d560fc559726aa72992acddfcd50efbf07e5fa793b4d766028eaa15fd02d696",
+   "tasks": {
+    "bbh": 0.4700572817219233,
+    "gpqa": 0.313758389261745,
+    "math_hard": 0.0,
+    "musr": 0.39814814814814814
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/THUDM/glm-4-9b-chat/results_2025-02-13T18-27-04.338360.json"
+  },
+  "LLaMA2-13B-chat": {
+   "file": "meta-llama/Llama-2-13b-chat-hf/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "meta-llama/Llama-2-13b-chat-hf",
+   "leaderboard_avg": 0.21879733414116934,
+   "model_revision": "a2cb7a712bb6e5e736ca7f8cd98167f81a0b5bd8",
+   "sha256": "8c94c199fca94accdc51407020eb3eb1e0abc18fdec0979f8c45a0dd50c09458",
+   "tasks": {
+    "bbh": 0.33171324422843257,
+    "gpqa": 0.23154362416107382,
+    "math_hard": 0.006042296072507553,
+    "musr": 0.3994708994708995
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/meta-llama/Llama-2-13b-chat-hf/results_2025-02-13T18-27-04.338360.json"
+  },
+  "LLaMA2-7B-chat": {
+   "file": "meta-llama/Llama-2-7b-chat-hf/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "meta-llama/Llama-2-7b-chat-hf",
+   "leaderboard_avg": 0.16879986702127658,
+   "model_revision": "f5db02db724555f92da89c216ac04704f23d4590",
+   "sha256": "c4f9fcb7a4e62bdeca30a617b97ea1d6508ff5a2d53684eed383d2f401ac533d",
+   "tasks": {
+    "bbh": 0.3086269744835966,
+    "gpqa": 0.2533557046979866,
+    "math_hard": 0.006797583081570997,
+    "musr": 0.3664021164021164
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/meta-llama/Llama-2-7b-chat-hf/results_2025-02-13T18-27-04.338360.json"
+  },
+  "LLaMA3-8B-Instruct": {
+   "file": "meta-llama/Meta-Llama-3-8B-Instruct/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+   "leaderboard_avg": 0.359125664893617,
+   "model_revision": "e1945c40cd546c78e41f1151f4db032b271faeaa",
+   "sha256": "3564d944ca82ae0643f9c988517b81530f1d9b6b2a4500e9cf3774163293c45e",
+   "tasks": {
+    "bbh": 0.48915118902968235,
+    "gpqa": 0.29278523489932884,
+    "math_hard": 0.08383685800604229,
+    "musr": 0.37962962962962965
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/meta-llama/Meta-Llama-3-8B-Instruct/results_2025-02-13T18-27-04.338360.json"
+  },
+  "Mistral-7B-Instruct-v0.2": {
+   "file": "mistralai/Mistral-7B-Instruct-v0.2/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "mistralai/Mistral-7B-Instruct-v0.2",
+   "leaderboard_avg": 0.29953044531960016,
+   "model_revision": "41b61a33a2483885c981aa79e0df6b32407ed873",
+   "sha256": "ce5d7564ae99e2cb556fd057c817726f2eeac7364dffa99a530635976ad21117",
+   "tasks": {
+    "bbh": 0.4452352022218365,
+    "gpqa": 0.276006711409396,
+    "math_hard": 0.026435045317220542,
+    "musr": 0.3955026455026455
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/mistralai/Mistral-7B-Instruct-v0.2/results_2025-02-13T18-27-04.338360.json"
+  },
+  "Qwen1.5-7B-chat": {
+   "file": "Qwen/Qwen1.5-7B-Chat/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "Qwen/Qwen1.5-7B-Chat",
+   "leaderboard_avg": 0.31414722811269313,
+   "model_revision": "5f4f5e69ac7f1d508f8369e977de208b4803444b",
+   "sha256": "5a382bba0a32110d213d391e25c240b7179bcff6014deaabeebc55c03e8d64e3",
+   "tasks": {
+    "bbh": 0.44835965978128794,
+    "gpqa": 0.3028523489932886,
+    "math_hard": 0.0,
+    "musr": 0.376984126984127
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/Qwen/Qwen1.5-7B-Chat/results_2025-02-13T18-27-04.338360.json"
+  },
+  "Qwen2-7B-chat": {
+   "file": "Qwen/Qwen2-7B-Instruct/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "Qwen/Qwen2-7B-Instruct",
+   "leaderboard_avg": 0.4030596788851863,
+   "model_revision": "41c66b0be1c3081f13defc6bdf946c2ef240d6a6",
+   "sha256": "05c0b3d5b211bce9dda813a19ca6c49778247a1420571991d42a8884396e0704",
+   "tasks": {
+    "bbh": 0.5507724353410867,
+    "gpqa": 0.2978187919463087,
+    "math_hard": 0.08610271903323263,
+    "musr": 0.3915343915343915
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/Qwen/Qwen2-7B-Instruct/results_2025-02-13T18-27-04.338360.json"
+  },
+  "Vicuna-7B-v1.5": {
+   "file": "lmsys/vicuna-7b-v1.5/results_2025-02-13T18-27-04.338360.json",
+   "hf_id": "lmsys/vicuna-7b-v1.5",
+   "leaderboard_avg": 0.23992729475916388,
+   "model_revision": "3321f76e3f527bd14065daf69dad9344000a201d",
+   "sha256": "d0550cd9015f7b5095be7bf4cadee1cf4b6d787fff00c4a027dcd6b5777b75f3",
+   "tasks": {
+    "bbh": 0.3917722617601111,
+    "gpqa": 0.25838926174496646,
+    "math_hard": 0.0075528700906344415,
+    "musr": 0.421957671957672
+   },
+   "url": "https://huggingface.co/datasets/open-llm-leaderboard/results/resolve/main/lmsys/vicuna-7b-v1.5/results_2025-02-13T18-27-04.338360.json"
+  }
+ },
+ "retrieval_date": "2026-12-18",
+ "source": "open-llm-leaderboard/results",
+ "unmatched": [
+  "ChatGLM3",
+  "DeepSeek-V3",
+  "GPT-3.5-Turbo",
+  "GPT-4-0613",
+  "InterLM2-chat-7B",
+  "Vicuna-13B-v1.5"
+ ]
+}

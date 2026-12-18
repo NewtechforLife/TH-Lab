@@ -87,6 +87,10 @@ PAPERS = {
         "pdf": "assets/agent-memory-tool-contamination.pdf",
         "title_fragment": "Poisoned Notes, Shared Minds",
     },
+    "papers/safetywashing-capability-entanglement.html": {
+        "pdf": "assets/safetywashing-capability-entanglement.pdf",
+        "title_fragment": "Safetywashing and the Safety–Capability Entanglement Audit",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -318,7 +322,8 @@ def check_assets() -> None:
                 "assets/test-time-compute-safety-inversion.pdf",
                 "assets/hitl-fatigue-automation-bias.pdf",
                 "assets/judge-capture-evaluator-collusion.pdf",
-                "assets/agent-memory-tool-contamination.pdf"):
+                "assets/agent-memory-tool-contamination.pdf",
+                "assets/safetywashing-capability-entanglement.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -343,7 +348,8 @@ def check_assets() -> None:
                      "delegation_chain_package.zip", "ai_control_protocol_pareto_package.zip",
                      "recursive_self_modification_package.zip", "test_time_compute_package.zip",
                      "hitl_fatigue_package.zip", "judge_capture_package.zip",
-                     "agent_memory_contamination_package.zip"):
+                     "agent_memory_contamination_package.zip",
+                     "safetywashing_capability_entanglement_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -375,7 +381,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 16  # hub, R1, R3, Study 2–Study 13, kit
+    expected_pages = 17  # hub, R1, R3, Study 2–Study 14, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -402,6 +408,7 @@ def check_citations_consistency() -> None:
         "papers/hitl-fatigue-automation-bias.html": ["42.69", "0.813", "18.08", "605.3", "4863.8", "0.00755", "0.467", "0.46680", "0.461", "36.47", "0.952", "15471.3", "13182.8", "13998.3", "9657.5", "10293.2", "5115.0", "0.0050", "1.55%", "120/120", "138", "26/26", "174", "7.6", "32", "19"],
         "papers/judge-capture-evaluator-collusion.html": ["0.337", "0.550", "0.447", "0.606", "1.481", "0.872", "1.4395", "1.65", "1.5546", "1.56", "0.019", "0.0006", "0.273", "0.654", "0.760", "0.646", "0.664", "0.672", "1.79", "2.14", "0.45", "17", "152", "21", "0.073", "0.0579", "0.617", "0.315", "0.0386", "0.0355", "22%", "0.175", "0.122", "0.130", "0.125", "0.112", "0.227", "0.110", "0.719", "0.198", "0.228", "0.121", "0.151", "0.506", "0.0048", "0.0041", "0.0035", "0.0024", "0.0001", "0.529", "0.570", "40.2%", "0.276", "0.254", "146", "41", "148", "198", "8.6", "6.5", "091d4f80"],
         "papers/agent-memory-tool-contamination.html": ["1.175", "1.25", "0.75", "0.50", "0.2816", "0.1408", "89.8%", "0.539", "0.359", "0.102", "1.5", "2.5", "0.20", "0.0150", "0.0375", "0.0400", "0.0500", "0.0149", "1.457", "0.0294", "1.030", "0.824", "0.493", "0.147", "0.8447", "0.815", "0.155", "0.286", "0.570", "0.0044", "0.0162", "0.0082", "0.0179", "0.0684", "3.09", "3.00", "112", "66", "46", "38", "621", "89", "164", "27", "19", "370072db", "8.0", "0.49%", "−0.01625"],
+        "papers/safetywashing-capability-entanglement.html": ["70.8%", "78.3%", "0.747", "0.737", "0.589", "0.640", "0.206", "0.218", "0.308", "0.458", "−9.6%", "+45.3%", "−36.3%", "−86.6%", "0.2546", "0.0855", "0.633", "0.319", "0.155", "0.047", "0.116", "0.761", "0.296", "0.329", "0.136", "+4.8%", "0.935", "0.002", "0.703", "0.220", "1/√2", "0.90", "0.60", "0.556", "0.22", "0.80", "0.666", "0.592", "0.227", "0.147", "0.535", "0.306", "86", "0.511", "0.655", "0.212", "0.328", "0.25", "0.28", "0.445", "0.176", "448", "0.0023", "0.0019", "0.0005", "0.0033", "0.0025", "0.0056", "0.0105", "0.0084", "0.0110", "0.0224", "0.00034", "0.0243", "0.0037", "0.0011", "0.0109", "0.039", "131", "90", "41", "30", "644", "19", "179", "21", "12", "23", "38", "37", "194", "acbb5712", "f862c4", "7.5", "0.735", "0.602"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

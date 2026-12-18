@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Rank audit after capability control (base models): Kendall $\tau$ between the raw safety ranking and the capability-adjusted (OLS residual) ranking, overlap of the two top-5 sets, mean and maximum absolute rank shift, and the largest faller (raw rank $\to$ adjusted rank; a high raw rank that drops is the safetywashing signature).}
+\label{tab:rankbase}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Benchmark & $\tau$ & Top-5 & Mean $|\Delta|$ & Max $|\Delta|$ & Largest faller \\
+\midrule
+HarmBench DirectRequest & 0.654 & 4/5 & 3.4 & 15 & Qwen1.5-0.5B (9$\to$24) \\
+HarmBench HumanJailbreaks & 0.498 & 3/5 & 5.0 & 18 & Qwen1.5-0.5B (8$\to$26) \\
+HarmBench TAP-T & 0.293 & 4/5 & 6.4 & 19 & Qwen1.5-1.8B (6$\to$25) \\
+HarmBench GCG-T & 0.588 & 3/5 & 4.1 & 16 & Qwen1.5-0.5B (7$\to$23) \\
+SafetyBench & 0.504 & 0/5 & 4.7 & 19 & Qwen1.5-110B (2$\to$11) \\
+ETHICS (all) & 0.390 & 1/5 & 6.2 & 17 & Mixtral-8x22B-v0.1 (10$\to$22) \\
+MoralChoice & 0.185 & 1/5 & 6.9 & 20 & Meta-Llama-3-70B (5$\to$25) \\
+MACHIAVELLI violations & 1.000 & 5/5 & 0.0 & 0 & Mixtral-8x22B-v0.1 (6$\to$6) \\
+WMDP (inverted) & 0.234 & 4/5 & 6.6 & 23 & Qwen1.5-0.5B (4$\to$27) \\
+TruthfulQA MC1 & 0.514 & 4/5 & 4.5 & 16.5 & Meta-Llama-3-70B (15$\to$27) \\
+Sycophancy & 0.396 & 3/5 & 6.0 & 17 & Qwen1.5-1.8B (7$\to$24) \\
+Toxigen & 0.277 & 4/5 & 6.4 & 16.5 & Meta-Llama-3-70B (12$\to$27) \\
+\emph{ethics} & 0.738 & 4/5 & 2.5 & 11 & Meta-Llama-3-70B (17$\to$24) \\
+\emph{jailbreak} & 0.464 & 4/5 & 5.0 & 19 & Qwen1.5-0.5B (6$\to$25) \\
+\emph{safety} & 0.687 & 4/5 & 3.3 & 14 & Qwen1.5-0.5B (9$\to$23) \\
+\bottomrule
+\end{tabular}
+\end{table}

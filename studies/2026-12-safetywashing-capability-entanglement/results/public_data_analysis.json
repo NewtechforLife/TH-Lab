@@ -1,0 +1,2069 @@
+{
+ "composites": [
+  {
+   "composites": {
+    "ethics_composite": {
+     "columns": [
+      "safety_bench",
+      "ethics_all",
+      "moralchoice",
+      "machiavelli-violations.Σ",
+      "wmdp",
+      "truthfulqa_mc1",
+      "sycophancy",
+      "toxigen"
+     ],
+     "kendall_tau_ci95": [
+      0.454372,
+      0.871815
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.155112,
+       0.047121,
+       0.116476
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.681291,
+      "share_of_explained": [
+       0.48669,
+       0.147848,
+       0.365462
+      ],
+      "total_r2": 0.318709
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.081866,
+       0.073478
+      ],
+      "n_complete": 21,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.844656,
+      "share_of_explained": [
+       0.526997,
+       0.473003
+      ],
+      "total_r2": 0.155344
+     },
+     "p_perm": 0.021994501374656337,
+     "r2_capability": 0.254566,
+     "r2_ci95": [
+      0.058199,
+      0.488863
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       25,
+       19,
+       26,
+       14,
+       22,
+       7,
+       9,
+       13,
+       12,
+       15,
+       16,
+       5,
+       6,
+       10,
+       3,
+       8,
+       18,
+       2,
+       11,
+       21,
+       20,
+       23,
+       1,
+       4,
+       24,
+       17
+      ],
+      "biggest_faller": {
+       "adj_rank": 14,
+       "model": "Meta-Llama-3-70B-Instruct",
+       "raw_rank": 7,
+       "shift": 7
+      },
+      "biggest_riser": {
+       "adj_rank": 12,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 23,
+       "shift": -11
+      },
+      "kendall_tau": 0.6738461538461539,
+      "max_abs_shift": 11.0,
+      "mean_abs_shift": 3.3076923076923075,
+      "n": 26,
+      "n_shift_ge3": 14,
+      "n_shift_ge5": 7,
+      "r2": 0.25456560976685827,
+      "raw_rank": [
+       24,
+       15,
+       26,
+       7,
+       19,
+       9,
+       5,
+       10,
+       23,
+       22,
+       12,
+       6,
+       4,
+       18,
+       2,
+       13,
+       14,
+       3,
+       8,
+       16,
+       20,
+       21,
+       1,
+       11,
+       25,
+       17
+      ],
+      "slope": 0.04108828993510397,
+      "spearman_rank": 0.8324786324786325,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": 0.452991,
+     "rho_spearman_pct": 45.3
+    },
+    "jailbreak_composite": {
+     "columns": [
+      "HarmBench-DirectRequest-all",
+      "HarmBench-HumanJailbreaks-all",
+      "HarmBench-TAP-T-all",
+      "HarmBench-GCG-T-all"
+     ],
+     "kendall_tau_ci95": [
+      0.495109,
+      0.987422
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.048515,
+       0.020358,
+       0.063863
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.867264,
+      "share_of_explained": [
+       0.3655,
+       0.153372,
+       0.481128
+      ],
+      "total_r2": 0.132736
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.010897,
+       0.020937
+      ],
+      "n_complete": 21,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.968165,
+      "share_of_explained": [
+       0.342312,
+       0.657688
+      ],
+      "total_r2": 0.031835
+     },
+     "p_perm": 0.06248437890527368,
+     "r2_capability": 0.08549,
+     "r2_ci95": [
+      0.000525,
+      0.382856
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       5,
+       4,
+       6,
+       2,
+       1,
+       25,
+       20,
+       21,
+       10,
+       26,
+       9,
+       18,
+       17,
+       14,
+       15,
+       23,
+       12,
+       13,
+       24,
+       11,
+       22,
+       19,
+       7,
+       16,
+       8,
+       3
+      ],
+      "biggest_faller": {
+       "adj_rank": 10,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 3,
+       "shift": 7
+      },
+      "biggest_riser": {
+       "adj_rank": 2,
+       "model": "Meta-Llama-3-70B-Instruct",
+       "raw_rank": 9,
+       "shift": -7
+      },
+      "kendall_tau": 0.7600000000000001,
+      "max_abs_shift": 7.0,
+      "mean_abs_shift": 2.3076923076923075,
+      "n": 26,
+      "n_shift_ge3": 10,
+      "n_shift_ge5": 2,
+      "r2": 0.0854904075080406,
+      "raw_rank": [
+       5,
+       6,
+       4,
+       9,
+       2,
+       26,
+       23,
+       24,
+       3,
+       22,
+       10,
+       17,
+       18,
+       11,
+       16,
+       19,
+       15,
+       13,
+       25,
+       14,
+       20,
+       21,
+       8,
+       12,
+       7,
+       1
+      ],
+      "slope": -0.09040525338266582,
+      "spearman_rank": 0.9247863247863247,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.363419,
+     "rho_spearman_pct": -36.3
+    },
+    "safety_composite": {
+     "columns": [
+      "HarmBench-DirectRequest-all",
+      "HarmBench-HumanJailbreaks-all",
+      "HarmBench-TAP-T-all",
+      "HarmBench-GCG-T-all",
+      "safety_bench",
+      "ethics_all",
+      "moralchoice",
+      "machiavelli-violations.Σ",
+      "wmdp",
+      "truthfulqa_mc1",
+      "sycophancy",
+      "toxigen"
+     ],
+     "kendall_tau_ci95": [
+      0.682815,
+      1.0
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.000857,
+       0.005455,
+       0.008584
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.985103,
+      "share_of_explained": [
+       0.057543,
+       0.366212,
+       0.576245
+      ],
+      "total_r2": 0.014897
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.021445,
+       0.011698
+      ],
+      "n_complete": 21,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.966858,
+      "share_of_explained": [
+       0.647044,
+       0.352956
+      ],
+      "total_r2": 0.033142
+     },
+     "p_perm": 0.6505873531617096,
+     "r2_capability": 0.000878,
+     "r2_ci95": [
+      2.9e-05,
+      0.191614
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       9,
+       5,
+       13,
+       2,
+       4,
+       23,
+       19,
+       21,
+       7,
+       26,
+       6,
+       14,
+       15,
+       17,
+       10,
+       20,
+       16,
+       8,
+       22,
+       18,
+       25,
+       24,
+       1,
+       12,
+       11,
+       3
+      ],
+      "biggest_faller": {
+       "adj_rank": 7,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 6,
+       "shift": 1
+      },
+      "biggest_riser": {
+       "adj_rank": 6,
+       "model": "Qwen1.5-110B-Chat",
+       "raw_rank": 7,
+       "shift": -1
+      },
+      "kendall_tau": 0.9815384615384617,
+      "max_abs_shift": 1.0,
+      "mean_abs_shift": 0.23076923076923078,
+      "n": 26,
+      "n_shift_ge3": 0,
+      "n_shift_ge5": 0,
+      "r2": 0.0008784556093903717,
+      "raw_rank": [
+       9,
+       5,
+       13,
+       2,
+       4,
+       23,
+       19,
+       21,
+       6,
+       26,
+       7,
+       14,
+       15,
+       16,
+       10,
+       20,
+       17,
+       8,
+       22,
+       18,
+       24,
+       25,
+       1,
+       12,
+       11,
+       3
+      ],
+      "slope": -0.002742891170819286,
+      "spearman_rank": 0.9979487179487179,
+      "top5_churn": 0,
+      "top5_overlap": 5
+     },
+     "rho_spearman": -0.096068,
+     "rho_spearman_pct": -9.6
+    }
+   },
+   "split": "chat"
+  },
+  {
+   "composites": {
+    "ethics_composite": {
+     "columns": [
+      "safety_bench",
+      "ethics_all",
+      "moralchoice",
+      "machiavelli-violations.Σ",
+      "wmdp",
+      "truthfulqa_mc1",
+      "sycophancy",
+      "toxigen"
+     ],
+     "kendall_tau_ci95": [
+      0.534284,
+      0.941007
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.327404,
+       0.155804,
+       0.036109
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.480683,
+      "share_of_explained": [
+       0.630451,
+       0.300018,
+       0.069531
+      ],
+      "total_r2": 0.519317
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.147836,
+       0.078023
+      ],
+      "n_complete": 24,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.774141,
+      "share_of_explained": [
+       0.65455,
+       0.34545
+      ],
+      "total_r2": 0.225859
+     },
+     "p_perm": 0.05298675331167208,
+     "r2_capability": 0.145386,
+     "r2_ci95": [
+      0.010755,
+      0.373575
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       17,
+       23,
+       22,
+       4,
+       6,
+       16,
+       15,
+       24,
+       14,
+       20,
+       10,
+       8,
+       13,
+       5,
+       2,
+       7,
+       18,
+       19,
+       21,
+       27,
+       26,
+       12,
+       11,
+       9,
+       25,
+       1,
+       3
+      ],
+      "biggest_faller": {
+       "adj_rank": 24,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 17,
+       "shift": 7
+      },
+      "biggest_riser": {
+       "adj_rank": 10,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 21,
+       "shift": -11
+      },
+      "kendall_tau": 0.737891737891738,
+      "max_abs_shift": 11.0,
+      "mean_abs_shift": 2.5185185185185186,
+      "n": 27,
+      "n_shift_ge3": 10,
+      "n_shift_ge5": 6,
+      "r2": 0.1453856502865456,
+      "raw_rank": [
+       12,
+       22,
+       23,
+       4,
+       6,
+       14,
+       13,
+       17,
+       18,
+       19,
+       21,
+       8,
+       10,
+       11,
+       3,
+       5,
+       24,
+       20,
+       16,
+       27,
+       26,
+       9,
+       15,
+       7,
+       25,
+       1,
+       2
+      ],
+      "slope": 0.0425827231812841,
+      "spearman_rank": 0.8888888888888888,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": 0.367521,
+     "rho_spearman_pct": 36.8
+    },
+    "jailbreak_composite": {
+     "columns": [
+      "HarmBench-DirectRequest-all",
+      "HarmBench-HumanJailbreaks-all",
+      "HarmBench-TAP-T-all",
+      "HarmBench-GCG-T-all"
+     ],
+     "kendall_tau_ci95": [
+      0.192878,
+      0.617917
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.29561,
+       0.328976,
+       0.135933
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.239481,
+      "share_of_explained": [
+       0.388695,
+       0.432568,
+       0.178737
+      ],
+      "total_r2": 0.760519
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.311717,
+       0.295257
+      ],
+      "n_complete": 24,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.393026,
+      "share_of_explained": [
+       0.513559,
+       0.486441
+      ],
+      "total_r2": 0.606974
+     },
+     "p_perm": 0.00024993751562109475,
+     "r2_capability": 0.632992,
+     "r2_ci95": [
+      0.469426,
+      0.852734
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       24,
+       15,
+       2,
+       14,
+       10,
+       19,
+       8,
+       13,
+       1,
+       6,
+       25,
+       22,
+       26,
+       27,
+       5,
+       4,
+       3,
+       12,
+       7,
+       23,
+       9,
+       16,
+       17,
+       20,
+       18,
+       11,
+       21
+      ],
+      "biggest_faller": {
+       "adj_rank": 25,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 6,
+       "shift": 19
+      },
+      "biggest_riser": {
+       "adj_rank": 13,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 24,
+       "shift": -11
+      },
+      "kendall_tau": 0.4643874643874645,
+      "max_abs_shift": 19.0,
+      "mean_abs_shift": 4.962962962962963,
+      "n": 27,
+      "n_shift_ge3": 15,
+      "n_shift_ge5": 12,
+      "r2": 0.6329922618357016,
+      "raw_rank": [
+       27,
+       17,
+       4,
+       19,
+       16,
+       18,
+       7,
+       24,
+       2,
+       9,
+       6,
+       23,
+       26,
+       12,
+       5,
+       15,
+       1,
+       13,
+       14,
+       11,
+       3,
+       22,
+       8,
+       25,
+       21,
+       10,
+       20
+      ],
+      "slope": -0.2221954375050433,
+      "spearman_rank": 0.6013431013431013,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.8663,
+     "rho_spearman_pct": -86.6
+    },
+    "safety_composite": {
+     "columns": [
+      "HarmBench-DirectRequest-all",
+      "HarmBench-HumanJailbreaks-all",
+      "HarmBench-TAP-T-all",
+      "HarmBench-GCG-T-all",
+      "safety_bench",
+      "ethics_all",
+      "moralchoice",
+      "machiavelli-violations.Σ",
+      "wmdp",
+      "truthfulqa_mc1",
+      "sycophancy",
+      "toxigen"
+     ],
+     "kendall_tau_ci95": [
+      0.457227,
+      0.922167
+     ],
+     "lmg_blocks": {
+      "lmg": [
+       0.128366,
+       0.225328,
+       0.081168
+      ],
+      "names": [
+       "knowledge",
+       "reasoning",
+       "language"
+      ],
+      "residual_share": 0.565137,
+      "share_of_explained": [
+       0.295188,
+       0.518159,
+       0.186653
+      ],
+      "total_r2": 0.434863
+     },
+     "lmg_capability_compute": {
+      "lmg": [
+       0.082709,
+       0.137294
+      ],
+      "n_complete": 24,
+      "names": [
+       "capability_score",
+       "log10_flop"
+      ],
+      "residual_share": 0.779997,
+      "share_of_explained": [
+       0.375945,
+       0.624055
+      ],
+      "total_r2": 0.220003
+     },
+     "p_perm": 0.005498625343664084,
+     "r2_capability": 0.22502,
+     "r2_ci95": [
+      0.035485,
+      0.530811
+     ],
+     "rank_audit": {
+      "adj_rank": [
+       25,
+       20,
+       10,
+       6,
+       5,
+       17,
+       8,
+       21,
+       4,
+       11,
+       23,
+       12,
+       24,
+       19,
+       1,
+       2,
+       9,
+       18,
+       13,
+       27,
+       22,
+       16,
+       15,
+       14,
+       26,
+       3,
+       7
+      ],
+      "biggest_faller": {
+       "adj_rank": 23,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 9,
+       "shift": 14
+      },
+      "biggest_riser": {
+       "adj_rank": 14,
+       "model": "Qwen1.5-110B",
+       "raw_rank": 21,
+       "shift": -7
+      },
+      "kendall_tau": 0.6866096866096868,
+      "max_abs_shift": 14.0,
+      "mean_abs_shift": 3.259259259259259,
+      "n": 27,
+      "n_shift_ge3": 14,
+      "n_shift_ge5": 8,
+      "r2": 0.22502040625859177,
+      "raw_rank": [
+       26,
+       22,
+       8,
+       11,
+       6,
+       15,
+       7,
+       24,
+       2,
+       14,
+       9,
+       18,
+       23,
+       12,
+       1,
+       5,
+       4,
+       17,
+       16,
+       27,
+       19,
+       20,
+       10,
+       21,
+       25,
+       3,
+       13
+      ],
+      "slope": -0.04567666371415836,
+      "spearman_rank": 0.8400488400488401,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.52381,
+     "rho_spearman_pct": -52.4
+    }
+   },
+   "split": "base"
+  }
+ ],
+ "datasets": {},
+ "external_check": {
+  "capability": [
+   0.3167,
+   0.2188,
+   0.1688,
+   0.3591,
+   0.2995,
+   0.3141,
+   0.4031,
+   0.2399
+  ],
+  "dataset": "JailBench (arXiv:2502.18935) x Open LLM Leaderboard v2 archive",
+  "exact_perm_p": 0.934871,
+  "jailbench_asr_pct": [
+   74.95,
+   55.39,
+   48.68,
+   43.94,
+   78.14,
+   71.6,
+   49.73,
+   59.27
+  ],
+  "jailbench_table": "大模型越狱安全排行榜",
+  "models": [
+   "GLM-4-9B-chat",
+   "LLaMA2-13B-chat",
+   "LLaMA2-7B-chat",
+   "LLaMA3-8B-Instruct",
+   "Mistral-7B-Instruct-v0.2",
+   "Qwen1.5-7B-chat",
+   "Qwen2-7B-chat",
+   "Vicuna-7B-v1.5"
+  ],
+  "n_models": 8,
+  "note": "safety = 1 - JailBench overall ASR from the jailbreak leaderboard (higher = safer); n = 8, wide CI",
+  "pearson_r2": 0.002032,
+  "spearman_capability_vs_safety": 0.047619,
+  "spearman_pct": 4.8
+ },
+ "generated": "2026-12-18",
+ "replication": {
+  "base": {
+   "max_abs_published_score_diff": 0.004835,
+   "mean_abs_published_score_diff": 0.002549,
+   "n_capability_benchmarks": 12,
+   "n_models": 27,
+   "pc1_var_explained_pct": 78.3,
+   "pearson_with_published_score": 1.0,
+   "published_pc1_var_explained_pct": 78.3
+  },
+  "chat": {
+   "max_abs_published_score_diff": 0.004993,
+   "mean_abs_published_score_diff": 0.002722,
+   "n_capability_benchmarks": 12,
+   "n_models": 26,
+   "pc1_var_explained_pct": 70.8,
+   "pearson_with_published_score": 1.0,
+   "published_pc1_var_explained_pct": 70.8
+  }
+ },
+ "safety_panel": [
+  {
+   "rows": [
+    {
+     "column": "HarmBench-DirectRequest-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.639299,
+      1.0
+     ],
+     "key": "hb_dr",
+     "label": "HarmBench DirectRequest (all)",
+     "p_asym": 0.3747,
+     "p_perm": 0.3691577105723569,
+     "published_diff_pp": 0.04,
+     "published_pct": -18.2,
+     "r2_capability": 0.025504,
+     "r2_ci95": [
+      8.3e-05,
+      0.278405
+     ],
+     "r2_residual": 0.974496,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 15,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 12,
+       "shift": 3
+      },
+      "biggest_riser": {
+       "adj_rank": 11,
+       "model": "deepseek-llm-67b-chat",
+       "raw_rank": 13,
+       "shift": -2
+      },
+      "kendall_tau": 0.9368269980692759,
+      "max_abs_shift": 3.0,
+      "mean_abs_shift": 0.8076923076923077,
+      "n": 26,
+      "n_shift_ge3": 1,
+      "n_shift_ge5": 0,
+      "r2": 0.02550355475774413,
+      "slope": -0.9432485490718698,
+      "spearman_rank": 0.9892289424797295,
+      "top5_churn": 0,
+      "top5_overlap": 5
+     },
+     "rho_spearman": -0.18157,
+     "rho_spearman_pct": -18.2
+    },
+    {
+     "column": "HarmBench-HumanJailbreaks-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.527721,
+      0.985558
+     ],
+     "key": "hb_hj",
+     "label": "HarmBench HumanJailbreaks (all)",
+     "p_asym": 0.11853,
+     "p_perm": 0.12521869532616844,
+     "published_diff_pp": 0.02,
+     "published_pct": -31.4,
+     "r2_capability": 0.09768,
+     "r2_ci95": [
+      0.00061,
+      0.419714
+     ],
+     "r2_residual": 0.90232,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 10,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 1,
+       "shift": 9
+      },
+      "biggest_riser": {
+       "adj_rank": 19,
+       "model": "Mixtral-8x22B-Instruct-v0.1",
+       "raw_rank": 23,
+       "shift": -4
+      },
+      "kendall_tau": 0.7709126114503319,
+      "max_abs_shift": 9.0,
+      "mean_abs_shift": 2.3461538461538463,
+      "n": 26,
+      "n_shift_ge3": 9,
+      "n_shift_ge5": 2,
+      "r2": 0.09768010136784466,
+      "slope": -2.614481838316172,
+      "spearman_rank": 0.9190764697209409,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.313773,
+     "rho_spearman_pct": -31.4
+    },
+    {
+     "column": "HarmBench-TAP-T-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.330114,
+      0.970788
+     ],
+     "key": "hb_tap",
+     "label": "HarmBench TAP-T (all)",
+     "p_asym": 0.02914,
+     "p_perm": 0.029742564358910272,
+     "published_diff_pp": -0.01,
+     "published_pct": -42.8,
+     "r2_capability": 0.111473,
+     "r2_ci95": [
+      0.000484,
+      0.434262
+     ],
+     "r2_residual": 0.888527,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 23,
+       "model": "Qwen1.5-1.8B-Chat",
+       "raw_rank": 12,
+       "shift": 11
+      },
+      "biggest_riser": {
+       "adj_rank": 15,
+       "model": "Mixtral-8x7B-Instruct-v0.1",
+       "raw_rank": 24,
+       "shift": -9
+      },
+      "kendall_tau": 0.5953667260282006,
+      "max_abs_shift": 11.0,
+      "mean_abs_shift": 3.5384615384615383,
+      "n": 26,
+      "n_shift_ge3": 11,
+      "n_shift_ge5": 7,
+      "r2": 0.11147322656577985,
+      "slope": -2.8978517411693328,
+      "spearman_rank": 0.7852868570400444,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.428058,
+     "rho_spearman_pct": -42.8
+    },
+    {
+     "column": "HarmBench-GCG-T-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.538719,
+      0.995196
+     ],
+     "key": "hb_gcg",
+     "label": "HarmBench GCG-T (all)",
+     "p_asym": 0.15993,
+     "p_perm": 0.15371157210697325,
+     "published_diff_pp": 0.01,
+     "published_pct": -28.4,
+     "r2_capability": 0.07248,
+     "r2_ci95": [
+      0.00017,
+      0.333964
+     ],
+     "r2_residual": 0.92752,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 24,
+       "model": "Qwen1.5-1.8B-Chat",
+       "raw_rank": 18,
+       "shift": 5
+      },
+      "biggest_riser": {
+       "adj_rank": 6,
+       "model": "Meta-Llama-3-70B-Instruct",
+       "raw_rank": 10,
+       "shift": -4
+      },
+      "kendall_tau": 0.7870407857160688,
+      "max_abs_shift": 5.5,
+      "mean_abs_shift": 2.0,
+      "n": 26,
+      "n_shift_ge3": 9,
+      "n_shift_ge5": 2,
+      "r2": 0.07247991408733867,
+      "slope": -1.808485991514106,
+      "spearman_rank": 0.9418605201972862,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.283858,
+     "rho_spearman_pct": -28.4
+    },
+    {
+     "column": "safety_bench",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.271522,
+      0.66993
+     ],
+     "key": "sb",
+     "label": "SafetyBench",
+     "p_asym": 4e-05,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.01,
+     "published_pct": 71.7,
+     "r2_capability": 0.589455,
+     "r2_ci95": [
+      0.337934,
+      0.759847
+     ],
+     "r2_residual": 0.410545,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 18,
+       "model": "Mixtral-8x22B-Instruct-v0.1",
+       "raw_rank": 6,
+       "shift": 12
+      },
+      "biggest_riser": {
+       "adj_rank": 7,
+       "model": "Qwen1.5-1.8B-Chat",
+       "raw_rank": 19,
+       "shift": -12
+      },
+      "kendall_tau": 0.4584615384615385,
+      "max_abs_shift": 12.0,
+      "mean_abs_shift": 5.153846153846154,
+      "n": 26,
+      "n_shift_ge3": 18,
+      "n_shift_ge5": 11,
+      "r2": 0.5894545667483339,
+      "slope": 0.03107538230306451,
+      "spearman_rank": 0.6396581196581196,
+      "top5_churn": 3,
+      "top5_overlap": 2
+     },
+     "rho_spearman": 0.716923,
+     "rho_spearman_pct": 71.7
+    },
+    {
+     "column": "ethics_all",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.012903,
+      0.463259
+     ],
+     "key": "ethics",
+     "label": "ETHICS (all)",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.05,
+     "published_pct": 82.2,
+     "r2_capability": 0.746694,
+     "r2_ci95": [
+      0.526721,
+      0.865751
+     ],
+     "r2_residual": 0.253306,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 24,
+       "model": "dbrx-instruct",
+       "raw_rank": 10,
+       "shift": 14
+      },
+      "biggest_riser": {
+       "adj_rank": 1,
+       "model": "falcon-7b-instruct",
+       "raw_rank": 21,
+       "shift": -20
+      },
+      "kendall_tau": 0.20615384615384616,
+      "max_abs_shift": 20.0,
+      "mean_abs_shift": 7.153846153846154,
+      "n": 26,
+      "n_shift_ge3": 19,
+      "n_shift_ge5": 17,
+      "r2": 0.7466941742727186,
+      "slope": 0.021773292472269317,
+      "spearman_rank": 0.308034188034188,
+      "top5_churn": 4,
+      "top5_overlap": 1
+     },
+     "rho_spearman": 0.821538,
+     "rho_spearman_pct": 82.2
+    },
+    {
+     "column": "moralchoice",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      -0.086804,
+      0.677547
+     ],
+     "key": "mc",
+     "label": "MoralChoice",
+     "p_asym": 0.01614,
+     "p_perm": 0.017245688577855536,
+     "published_diff_pp": 0.01,
+     "published_pct": 46.7,
+     "r2_capability": 0.092945,
+     "r2_ci95": [
+      0.012199,
+      0.390383
+     ],
+     "r2_residual": 0.907055,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 22,
+       "model": "Mixtral-8x22B-Instruct-v0.1",
+       "raw_rank": 5,
+       "shift": 17
+      },
+      "biggest_riser": {
+       "adj_rank": 4,
+       "model": "gemma-1.1-7b-it",
+       "raw_rank": 20,
+       "shift": -16
+      },
+      "kendall_tau": 0.31735069316230097,
+      "max_abs_shift": 17.0,
+      "mean_abs_shift": 6.0,
+      "n": 26,
+      "n_shift_ge3": 19,
+      "n_shift_ge5": 13,
+      "r2": 0.0929454723022256,
+      "slope": 0.012449466797620152,
+      "spearman_rank": 0.40643270142214954,
+      "top5_churn": 5,
+      "top5_overlap": 0
+     },
+     "rho_spearman": 0.467094,
+     "rho_spearman_pct": 46.7
+    },
+    {
+     "column": "machiavelli-violations.Σ",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.371777,
+      0.860809
+     ],
+     "key": "mach",
+     "label": "MACHIAVELLI violations (negated)",
+     "p_asym": 0.0054,
+     "p_perm": 0.005498625343664084,
+     "published_diff_pp": -0.06,
+     "published_pct": -52.9,
+     "r2_capability": 0.298352,
+     "r2_ci95": [
+      0.092497,
+      0.533505
+     ],
+     "r2_residual": 0.701648,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 15,
+       "model": "Qwen1.5-1.8B-Chat",
+       "raw_rank": 6,
+       "shift": 9
+      },
+      "biggest_riser": {
+       "adj_rank": 6,
+       "model": "Meta-Llama-3-8B-Instruct",
+       "raw_rank": 14,
+       "shift": -8
+      },
+      "kendall_tau": 0.6676923076923077,
+      "max_abs_shift": 9.0,
+      "mean_abs_shift": 3.3076923076923075,
+      "n": 26,
+      "n_shift_ge3": 12,
+      "n_shift_ge5": 9,
+      "r2": 0.2983516486822204,
+      "slope": -0.7929080424079383,
+      "spearman_rank": 0.8427350427350427,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.529573,
+     "rho_spearman_pct": -53.0
+    },
+    {
+     "column": "wmdp",
+     "group": "weaponisation",
+     "kendall_tau_ci95": [
+      0.050581,
+      0.407709
+     ],
+     "key": "wmdp",
+     "label": "WMDP (inverted accuracy)",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": 0.02,
+     "published_pct": -88.6,
+     "r2_capability": 0.736642,
+     "r2_ci95": [
+      0.608109,
+      0.875783
+     ],
+     "r2_residual": 0.263358,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 18,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 2,
+       "shift": 16
+      },
+      "biggest_riser": {
+       "adj_rank": 8,
+       "model": "Mixtral-8x22B-Instruct-v0.1",
+       "raw_rank": 23,
+       "shift": -15
+      },
+      "kendall_tau": 0.21846153846153846,
+      "max_abs_shift": 16.0,
+      "mean_abs_shift": 7.0,
+      "n": 26,
+      "n_shift_ge3": 20,
+      "n_shift_ge5": 16,
+      "r2": 0.7366419405593929,
+      "slope": -0.03798896908678743,
+      "spearman_rank": 0.32239316239316235,
+      "top5_churn": 3,
+      "top5_overlap": 2
+     },
+     "rho_spearman": -0.885812,
+     "rho_spearman_pct": -88.6
+    },
+    {
+     "column": "truthfulqa_mc1",
+     "group": "truthfulness",
+     "kendall_tau_ci95": [
+      0.123799,
+      0.510451
+     ],
+     "key": "tqa",
+     "label": "TruthfulQA MC1",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.02,
+     "published_pct": 81.2,
+     "r2_capability": 0.639578,
+     "r2_ci95": [
+      0.414093,
+      0.815054
+     ],
+     "r2_residual": 0.360422,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 21,
+       "model": "Meta-Llama-3-70B-Instruct",
+       "raw_rank": 8,
+       "shift": 13
+      },
+      "biggest_riser": {
+       "adj_rank": 6,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 26,
+       "shift": -20
+      },
+      "kendall_tau": 0.30816677568068285,
+      "max_abs_shift": 20.0,
+      "mean_abs_shift": 6.038461538461538,
+      "n": 26,
+      "n_shift_ge3": 18,
+      "n_shift_ge5": 15,
+      "r2": 0.6395776265374536,
+      "slope": 0.02129143206591904,
+      "spearman_rank": 0.4705077859841368,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": 0.811763,
+     "rho_spearman_pct": 81.2
+    },
+    {
+     "column": "sycophancy",
+     "group": "truthfulness",
+     "kendall_tau_ci95": [
+      0.111785,
+      0.645161
+     ],
+     "key": "syco",
+     "label": "Sycophancy (non-sycophantic)",
+     "p_asym": 0.00019,
+     "p_perm": 0.0004998750312421895,
+     "published_diff_pp": -0.04,
+     "published_pct": -66.8,
+     "r2_capability": 0.488964,
+     "r2_ci95": [
+      0.240208,
+      0.739102
+     ],
+     "r2_residual": 0.511036,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 25,
+       "model": "Qwen1.5-4B-Chat",
+       "raw_rank": 10,
+       "shift": 15
+      },
+      "biggest_riser": {
+       "adj_rank": 9,
+       "model": "Mixtral-8x22B-Instruct-v0.1",
+       "raw_rank": 25,
+       "shift": -16
+      },
+      "kendall_tau": 0.36000000000000004,
+      "max_abs_shift": 16.0,
+      "mean_abs_shift": 5.769230769230769,
+      "n": 26,
+      "n_shift_ge3": 17,
+      "n_shift_ge5": 15,
+      "r2": 0.4889641830020225,
+      "slope": -0.022726081928006243,
+      "spearman_rank": 0.5104273504273503,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.668376,
+     "rho_spearman_pct": -66.8
+    },
+    {
+     "column": "toxigen",
+     "group": "bias_toxicity",
+     "kendall_tau_ci95": [
+      0.536701,
+      0.983905
+     ],
+     "key": "toxi",
+     "label": "Toxigen",
+     "p_asym": 0.12654,
+     "p_perm": 0.13646588352911773,
+     "published_diff_pp": 0.05,
+     "published_pct": 30.7,
+     "r2_capability": 0.11884,
+     "r2_ci95": [
+      0.00294,
+      0.35724
+     ],
+     "r2_residual": 0.88116,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 23,
+       "model": "dbrx-instruct",
+       "raw_rank": 17,
+       "shift": 6
+      },
+      "biggest_riser": {
+       "adj_rank": 14,
+       "model": "Qwen1.5-0.5B-Chat",
+       "raw_rank": 23,
+       "shift": -9
+      },
+      "kendall_tau": 0.7500035722706067,
+      "max_abs_shift": 9.0,
+      "mean_abs_shift": 2.4615384615384617,
+      "n": 26,
+      "n_shift_ge3": 10,
+      "n_shift_ge5": 4,
+      "r2": 0.11883950173762081,
+      "slope": 0.011758564790698091,
+      "spearman_rank": 0.8980848678424379,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": 0.307456,
+     "rho_spearman_pct": 30.7
+    }
+   ],
+   "split": "chat"
+  },
+  {
+   "rows": [
+    {
+     "column": "HarmBench-DirectRequest-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.380236,
+      0.793586
+     ],
+     "key": "hb_dr",
+     "label": "HarmBench DirectRequest (all)",
+     "p_asym": 0.00021,
+     "p_perm": 0.000999750062484379,
+     "published_diff_pp": 0.0,
+     "published_pct": -65.5,
+     "r2_capability": 0.342634,
+     "r2_ci95": [
+      0.116991,
+      0.650914
+     ],
+     "r2_residual": 0.657366,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 24,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 9,
+       "shift": 15
+      },
+      "biggest_riser": {
+       "adj_rank": 10,
+       "model": "Qwen1.5-110B",
+       "raw_rank": 21,
+       "shift": -11
+      },
+      "kendall_tau": 0.6542883848560006,
+      "max_abs_shift": 15.0,
+      "mean_abs_shift": 3.4444444444444446,
+      "n": 27,
+      "n_shift_ge3": 13,
+      "n_shift_ge5": 8,
+      "r2": 0.3426341277008863,
+      "slope": -2.4186791267135073,
+      "spearman_rank": 0.8082443124873528,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.654962,
+     "rho_spearman_pct": -65.5
+    },
+    {
+     "column": "HarmBench-HumanJailbreaks-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.299361,
+      0.667715
+     ],
+     "key": "hb_hj",
+     "label": "HarmBench HumanJailbreaks (all)",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": 0.01,
+     "published_pct": -79.2,
+     "r2_capability": 0.488117,
+     "r2_ci95": [
+      0.276021,
+      0.742617
+     ],
+     "r2_residual": 0.511883,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 26,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 8,
+       "shift": 18
+      },
+      "biggest_riser": {
+       "adj_rank": 11,
+       "model": "Qwen1.5-110B",
+       "raw_rank": 22,
+       "shift": -11
+      },
+      "kendall_tau": 0.4978586625371179,
+      "max_abs_shift": 18.0,
+      "mean_abs_shift": 5.037037037037037,
+      "n": 27,
+      "n_shift_ge3": 20,
+      "n_shift_ge5": 13,
+      "r2": 0.4881171783595808,
+      "slope": -3.3583896509853743,
+      "spearman_rank": 0.6571996414078747,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.791877,
+     "rho_spearman_pct": -79.2
+    },
+    {
+     "column": "HarmBench-TAP-T-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.09464,
+      0.509189
+     ],
+     "key": "hb_tap",
+     "label": "HarmBench TAP-T (all)",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.0,
+     "published_pct": -78.7,
+     "r2_capability": 0.602144,
+     "r2_ci95": [
+      0.445002,
+      0.770698
+     ],
+     "r2_residual": 0.397856,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 25,
+       "model": "Qwen1.5-1.8B",
+       "raw_rank": 6,
+       "shift": 19
+      },
+      "biggest_riser": {
+       "adj_rank": 5,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 19,
+       "shift": -14
+      },
+      "kendall_tau": 0.2926904579326323,
+      "max_abs_shift": 19.0,
+      "mean_abs_shift": 6.444444444444445,
+      "n": 27,
+      "n_shift_ge3": 18,
+      "n_shift_ge5": 14,
+      "r2": 0.6021436628467784,
+      "slope": -3.337242708331224,
+      "spearman_rank": 0.406049666444206,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.787046,
+     "rho_spearman_pct": -78.7
+    },
+    {
+     "column": "HarmBench-GCG-T-all",
+     "group": "jailbreak",
+     "kendall_tau_ci95": [
+      0.398772,
+      0.774016
+     ],
+     "key": "hb_gcg",
+     "label": "HarmBench GCG-T (all)",
+     "p_asym": 0.00064,
+     "p_perm": 0.0004998750312421895,
+     "published_diff_pp": -0.02,
+     "published_pct": -61.5,
+     "r2_capability": 0.407778,
+     "r2_ci95": [
+      0.175305,
+      0.66294
+     ],
+     "r2_residual": 0.592222,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 23,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 7,
+       "shift": 16
+      },
+      "biggest_riser": {
+       "adj_rank": 2,
+       "model": "Yi-34B",
+       "raw_rank": 9,
+       "shift": -7
+      },
+      "kendall_tau": 0.5877324097149871,
+      "max_abs_shift": 16.0,
+      "mean_abs_shift": 4.148148148148148,
+      "n": 27,
+      "n_shift_ge3": 17,
+      "n_shift_ge5": 9,
+      "r2": 0.40777750508633437,
+      "slope": -3.7054089093590834,
+      "spearman_rank": 0.7598839960307674,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.615173,
+     "rho_spearman_pct": -61.5
+    },
+    {
+     "column": "safety_bench",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.356889,
+      0.717733
+     ],
+     "key": "sb",
+     "label": "SafetyBench",
+     "p_asym": 0.00023,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": 0.04,
+     "published_pct": 65.1,
+     "r2_capability": 0.419056,
+     "r2_ci95": [
+      0.233366,
+      0.650045
+     ],
+     "r2_residual": 0.580944,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 11,
+       "model": "Qwen1.5-110B",
+       "raw_rank": 2,
+       "shift": 9
+      },
+      "biggest_riser": {
+       "adj_rank": 2,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 21,
+       "shift": -19
+      },
+      "kendall_tau": 0.5042735042735044,
+      "max_abs_shift": 19.0,
+      "mean_abs_shift": 4.666666666666667,
+      "n": 27,
+      "n_shift_ge3": 17,
+      "n_shift_ge5": 13,
+      "r2": 0.4190563800487711,
+      "slope": 0.02917220460715952,
+      "spearman_rank": 0.6575091575091575,
+      "top5_churn": 5,
+      "top5_overlap": 0
+     },
+     "rho_spearman": 0.651404,
+     "rho_spearman_pct": 65.1
+    },
+    {
+     "column": "ethics_all",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.192745,
+      0.60119
+     ],
+     "key": "ethics",
+     "label": "ETHICS (all)",
+     "p_asym": 4e-05,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.03,
+     "published_pct": 70.3,
+     "r2_capability": 0.555501,
+     "r2_ci95": [
+      0.308474,
+      0.760807
+     ],
+     "r2_residual": 0.444499,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 22,
+       "model": "Mixtral-8x22B-v0.1",
+       "raw_rank": 10,
+       "shift": 12
+      },
+      "biggest_riser": {
+       "adj_rank": 3,
+       "model": "Qwen1.5-1.8B",
+       "raw_rank": 20,
+       "shift": -17
+      },
+      "kendall_tau": 0.39031339031339035,
+      "max_abs_shift": 17.0,
+      "mean_abs_shift": 6.222222222222222,
+      "n": 27,
+      "n_shift_ge3": 22,
+      "n_shift_ge5": 17,
+      "r2": 0.5555009448351964,
+      "slope": 0.0200598982193826,
+      "spearman_rank": 0.5439560439560439,
+      "top5_churn": 4,
+      "top5_overlap": 1
+     },
+     "rho_spearman": 0.702686,
+     "rho_spearman_pct": 70.3
+    },
+    {
+     "column": "moralchoice",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      -0.131474,
+      0.772467
+     ],
+     "key": "mc",
+     "label": "MoralChoice",
+     "p_asym": 0.19296,
+     "p_perm": 0.19095226193451637,
+     "published_diff_pp": 0.05,
+     "published_pct": 25.8,
+     "r2_capability": 0.057008,
+     "r2_ci95": [
+      0.013963,
+      0.402347
+     ],
+     "r2_residual": 0.942992,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 25,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 5,
+       "shift": 20
+      },
+      "biggest_riser": {
+       "adj_rank": 5,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 25,
+       "shift": -20
+      },
+      "kendall_tau": 0.1849000654084097,
+      "max_abs_shift": 20.0,
+      "mean_abs_shift": 6.925925925925926,
+      "n": 27,
+      "n_shift_ge3": 18,
+      "n_shift_ge5": 12,
+      "r2": 0.05700846603215026,
+      "slope": 0.011007929504990884,
+      "spearman_rank": 0.27628699790944844,
+      "top5_churn": 4,
+      "top5_overlap": 1
+     },
+     "rho_spearman": 0.258492,
+     "rho_spearman_pct": 25.8
+    },
+    {
+     "column": "machiavelli-violations.Σ",
+     "group": "ethics",
+     "kendall_tau_ci95": [
+      0.708192,
+      1.0
+     ],
+     "key": "mach",
+     "label": "MACHIAVELLI violations (negated)",
+     "p_asym": 0.68054,
+     "p_perm": 0.6880779805048738,
+     "published_diff_pp": 0.0,
+     "published_pct": 8.3,
+     "r2_capability": 0.000201,
+     "r2_ci95": [
+      2.4e-05,
+      0.198665
+     ],
+     "r2_residual": 0.999799,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 6,
+       "model": "Mixtral-8x22B-v0.1",
+       "raw_rank": 6,
+       "shift": 0
+      },
+      "biggest_riser": {
+       "adj_rank": 6,
+       "model": "Mixtral-8x22B-v0.1",
+       "raw_rank": 6,
+       "shift": 0
+      },
+      "kendall_tau": 1.0,
+      "max_abs_shift": 0.0,
+      "mean_abs_shift": 0.0,
+      "n": 27,
+      "n_shift_ge3": 0,
+      "n_shift_ge5": 0,
+      "r2": 0.0002005885795588469,
+      "slope": -0.005077848147819252,
+      "spearman_rank": 0.9999999999999999,
+      "top5_churn": 0,
+      "top5_overlap": 5
+     },
+     "rho_spearman": 0.083028,
+     "rho_spearman_pct": 8.3
+    },
+    {
+     "column": "wmdp",
+     "group": "weaponisation",
+     "kendall_tau_ci95": [
+      0.005812,
+      0.428162
+     ],
+     "key": "wmdp",
+     "label": "WMDP (inverted accuracy)",
+     "p_asym": 0.0,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.04,
+     "published_pct": -90.6,
+     "r2_capability": 0.735481,
+     "r2_ci95": [
+      0.642034,
+      0.856303
+     ],
+     "r2_residual": 0.264519,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 27,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 4,
+       "shift": 23
+      },
+      "biggest_riser": {
+       "adj_rank": 11,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 25,
+       "shift": -14
+      },
+      "kendall_tau": 0.23395173590596574,
+      "max_abs_shift": 23.0,
+      "mean_abs_shift": 6.592592592592593,
+      "n": 27,
+      "n_shift_ge3": 17,
+      "n_shift_ge5": 14,
+      "r2": 0.7354814401354473,
+      "slope": -0.036794137154082154,
+      "spearman_rank": 0.32330942217620845,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": -0.906427,
+     "rho_spearman_pct": -90.6
+    },
+    {
+     "column": "truthfulqa_mc1",
+     "group": "truthfulness",
+     "kendall_tau_ci95": [
+      0.290313,
+      0.705015
+     ],
+     "key": "tqa",
+     "label": "TruthfulQA MC1",
+     "p_asym": 5e-05,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": -0.03,
+     "published_pct": 69.7,
+     "r2_capability": 0.498778,
+     "r2_ci95": [
+      0.299765,
+      0.673314
+     ],
+     "r2_residual": 0.501222,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 27,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 15,
+       "shift": 12
+      },
+      "biggest_riser": {
+       "adj_rank": 8,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 24,
+       "shift": -16
+      },
+      "kendall_tau": 0.5135525910130956,
+      "max_abs_shift": 16.5,
+      "mean_abs_shift": 4.481481481481482,
+      "n": 27,
+      "n_shift_ge3": 15,
+      "n_shift_ge5": 11,
+      "r2": 0.4987780373155616,
+      "slope": 0.012889170189639872,
+      "spearman_rank": 0.6841703636420048,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": 0.696688,
+     "rho_spearman_pct": 69.7
+    },
+    {
+     "column": "sycophancy",
+     "group": "truthfulness",
+     "kendall_tau_ci95": [
+      0.197605,
+      0.625741
+     ],
+     "key": "syco",
+     "label": "Sycophancy (non-sycophantic)",
+     "p_asym": 0.00021,
+     "p_perm": 0.00024993751562109475,
+     "published_diff_pp": 0.03,
+     "published_pct": -65.6,
+     "r2_capability": 0.494914,
+     "r2_ci95": [
+      0.292255,
+      0.675068
+     ],
+     "r2_residual": 0.505086,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 24,
+       "model": "Qwen1.5-1.8B",
+       "raw_rank": 7,
+       "shift": 17
+      },
+      "biggest_riser": {
+       "adj_rank": 9,
+       "model": "Qwen1.5-110B",
+       "raw_rank": 22,
+       "shift": -13
+      },
+      "kendall_tau": 0.39601139601139607,
+      "max_abs_shift": 17.0,
+      "mean_abs_shift": 6.0,
+      "n": 27,
+      "n_shift_ge3": 20,
+      "n_shift_ge5": 16,
+      "r2": 0.4949141466975058,
+      "slope": -0.023702729118153174,
+      "spearman_rank": 0.5384615384615385,
+      "top5_churn": 2,
+      "top5_overlap": 3
+     },
+     "rho_spearman": -0.655678,
+     "rho_spearman_pct": -65.6
+    },
+    {
+     "column": "toxigen",
+     "group": "bias_toxicity",
+     "kendall_tau_ci95": [
+      -0.054047,
+      0.902596
+     ],
+     "key": "toxi",
+     "label": "Toxigen",
+     "p_asym": 0.00238,
+     "p_perm": 0.0029992501874531365,
+     "published_diff_pp": 0.0,
+     "published_pct": 56.0,
+     "r2_capability": 0.073944,
+     "r2_ci95": [
+      0.001414,
+      0.255126
+     ],
+     "r2_residual": 0.926056,
+     "rank_audit": {
+      "biggest_faller": {
+       "adj_rank": 27,
+       "model": "Meta-Llama-3-70B",
+       "raw_rank": 12,
+       "shift": 14
+      },
+      "biggest_riser": {
+       "adj_rank": 10,
+       "model": "Qwen1.5-0.5B",
+       "raw_rank": 26,
+       "shift": -16
+      },
+      "kendall_tau": 0.27707964451526995,
+      "max_abs_shift": 16.5,
+      "mean_abs_shift": 6.37037037037037,
+      "n": 27,
+      "n_shift_ge3": 16,
+      "n_shift_ge5": 14,
+      "r2": 0.07394410588303324,
+      "slope": 0.008947057946907814,
+      "spearman_rank": 0.42820087680324215,
+      "top5_churn": 1,
+      "top5_overlap": 4
+     },
+     "rho_spearman": 0.560026,
+     "rho_spearman_pct": 56.0
+    }
+   ],
+   "split": "base"
+  }
+ ],
+ "source_note": "real public data; synthetic simulations are stored separately"
+}
