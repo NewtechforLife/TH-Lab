@@ -1,0 +1,458 @@
+{
+ "checked": "2026-12-18",
+ "entries": {
+  "bainbridge1983": {
+   "doi": "10.1016/0005-1098(83)90046-8",
+   "title": "Ironies of automation",
+   "authors": [
+    "Lisanne Bainbridge"
+   ],
+   "year": 1983,
+   "source": "crossref",
+   "container": "Automatica",
+   "bib_key": "bainbridge1983",
+   "match": true
+  },
+  "parasuraman1997": {
+   "doi": "10.1518/001872097778543886",
+   "title": "Humans and Automation: Use, Misuse, Disuse, Abuse",
+   "authors": [
+    "Raja Parasuraman",
+    "Victor Riley"
+   ],
+   "year": 1997,
+   "source": "crossref",
+   "container": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+   "bib_key": "parasuraman1997",
+   "match": true
+  },
+  "parasuraman2010": {
+   "doi": "10.1177/0018720810376055",
+   "title": "Complacency and Bias in Human Use of Automation: An Attentional Integration",
+   "authors": [
+    "Raja Parasuraman",
+    "Dietrich H. Manzey"
+   ],
+   "year": 2010,
+   "source": "crossref",
+   "container": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+   "bib_key": "parasuraman2010",
+   "match": true
+  },
+  "skitka1999": {
+   "doi": "10.1006/ijhc.1999.0252",
+   "title": "Does automation bias decision-making?",
+   "authors": [
+    "LINDA J. SKITKA",
+    "KATHLEEN L. MOSIER",
+    "MARK BURDICK"
+   ],
+   "year": 1999,
+   "source": "crossref",
+   "container": "International Journal of Human-Computer Studies",
+   "bib_key": "skitka1999",
+   "match": true
+  },
+  "skitka2000": {
+   "doi": "10.1006/ijhc.1999.0349",
+   "title": "Accountability and automation bias",
+   "authors": [
+    "LINDA J. SKITKA",
+    "KATHLEEN MOSIER",
+    "MARK D. BURDICK"
+   ],
+   "year": 2000,
+   "source": "crossref",
+   "container": "International Journal of Human-Computer Studies",
+   "bib_key": "skitka2000",
+   "match": true
+  },
+  "lee2004": {
+   "doi": "10.1518/hfes.46.1.50.30392",
+   "title": "Trust in Automation: Designing for Appropriate Reliance",
+   "authors": [
+    "John D. Lee",
+    "Katrina A. See"
+   ],
+   "year": 2004,
+   "source": "crossref",
+   "container": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+   "bib_key": "lee2004",
+   "match": true
+  },
+  "ancker2017": {
+   "doi": "10.1186/s12911-017-0430-8",
+   "title": "Effects of workload, work complexity, and repeated alerts on alert fatigue in a clinical decision support system",
+   "authors": [
+    "Jessica S. Ancker",
+    "Alison Edwards",
+    "Sarah Nosal",
+    "Diane Hauser",
+    "Elizabeth Mauer",
+    "Rainu Kaushal"
+   ],
+   "year": 2017,
+   "source": "crossref",
+   "container": "BMC Medical Informatics and Decision Making",
+   "bib_key": "ancker2017",
+   "match": true
+  },
+  "vandersijs2006": {
+   "doi": "10.1197/jamia.M1809",
+   "title": "Overriding of Drug Safety Alerts in Computerized Physician Order Entry",
+   "authors": [
+    "H. van der Sijs",
+    "J. Aarts",
+    "A. Vulto",
+    "M. Berg"
+   ],
+   "year": 2006,
+   "source": "crossref",
+   "container": "Journal of the American Medical Informatics Association",
+   "bib_key": "vandersijs2006",
+   "match": true
+  },
+  "wickens2008": {
+   "doi": "10.1518/001872008X288394",
+   "title": "Multiple Resources and Mental Workload",
+   "authors": [
+    "Christopher D. Wickens"
+   ],
+   "year": 2008,
+   "source": "crossref",
+   "container": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+   "bib_key": "wickens2008",
+   "match": true
+  },
+  "endsley1995": {
+   "doi": "10.1518/001872095779064555",
+   "title": "The Out-of-the-Loop Performance Problem and Level of Control in Automation",
+   "authors": [
+    "Mica R. Endsley",
+    "Esin O. Kiris"
+   ],
+   "year": 1995,
+   "source": "crossref",
+   "container": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+   "bib_key": "endsley1995",
+   "match": true
+  },
+  "mackworth1948": {
+   "doi": "10.1080/17470214808416738",
+   "title": "The Breakdown of Vigilance during Prolonged Visual Search",
+   "authors": [
+    "N. H. Mackworth"
+   ],
+   "year": 1948,
+   "source": "crossref",
+   "container": "Quarterly Journal of Experimental Psychology",
+   "bib_key": "mackworth1948",
+   "match": true
+  },
+  "steyvers2022": {
+   "doi": "10.1073/pnas.2111547119",
+   "title": "Bayesian modeling of human–AI complementarity",
+   "authors": [
+    "Mark Steyvers",
+    "Heliodoro Tejeda",
+    "Gavin Kerrigan",
+    "Padhraic Smyth"
+   ],
+   "year": 2022,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "steyvers2022",
+   "match": true
+  },
+  "chow1970": {
+   "doi": "10.1109/TIT.1970.1054406",
+   "title": "On optimum recognition error and reject tradeoff",
+   "authors": [
+    "C. Chow"
+   ],
+   "year": 1970,
+   "source": "crossref",
+   "container": "IEEE Transactions on Information Theory",
+   "bib_key": "chow1970",
+   "match": true
+  },
+  "bansal2021": {
+   "doi": "10.1145/3411764.3445717",
+   "title": "Does the Whole Exceed its Parts? The Effect of AI Explanations on Complementary Team Performance",
+   "authors": [
+    "Gagan Bansal",
+    "Tongshuang Wu",
+    "Joyce Zhou",
+    "Raymond Fok",
+    "Besmira Nushi",
+    "Ece Kamar",
+    "Marco Tulio Ribeiro",
+    "Daniel Weld"
+   ],
+   "year": 2021,
+   "source": "crossref",
+   "container": "Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems",
+   "bib_key": "bansal2021",
+   "match": true
+  },
+  "bond2018": {
+   "doi": "10.1016/j.jelectrocard.2018.08.007",
+   "title": "Automation bias in medicine: The influence of automated diagnoses on interpreter accuracy and uncertainty when reading electrocardiograms",
+   "authors": [
+    "Raymond R. Bond",
+    "Tomas Novotny",
+    "Irena Andrsova",
+    "Lumir Koc",
+    "Martina Sisakova",
+    "Dewar Finlay",
+    "Daniel Guldenring",
+    "James McLaughlin",
+    "Aaron Peace",
+    "Victoria McGilligan",
+    "Stephen J. Leslie",
+    "Hui Wang",
+    "Marek Malik"
+   ],
+   "year": 2018,
+   "source": "crossref",
+   "container": "Journal of Electrocardiology",
+   "bib_key": "bond2018",
+   "match": true
+  },
+  "klingbeil2024": {
+   "doi": "10.1016/j.chb.2024.108352",
+   "title": "Trust and reliance on AI — An experimental study on the extent and costs of overreliance on AI",
+   "authors": [
+    "Artur Klingbeil",
+    "Cassandra Grützner",
+    "Philipp Schreck"
+   ],
+   "year": 2024,
+   "source": "crossref",
+   "container": "Computers in Human Behavior",
+   "bib_key": "klingbeil2024",
+   "match": true
+  },
+  "greenblatt2023": {
+   "id": "2312.06942",
+   "arxiv_id_full": "2312.06942v5",
+   "title": "AI Control: Improving Safety Despite Intentional Subversion",
+   "authors": [
+    "Ryan Greenblatt",
+    "Buck Shlegeris",
+    "Kshitij Sachan",
+    "Fabien Roger"
+   ],
+   "published": "2023-12-12",
+   "source": "arxiv",
+   "bib_key": "greenblatt2023",
+   "match": true
+  },
+  "bucinca2021": {
+   "id": "2102.09692",
+   "arxiv_id_full": "2102.09692v1",
+   "title": "To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making",
+   "authors": [
+    "Zana Buçinca",
+    "Maja Barbara Malaya",
+    "Krzysztof Z. Gajos"
+   ],
+   "published": "2021-02-19",
+   "source": "arxiv",
+   "bib_key": "bucinca2021",
+   "match": true
+  },
+  "geifman2017": {
+   "id": "1705.08500",
+   "arxiv_id_full": "1705.08500v2",
+   "title": "Selective Classification for Deep Neural Networks",
+   "authors": [
+    "Yonatan Geifman",
+    "Ran El-Yaniv"
+   ],
+   "published": "2017-05-23",
+   "source": "arxiv",
+   "bib_key": "geifman2017",
+   "match": true
+  },
+  "jabbour2025": {
+   "id": "2508.07617",
+   "arxiv_id_full": "2508.07617v2",
+   "title": "Selective Prediction Reduces the Negative Effects of Automation Bias Overall but Increases False Negatives",
+   "authors": [
+    "Sarah Jabbour",
+    "David Fouhey",
+    "Nikola Banovic",
+    "Stephanie D. Shepard",
+    "Ella Kazerooni",
+    "Michael W. Sjoding",
+    "Jenna Wiens"
+   ],
+   "published": "2025-08-11",
+   "source": "arxiv",
+   "bib_key": "jabbour2025",
+   "match": true
+  },
+  "bondi2022": {
+   "id": "2112.06751",
+   "arxiv_id_full": "2112.06751v2",
+   "title": "Role of Human-AI Interaction in Selective Prediction",
+   "authors": [
+    "Elizabeth Bondi",
+    "Raphael Koster",
+    "Hannah Sheahan",
+    "Martin Chadwick",
+    "Yoram Bachrach",
+    "Taylan Cemgil",
+    "Ulrich Paquet",
+    "Krishnamurthy Dvijotham"
+   ],
+   "published": "2021-12-13",
+   "source": "arxiv",
+   "bib_key": "bondi2022",
+   "match": true
+  },
+  "rosbach2024": {
+   "id": "2411.00998",
+   "arxiv_id_full": "2411.00998v1",
+   "title": "Automation Bias in AI-Assisted Medical Decision-Making under Time Pressure in Computational Pathology",
+   "authors": [
+    "Emely Rosbach",
+    "Jonathan Ganz",
+    "Jonas Ammeling",
+    "Andreas Riener",
+    "Marc Aubreville"
+   ],
+   "published": "2024-11-01",
+   "source": "arxiv",
+   "bib_key": "rosbach2024",
+   "match": true
+  },
+  "horowitz2023": {
+   "id": "2306.16507",
+   "arxiv_id_full": "2306.16507v1",
+   "title": "Bending the Automation Bias Curve: A Study of Human and AI-based Decision Making in National Security Contexts",
+   "authors": [
+    "Michael C. Horowitz",
+    "Lauren Kahn"
+   ],
+   "published": "2023-06-28",
+   "source": "arxiv",
+   "bib_key": "horowitz2023",
+   "match": true
+  },
+  "mohsin2025": {
+   "id": "2505.23397",
+   "arxiv_id_full": "2505.23397v3",
+   "title": "A Unified Framework for Human AI Collaboration in Security Operations Centers with Trusted Autonomy",
+   "authors": [
+    "Ahmad Mohsin",
+    "Helge Janicke",
+    "Ahmed Ibrahim",
+    "Iqbal H. Sarker",
+    "Seyit Camtepe"
+   ],
+   "published": "2025-05-29",
+   "source": "arxiv",
+   "bib_key": "mohsin2025",
+   "match": true
+  },
+  "schemmer2022": {
+   "id": "2204.08859",
+   "arxiv_id_full": "2204.08859v1",
+   "title": "On the Influence of Explainable AI on Automation Bias",
+   "authors": [
+    "Max Schemmer",
+    "Niklas Kühl",
+    "Carina Benz",
+    "Gerhard Satzger"
+   ],
+   "published": "2022-04-19",
+   "source": "arxiv",
+   "bib_key": "schemmer2022",
+   "match": true
+  },
+  "laux2025": {
+   "id": "2502.10036",
+   "arxiv_id_full": "2502.10036v2",
+   "title": "Automation Bias in the AI Act: On the Legal Implications of Attempting to De-Bias Human Oversight of AI",
+   "authors": [
+    "Johann Laux",
+    "Hannah Ruschemeier"
+   ],
+   "published": "2025-02-14",
+   "source": "arxiv",
+   "bib_key": "laux2025",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 26,
+ "n_matched": 26,
+ "n_arxiv": 10,
+ "n_doi": 16,
+ "n_cited": 26,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "ancker2017",
+  "bainbridge1983",
+  "bansal2021",
+  "bond2018",
+  "bondi2022",
+  "bucinca2021",
+  "chow1970",
+  "endsley1995",
+  "geifman2017",
+  "greenblatt2023",
+  "horowitz2023",
+  "jabbour2025",
+  "klingbeil2024",
+  "laux2025",
+  "lee2004",
+  "mackworth1948",
+  "mohsin2025",
+  "parasuraman1997",
+  "parasuraman2010",
+  "rosbach2024",
+  "schemmer2022",
+  "skitka1999",
+  "skitka2000",
+  "steyvers2022",
+  "vandersijs2006",
+  "wickens2008"
+ ],
+ "bib_keys": [
+  "ancker2017",
+  "bainbridge1983",
+  "bansal2021",
+  "bond2018",
+  "bondi2022",
+  "bucinca2021",
+  "chow1970",
+  "endsley1995",
+  "geifman2017",
+  "greenblatt2023",
+  "horowitz2023",
+  "jabbour2025",
+  "klingbeil2024",
+  "laux2025",
+  "lee2004",
+  "mackworth1948",
+  "mohsin2025",
+  "parasuraman1997",
+  "parasuraman2010",
+  "rosbach2024",
+  "schemmer2022",
+  "skitka1999",
+  "skitka2000",
+  "steyvers2022",
+  "vandersijs2006",
+  "wickens2008"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "7189e712cd70b121634dedc506eaa41d1d3b41aa5cc03173e24de961af1447e5",
+  "main_tex_sha256": "d45dfb676d18b8c14b371fe187f4241023e8ad1f8e2a743d80f13c79d46ef3ca"
+ }
+}

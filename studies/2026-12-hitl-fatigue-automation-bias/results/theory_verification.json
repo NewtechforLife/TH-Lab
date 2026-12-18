@@ -1,0 +1,79 @@
+{
+ "checks": {
+  "roc_identities": {
+   "n_checks": 16,
+   "max_err": 3.2213778366569823,
+   "pass": true,
+   "seconds": 0.041
+  },
+  "cost_by_enumeration": {
+   "n_checks": 9,
+   "max_err": 4.867747995729642e-16,
+   "pass": true,
+   "seconds": 0.001
+  },
+  "concavity": {
+   "n_checks": 20,
+   "max_err": 3.843718786860628e-06,
+   "pass": true,
+   "seconds": 0.0
+  },
+  "tipping_point": {
+   "n_checks": 14,
+   "max_err": 4.440892098500626e-16,
+   "pass": true,
+   "seconds": 0.001
+  },
+  "gate_value_peak": {
+   "n_checks": 9,
+   "max_err": 2.563937012385568e-06,
+   "pass": true,
+   "seconds": 0.001
+  },
+  "comparative_statics": {
+   "n_checks": 5,
+   "max_err": 5.418291084157255e-10,
+   "pass": true,
+   "seconds": 0.0
+  },
+  "bias_threshold": {
+   "n_checks": 12,
+   "max_err": 3.160850179255634e-16,
+   "pass": true,
+   "seconds": 0.0
+  },
+  "fatigue_sustain": {
+   "n_checks": 8,
+   "max_err": 5.320430841907878e-07,
+   "pass": true,
+   "seconds": 0.0
+  },
+  "selective_escalation": {
+   "n_checks": 9,
+   "max_err": 0.00042120802086404553,
+   "pass": true,
+   "seconds": 0.003
+  },
+  "budget_cap": {
+   "n_checks": 7,
+   "max_err": 1.958438127535779e-06,
+   "pass": true,
+   "seconds": 0.0
+  },
+  "blind_audit": {
+   "n_checks": 11,
+   "max_err": 2.920838869937382e-14,
+   "pass": true,
+   "seconds": 0.001
+  },
+  "accounting": {
+   "n_checks": 18,
+   "max_err": 1.1102230246251565e-16,
+   "pass": true,
+   "seconds": 0.0
+  }
+ },
+ "n_groups": 12,
+ "all_pass": true,
+ "seconds": 0.05
+}

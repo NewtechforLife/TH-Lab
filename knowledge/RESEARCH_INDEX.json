@@ -1772,6 +1772,156 @@
     "docs/assets/figures/ttc-fig6-validation.png"
    ],
    "updated": "2026-12-18"
+  },
+  {
+   "id": "S11",
+   "study_group": "2026-12-hitl-fatigue-automation-bias",
+   "title": "The rubber stamp has a tipping point: closed-form collapse dynamics of alert fatigue and automation bias in human-in-the-loop safety",
+   "title_ko": "고무도장에는 임계점이 있다: 인간 승인(HITL) 안전에서 경보 피로·자동화 과신에 의한 붕괴의 닫힌 해 동역학",
+   "folder": "studies/2026-12-hitl-fatigue-automation-bias",
+   "landing_page": "studies/2026-12-hitl-fatigue-automation-bias/README.md",
+   "pdf": "studies/2026-12-hitl-fatigue-automation-bias/latex/main.pdf",
+   "package": "studies/2026-12-hitl-fatigue-automation-bias/hitl_fatigue_package.zip",
+   "question": "When does human approval of AI alerts collapse into rubber-stamping, and what alert-rate, reliability and uncertainty-band rules keep the human gate worth its cost?",
+   "method": "Closed-form model of a human-in-the-loop alert gate. Cases arrive at rate nu with hazard share pi; an AI screen with power-law ROC q=f^alpha (0<alpha<1) alerts at rate lambda(f)=nu[pi f^alpha+(1-pi)f] with precision p(f)=pi f^alpha/[pi f^alpha+(1-pi)f] (true alarms, false alarms, missed hazards). The approver chooses attention share x in [0,1] with verification quality v(x,lambda)=x/(x+lambda T) (Assumption 1); verifying costs c and succeeds with probability v, stamping follows the AI flag; stakes S=pD+(1-p)F. Cost rate C(x)=nu pi (1-q)D + lambda[x(c+(1-v)S)+(1-x)(1-p)F]; accuracy A(x)=pi q[1-x(1-v)]+(1-pi)[1-f+f x v]; hazard safety q[1-x(1-v)]. Realizability: a fixed-precision stream (lambda,p) is on the ROC only while q=lambda p/(nu pi)<=1 (lambda<=nu pi/p=55.80/h at p0), and every condition and figure stays inside that region. Static structure: verification rule Delta(x)=S v-(c+pD):0 (Prop 1, boundary (1-p)F<=c); C''=-2 lambda S (lambda T)^2/(x+lambda T)^3<0 so the optimum is a corner (Prop 2); critical rate lambda_c=((1-p)F-c)/((c+pD)T), tipping point x_tip=lambda/lambda_c, fold and hysteresis under dx/dt=kappa x(1-x)Delta(x); gate value V(lambda), peak lambda*=(sqrt(S/(c+pD))-1)/T with V(lambda*)=(c+pD)(sqrt(S/(c+pD))-1)^2/T (Prop 3). Slow states: automation bias b discounts the stake, lambda_c(b)=lambda_c(0)(1-b/b_max), b_max=((1-p)F-c)/S; bias dynamics db/dt=lambda[alpha_b(1-x)(1-b)-gamma_b x(1-p)b] gives b*(x), b->1 after collapse (absorbing) (Prop 4). Fatigue dPhi/dt=alpha_f lambda-rho_f Phi caps x<=1-Phi (the fatigue state is Phi, F is the false-alarm harm), sustainable rate lambda_sus=lambda_c/(1+alpha_f lambda_c/rho_f) (Prop 5). Defences: selective escalation of the uncertain tier (worth iff sigma lambda<lambda_c(p_L), optimal share sigma*) (Prop 6); alert budget cap with convex J_cap(Lambda), universal optimum Lambda*=(sqrt(S/(c+pD))-1)/T and gain S(1-sqrt(theta))^2/T for lambda>=Lambda* (for lambda<Lambda* the gain is V(lambda)) (Prop 7); cooldown rest fraction r*=1-(rho_f/alpha_f lambda)(1-lambda/lambda_c) and rotation k>lambda/lambda_sus (Prop 8); blind audit, independent (lambda_c(a)=[(1-p)F-c/(1-a)]/[(pD+c/(1-a))T], crowd-out, bang-bang optimum) or forced re-verification floor a>x_tip (Prop 9); Corollary 1 decision rules. CPU validation in two independent environments: VigilanceShiftEnv (continuous-time ODE with Euler-Maruyama noise, 81 conditions) and EscalationStreamEnv (discrete-event Poisson case stream, Pareto score realising the power-law ROC, realised Bernoulli verification/outcomes, policies all/sel/cap/rot/audit, 41 conditions), 30 seeds each, 122 conditions, bootstrap B=2000; independent numerical verifier of 12 groups / 138 checks; number audit of 107 macros, 12 generated tables and 19 statement-level formula claims against the 19-page PDF; bibliography of 26 entries verified against arXiv (10) and Crossref (16) and cited 26/26, with a number-audit gate that re-runs the verifier; ZIP byte-identical to the folder.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "Baseline screen and critical alert rate (f0=0.15, nu=200/h, pi=0.05, alpha=0.25, D=500, F=100, c=3, T=0.02 h)",
+     "value": "q=0.622, lambda0=34.72/h, p0=0.179, missed-hazard rate 3.78/h; S=171.7, theta=0.539; lambda_c=42.69/h; x_tip=0.813; C(1)=4435.9 vs C(0)=4738.3 per hour",
+     "grade": "A"
+    },
+    {
+     "label": "Value of the human gate and its peak",
+     "value": "lambda*=18.08/h; V(lambda*)=605.3 against C(0)=4863.8/h at that same stream (V(lambda0)=302.5 and C(0)=4738.3/h at lambda0, ratio 0.064); V''(lambda)=-2ST/(1+lambda T)^3<0",
+     "grade": "A"
+    },
+    {
+     "label": "Automation bias",
+     "value": "b_max=0.461; lambda_c(b)=lambda_c(0)(1-b/b_max); bias equilibrium b*(x); b->1 after collapse, lambda_c(1)<0 (absorbing)",
+     "grade": "A"
+    },
+    {
+     "label": "Fatigue ceiling and sustainable rate",
+     "value": "lambda_sus=36.47/h < lambda_c; Phi*=0.139 and ceiling 0.861 at lambda0, above x_tip=0.813, so the baseline stream sits BELOW the fatigue band (lambda0/lambda_sus=0.952), not in it; cooldown r*(40/h)=0.606, r*(38/h)=0.277; rotation lambda/lambda_sus=1.10 at baseline",
+     "grade": "A"
+    },
+    {
+     "label": "ROC threshold sweep",
+     "value": "lambda(f) and lambda_c(p(f)) cross TWICE: f=0.00755 (lambda=lambda_c=4.4/h, p=0.673, q=0.295) and f_c=0.46680 (lambda=97.0/h, p=0.085, q=0.827), so the engaged window on the ROC is 0.00755<f<0.467; the low-precision boundary f_low=0.00019 is where precision passes 1-c/F=0.97",
+     "grade": "A"
+    },
+    {
+     "label": "Defences at the collapsed f=0.8 stream (lambda=161.5/h, p=0.0586, lambda_c=141.1/h, collapsed cost 15471.3/h)",
+     "value": "selective escalation sigma=0.55: 13182.8 (-14.8%; measured 13126.3); budget cap Lambda*=47.76/h: 13998.3 (-9.5%; measured 13977.6); rotation k=4: 9657.5 (-37.6%; k=2: 13062.2); blind audit a=0.5: 10293.2 (-33.5%), and the bang-bang optimum a=1 (closed form only, c_a=30<(1-p)F=94.1): 5115.0 (-66.9%)",
+     "grade": "A"
+    },
+    {
+     "label": "Theory-measurement agreement (122 conditions x 30 seeds)",
+     "value": "regime match 120/120 (the two ramp conditions carry no predicted regime); max |x - closed| 0.0050; max relative cost error 1.55% (absolute 113.2); accuracy 0.0019; safety 0.0059; baseline stream measured 4454.5 vs closed 4435.9",
+     "grade": "A"
+    },
+    {
+     "label": "Dynamics",
+     "value": "slow ramp (20->55/h over 80 h, peak kept inside q<=1) collapses at 47.6/h vs static lambda_c=42.69/h and stays collapsed on the way down (final x=0.0002); with bias dynamics 47.2/h; b_end=0.0017 at lambda=10/h",
+     "grade": "A"
+    },
+    {
+     "label": "Verifier, audit and bibliography",
+     "value": "12 verifier groups / 138 checks; number audit PASS with 0 mismatches (107 macros, 12 tables, 19 formula claims, 19-page PDF) including a bibliography gate that re-runs verify_bib.py and binds the record to the manuscript by SHA-256; 32 pytest tests; 26/26 bibliography entries matched (10 arXiv + 16 Crossref), 26/26 cited",
+     "grade": "A"
+    },
+    {
+     "label": "Scale",
+     "value": "122 conditions (81 vigilance + 41 stream) x 30 seeds, one resumable part JSON each, deterministic merge (SHA-256 5578cd35...); every vigilance condition satisfies the ROC-realizability bound q=lambda p/(nu pi)<=1",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "No field or clinical measurement: all parameter values (nu, pi, alpha, D, F, c, T, alpha_f, rho_f, alpha_b, gamma_b) are stylised and the thresholds are conditional on the model.",
+    "The attention-quality law v(x,lambda)=x/(x+lambda T) is assumed rather than measured; another concave shape would change the numbers, not the fold structure.",
+    "The screen is a static power-law ROC; learning, retraining and adversarial adaptation of the AI are out of scope.",
+    "Automation bias is modelled as a stake discount; the belief-updating mechanism behind it is not modelled.",
+    "The bias and fatigue equations are stylised dynamics whose parameters are not estimated.",
+    "In an alert-based gate the human can only remove false alarms; missed hazards are governed by the AI's sensitivity q (the gate cannot recover a hazard never flagged).",
+    "The ROC sweep is simulated only for f>=0.05, inside the engaged window (0.00755, 0.467); the lower crossing is established analytically and is not covered by a simulated condition.",
+    "One third-party adversarial audit (7.6/10; five major, thirteen minor defects) has been run on the previous version and every defect is fixed and answered in audit_response.md; the corrected version has not been re-audited, and there is no human peer review. The numerical verifier is author-side."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Lemma 1, Propositions 1-9, Corollary 1) proved in the appendix and cross-checked by 32 pytest tests",
+     "independent numerical verifier: 12 groups, 138 checks, all pass (outcome enumeration, Monte Carlo of the Pareto ROC, bisection with a full-range root scan, finite differences, golden-section optimisation), parameters moved off the baseline",
+     "VigilanceShiftEnv: 81 conditions x 30 seeds, measured late-window attention share, bias, fatigue, cooldown, ramp; largest deviation of x 0.0050",
+     "EscalationStreamEnv: 41 conditions x 30 seeds, realised cost/accuracy/safety; largest relative cost error 1.55%, accuracy 0.0019, safety 0.0059",
+     "regime (engaged/collapsed) match 120/120 conditions (the two ramp conditions carry no predicted regime)",
+     "number audit PASS with 0 mismatches (107 macros, 12 regenerated tables, prose numbers, 19 statement-level formula claims, 19-page PDF) and a bibliography gate that re-runs verify_bib.py and binds bib_verification.json to main.tex/refs.bib by SHA-256; Tectonic compile with 0 Overfull/Underfull and no undefined reference",
+     "bibliography 26/26 matched against the arXiv API and Crossref, 26/26 cited; ZIP entries (174) byte-identical to the folder",
+     "one third-party adversarial audit of the previous version: 7.6/10, five major and thirteen minor defects, all fixed and answered in audit_response.md"
+    ],
+    "not_run": [
+     "re-audit of the corrected version by an independent agent",
+     "field or clinical measurement on a real HITL gate (hospital, fraud desk, SOC)",
+     "human peer review"
+    ],
+    "estimate": [
+     "stylised baseline parameters (nu=200/h, pi=0.05, alpha=0.25, D=500, F=100, c=3, T=0.02 h, fatigue and bias loadings) are illustrative, not estimates"
+    ]
+   },
+   "open_gaps": [
+    "measure the attention-quality law v(x,lambda) and the bias/fatigue parameters on a real HITL gate (radiologist, fraud analyst, SOC analyst)",
+    "learned and dynamic AI operating points (re-tuning sensitivity after misses) coupled to the human gate",
+    "belief-updating models of automation bias (perceived precision) instead of a stake discount",
+    "heterogeneous approvers, shift scheduling with queueing of held alerts during cooldown",
+    "adaptive adversaries and audit gaming (audit-aware stamping)",
+    "randomised field trial of the decision rules of Corollary 1 (cap, selective escalation, forced re-verification)",
+    "simulated conditions in the low-precision part of the ROC window (0.00019<f<0.05), where the gate's value is small but non-zero",
+    "third-party re-audit and human expert review of the corrected modelling choices"
+   ],
+   "artefacts": [
+    "studies/2026-12-hitl-fatigue-automation-bias/README.md",
+    "studies/2026-12-hitl-fatigue-automation-bias/README.ko.md",
+    "studies/2026-12-hitl-fatigue-automation-bias/AUDIT_CHECKLIST.md",
+    "studies/2026-12-hitl-fatigue-automation-bias/manuscript_kr.md",
+    "studies/2026-12-hitl-fatigue-automation-bias/requirements.txt",
+    "studies/2026-12-hitl-fatigue-automation-bias/latex/main.tex",
+    "studies/2026-12-hitl-fatigue-automation-bias/latex/main.pdf",
+    "studies/2026-12-hitl-fatigue-automation-bias/latex/refs.bib",
+    "studies/2026-12-hitl-fatigue-automation-bias/latex/macros.tex",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/theory.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/env_vigilance.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/env_stream.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/experiments.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/verify_theory.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/build_tables.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/check_numbers.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/formula_claims.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/make_figures.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/verify_bib.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/src/build_package.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/tests/test_hitl_fatigue.py",
+    "studies/2026-12-hitl-fatigue-automation-bias/results/hitl_results.json",
+    "studies/2026-12-hitl-fatigue-automation-bias/results/theory_verification.json",
+    "studies/2026-12-hitl-fatigue-automation-bias/results/bib_verification.json",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig1_cost_lambda.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig2_fold.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig3_bias_fatigue.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig4_defences.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig5_agreement.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/figures/fig6_roc.png",
+    "studies/2026-12-hitl-fatigue-automation-bias/hitl_fatigue_package.zip",
+    "studies/2026-12-hitl-fatigue-automation-bias/independent_verification_report.md",
+    "studies/2026-12-hitl-fatigue-automation-bias/audit_response.md",
+    "docs/papers/hitl-fatigue-automation-bias.html",
+    "docs/assets/hitl-fatigue-automation-bias.pdf",
+    "docs/assets/hitl_fatigue_package.zip",
+    "docs/assets/figures/hitl-fig1-cost.png",
+    "docs/assets/figures/hitl-fig2-fold.png",
+    "docs/assets/figures/hitl-fig3-bias-fatigue.png",
+    "docs/assets/figures/hitl-fig4-defences.png",
+    "docs/assets/figures/hitl-fig5-agreement.png",
+    "docs/assets/figures/hitl-fig6-roc.png"
+   ],
+   "updated": "2026-12-18"
   }
  ]
 }

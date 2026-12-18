@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{p{2.3cm}p{6.6cm}p{4.0cm}}
+\toprule
+decision & closed-form rule & value at the baseline \\
+\midrule
+0. automate & $(1-p)F\le c$: checking never pays & $p\ge 1-c/F$ (here $0.97$) \\
+1. critical rate & $\lambda_c=((1-p)F-c)/((c+pD)T)$ & $\lambda_c=42.69$/h at the baseline \\
+2. review budget & $\Lambda^*=(\sqrt{S/(c+pD)}-1)/T$ & $\Lambda^*=18.08$/h at the baseline, $47.76$/h at $f=0.8$ \\
+3. escalate the uncertain & escalate tier $L$ if $\sigma\lambda<\lambda_c(p_L)$ & $\sigma\lambda=88.8$/h $<\lambda_c(p_L)$ \\
+4. staff or rest & $k>\lambda/\lambda_{\rm sus}$; $r>1-(\rho_f/\alpha_f\lambda)(1-\lambda/\lambda_c)$ & $\lambda_{\rm sus}=36.47$/h, $r^*(40)=0.606$ \\
+5. audit after collapse & forced re-check floor $a>x_{\rm tip}=\lambda/\lambda_c$ & $x_{\rm tip}$ at the baseline $=0.813$ \\
+\bottomrule
+\end{tabular}
+\caption{The closed-form decision rules.}\label{tab:rules}
+\end{table}

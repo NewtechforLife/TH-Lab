@@ -75,6 +75,10 @@ PAPERS = {
         "pdf": "assets/test-time-compute-safety-inversion.pdf",
         "title_fragment": "More thinking, less safe",
     },
+    "papers/hitl-fatigue-automation-bias.html": {
+        "pdf": "assets/hitl-fatigue-automation-bias.pdf",
+        "title_fragment": "rubber stamp has a tipping point",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -303,7 +307,8 @@ def check_assets() -> None:
                 "assets/delegation-chain-moral-hazard.pdf",
                 "assets/ai-control-protocol-pareto.pdf",
                 "assets/recursive-self-modification-collapse.pdf",
-                "assets/test-time-compute-safety-inversion.pdf"):
+                "assets/test-time-compute-safety-inversion.pdf",
+                "assets/hitl-fatigue-automation-bias.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -326,7 +331,8 @@ def check_assets() -> None:
                      "reward_hacking_package.zip", "deceptive_alignment_package.zip",
                      "scalable_oversight_package.zip", "sycophancy_truthfulness_package.zip",
                      "delegation_chain_package.zip", "ai_control_protocol_pareto_package.zip",
-                     "recursive_self_modification_package.zip", "test_time_compute_package.zip"):
+                     "recursive_self_modification_package.zip", "test_time_compute_package.zip",
+                     "hitl_fatigue_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -358,7 +364,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 13  # hub, R1, R3, Study 2–Study 10, kit
+    expected_pages = 14  # hub, R1, R3, Study 2–Study 11, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -382,6 +388,7 @@ def check_citations_consistency() -> None:
         "papers/ai-control-protocol-pareto.html": ["0.0883", "11.8470", "0.6349", "0.2710", "0.1500", "1.3581", "0.0347", "0.0027", "137", "374", "7.7", "9.4"],
         "papers/recursive-self-modification-collapse.html": ["0.7920", "0.9519", "2.97", "0.1919", "0.0101", "68.4", "0.9950", "0.9909", "0.1494", "0.9612", "4.537", "6.565", "0.300", "5.931", "201", "21/21", "7.5"],
         "papers/test-time-compute-safety-inversion.html": ["10.99", "0.7357", "79.7", "0.0057", "11.30", "3.94", "0.2417", "3.000", "0.2500", "0.0250", "0.6000", "7.21", "0.1881", "0.2039", "0.7500", "0.0375", "0.0036", "85", "12/12", "8.5"],
+        "papers/hitl-fatigue-automation-bias.html": ["42.69", "0.813", "18.08", "605.3", "4863.8", "0.00755", "0.467", "0.46680", "0.461", "36.47", "0.952", "15471.3", "13182.8", "13998.3", "9657.5", "10293.2", "5115.0", "0.0050", "1.55%", "120/120", "138", "26/26", "174", "7.6", "32", "19"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

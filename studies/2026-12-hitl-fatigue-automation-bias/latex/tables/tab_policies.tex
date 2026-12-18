@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+policy & setting & cost rate closed & measured \\
+\midrule
+escalate all (collapsed) & none & $15471.3$ & $15490$ \\
+selective escalation & $\sigma=0.55$ & $13182.8$ & $13126$ \\
+alert budget cap & $\Lambda^*=47.76$ & $13998.3$ & $13978$ \\
+rotation & $k=4$ & $9657.5$ & $9645$ \\
+blind audit & $a=0.5$ & $10293.2$ & $10280$ \\
+blind audit (optimum) & $a=1$ & $5115.0$ & not simulated \\
+\bottomrule
+\end{tabular}
+\caption{Defences at the collapsed $f=0.8$ stream, against escalate-all collapsed ($15471.3$ closed form). The $a=0.5$ audit is the example the simulation swept (Figure~\ref{fig:defences}d); Proposition~9(ii) makes $a=1$ the optimum here because $c_a=30<(1-p)F=94.1$, and that row is closed form only.}\label{tab:policies}
+\end{table}

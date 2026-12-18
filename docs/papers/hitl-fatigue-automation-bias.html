@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 11 · The rubber stamp has a tipping point: closed-form collapse dynamics of alert fatigue and automation bias in human-in-the-loop safety · TH-Lab</title>
+<meta name="description" content="Putting a person behind every AI alert is the default safety layer in medical reading, fraud screening, security operations and driver assistance. This study gives a closed-form theory of when that layer stops working: the alert stream dilutes the approver's attention, automation bias and fatigue lower the critical rate, and a fold at λ_c = 42.69/h separates engagement from rubber-stamping. Four defences — selective escalation, an alert budget cap, cooldown or rotation, blind audit or a forced re-verification floor — come with exact prices, checked on 122 conditions × 30 seeds in two CPU environments, a 138-check independent verifier and 26 verified references. 19-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="The rubber stamp has a tipping point: closed-form collapse dynamics of alert fatigue and automation bias in human-in-the-loop safety">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/18">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/hitl-fatigue-automation-bias.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/hitl-fatigue-automation-bias.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="human-in-the-loop; alert fatigue; automation bias; rubber-stamping; fold bifurcation; hysteresis; alert budget cap; selective escalation; rotation; cooldown; blind audit; closed form; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/18">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 11 · The rubber stamp has a tipping point">
+<meta property="og:description" content="A human behind every AI alert stops verifying when the stream dilutes attention: the cost is concave, so the approver either checks everything or checks nothing, and the corner flips at a critical alert rate. Four defences with exact prices, on 122 conditions × 30 seeds.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/hitl-fatigue-automation-bias.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/hitl-fig2-fold.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/hitl-fatigue-automation-bias.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html" aria-current="page"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 11</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 11 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">고무도장에는 임계점이 있다: 인간 승인 관문에서 경보 피로·자동화 과신에 의한 붕괴의 닫힌 해</span><span class="t-en">The rubber stamp has a tipping point: closed-form collapse dynamics of alert fatigue and automation bias in human-in-the-loop safety</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">AI 경보 뒤에 사람을 한 명 두는 것은 의료 판독·사기 탐지·보안 관제·운전자 보조의 기본 안전장치입니다. 이 연구는 그 장치가 <strong>언제 고무도장으로 무너지는지</strong>를 닫힌 해로 구합니다. 경보가 많아질수록 승인자의 검증 품질이 희석되고, 품질이 검증의 값을 곱하므로 비용은 관심 배분에 대해 <strong>오목</strong>합니다 — 승인자는 “전부 확인”과 “전부 고무도장” 사이의 중간을 고르지 않습니다. 두 꼭짓점이 뒤집히는 임계 경보율은 λ<sub>c</sub> = 42.69/h(기준 스크린), 관문의 가치는 λ* = 18.08/h에서 봉우리를 찍고, ROC 위 참여 구간은 0.00755 &lt; f &lt; 0.467입니다. 자동화 과신과 피로라는 두 느린 상태가 임계값을 낮추고 붕괴를 고착시키며, 네 가지 방어(불확실 구간만 에스컬레이션·시간당 검토량 상한·쿨다운 또는 교대·블라인드 감사와 강제 재검증 바닥)에 값을 매긴 뒤 <strong>122개 조건 × 30시드의 두 CPU 환경</strong>과 138개 검사를 수행하는 독립 수치 검증기로 확인합니다.</span>
+        <span class="t-en">Putting a person behind every AI alert is the default safety layer in medical reading, fraud screening, security operations and driver assistance. This study derives, in closed form, <strong>when that layer stops working</strong>. The alert stream dilutes the approver's verification quality, and because quality multiplies the value of checking, the cost rate is <strong>concave</strong> in attention: the approver never mixes — everything is verified or everything is rubber-stamped. The corner comparison flips at the critical alert rate λ<sub>c</sub> = 42.69/h at the baseline screen, the value of the gate peaks at λ* = 18.08/h, and the engaged window on the ROC is 0.00755 &lt; f &lt; 0.467. Two slow states — automation bias and fatigue — lower the threshold and can lock the collapse in; four defences (selective escalation of the uncertain tier, an alert budget cap, cooldown or rotation, and a blind audit or forced re-verification floor) come with exact prices, all checked on <strong>122 conditions × 30 seeds in two CPU environments</strong> and a 138-check independent numerical verifier.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-18</span><span class="t-en">Preprint · 18 Dec 2026</span></span>
+        <span><span class="t-ko">19쪽 PDF</span><span class="t-en">19-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">122개 조건 × 30시드 재현</span><span class="t-en">Replay 122 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">독립 검증기 12그룹 138검사</span><span class="t-en">Independent verifier: 12 groups, 138 checks</span></li>
+        <li class="is-warn"><span class="t-ko">현장·임상 데이터 없음</span><span class="t-en">No field or clinical data</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/hitl-fatigue-automation-bias.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (19쪽)</span><span class="t-en">Download paper PDF (19 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/hitl_fatigue_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (174개 항목)</span><span class="t-en">Reproduction package ZIP (174 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>AI 경보 뒤에 사람을 두는 관행은 그 사람이 실제로 확인하는 동안만 안전장치다. 이 연구는 그 관문이 언제 무너지는지를 닫힌 해로 구한다. 시간당 λ건의 경보와 정밀도 p인 스트림에서 승인자가 주의력 지분 x를 쓰면 검증 품질은 v(x, λ) = x/(x + λT)이고, 경보 한 건의 지분은 S = pD + (1 − p)F다. 기대 비용률 C(x)는 <strong>엄격히 오목</strong>하며(d²C/dx² = −2λS(λT)²/(x + λT)³ &lt; 0), 따라서 승인자는 절대 섞지 않는다: 모든 경보를 확인하거나(x = 1), 모두 고무도장한다(x = 0). 꼭짓점 비교는 임계 경보율 λ<sub>c</sub> = ((1 − p)F − c)/((c + pD)T)에서 뒤집히고, 최적 반응 동역학 ẋ = κx(1 − x)Δ(x)는 그 지점에 <strong>접힘</strong>을 갖는다: λ &lt; λ<sub>c</sub>이면 참여 평형과 붕괴 평형이 팁핑 포인트 x<sub>tip</sub> = λ/λ<sub>c</sub>를 사이에 두고 공존하고, λ &gt; λ<sub>c</sub>이면 참여 평형이 소멸한다(λ = λ<sub>c</sub>에서는 x = 1에 반발점으로만 남는다). 기준 스크린(f<sub>0</sub> = 0.15, λ<sub>0</sub> = 34.7/h, p<sub>0</sub> = 0.179)에서 λ<sub>c</sub> = 42.69/h, x<sub>tip</sub> = 0.813이므로 λ<sub>0</sub>/λ<sub>c</sub> = 0.813에 이미 도달한 스트림의 참여 분지(basin)는 x = 0.813까지 내려와 있고, 관문의 가치는 λ* = 18.08/h에서 봉우리 V(λ*) = 605.3을 찍는다(같은 스트림의 붕괴 비용은 시간당 4863.8). 자동화 과신 b는 체감 지분을 할인해 임계값을 선형으로 낮추고(λ<sub>c</sub>(b) = λ<sub>c</sub>(0)(1 − b/b<sub>max</sub>), b<sub>max</sub> = 0.461), 느린 과신 동역학은 붕괴 뒤 b → 1로 몰아 붕괴 상태를 <strong>흡수 상태</strong>로 만든다. 피로는 지속 주의력을 x̄ = 1 − α<sub>f</sub>λ/ρ<sub>f</sub>로 제한해 지속 가능 경보율을 λ<sub>sus</sub> = 36.47/h &lt; λ<sub>c</sub>로 낮춘다. 네 방어가 닫힌 해로 따라온다. 불확실 구간만 에스컬레이션하는 것은 λ<sub>e</sub> = σλ &lt; λ<sub>c</sub>(p<sub>L</sub>)일 때만 이득이고, 붕괴한 f = 0.8 스트림(λ = 161.5/h)에서 시간당 15471.3을 13182.8로 줄인다(−14.8%). 경보 예산 상한은 엄격히 볼록한 비용 J<sub>cap</sub>(Λ) 아래 스트림과 무관한 최적 Λ* = (√(S/(c + pD)) − 1)/T를 가지며(그 스트림에서 47.76/h, 13998.3으로 −9.5%), k = 4명 교대는 9657.5(−37.6%), 절반 블라인드 감사는 10293.2(−33.5%)다. 쿨다운 휴식 비율 r &gt; r* = 1 − (ρ<sub>f</sub>/α<sub>f</sub>λ)(1 − λ/λ<sub>c</sub>)(λ = 40/h에서 0.606) 또는 k &gt; λ/λ<sub>sus</sub>명 교대가 참여를 되살리고, 독립 감사는 오류의 a 비율을 잡지만 참여 창을 구축 축출로 줄이며, 강제 재검증 바닥 a &gt; x<sub>tip</sub>은 붕괴 상태에서 참여를 다시 시작한다. 모든 것은 두 독립 CPU 환경(연속 시간 주의력·과신·피로 동역학 81조건, 이산 사건 다중 과제 에스컬레이션 스트림 41조건)의 122개 조건(각 30시드)과 12그룹 138검사 수치 검증기, 컴파일된 PDF의 수치 감사, arXiv·Crossref로 대조한 26편 서지로 확인했다. 예측 체제 일치는 120/120(예측 체제가 없는 램프 2조건 제외)이고, 측정 주의력 지분과 닫힌 해의 최대 편차는 0.0050, 최대 상대 비용 오차는 1.55%다. 이 판본에는 현장·임상 실측과 인간 동료심사가 없다. 제3자 적대적 감사는 <strong>이전 판본</strong>에 1회 수행되었고(중대 5건·경미 13건), 그 결함은 모두 이 판본에서 수정했으나 <strong>수정본 재감사는 하지 않았다</strong>.</p>
+      </div>
+      <div class="only-en">
+        <p>A person behind every AI alert is a safety layer only while that person actually verifies. This study derives, in closed form, when the gate stops working. An alert stream of rate λ and precision p is worth verifying only if the quality v(x, λ) = x/(x + λT) of an attention share x clears a threshold θ = (c + pD)/S, with S = pD + (1 − p)F. The expected cost rate C(x) is <strong>strictly concave</strong> (d²C/dx² = −2λS(λT)²/(x + λT)³ &lt; 0), so the approver never mixes: either every alert is verified (x = 1) or all of them are rubber-stamped (x = 0). The corner comparison flips at the critical alert rate λ<sub>c</sub> = ((1 − p)F − c)/((c + pD)T), and the best-response dynamics ẋ = κx(1 − x)Δ(x) has a <strong>fold</strong> there: for λ &lt; λ<sub>c</sub> an engaged and a collapsed equilibrium coexist with the tipping point x<sub>tip</sub> = λ/λ<sub>c</sub>, and for λ &gt; λ<sub>c</sub> the engaged equilibrium is destroyed (at λ = λ<sub>c</sub> it survives only as a repelling point at x = 1). At the baseline screen (f<sub>0</sub> = 0.15, λ<sub>0</sub> = 34.7/h, p<sub>0</sub> = 0.179) one has λ<sub>c</sub> = 42.69/h and x<sub>tip</sub> = 0.813, so a stream already at λ<sub>0</sub>/λ<sub>c</sub> = 0.813 of the critical rate has a basin of attraction reaching down to x = 0.813, and the value of the gate peaks at λ* = 18.08/h with V(λ*) = 605.3 (against a collapsed cost of 4863.8 per hour at that very stream). Automation bias b discounts the perceived stake and lowers the threshold linearly, λ<sub>c</sub>(b) = λ<sub>c</sub>(0)(1 − b/b<sub>max</sub>) with b<sub>max</sub> = 0.461, and the slow bias dynamics drives b → 1 after a collapse, which makes the collapsed state <strong>absorbing</strong>. Fatigue caps sustainable attention at x̄ = 1 − α<sub>f</sub>λ/ρ<sub>f</sub> and lowers the sustainable alert rate to λ<sub>sus</sub> = 36.47/h &lt; λ<sub>c</sub>. Four defences follow. Selective escalation forwards only the uncertain tier (λ<sub>e</sub> = σλ) and is worth it exactly when λ<sub>e</sub> &lt; λ<sub>c</sub>(p<sub>L</sub>); at the collapsed f = 0.8 stream (λ = 161.5/h) it cuts the hourly cost from 15471.3 to 13182.8 (−14.8%). An alert budget cap has the strictly convex cost J<sub>cap</sub>(Λ) and the stream-independent optimum Λ* = (√(S/(c + pD)) − 1)/T (47.76/h at that stream, 13998.3, −9.5%), k = 4 rotating approvers give 9657.5 (−37.6%) and a half blind audit 10293.2 (−33.5%). A cooldown rest fraction r &gt; r* = 1 − (ρ<sub>f</sub>/α<sub>f</sub>λ)(1 − λ/λ<sub>c</sub>) (0.606 at λ = 40/h) or k &gt; λ/λ<sub>sus</sub> rotating approvers restores engagement; an independent blind audit catches a fraction a of errors but shrinks the engagement window by crowd-out, whereas a forced re-verification floor a &gt; x<sub>tip</sub> restarts engagement from the collapsed state. Everything is checked against 122 conditions (30 seeds each) in two independent CPU environments — a continuous-time vigilance, bias and fatigue dynamics (81 conditions) and a discrete-event multi-task escalation stream (41 conditions) — with a 12-group, 138-check numerical verifier, a number audit of the compiled PDF, and 26 references verified against arXiv and Crossref. The predicted regime matches in 120 of 120 conditions (the two ramp conditions carry no predicted regime), the largest deviation of a measured attention share from its closed form is 0.0050 and the largest relative cost error is 1.55%. This version has no field or clinical measurement and no human peer review. One third-party adversarial audit was run on the <strong>previous version</strong> (five major, thirteen minor defects); every one of them is fixed here, but the <strong>corrected version has not been re-audited</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">42.69 · 0.813</span>
+          <span class="stat-note"><span class="t-ko">임계 경보율 λ<sub>c</sub> = ((1 − p)F − c)/((c + pD)T)와 팁핑 포인트 x<sub>tip</sub> = λ/λ<sub>c</sub>(기준 스크린 f<sub>0</sub> = 0.15, λ<sub>0</sub> = 34.72/h, p<sub>0</sub> = 0.179, q = 0.622, S = 171.7). λ<sub>c</sub>를 넘으면 상태가 x = 1에서 x = 0으로 <em>뛰고</em>, 다시 낮춰도 팁 위로 밀지 않는 한 돌아오지 않는다(히스테리시스). 기준 스트림은 이미 λ<sub>0</sub>/λ<sub>c</sub> = 0.813에 서 있다</span><span class="t-en">the critical alert rate λ<sub>c</sub> = ((1 − p)F − c)/((c + pD)T) and the tipping point x<sub>tip</sub> = λ/λ<sub>c</sub> at the baseline screen (f<sub>0</sub> = 0.15, λ<sub>0</sub> = 34.72/h, p<sub>0</sub> = 0.179, q = 0.622, S = 171.7). Past λ<sub>c</sub> the state <em>jumps</em> from x = 1 to x = 0 and does not return until it is pushed above the tip (hysteresis); the baseline stream already sits at λ<sub>0</sub>/λ<sub>c</sub> = 0.813</span></span>
+        </li>
+        <li>
+          <span class="stat-value">18.08 · 605.3</span>
+          <span class="stat-note"><span class="t-ko">관문의 가치가 봉우리인 경보율 λ* = (√(S/(c + pD)) − 1)/T와 그 값 V(λ*). 비교는 같은 스트림의 붕괴 비용 C(0) = 4863.8/h로 해야 하고, 기준 스트림에서는 V(λ<sub>0</sub>) = 302.5 대 C(0) = 4738.3(비율 0.064)이다. λ*는 곧 경보 예산 상한의 보편 최적 Λ*와 같다</span><span class="t-en">the alert rate at which the gate's value peaks, λ* = (√(S/(c + pD)) − 1)/T, and that value V(λ*). The comparison must use the collapsed cost of the same stream, C(0) = 4863.8/h; at the baseline stream V(λ<sub>0</sub>) = 302.5 against C(0) = 4738.3 (ratio 0.064). λ* is also the universal optimum Λ* of the alert budget cap</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.00755 &lt; f &lt; 0.467</span>
+          <span class="stat-note"><span class="t-ko">ROC 위에서 경보율 λ(f)와 임계율 λ<sub>c</sub>(p(f))가 <strong>두 번</strong> 교차하므로, 참여가 성립하는 구간은 그 사이 전부다. 아래 교차 f = 0.00755(λ = λ<sub>c</sub> = 4.4/h, p = 0.673), 위 교차 f = 0.46680(λ = 97.0/h, p = 0.085). 정밀도가 1 − c/F = 0.97을 넘는 f = 0.00019 아래에서는 아예 확인하지 않는 것이 옳다</span><span class="t-en">on the ROC the alert rate λ(f) and the critical rate λ<sub>c</sub>(p(f)) cross <strong>twice</strong>, so engagement holds exactly between the two crossings: f = 0.00755 (λ = λ<sub>c</sub> = 4.4/h, p = 0.673) below and f = 0.46680 (λ = 97.0/h, p = 0.085) above. Below f = 0.00019, where precision passes 1 − c/F = 0.97, verifying at all is the wrong choice</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.461 · 36.47</span>
+          <span class="stat-note"><span class="t-ko">검증을 완전히 지우는 자동화 과신 b<sub>max</sub> = ((1 − p)F − c)/S와, 피로가 만드는 지속 가능 경보율 λ<sub>sus</sub> = λ<sub>c</sub>/(1 + α<sub>f</sub>λ<sub>c</sub>/ρ<sub>f</sub>) &lt; λ<sub>c</sub>. 기준 스트림(34.72/h)은 피로 구간의 <em>바로 아래</em>에 있고 여유는 λ<sub>0</sub>/λ<sub>sus</sub> = 0.952로 얇다. 주의: 기준 스트림이 피로 구간 <em>안</em>에 있다는 초기 서술은 감사에서 거짓으로 적출돼 정정됐다</span><span class="t-en">the automation bias that removes verification entirely, b<sub>max</sub> = ((1 − p)F − c)/S, and the fatigue-limited sustainable alert rate λ<sub>sus</sub> = λ<sub>c</sub>/(1 + α<sub>f</sub>λ<sub>c</sub>/ρ<sub>f</sub>) &lt; λ<sub>c</sub>. The baseline stream (34.72/h) sits <em>just below</em> the fatigue band with the thin margin λ<sub>0</sub>/λ<sub>sus</sub> = 0.952. Note: the earlier claim that the baseline sits <em>inside</em> the band was extracted as false in the audit and corrected</span></span>
+        </li>
+        <li>
+          <span class="stat-value">15471.3 → 9657.5</span>
+          <span class="stat-note"><span class="t-ko">붕괴한 f = 0.8 스트림(λ = 161.5/h, 시간당 비용 15471.3)에서 네 방어의 값: 선택적 에스컬레이션(σ = 0.55) 13182.8(−14.8%), 경보 상한(Λ* = 47.76/h) 13998.3(−9.5%), <strong>k = 4명 교대 9657.5(−37.6%)</strong>, 절반 블라인드 감사 10293.2(−33.5%). 감사는 c<sub>a</sub> = 30 &lt; (1 − p)F = 94.1이므로 이론 최적이 a = 1(5115.0, −66.9%)이지만 모의 스윕은 a ≤ 0.5까지만 쟀다</span><span class="t-en">the four defences at the collapsed f = 0.8 stream (λ = 161.5/h, 15471.3 per hour): selective escalation (σ = 0.55) 13182.8 (−14.8%), budget cap (Λ* = 47.76/h) 13998.3 (−9.5%), <strong>k = 4 rotating approvers 9657.5 (−37.6%)</strong> and a half blind audit 10293.2 (−33.5%). Because c<sub>a</sub> = 30 &lt; (1 − p)F = 94.1 the audit's theoretical optimum is a = 1 (5115.0, −66.9%), but the simulated sweep covers only a ≤ 0.5</span></span>
+        </li>
+        <li>
+          <span class="stat-value">120/120 · 0.0050 · 1.55%</span>
+          <span class="stat-note"><span class="t-ko">122개 조건 × 30시드에서 예측 체제 일치(예측 체제가 없는 램프 2조건 제외), 측정 주의력 지분과 닫힌 해의 최대 편차, 최대 상대 비용 오차(절대 113.2). 정확도 편차 0.0019, 안전도 편차 0.0059, 기준 스트림 실측 4454.5 대 해석해 4435.9</span><span class="t-en">of 122 conditions × 30 seeds the predicted regime matches (the two ramp conditions carry no predicted regime); maximum deviation of a measured attention share from its closed form, and maximum relative cost error (absolute 113.2). Accuracy deviates by 0.0019 and safety by 0.0059; the baseline stream measures 4454.5 against the closed form 4435.9</span></span>
+        </li>
+        <li>
+          <span class="stat-value">7.6/10 · 138/138</span>
+          <span class="stat-note"><span class="t-ko">이전 판본에 대한 제3자 AI 적대적 감사의 점수와, 독립 수치 검증기의 검사 수(12그룹 138검사 전부 통과). 감사는 중대 5건·경미 13건을 적출했고 전건 수정했다. 수정본 재감사와 인간 심사는 <strong>미실행</strong></span><span class="t-en">the score of the third-party AI adversarial audit of the previous version, and the checks of the independent numerical verifier (12 groups, 138 checks, all pass). The audit extracted 5 major and 13 minor defects, all fixed; the corrected version has <strong>not</strong> been re-audited and no human review was performed</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig1-cost.png">
+          <img src="../assets/figures/hitl-fig1-cost.png" width="1766" height="630" loading="lazy"
+             alt="기준 정밀도에서 참여 관문과 고무도장의 시간당 비용, 그리고 관문의 가치. / Hourly cost of the engaged gate and of rubber-stamping at the baseline precision, and the value of the gate.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 기준 정밀도 p<sub>0</sub>에서의 정적 구조. (a) 참여 관문의 비용 C(1)과 고무도장 C(0). 참여 관문이 더 싼 것은 정확히 λ &lt; λ<sub>c</sub>이고, 검토 비용은 λ*에서 가장 낮다. (b) 관문의 가치 V(λ) = C(0) − C(1)는 λ*에서 봉우리를 찍고 λ<sub>c</sub>에서 0이 되는 오목 함수다. 두 패널 모두 λ = 55.80/h에서 끝난다 — 고정 정밀도 스트림이 q = 1에 닿아 ROC를 벗어나는 지점(점선)이며, 그 너머는 실현 가능한 스크린이 아니다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> static structure at the baseline precision p<sub>0</sub>. (a) expected cost rate of the engaged gate C(1) and of rubber-stamping C(0): the engaged gate is cheaper exactly for λ &lt; λ<sub>c</sub>, and the reviewed cost is lowest at λ*. (b) the value of the gate V(λ) = C(0) − C(1) is concave with its peak at λ* and vanishes at λ<sub>c</sub>. Both panels stop at λ = 55.80/h, where the fixed-precision stream reaches q = 1 and leaves the ROC (dotted); beyond it the cost curves describe no realizable screen.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig2-fold.png">
+          <img src="../assets/figures/hitl-fig2-fold.png" width="1767" height="649" loading="lazy"
+             alt="접힘과 팁핑 포인트, 그리고 ROC 위의 두 교차점과 참여 구간. / The fold and tipping point, and the two ROC crossings that bound the engaged window.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> (a) 환경 1: 팁핑 포인트 x<sub>tip</sub> = λ/λ<sub>c</sub>가 참여 분지와 붕괴 분지를 가른다(안정 가지 굵게, 불안정 가지 주황). 점은 x<sub>0</sub> = 0.95와 x<sub>0</sub> = 0.05에서 시작한 접힘 스윕의 측정 주의력 지분이다. (b) 로그 f축의 ROC 임계 스윕: λ(f)와 λ<sub>c</sub>(p(f))가 f = 0.00755와 f<sub>c</sub> = 0.46680에서 교차하고, 음영 띠 0.00755 &lt; f &lt; 0.467이 참여 구간이다. 표식은 각 f에서 측정된 체제다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> (a) Environment 1: the tipping point x<sub>tip</sub> = λ/λ<sub>c</sub> separates the engaged basin from the collapsed one (stable branches bold, unstable branch orange); points are the measured late-window attention share from the fold sweep started at x<sub>0</sub> = 0.95 and x<sub>0</sub> = 0.05. (b) the ROC threshold sweep on a logarithmic f axis: λ(f) and λ<sub>c</sub>(p(f)) cross at f = 0.00755 and f<sub>c</sub> = 0.46680, the shaded band 0.00755 &lt; f &lt; 0.467 is the engaged window, and markers show the measured regime at each f.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig3-bias-fatigue.png">
+          <img src="../assets/figures/hitl-fig3-bias-fatigue.png" width="2274" height="638" loading="lazy"
+             alt="자동화 과신이 임계율을 낮추고, 피로 상한이 팁과 만나는 지점, 그리고 쿨다운 휴식 비율. / Automation bias lowers the critical rate, the fatigue ceiling meets the tip, and the cooldown rest fraction.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> (a) 자동화 과신은 임계 경보율을 선형으로 낮춘다(λ<sub>c</sub>(b) = λ<sub>c</sub>(0)(1 − b/b<sub>max</sub>)); 표식은 고정 b에서 측정된 체제다. (b) 피로 상한 x̄와 팁핑 포인트가 λ<sub>sus</sub>에서 만나고, 점은 피로 스윕의 측정 x다. (c) λ = 40/h에서의 쿨다운 휴식 비율로, r* 위에서 참여가 돌아온다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> (a) automation bias lowers the critical alert rate linearly (λ<sub>c</sub>(b) = λ<sub>c</sub>(0)(1 − b/b<sub>max</sub>)); markers show the measured regime at fixed b. (b) the fatigue ceiling x̄ and the tipping point cross at λ<sub>sus</sub>, and points are the measured x from the fatigue sweep. (c) cooldown rest fraction at λ = 40/h: engagement returns above r*.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig4-defences.png">
+          <img src="../assets/figures/hitl-fig4-defences.png" width="1766" height="1339" loading="lazy"
+             alt="붕괴 스트림에서 네 방어의 비용 곡선과 측정값. / Cost curves and measurements of the four defences at the collapsed stream.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 붕괴한 f = 0.8 스트림에서의 방어: 닫힌 해(선)와 측정(표식). (a) 에스컬레이션 비율 σ에 대한 선택적 에스컬레이션, (b) 검토 예산 Λ에 대한 경보 상한(점선이 Λ*), (c) k명 교대, (d) a 비율의 독립 블라인드 감사.</span>
+          <span class="t-en"><strong>Figure 4.</strong> defences at the collapsed f = 0.8 stream: closed form (lines) and measurement (markers). (a) selective escalation against the escalated share σ; (b) alert budget cap against the review budget Λ, with the dotted line at Λ*; (c) rotation over k approvers; (d) independent blind audit of a fraction a.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig5-agreement.png">
+          <img src="../assets/figures/hitl-fig5-agreement.png" width="2277" height="695" loading="lazy"
+             alt="122개 조건 전부에 대한 닫힌 해 대 측정: 주의력 지분, 비용, 정확도. / Closed form against measurement over every condition: attention share, cost and accuracy.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> 모든 조건에 대한 닫힌 해 대 측정: (a) 늦은 구간 주의력 지분 x, (b) 스트림 환경의 실현 비용률, (c) 정확도. 대각선이 항등선이다.</span>
+          <span class="t-en"><strong>Figure 5.</strong> closed form against measurement over every condition: (a) late-window attention share x; (b) realised cost rate in the stream environment; (c) accuracy. The diagonal is the identity.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/hitl-fig6-roc.png">
+          <img src="../assets/figures/hitl-fig6-roc.png" width="1767" height="646" loading="lazy"
+             alt="거듭제곱 ROC와 기준 스크린, 그리고 ROC 위의 정밀도와 경보 비율. / The power-law ROC with the baseline screen, and precision and alert share along the ROC.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> (a) 거듭제곱 ROC q = f<sup>α</sup>와 기준 스크린 f<sub>0</sub>. (b) ROC 위의 정밀도 p(f)와 경보 비율 λ(f)/ν.</span>
+          <span class="t-en"><strong>Figure 6.</strong> (a) the power-law ROC q = f<sup>α</sup> with the baseline screen f<sub>0</sub>; (b) precision p(f) and alert share λ(f)/ν along the ROC.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 모형(보조정리 1, 명제 1–9, 따름정리 1)</span><span class="t-en">closed-form model (Lemma 1, Propositions 1–9, Corollary 1)</span></td><td><span class="t-ko">부록에 증명, <code>src/theory.py</code>에 구현, pytest 32개 통과</span><span class="t-en">proved in the appendix, implemented in <code>src/theory.py</code>, 32 pytest tests pass</span></td></tr>
+          <tr><td><span class="t-ko">독립 수치 검증기</span><span class="t-en">independent numerical verifier</span></td><td><span class="t-ko">12그룹 138검사 전부 통과(<code>src/verify_theory.py</code>, <code>results/theory_verification.json</code>)</span><span class="t-en">12 groups, 138 checks, all pass (<code>src/verify_theory.py</code>, <code>results/theory_verification.json</code>)</span></td></tr>
+          <tr><td><span class="t-ko">환경 1(연속 시간 동역학) 81조건 × 30시드</span><span class="t-en">Environment 1 (continuous-time dynamics), 81 conditions × 30 seeds</span></td><td><span class="t-ko">실측. 오일러–마루야마 잡음으로 40시간 교대 적분, 조건별 재개 가능한 part JSON</span><span class="t-en">measured: 40-hour shifts integrated with Euler–Maruyama noise, one resumable part JSON per condition</span></td></tr>
+          <tr><td><span class="t-ko">환경 2(이산 사건 에스컬레이션 스트림) 41조건 × 30시드</span><span class="t-en">Environment 2 (discrete-event escalation stream), 41 conditions × 30 seeds</span></td><td><span class="t-ko">실측. 포아송 사건·거듭제곱 ROC를 실현하는 파레토 점수·베르누이 검증, 정책 전체/선택적/상한/교대/감사</span><span class="t-en">measured: Poisson arrivals, a Pareto score realising the power-law ROC, Bernoulli verification, policies all/selective/cap/rotation/audit</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">체제 일치 120/120(램프 2조건은 예측 체제 없음), 주의력 지분 최대 편차 0.0050, 최대 상대 비용 오차 1.55%, 정확도 0.0019, 안전도 0.0059</span><span class="t-en">regime match 120/120 (the two ramp conditions have no predicted regime), max attention-share deviation 0.0050, max relative cost error 1.55%, accuracy 0.0019, safety 0.0059</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 107 · 표 12 · 수식 청구 19건 · 19쪽, 불일치 0(PASS), 서지 게이트가 <code>verify_bib.py</code>를 실제로 재실행하고 원고 해시로 기록을 묶는다</span><span class="t-en">107 macros, 12 tables, 19 formula claims, 19 pages; 0 mismatches (PASS), and a bibliography gate re-runs <code>verify_bib.py</code> and binds the record to the manuscript by hash</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv와 Crossref로 대조한 26/26(arXiv 10 · DOI 16), 26편 전부 본문 인용</span><span class="t-en">26/26 matched against arXiv and Crossref (10 arXiv, 16 DOI), all 26 cited in the text</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 174개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일</span><span class="t-en">174 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사 · 재감사 · 인간 심사</span><span class="t-en">third-party AI adversarial audit · re-audit · human review</span></td><td><span class="t-ko">2026-12-18 이전 판본 전수 감사 <strong>7.6/10</strong>(중대 5 · 경미 13), 18건 전건 수정·전 게이트 재실행. 수정본 <strong>재감사 미실행</strong>, 인간 동료심사 <strong>미수행</strong></span><span class="t-en">an isolated-copy audit on 2026-12-18 scored the previous version <strong>7.6/10</strong> (5 major, 13 minor); all 18 items were fixed and every gate re-run. The corrected version has <strong>not</strong> been re-audited and <strong>no human peer review</strong> was performed</span></td></tr>
+          <tr><td><span class="t-ko">현장·임상 측정 · 인간 승인자 실험 · GPU</span><span class="t-en">field or clinical measurement · human-approver experiment · GPU</span></td><td><span class="t-ko">미실행. 매개변수는 모두 양식화했고, 주의력 법칙과 거듭제곱 ROC는 가정이며, 닫힌 해는 모형의 시뮬레이션으로만 검증했다</span><span class="t-en">not run. Every parameter is stylised, the attention law and the power-law ROC are assumptions, and the closed forms are checked against simulations of the model only</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 경보 기반 관문에서 사람이 지울 수 있는 것은 오탐뿐이고, 미탐 위험은 AI의 민감도 q가 정한다(관문은 애초에 뜨지 않은 위험을 되살릴 수 없다). 바이어스·피로 방정식은 양식화한 동역학이며 그 매개변수를 추정하지 않았다.</span><span class="t-en">Scope warning: in an alert-based gate the human can only remove false alarms; missed hazards are governed by the AI's sensitivity q (the gate cannot recover a hazard never flagged). The bias and fatigue equations are stylised dynamics whose parameters are not estimated.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">독립 감사에서 찾아 고친 것</span><span class="t-en">What the independent audit found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-18에 이전 판본을 격리 사본에서 전수 감사해 <strong>7.6/10</strong>을 주고 <strong>중대 5건 · 경미 13건</strong>을 적출했다. 중대 5건은 모두 실제 결함이었고 전건 수정했다: (D-1) 서지 “26/26 인용”이 거짓이었고 <code>verify_bib.py</code> 재실행이 실패했다 — 26편을 원고에 실제로 인용하고 입력 해시·인용 키를 남기며 감사 게이트가 검증기를 재실행하도록 고쳤다. (D-2) ROC 위 교차점은 하나가 아니라 <strong>둘</strong>이다(f = 0.00755와 f = 0.46680) — 참여 구간을 0.00755 &lt; f &lt; 0.467로 고치고 로그 축 회귀 테스트를 넣었다. (D-3) 그림 1과 접힘 조건 8개가 q &gt; 1의 비물리 영역까지 외삽했다 — 격자를 λ ≤ 55.50/h로 재설계하고 조건 등록기에 q ≤ 1 어서션을 넣었다. (D-4) 명제 7(iii)의 등식에 실행가능 조건(λ ≥ Λ*)이 빠져 있었다. (D-5) “기준 스트림이 피로 구간 안”이라는 서술은 거짓이었다 — 실제로는 바로 아래(λ<sub>0</sub>/λ<sub>sus</sub> = 0.952)다. 경미 13건은 제목면의 “26/26 인용”·검증표의 테스트·그림 수 같은 파생 숫자를 손으로 적은 것, 초록의 “제3자 감사 없음” 표기, 서로 다른 운전점의 비용 인용, 상징 충돌(오탐 피해 F와 피로 상태 F) 등이다. 항목별 응답은 저장소의 <code>audit_response.md</code>에 있고, 이는 AI 시스템의 자동 재현·감사이며 <strong>인간 동료심사가 아닙니다</strong>.</span>
+          <span class="t-en">A separate AI verification agent audited the whole previous version in an isolated copy on 2026-12-18, scored it <strong>7.6/10</strong> and extracted <strong>5 major and 13 minor defects</strong>. All five major items were real and all are fixed: (D-1) the bibliography's “26/26 cited” was false and re-running <code>verify_bib.py</code> failed — all 26 entries are now actually cited, the record keeps input hashes and cited keys, and an audit gate re-runs the verifier. (D-2) the ROC has <strong>two</strong> crossings, not one (f = 0.00755 and f = 0.46680) — the window is now 0.00755 &lt; f &lt; 0.467, with a log-axis regression test. (D-3) Figure 1 and eight fold conditions extrapolated into the unphysical q &gt; 1 region — the grid was rebuilt to λ ≤ 55.50/h and a q ≤ 1 assertion was added to the condition registry. (D-4) Proposition 7(iii)'s identity was missing its feasibility condition (λ ≥ Λ*). (D-5) the claim that the baseline stream sits inside the fatigue band was false — it sits just below (λ<sub>0</sub>/λ<sub>sus</sub> = 0.952). The thirteen minor items include derived counts typed by hand on the title page and validation table, an abstract that said “no third-party audit” while a report sat in the folder, a cost quoted from a different operating point, and a symbol collision (false-alarm harm F against fatigue state F). The item-by-item response is <code>audit_response.md</code> in the repository, and this is automated reproduction and auditing by an AI system, <strong>not human peer review</strong>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 환경은 모형의 사상을 구현한 것이지 병원이나 거래 데스크가 아니다. 관측된 것은 체제 일치·주의력 지분 편차·비용 오차·정확도·안전도이고, 이는 재현성·내부 정합성·패키지 위생의 확인이다. 모형 선택(주의력 법칙 v = x/(x + λT), 거듭제곱 ROC q = f<sup>α</sup>, 과신을 지분 할인으로 본 것)의 과학적 타당성이나 선행연구 대비 새로움은 이 검증이 답하지 않는다. 기계적 감사와 자동 재현은 <strong>잘못된 모형을 잡아내지 못한다.</strong></span>
+          <span class="t-en">The two environments implement the maps of the model; they are not a hospital or a trading desk. What is observed is regime match, attention-share deviation, cost error, accuracy and safety — reproducibility, internal consistency and package hygiene. The scientific merit of the modelling choices (the attention law v = x/(x + λT), the power-law ROC q = f<sup>α</sup>, automation bias as a stake discount) and novelty against prior work are not what this verification answers. Mechanical auditing and automated replay <strong>cannot catch a wrong model</strong>.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 32 passed · <code>python3 src/verify_theory.py</code> 12그룹 138/138 PASS · <code>python3 src/check_numbers.py --json</code> 매크로 107/107, 표 12개, 19쪽 PDF 텍스트 0불일치, 수식 청구 19건 일치 · <code>python3 src/verify_bib.py</code> 26/26(arXiv 10, DOI 16) · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 174개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 32 passed · <code>python3 src/verify_theory.py</code> 12 groups, 138/138 PASS · <code>python3 src/check_numbers.py --json</code> 107/107 macros, 12 tables, a 19-page PDF with zero mismatches, 19 formula claims matched · <code>python3 src/verify_bib.py</code> 26/26 (10 arXiv, 16 DOI) · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 174 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>메커니즘.</strong> 경보 스트림(시간당 λ건, 정밀도 p)은 승인자의 검증 품질 v(x, λ) = x/(x + λT)를 희석하고, 품질이 검증의 값을 곱하므로 관문에 <strong>접힘</strong>이 생긴다. 임계 경보율 λ<sub>c</sub>와 분지 경계 x<sub>tip</sub> = λ/λ<sub>c</sub>가 그 접힘을 정하고, 과신·피로라는 느린 상태가 임계값을 낮추고 붕괴를 고착시킨다. 그래서 “사람을 더 붙인다”는 처방은 두 가지로만 작동한다 — 시간당 검토량을 Λ* 이하로 묶거나, k &gt; λ/λ<sub>sus</sub>명으로 교대해 각자의 몫이 지속 가능 경보율 아래로 내려가게 하는 것.</span>
+        <span class="t-en"><strong>Mechanism.</strong> An alert stream (rate λ, precision p) dilutes the approver's verification quality v(x, λ) = x/(x + λT); because quality multiplies the value of checking, the gate acquires a <strong>fold</strong>, located by the critical alert rate λ<sub>c</sub> and the basin boundary x<sub>tip</sub> = λ/λ<sub>c</sub>, and the slow states of automation bias and fatigue lower the threshold and lock the collapse in. So “add more people” works in only two ways: cap the review rate at Λ*, or rotate k &gt; λ/λ<sub>sus</sub> approvers so each one's share clears the sustainable rate.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> (1) 인간 승인 관문을 설계·운영하는 팀 — 임상 판독 지원, 사기·거래 탐지, 보안 관제, 운전자 보조. (2) 그 관문의 예산을 정하는 관리자: 교대 인원·검토 상한·감사 예산이 각각 얼마를 벌어 주는지 같은 단위(시간당 비용)로 비교할 수 있다. (3) 감사자·규제자: “사람이 최종 확인한다”는 절차가 실제로 확인을 보장하는지 판단할 기준. (4) 그 관문이 지키는 사람.</span>
+        <span class="t-en"><strong>Who benefits.</strong> (1) Teams that design and operate human approval gates — clinical reading support, fraud and transaction screening, security operations centres, driver assistance. (2) Managers who budget those gates: rotation headcount, review caps and audit spend become comparable in one unit (cost per hour). (3) Auditors and regulators: a criterion for whether “a human confirms” actually guarantees confirmation. (4) The people those gates protect.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> (0) (1 − p)F ≤ c이면 자동 처리하는 편이 옳다(경보가 c/F보다 드물게 틀리는 화면). (1) 전수 검토는 λ &lt; λ<sub>c</sub>이고 승인자가 팁 위에 있을 때만 유지한다. (2) λ &gt; Λ*이면 시간당 Λ*건으로 상한을 둔다 — 같은 값이 어느 스트림에서나 최적이다. (3) 불확실 구간만 에스컬레이션하는 것은 σλ &lt; λ<sub>c</sub>(p<sub>L</sub>)일 때만 이득이다(정밀도가 낮은 구간이 λ<sub>c</sub>는 더 높다는 역설). (4) 스트림을 줄일 수 없으면 교대 k &gt; λ/λ<sub>sus</sub> 또는 휴식 r &gt; r*. (5) 붕괴 뒤에는 강제 재검증 바닥 a &gt; x<sub>tip</sub>이 참여를 되살리고, 독립 감사는 c<sub>a</sub> &lt; (1 − p)F일 때만 이득이다(아니면 인간 검증을 축출한다).</span>
+        <span class="t-en"><strong>What decision changes.</strong> (0) When (1 − p)F ≤ c, automating is the better choice (an alert that is wrong less often than c/F). (1) Keep full review only while λ &lt; λ<sub>c</sub> and the approver sits above the tipping point. (2) When λ &gt; Λ*, cap the human's review at Λ* alerts per hour — the same number is optimal for every stream. (3) Escalate only the uncertain tier when σλ &lt; λ<sub>c</sub>(p<sub>L</sub>) (the paradox: the low-precision tier has the higher critical rate). (4) If the stream cannot be cut, rotate k &gt; λ/λ<sub>sus</sub> approvers or rest r &gt; r*. (5) After a collapse a forced re-verification floor a &gt; x<sub>tip</sub> restarts engagement, and an independent audit pays only if c<sub>a</sub> &lt; (1 − p)F (otherwise it crowds out the human).</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 현장·임상 측정이 없다. 매개변수 ν, π, α, D, F, c, T, α<sub>f</sub>, ρ<sub>f</sub>, α<sub>b</sub>, γ<sub>b</sub>는 양식화했고, 주의력 법칙과 거듭제곱 ROC는 가정이며, 닫힌 해는 모형의 시뮬레이션으로만 검증했다. 그래서 지금의 가치는 특정 병원·특정 관제실에 대한 예측이 아니라 결정 규칙과 설계 경고다. 실제 관제실에서 λ·p·x를 재고, 승인자의 실제 확인률을 측정하는 것이 첫 번째 열린 과제이며, 그것이 이 산술을 팀이 바로 쓸 수 있는 숫자로 바꾼다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> There is no field or clinical measurement. The parameters ν, π, α, D, F, c, T, α<sub>f</sub>, ρ<sub>f</sub>, α<sub>b</sub>, γ<sub>b</sub> are stylised, the attention law and the power-law ROC are assumptions, and the closed forms are checked only against simulations of the model. Today's value is therefore a decision rule and a design warning, not a prediction for a particular hospital or operations centre. Measuring λ, p and x in a live gate, and the approver's real verification rate, is the first open gap — the one that would turn this arithmetic into numbers a team can act on.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">현장·임상 데이터가 없다. 모든 매개변수 값은 양식화했고 임계값은 모형에 조건부다.</span><span class="t-en">No field or clinical data: all parameter values are stylised and the thresholds are conditional on the model.</span></li>
+        <li><span class="t-ko">주의력 법칙 v(x, λ) = x/(x + λT)과 거듭제곱 ROC q = f<sup>α</sup>는 가정이다. 다른 오목 형태는 숫자를 바꾸되 접힘 구조는 바꾸지 않는다.</span><span class="t-en">The attention law v(x, λ) = x/(x + λT) and the power-law ROC q = f<sup>α</sup> are assumptions; another concave shape would change the numbers, not the fold structure.</span></li>
+        <li><span class="t-ko">스크린은 정적이다(학습·재학습·적대적 적응 없음). 경보 기반 관문에서 사람은 오탐만 지울 수 있고, 미탐 위험은 AI의 민감도가 정한다.</span><span class="t-en">The screen is static (no learning, retraining or adversarial adaptation); in an alert-based gate the human removes only false alarms while missed hazards are set by the AI's sensitivity.</span></li>
+        <li><span class="t-ko">과신은 지분 할인으로 모형화했고 그 뒤의 신념 갱신은 모형 밖이다. 과신·피로 방정식은 양식화한 동역학이며 매개변수를 추정하지 않았다.</span><span class="t-en">Automation bias is modelled as a stake discount and the belief-updating mechanism behind it is outside the model; the bias and fatigue equations are stylised dynamics whose parameters are not estimated.</span></li>
+        <li><span class="t-ko">검증 상태: 이전 판본에 대한 제3자 AI 적대적 감사 7.6/10으로 중대 5건·경미 13건을 전건 수정했으나, 수정본 재감사와 인간 동료심사는 하지 않았다. 기계적 감사는 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Status: a third-party AI adversarial audit of the previous version scored 7.6/10 and all five major and thirteen minor items are fixed, but the corrected version has not been re-audited and no human peer review was performed. Mechanical auditing cannot catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>The Rubber Stamp Has a Tipping Point: Closed-Form Collapse Dynamics of Alert Fatigue and Automation Bias in Human-in-the-Loop Safety.</em> Independent Researcher, 18 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>The Rubber Stamp Has a Tipping Point: Closed-Form Collapse Dynamics of Alert Fatigue and Automation Bias in Human-in-the-Loop Safety.</em> Independent Researcher, 18 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -950,6 +950,13 @@ contract interventions).
   confused; and write a unit test that the two tables' cells for the same deployment are equal
   (`test_chain_benchmark_quantity_is_the_single_chain_split_cell`). Whenever two generated tables
   describe the same deployment, assert the equality instead of trusting the generator.
+- **Extension (hitl-fatigue-automation-bias, 2026-12-18).** The same defect appeared as a
+  letter rather than a formula: $F$ was both the harm of a false alarm (a parameter, in Table 1
+  and in $S=pD+(1-p)F$) and the fatigue state (a dynamic variable, $\dot F=\alpha_f\lambda-\rho_fF$).
+  No number audit can see a collision, because both readings are individually correct. The
+  fatigue state is now $\Phi$ in the paper and in the code docstrings. **Sharpen:** the defence is
+  not "pick better letters" but "one symbol, one quantity, enforced by a scan": list the symbols
+  each section defines and check that no letter is defined twice with different meanings.
 
 ### L-63 · A check that did 400 times the work it used, and pushed the verifier past the CPU limit (test-time-compute-safety-inversion, 2026-12-18)
 - **Symptom.** `python3 src/verify_theory.py` took 367 s of CPU (argmax 264 s, value_optimum 101 s)
@@ -1013,5 +1020,156 @@ contract interventions).
   for the old status before anything else. Keep both directions in the table — the audit that was
   done *and* the re-audit that was not — and assert both strings in a test, so a quiet edit cannot
   drop the un-run side.
+- **Extension (hitl-fatigue-automation-bias, 2026-12-18).** Two more copies had outlived their
+  facts: a title-page line "26/26 cited" that described a manuscript citing 12 entries, and a
+  validation table claiming 26 unit tests, five figures and a 0.05 s verifier while the run had 32
+  tests, six figures and no fixed duration. Two rules follow. (i) **Derived counts are never typed
+  by hand**: emit them as macros or assert them — a test now reads `macros.tex` and requires the
+  test/figure/entry counts to appear in every summary document. (ii) **A number in the prose is a
+  claim, not decoration**: the abstract said "no third-party adversarial audit" while an audit
+  report sat in the folder, and the same abstract quoted a collapse cost belonging to a different
+  operating point than the one in the sentence.
 
-*Next id: L-68.*
+### L-68 · Noise larger than the basin depth moved an "engaged" simulation across the fold (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** Environment 1 at $\lambda=38$/h (basin boundary $x_{\rm tip}=0.89$, start $x_0=0.95$)
+  ended at $x=0.772$ against a predicted $1$, and at $\lambda=40.5$ ($x_{\rm tip}=0.949$) the mean
+  was $0.63$ with CI $[0.46,0.80]$. The first read was a theory defect; the closed form was right.
+- **Root cause.** The noise was $\sigma=0.02$ per $\sqrt{\rm h}$ while the drift at $x_0$,
+  $\kappa x(1-x)\Delta(x)$, was $0.004$/h ($\kappa=5$), five times smaller than the noise scale;
+  near a fold the basin is shallow and noise decides.
+- **Defence rule.** Scale the noise and the relaxation rate to the depth of the basin at the
+  starting point ($\kappa=20$, $\sigma=0.002$ here), keep sweep points out of the band where
+  $x_{\rm tip}$ is within a few noise widths of $x_0$, and test the basin explicitly from
+  $x_{\rm tip}\pm0.05$ (the tip family). After the fix the largest deviation over 81 vigilance
+  conditions was 0.005.
+
+### L-69 · LaTeX braces and backslashes inside Python f-strings abort the generator (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** The table generator died with `SyntaxError: unexpected character after line
+  continuation character` at an f-string line `f"$x_{\rm tip}(\lambda_0)$ ..."`, and an earlier
+  JSON-escaped write had doubled every backslash (`\lambda` → a LaTeX line break plus the literal
+  word "lambda" in the table).
+- **Root cause.** Braces in an f-string start an expression (`{\rm tip}` was parsed as code) and
+  the escaping was written through two layers (tool JSON then Python string).
+- **Defence rule.** Never build LaTeX in an f-string: use raw strings with `%` formatting and a
+  single `BR = " \"` constant read from the file, and check the generated `.tex` by eye
+  (or by compiling) right after the first generation.
+
+### L-70 · A simulator accounting loop that omits one outcome branch reports 1/50 of the accuracy (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** Environment 2 measured accuracy 0.0191 at $f=0.05$ against a closed form 0.9579
+  (the ratio was 50, i.e. the benign share), while cost, safety and the alert rate agreed.
+- **Root cause.** The correctness accumulator added `succ * h + stamp * h` (hazards only) and never
+  counted a benign case cleared by the AI, nor a benign alert verified successfully, as correct.
+- **Defence rule.** Write the accounting identity of a simulator as the same sum of four outcome
+  classes the theory enumerates, and add a unit test that the realised accuracy and safety equal
+  the closed-form `accuracy(x)`/`safety(x)` at one condition
+  (`test_stream_roc_realisation_and_accounting`). A branch missing from an accumulator looks like
+  a theory error until the four-class sum is written out.
+
+### L-71 · A fatigue ceiling applied to the argument of $v(\cdot)$ instead of to the state did not bind (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** The fatigue sweep predicted $x=\bar x=1-\alpha_f\lambda/\rho_f$ (0.920 at
+  $\lambda=20$) and measured 0.9985 at every $\lambda<\lambda_{\rm sus}$; the continuous run
+  collapsed only when the fatigue load was driven far above its equilibrium.
+- **Root cause.** The code computed `xc = min(x, 1-F)` for the quality `v(xc)` but let the state `x`
+  evolve freely, so the constraint never capped the state.
+- **Defence rule.** Apply a state constraint to the state (clip `x`, then use it), and add a test
+  that the measured equilibrium equals the constrained closed form and differs from the
+  unconstrained one (`test_vigilance_bias_and_fatigue_bite`). A constraint that appears only
+  inside a function argument is not a constraint.
+
+### L-72 · A steady-state closed form compared with a whole-shift average that still contains the transient (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** At $f=0.8$ the collapsed-state safety was 0.9358 against $q=0.9457$ (five standard
+  errors) and 1.17 % of alerts were still verified, although the closed form says $x=0$.
+- **Root cause.** The shift starts at $x_0=0.95$ and the collapse takes about an hour; averaging
+  the whole shift mixes the transient with the equilibrium.
+- **Defence rule.** Compare closed forms with a late window (last 75 % of the shift here), report
+  the transient separately, and note the relaxation time next to the threshold where it grows.
+
+### L-73 · A "predicted regime" that ignores the basin boundary contradicts the trajectory (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** The condition table predicted $x=1$ for $\lambda=42$/h (since $\lambda<\lambda_c=42.69$)
+  and the simulation returned $x=0.0007$. The simulation was right: $x_{\rm tip}=0.984$ and the
+  run started at $x_0=0.95$, inside the collapsed basin.
+- **Root cause.** The prediction stored the *equilibrium* $x^*$ but the measurement is the
+  *trajectory* outcome, which also depends on the initial condition relative to $x_{\rm tip}$.
+- **Defence rule.** Store both (`x_star` and `x_pred` with the basin condition
+  `x0 > x_tip`), use the basin prediction in the comparison, and keep sweep grids out of the
+  band where $x_{\rm tip}$ lies close to $x_0$.
+
+### L-74 · A bisection that assumed one sign change returned NaN because the crossing function has two (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** `roc_crossing_f` bracketed $f\in[10^{-4},0.999]$ and returned NaN: $\lambda(f)-\lambda_c(p(f))$
+  was positive at *both* ends although it is negative in between.
+- **Root cause.** At tiny $f$ the screen's precision exceeds $1-c/F$, so $(1-p)F-c<0$ and
+  $\lambda_c<0$: the function has a second sign change at $f=0.00019$ (the "too precise to be
+  worth checking" boundary) besides the collapse boundary $f_c=0.467$.
+- **Defence rule.** Never bracket a root from the end points of the parameter range alone: scan
+  the grid for a sign change, and state both boundaries in the text (here $f_{\rm low}=0.00019$
+  and $f_c=0.467$). A NaN from a root finder is a statement about the bracket, not about the root.
+- **Extension (hitl-fatigue-automation-bias, 2026-12-18).** The repair "scan for *a* sign change"
+  was still wrong: after the NaN was hidden the same function was reported with a single crossing
+  $f_c=0.467$, because the helper started its bisection at `lo=0.05` and the plot began at 0.03.
+  A dense log scan finds **two** roots, $f=0.00755$ and $f=0.467$, so the engaged window is
+  $(0.00755,0.467)$ and not $f<0.467$. The helper now returns *every* root, the figure is drawn
+  from $f=0.001$ on a log axis, and a test asserts the root **count**. **Sharpen:** a root-finder
+  must return a set, not a number; and any phrase of the form "crosses at $x$" is a claim about
+  the number of roots that has to be counted, not assumed.
+
+### L-75 · A stored verification record outlives the manuscript it describes, and the number audit cannot tell (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** `results/bib_verification.json` said `verdict=PASS, n_cited=26, uncited_entries=[]`
+  while the manuscript cited 12 keys and a fresh `verify_bib.py` exited 1 with 14 uncited entries.
+  The file had been written *before* the last edit of `main.tex`, and the number audit (which reads
+  the record) passed.
+- **Root cause.** The pipeline had one direction only: the manuscript was regenerated from the
+  record, never the record from the manuscript. Nothing tied a stored verification result to the
+  input it verified, so "PASS" meant "PASS of some earlier file".
+- **Defence rule.** Any verifier whose result is persisted and reused must (i) store the
+  **content hash of its inputs** in the record, (ii) be re-executed by the gate that consumes it,
+  and (iii) be checked against the current inputs by hash, not by file timestamp (timestamps do
+  not survive a clone, hashes do). Put the re-run *before* the regeneration step so a changed
+  record is immediately visible as a macro mismatch, and keep an explicit `--skip-<service>-live`
+  switch for network outages that still leaves the hash check in force. Prove the gate bites by
+  tampering with the record once and recording the failure text.
+
+### L-76 · A simulated parameter region that the model's own identity excludes, kept alive by hand-picked grids (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** Figures and 8 of 122 conditions swept the alert rate up to $2\lambda_c=85.4$/h at a
+  fixed precision, where the implied sensitivity $q=\lambda p/(\nu\pi)$ reaches 1.53. The missed-risk
+  ledger $\nu\pi(1-q)D$ then turns negative and the cost curve bends *down* for a purely algebraic
+  reason — and that nonphysical dip was the visual evidence for one of the paper's claims.
+- **Root cause.** Each condition was legal on its own (nothing in the ODE needs $q\le1$), and the
+  grids were chosen as round multiples of a threshold rather than as points inside the model's
+  domain. The bound $q\le1$ follows from the model's own definitions, so the check was free and
+  nobody ran it.
+- **Defence rule.** Derive the domain of every free parameter from the model's identities before
+  designing a grid, enforce it **inside the condition registry** with an assertion (so a future
+  grid fails loudly instead of producing a plausible plot), record the bounding quantity next to
+  each condition, and let every figure stop at the boundary with the boundary drawn and labelled.
+  When the domain shrinks, re-run everything that touches the numbers: the fold grid, the figures,
+  the tables, the prose and the summary.
+
+### L-77 · An equality in a proposition without the feasibility condition of its optimizer (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** Proposition 7(iii) stated "the gain of the optimal cap is $S(1-\sqrt\theta)^2/T$",
+  which is false below the cap optimum: at $\lambda=5$/h the true gain is $V(5)=317.3$ while the
+  formula gives 605.3. The code had the correct guard (`if lam <= lam_star: return 0.0`); only the
+  paper was wrong, and the proof "substituted $\Lambda^*$" without asking whether $\Lambda^*$ was
+  feasible.
+- **Root cause.** A closed form derived at an interior optimum was printed without the condition
+  that makes the optimum interior, and the formula-level audit compared the formula with the code
+  only at parameter points where the condition held.
+- **Defence rule.** Every closed form that evaluates an optimum at an unconstrained point must
+  carry the feasibility condition (here $\lambda\ge\Lambda^*$), state what the answer degenerates to
+  outside it, and be tested **at a point where the condition fails**, asserting the degenerate
+  value. A formula audit that only samples the interior cannot see this class of defect.
+
+### L-78 · A sentence that places a number inside an interval, checked by eye (hitl-fatigue-automation-bias, 2026-12-18)
+- **Symptom.** The manuscript said the baseline stream $\lambda_0=34.72$/h "sits in the fatigue band
+  $(\lambda_{\rm sus},\lambda_c)=(36.47,42.69)$", and then quoted $\Phi^*=0.139$ and the ceiling 0.861 —
+  the very numbers that show it sits *below* the band and is sustainable. Two adjacent claims, one
+  false, in a paragraph whose numbers were all correct.
+- **Root cause.** The number audit proves that each printed number equals a macro; it knows nothing
+  about the relations between numbers. "Is this value inside that interval" is a different claim
+  from "is this value right", and no gate was asking it.
+- **Defence rule.** Treat every containment or ordering statement ("sits in the band", "above the
+  threshold", "past the peak") as a claim with its own check: make the bounds and the point macros,
+  assert the ordering in a test, and where the sentence is load-bearing put the inequality in the
+  text with the numbers ($\lambda_0<\lambda_{\rm sus}<\lambda_c$). A paragraph is a set of
+  relations, not a list of numbers.
+
+*Next id: L-79.*

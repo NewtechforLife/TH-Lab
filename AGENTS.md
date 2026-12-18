@@ -47,11 +47,10 @@ If a fact is not in the primary source, do not state it. If you cannot verify it
 Finishing a study is not done when the PDF compiles. The platform gets stronger only if
 you write back what you learned:
 
-1. **Add at least one lesson** to `knowledge/LESSONS_LEARNED.md`. Use the entry format:
+1. **Selectively add reusable lessons** to `knowledge/LESSONS_LEARNED.md` (user instruction, 2026-12-18). Before adding an entry, judge whether the defect is **one-off** (specific to this single study's typo, local number, or isolated oversight) or **cross-study / generalizable** (a structural or procedural trap that future studies can hit again). Fix one-off mistakes in the study's own code/manuscript/tests only—do **not** add one-off items to `LESSONS_LEARNED.md`. Add only generalizable rules using the entry format:
    `### L-<next id> · <short title> (<study>, <date>)` with **Symptom / Root cause /
-   Defence rule**. It must be a defect or trap you actually hit or extracted — not a
-   generic platitude. If you found no new defect, extend an existing entry with the new
-   evidence and say so.
+   Defence rule**. It must be a real, reusable defect or trap — not a generic platitude.
+   If no new cross-study lesson emerged, extend an existing entry or leave `LESSONS_LEARNED.md` unchanged and state why.
 2. **Update `knowledge/RESEARCH_INDEX.json`**: add the new artefact (or update the entry)
    with `id`, `title`, `question`, `key_numbers`, `limitations`, `validation` (measured /
    not_run / estimate), `open_gaps`, `artefacts`, `updated`. Keep the JSON valid and all

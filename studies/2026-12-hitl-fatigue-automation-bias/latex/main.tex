@@ -1,0 +1,886 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+
+\title{The rubber stamp has a tipping point: closed-form collapse dynamics of alert fatigue and automation bias in human-in-the-loop safety}
+\author{TechforHuman (@NewtechforLife)\\
+Independent Researcher}
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Putting a person behind every AI alert is the default safety layer in medical reading,
+fraud screening, security operations and driver assistance. We give a closed-form theory of
+when that layer stops working: the alert stream dilutes the approver's attention
+(\emph{alert fatigue}), and a slow \emph{automation-bias} state can lock the collapse in.
+
+An alert stream of rate $\lambda$ and precision $p$ is worth verifying only if the quality
+$v(x,\lambda)=\frac{x}{x+\lambda T}$ of an attention share $x$ clears a threshold
+$\theta=(c+pD)/S$, with $S=pD+(1-p)F$. The expected cost rate $C(x)$ is strictly concave,
+$\frac{d^2C}{dx^2}=-\frac{2\lambda S(\lambda T)^2}{(x+\lambda T)^3}<0$, so the approver never
+mixes: either every alert is verified ($x=1$) or all of them are rubber-stamped ($x=0$). The
+corner comparison flips at the critical alert rate
+$\lambda_c=((1-p)F-c)/((c+pD)T)$ and the best-response dynamics
+$\dot x=\kappa x(1-x)\Delta(x)$ has a fold there: for $\lambda<\lambda_c$ an engaged and a
+collapsed equilibrium coexist with the tipping point $x_{\rm tip}=\lambda/\lambda_c$, and
+for $\lambda>\lambda_c$ the engaged equilibrium is destroyed (at $\lambda=\lambda_c$ it survives
+only as a repelling point at $x=1$). At the baseline screen
+($f_0=\HfFzero$, $\lambda_0=\HfLamZero$/h, $p_0=\HfPrecZero$) one has
+$\lambda_c=\HfLcZero$/h and $x_{\rm tip}=\HfXtipZero$, so a stream already at
+$\lambda_0/\lambda_c=\HfLamRatioZero$ of the critical rate has a basin of attraction that
+reaches down to $x=\HfXtipZero$; the value of the gate peaks at $\lambda^*=\HfLamStar$/h
+with $V(\lambda^*)=\HfGateStar$ (against a collapsed cost of $\HfCostColStar$ per hour at that
+very stream).
+
+Automation bias $b$ discounts the perceived stake and lowers the threshold linearly,
+$\lambda_c(b)=\lambda_c(0)(1-b/b_{\max})$ with $b_{\max}=\HfBmax$; the slow bias dynamics
+$\dot b=\lambda[\alpha_b(1-x)(1-b)-\gamma_b x(1-p)b]$ drives $b\to1$ after a collapse, which
+makes the collapsed state absorbing. Fatigue caps the sustainable attention at
+$\bar x=1-\alpha_f\lambda/\rho_f$ and lowers the sustainable alert rate to
+$\lambda_{\rm sus}=\HfLamSus$/h $<\lambda_c$.
+
+Four defences follow in closed form. Selective escalation forwards only the uncertain tier of
+alerts ($\lambda_e=\sigma\lambda$) and is worth it exactly when
+$\lambda_e<\lambda_c(p_L)$; at the collapsed $f=0.8$ stream ($\lambda=\HfLamEight$/h) it cuts
+the cost from $\HfCostColEight$ to $\HfSelCost$ per hour ($\HfCostDropSel$\%). An alert budget
+cap has the strictly convex cost $J_{\rm cap}(\Lambda)$ and the universal optimum
+$\Lambda^*=(\sqrt{S/(c+pD)}-1)/T$ ($\HfLamStarEight$/h at that stream, gain $\HfCapGainEight$).
+A cooldown rest fraction $r>r^*=1-(\rho_f/\alpha_f\lambda)(1-\lambda/\lambda_c)$ (here
+$r^*=\HfCoolR$ at $\lambda=40$/h) or $k>\lambda/\lambda_{\rm sus}$ rotating approvers restores
+engagement, and an independent blind audit catches a fraction $a$ of errors while shrinking the
+engagement window by crowd-out, whereas a forced re-verification floor $a>x_{\rm tip}$ restarts
+engagement from the collapsed state.
+
+Everything is checked against $\HfNumCond$ simulated conditions ($\HfNumSeeds$ seeds each) in
+two independent CPU environments --- a continuous-time vigilance / bias / fatigue dynamics and a
+discrete-event multi-task escalation stream --- with a $\HfNumGroups$-group numerical verifier
+($\HfNumChecks$ checks), a number audit of the compiled PDF, and a bibliography of $\HfNumBib$
+entries verified against arXiv and Crossref. The predicted regime matches in $\HfRegimeOk$ of
+$\HfRegimeN$ conditions (the two ramp conditions carry no predicted regime); the largest deviation
+of a measured attention share from its closed
+form is $\HfDevMax$ and the largest relative cost error is $\HfDevCostRel$\%. No field or
+clinical measurement and no human peer review have been carried out on this version. One
+third-party adversarial audit was carried out on the previous version of this study; every defect
+it found (five major, thirteen minor) is fixed here and answered in the response document, but the
+corrected version has not itself been re-audited.
+\end{abstract}
+
+\section{Introduction}
+
+Human-in-the-loop (HITL) approval is the standard answer to an unreliable AI: let the model
+raise alerts or recommendations, and make a person sign off on each one before anything is
+acted on. Regulations now codify the expectation \citep{laux2025}, and the human-factors
+literature has documented for decades why a signature on paper is not oversight:
+\citet{bainbridge1983} described the ironies of automation, \citet{parasuraman1997} separated
+use, misuse, disuse and abuse, \citet{skitka1999,skitka2000} showed that people give up
+vigilant information seeking once automation is trusted, \citet{parasuraman2010} linked
+complacency and bias to attention, and \citet{lee2004} framed the task as calibrating trust
+rather than maximising reliance. In clinical decision support the empirical signature is
+called alert fatigue: most drug-safety alerts are overridden \citep{vandersijs2006}, and
+workload, repeated alerts and complexity increase overriding \citep{ancker2017}. In
+radiology and cardiology the same pattern is measured as automation bias under time pressure
+\citep{bond2018,rosbach2024}; in security operations the alert triage problem is exactly the
+one we model \citep{mohsin2025}.
+
+Three further strands meet here. Vigilance research since \citet{mackworth1948} shows that
+sustained attention to rare signals decays within the first half hour on task, and
+\citet{wickens2008} frames the limit as competition for a fixed pool of resources rather than as
+a failure of will; \citet{endsley1995} name what that costs when the operator is out of the
+loop. On the behavioural side, \citet{klingbeil2024} measure the price of overreliance,
+\citet{bucinca2021} show that forcing deliberation reduces it, \citet{schemmer2022} find that
+explanations alone do not remove automation bias and \citet{bansal2021} that explanations do not
+guarantee a team that beats its better member, while \citet{horowitz2023} trace the same curve
+in national-security decision making. Bayesian accounts of human--AI complementarity
+\citep{steyvers2022} make the point formally: a partner adds value only where the team's posterior
+beats the better member's, which is a statement about thresholds, not about goodwill. Finally,
+the AI-control literature treats a human or model monitor as a protocol component whose reliability
+must be argued \citep{greenblatt2023}; our approver is such a component, and the fold below says
+when it stops looking.
+
+What is missing from this literature is a closed-form account of \emph{when} the gate fails
+--- not a list of contributing factors, but a threshold, a basin, and a decision rule. This
+paper supplies one. We model the approver as an attention budget of share $x\in[0,1]$ over an
+alert stream of rate $\lambda$, whose verification succeeds with probability
+$v(x,\lambda)=x/(x+\lambda T)$ (Section~\ref{sec:model}). Three features make the model
+tractable and, we think, true to the field: verification quality is diluted by the alert
+rate; the human's decision is a comparison of stakes; and two slow states --- automation bias
+and fatigue --- move the threshold itself.
+
+Four results organise the paper.
+\begin{enumerate}
+\item \textbf{The gate has a fold.} The expected cost rate $C(x)$ is strictly concave in the
+  attention share (Proposition~\ref{prop:concavity}), so the approver never mixes between
+  verifying and stamping. The corner comparison flips at the critical alert rate
+  $\lambda_c$ (Proposition~\ref{prop:verify}), and because the quality $v$ feeds back into the
+  value of effort, the best-response dynamics is bistable below $\lambda_c$ with the basin
+  boundary $x_{\rm tip}=\lambda/\lambda_c$: a moderate increase of the alert rate destroys the
+  engaged equilibrium, and lowering the rate afterwards does not bring it back
+  (Proposition~\ref{prop:concavity}). The value of the gate is a concave function of the
+  alert rate with a closed-form peak $\lambda^*$ (Proposition~\ref{prop:gate}).
+\item \textbf{Two slow states move the threshold.} Automation bias discounts the perceived
+  stake and lowers $\lambda_c$ linearly; after a collapse the slow bias dynamics drives $b$
+  to one, at which point no reduction of the alert rate restores verification
+  (Proposition~\ref{prop:bias}). Fatigue caps the sustainable attention and lowers the
+  sustainable rate to $\lambda_{\rm sus}<\lambda_c$ (Proposition~\ref{prop:fatigue}).
+\item \textbf{Four defences have closed forms.} Selective escalation of the uncertain tier
+  (Proposition~\ref{prop:sel}), an alert budget cap (Proposition~\ref{prop:cap}), cooldown
+  and rotation (Proposition~\ref{prop:cool}), and blind audit in two variants
+  (Proposition~\ref{prop:audit}). Table~\ref{tab:rules} turns them into decision rules.
+\item \textbf{Two independent environments agree.} A continuous-time vigilance / bias /
+  fatigue dynamics and a discrete-event escalation stream reproduce the closed forms over
+  $\HfNumCond$ conditions and $\HfNumSeeds$ seeds; the largest deviation of the attention share
+  is $\HfDevMax$ and the largest relative cost error is $\HfDevCostRel$\% (Section~\ref{sec:num}).
+\end{enumerate}
+
+The practical reading is short. Human approval is worth its cost only inside a window: below
+the critical rate $\lambda_c$, where the value of the gate peaks at $\lambda^*$, and while
+the approver is in the engaged basin ($x>x_{\rm tip}$). Above it the rational gate was never
+a gate: the answer is to cap the stream ($\Lambda^*$), escalate selectively, staff or rest,
+or audit --- not to ask a tired person to concentrate harder.
+
+\section{Model}\label{sec:model}
+
+\subsection{Cases, screen and the three AI outcomes}
+
+Cases arrive as a Poisson stream of rate $\nu$. A fraction $\pi$ are hazards (the action is
+warranted); the rest are benign. The AI screen flags a case when its score exceeds a
+threshold, with false-positive rate $f\in(0,1)$ and sensitivity $q$. We assume the power-law
+ROC
+\begin{equation}\label{eq:roc}
+q=f^{\alpha},\qquad 0<\alpha<1,
+\end{equation}
+where small $\alpha$ is a more discriminative screen. The three AI outcomes are then: true
+alarms (flagged hazards) at rate $\nu\pi q$, false alarms (flagged benign cases) at rate
+$\nu(1-\pi)f$, and \emph{missed hazards} (cleared hazards) at rate $\nu\pi(1-q)$. The alert
+stream that reaches the human has rate and precision
+\begin{equation}\label{eq:lambda}
+\lambda(f)=\nu[\pi f^{\alpha}+(1-\pi)f],\qquad
+p(f)=\frac{\pi f^{\alpha}}{\pi f^{\alpha}+(1-\pi)f}.
+\end{equation}
+Conversely, a stream described by $(\lambda,p)$ has $q=\lambda p/(\nu\pi)$ and
+$f=(1-p)\lambda/(\nu(1-\pi))$, which is realizable on the ROC only while $q\le1$, i.e. while
+$\lambda\le\nu\pi/p$ (at the baseline precision, $\HfLamPhys$/h). The error-rate trade-off at a
+threshold, and the option of rejecting a case instead of deciding it, go back to
+\citet{chow1970}; the power law is a convenient special case of that trade-off. The baseline
+parameters are $\nu=\HfNu$/h, $\pi=\HfPi$,
+$\alpha=\HfAlpha$, $D=\HfD$, $F=\HfF$, $c=\HfC$, $T=\HfT$\,h, $\alpha_f=\HfAlf$,
+$\rho_f=\HfRhof$/h, $\alpha_b=\HfAlb$, $\gamma_b=\HfGamb$ and $\kappa=\HfKap$/h
+(Table~\ref{tab:params}). At the baseline screen $f_0=\HfFzero$ the sensitivity is
+$q=\HfQzero$, the alert rate $\lambda_0=\HfLamZero$/h, the precision $p_0=\HfPrecZero$, the
+missed-hazard rate $\HfMissZero$/h, the stake $S(p_0)=\HfStakeZero$, the threshold
+$\theta(p_0)=\HfThetaZero$ and the false-alarm margin $(1-p_0)F-c=\HfAzero$.
+
+\input{tables/tab_params}
+
+\begin{lemma}[Screen accounting]\label{lem:roc}
+For $\alpha\in(0,1)$, $\lambda(f)$ is strictly increasing from $0$ to $\nu$, $p(f)$ is
+strictly decreasing from $1$ to $\pi$, and the missed-hazard rate is $\nu\pi(1-f^{\alpha})$.
+\end{lemma}
+
+The ROC is realised exactly by a Pareto likelihood-ratio score: a benign case draws a score
+$L=U^{-1}$ and a hazard draws $L=U^{-1/\alpha}$ for $U\sim\mathrm{Unif}(0,1)$, and the screen
+alerts when $L\ge 1/f$. This is the mechanism the second environment simulates. It is a
+modelling choice, not a claim about every screen; the closed forms below only use the two
+moments $(\lambda,p)$ and never the ROC again except where an operating point is varied. Figure~\ref{fig:roc} shows the ROC and the precision and
+alert-share profiles it implies.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_roc.png}
+\caption{(a) the power-law ROC $q=f^{\alpha}$ with the baseline screen $f_0$; (b) precision
+$p(f)$ and alert share $\lambda(f)/\nu$ along the ROC.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{The approver: attention, verification and cost}
+
+Every alert is either \emph{verified} by the approver (cost $c$) or \emph{rubber-stamped}
+(confirmed as the AI proposed it). With attention share $x\in[0,1]$ devoted to the stream and
+alert rate $\lambda$, the verification succeeds with probability
+\begin{equation}\label{eq:vcost}
+v(x,\lambda)=\frac{x}{x+\lambda T},
+\end{equation}
+where $T$ is the attention a full check would take: the attention available per alert is
+$x/\lambda$, and quality is a saturating function of that attention relative to $T$
+(Assumption~\ref{as:attention}). A successful verification gives the correct decision; a
+failed verification gives the wrong one, and rubber-stamping follows the AI's flag.
+
+The stakes of an alert are $S=pD+(1-p)F$, where $D$ is the harm of a missed hazard (or of
+wrongly dismissing a true alarm) and $F$ the harm of acting on a false alarm. The expected
+cost rate of a strategy $x$ is
+\begin{equation}\label{eq:cost}
+C(x)=\nu\pi(1-q)D+\lambda[x(c+(1-v)S)+(1-x)(1-p)F],
+\end{equation}
+the sum of three ledgers: hazards the AI never flagged, the cost of verifying, and the
+false alarms acted on. It is convenient to write $\theta=(c+pD)/S$ and
+\begin{equation}\label{eq:delta}
+\Delta(x)=S\,v(x,\lambda)-(c+pD).
+\end{equation}
+$\Delta(x)$ is the payoff advantage of verifying one more alert over stamping it, taking the
+current quality as given.
+
+\begin{assumption}[Attention dilution]\label{as:attention}
+The verification quality of an attention share $x$ over a stream of rate $\lambda$ is
+$v(x,\lambda)=x/(x+\lambda T)$, increasing and concave in $x$ with $v(0)=0$ and
+$v(x)\to1$ as $x\to\infty$.
+\end{assumption}
+
+\begin{definition}[Dynamics]\label{def:dynamics}
+The fast state is the attention share, which follows the best-response dynamics
+\begin{equation}\label{eq:fast}
+\dot x=\kappa\,x(1-x)\,\Delta(x),
+\end{equation}
+with $\kappa>0$. Two slow states move the threshold: automation bias $b\in[0,1]$ and
+fatigue $\Phi\in[0,1]$,
+\begin{equation}\label{eq:slow}
+\dot b=\lambda[\alpha_b(1-x)(1-b)-\gamma_b\,x(1-p)\,b],\qquad
+\dot\Phi=\alpha_f\lambda-\rho_f\Phi,
+\end{equation}
+with the constraint $x\le 1-\Phi$ when fatigue is on.
+\end{definition}
+
+Equation~\eqref{eq:fast} is the standard replicator best-response: each marginal alert is
+verified when the current quality makes it worth verifying. Because quality depends on the
+aggregate attention share, this is a game with a strategic complementarity; we return to the
+consequence in Proposition~\ref{prop:concavity}. Automation bias $b$ discounts the perceived
+stake to $(1-b)S$---the approver acts as if verification were worth that much less---and
+grows with every unverified alert, while verified false alarms erode it. Fatigue accumulates
+with the alert stream and recovers at rate $\rho_f$; the ceiling $1-\Phi$ binds when the
+accumulated load is high.
+
+\subsection{What the system delivers}
+
+Two accounting identities close the model. The fraction of cases decided correctly is
+\begin{equation}\label{eq:acc}
+A(x)=\pi q[1-x(1-v)]+(1-\pi)[1-f+f\,x\,v],
+\end{equation}
+because a flagged hazard is decided correctly either when stamped (confirmed) or when
+verified successfully, and a flagged benign case only when verified successfully. The share
+of hazards whose final decision is correct is
+\begin{equation}\label{eq:safety}
+S_{\rm hz}(x)=q[1-x(1-v)],
+\end{equation}
+which equals $q$ when the approver rubber-stamps everything: \emph{the human gate cannot
+recover a hazard the AI never flagged}. This asymmetry is not a defect of the model but a
+fact of alert-based oversight, and it is why the missed-risk term $\nu\pi(1-q)D$ in
+\eqref{eq:cost} does not depend on $x$: the human gate buys accuracy on the false-alarm side
+and its loss is paid in false-alarm harm.
+
+\section{Static structure: all-or-nothing verification and the critical alert rate}\label{sec:static}
+
+\begin{proposition}[Value of a verification and the cost function]\label{prop:verify}
+Fix a stream $(\lambda,p)$ and let $q=\lambda p/(\nu\pi)$.
+\begin{enumerate}
+\item[(i)] The expected cost rate is $C(x)$ of \eqref{eq:cost}, and
+  $C(1)-C(0)=\lambda[c+S\,\lambda T/(1+\lambda T)-(1-p)F]$.
+\item[(ii)] A marginal alert is worth verifying if and only if $\Delta(x)=S v(x,\lambda)-(c+pD)>0$.
+  If $(1-p)F\le c$ then $\Delta(x)\le0$ for every $x\in[0,1]$ and every $\lambda\ge0$, with
+  strict inequality for every $\lambda>0$: verification
+  never pays.
+\item[(iii)] If $(1-p)F>c$, then $\Delta$ is strictly increasing in $x$ with
+  $\Delta(0)=-(c+pD)<0$, and $\Delta(1)>0$ if and only if
+  \begin{equation}\label{eq:lamc}
+  \lambda<\lambda_c:=\frac{(1-p)F-c}{(c+pD)T}.
+  \end{equation}
+  In that case $\Delta$ has the unique zero
+  \begin{equation}\label{eq:xtip}
+  x_{\rm tip}=\frac{\lambda}{\lambda_c}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+The first boundary case is not academic: it says that a screen whose alerts are wrong less
+than $c/F$ of the time (precision above $1-c/F=\HfPrecBound$ at the baseline, which is the
+ROC point $f=\HfFlowBound$) should not be
+checked at all --- trust is then the correct policy, and a human gate is a cost with no
+benefit. The second boundary is $\lambda\to\infty$: $v(x,\lambda)\to0$ for every $x<1$, so
+$\Delta<0$ and collapse is unavoidable.
+
+\begin{proposition}[Concavity, all-or-nothing, and the fold]\label{prop:concavity}
+\begin{enumerate}
+\item[(i)] $\frac{d^2C}{dx^2}=-\frac{2\lambda S(\lambda T)^2}{(x+\lambda T)^3}<0$: the cost
+  rate is strictly concave in the attention share. An interior stationary point of $C$ is a
+  maximum, so the optimal strategy is a corner: $x=1$ if $\lambda<\lambda_c$ and $x=0$
+  otherwise (with $x=0$ for every $\lambda$ when $(1-p)F\le c$).
+\item[(ii)] The fast dynamics \eqref{eq:fast} has $x=0$ as a locally stable equilibrium for
+  every $\lambda$. If $0<\lambda<\lambda_c$ it also has the unstable equilibrium
+  $x_{\rm tip}=\lambda/\lambda_c\in(0,1)$ and the locally stable equilibrium $x=1$; if
+  $\lambda>\lambda_c$ then $x=0$ is globally stable (at $\lambda=\lambda_c$ the point $x=1$
+  remains a fixed point, repelling).
+\item[(iii)] At $\lambda=\lambda_c$ the unstable root $x_{\rm tip}$ collides with $x=1$ (a
+  fold): the engaged equilibrium exists only for $\lambda<\lambda_c$. If $\lambda$ rises past
+  $\lambda_c$ the state jumps from $1$ to $0$, and lowering $\lambda$ back below $\lambda_c$
+  does not restore it unless the state is pushed above $x_{\rm tip}$ (hysteresis).
+\end{enumerate}
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_cost_lambda.png}
+\caption{Static structure at the baseline precision $p_0$. (a) expected cost rate of the
+engaged gate $C(1)$ and of rubber-stamping $C(0)$; the engaged gate is cheaper exactly for
+$\lambda<\lambda_c$, the corner comparison; the reviewed cost is lowest at $\lambda^*$.
+(b) the value of the gate $V(\lambda)=C(0)-C(1)$ is concave with its peak at $\lambda^*$ and
+vanishes at $\lambda_c$. Both panels stop at $\lambda=\HfLamPhys$/h, where the fixed-precision
+stream reaches $q=1$ and leaves the ROC (dotted line): beyond it the missed-risk ledger
+$\nu\pi(1-q)D$ would be negative and the cost curves describe no realizable screen.}
+\label{fig:cost}
+\end{figure}
+
+Proposition~\ref{prop:concavity} is the sentence the paper is built around: because quality
+is concave in attention, the approver either checks everything or checks nothing, and the
+switch is a sharp fold rather than a gentle decline. Along the ROC the alert rate and the critical
+rate cross \emph{twice}: at $f_{\rm lo}=\HfFcrossLow$ (there $\lambda=\lambda_c=\HfLamCrossLow$/h,
+$p=\HfPrecCrossLow$, $q=\HfQCrossLow$) and at $f_c=\HfFcross$ ($\lambda=\HfLamCross$/h,
+$p=\HfPrecCross$, $q=\HfQCross$). The engaged window on the ROC is therefore
+$f_{\rm lo}<f<f_c$: below it the screen is so precise that the critical rate has collapsed towards
+zero and the alert rate already outruns it, above it the alert rate outruns a threshold that cannot
+keep up (Figure~\ref{fig:fold}b). Every operating point we simulate lies inside that window.
+Table~\ref{tab:fold} and Figure~\ref{fig:fold} show the two environments reproducing this structure.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_fold.png}
+\caption{(a) Environment 1: the tipping point $x_{\rm tip}=\lambda/\lambda_c$ separates the
+engaged basin from the collapsed one; stable branches bold, unstable branch orange. Points:
+measured late-window attention share from the fold sweep, starting from $x_0=0.95$ and from
+$x_0=0.05$. (b) the ROC threshold sweep on a logarithmic $f$ axis: $\lambda(f)$ and
+$\lambda_c(p(f))$ cross at $f_{\rm lo}=\HfFcrossLow$ and at $f_c=\HfFcross$; the shaded band
+$f_{\rm lo}<f<f_c$ is the engaged window, and markers show the measured regime at each $f$.}
+\label{fig:fold}
+\end{figure}
+
+\begin{proposition}[Value of the human gate and its peak]\label{prop:gate}
+For $0<\lambda<\lambda_c$ the value of an engaged gate over rubber-stamping is
+\begin{equation}\label{eq:gate}
+V(\lambda)=C(0)-C(1)=\lambda[(1-p)F-c-\tfrac{S\lambda T}{1+\lambda T}],
+\end{equation}
+with $V(0)=V(\lambda_c)=0$ and $V''(\lambda)=-2ST/(1+\lambda T)^3<0$. Its unique maximum is
+at
+\begin{equation}\label{eq:lamstar}
+\lambda^*=\frac{\sqrt{S/(c+pD)}-1}{T}\in(0,\lambda_c),
+\end{equation}
+where
+\begin{equation}\label{eq:gatestar}
+V(\lambda^*)=(c+pD)\Big(\sqrt{S/(c+pD)}-1\Big)^2/T.
+\end{equation}
+\end{proposition}
+
+At the baseline the peak sits at $\lambda^*=\HfLamStar$/h with
+$V(\lambda^*)=\HfGateStar$, while the baseline stream itself is at $\lambda_0=\HfLamZero$/h
+and $\lambda_0/\lambda_c=\HfLamRatioZero$: the stream is already past the peak, i.e.\
+past the point where one more alert per hour costs more than the gate is worth, and yet
+still inside the engaged basin. This is the window in which the gate is worth its cost, and
+it is narrow: the baseline value of the gate is $V(\lambda_0)=\HfGateValZero$ against
+$C(0)=\HfCostColZero$ ($C(1)=\HfCostEngZero$), a ratio of $\HfGateRatio$.
+
+\section{Two slow states: automation bias and fatigue}\label{sec:dynamics}
+
+\begin{proposition}[Automation bias]\label{prop:bias}
+Let bias $b\in[0,1)$ discount the perceived stake to $(1-b)S$, so that verification pays iff
+$(1-b)S\,v(x,\lambda)>c+pD$.
+\begin{enumerate}
+\item[(i)] With $b_{\max}=1-(c+pD)/S=((1-p)F-c)/S$, no verification pays at any $\lambda$
+  once $b\ge b_{\max}$.
+\item[(ii)] The critical rate is linear in bias:
+  \begin{equation}\label{eq:lamcb}
+  \lambda_c(b)=\lambda_c(0)\Big(1-\frac{b}{b_{\max}}\Big).
+  \end{equation}
+  The tipping point is $x_{\rm tip}(b)=\lambda/\lambda_c(b)$.
+\item[(iii)] The slow bias dynamics $\dot b=\lambda[\alpha_b(1-x)(1-b)-\gamma_b x(1-p)b]$
+  has the unique equilibrium
+  \begin{equation}\label{eq:bstar}
+  b^*(x)=\frac{\alpha_b(1-x)}{\alpha_b(1-x)+\gamma_b(1-p)x},
+  \end{equation}
+  strictly decreasing in $x$ with $b^*(0)=1$ and $b^*(1)=0$. In the engaged equilibrium
+  $b\to0$; in the collapsed equilibrium $b\to1$, where $\lambda_c(1)<0$: the collapsed state
+  is absorbing, and no reduction of the alert rate alone restores verification.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:bias}(iii) is the formal content of ``automation bias transfer''. An
+approver who verifies nothing never sees a false alarm; every unverified alert counts as a
+confirmation; trust grows to one; and the collapse becomes self-confirming. Recovering from
+it requires evidence (verified or audited false alarms) before effort can pay again --- an
+alert-rate intervention alone is not enough once $b$ has drifted to one. The comparative
+static \eqref{eq:lamcb} also has a counterintuitive reading: lower precision (more false
+alarms) \emph{raises} $\lambda_c$, because false alarms are what makes checking worth
+anything; what fatigue and bias do is to take that incentive away.
+
+\begin{proposition}[Fatigue ceiling and sustainable rate]\label{prop:fatigue}
+Let fatigue follow $\dot\Phi=\alpha_f\lambda-\rho_f\Phi$ with the attention ceiling $x\le1-\Phi$.
+\begin{enumerate}
+\item[(i)] At a constant alert rate the fatigue equilibrium is $\Phi^*=\alpha_f\lambda/\rho_f$
+  and the sustainable attention share is $\bar x(\lambda)=1-\alpha_f\lambda/\rho_f$.
+\item[(ii)] A constrained engaged equilibrium exists if and only if $\bar x(\lambda)>x_{\rm tip}(\lambda)$,
+  i.e.\ if and only if
+  \begin{equation}\label{eq:lassus}
+  \lambda_{\rm sus}=\frac{\lambda_c}{1+\alpha_f\lambda_c/\rho_f}<\lambda_c.
+  \end{equation}
+  At that equilibrium $x=\bar x$ and $v=\bar x/(\bar x+\lambda T)$.
+\item[(iii)] $\partial\lambda_{\rm sus}/\partial\alpha_f<0$ and
+  $\partial\lambda_{\rm sus}/\partial\rho_f>0$: heavier loading or slower recovery lower the
+  sustainable rate.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $\lambda_{\rm sus}=\HfLamSus$/h, below $\lambda_c=\HfLcZero$/h: the range
+$\lambda\in(\lambda_{\rm sus},\lambda_c)$ is a fatigue band in which the static gate would still be
+engaged but the sustainable attention has fallen below the tipping point. The baseline stream
+$\lambda_0=\HfLamZero$/h sits just \emph{below} that band, not in it ($\lambda_0<\lambda_{\rm sus}$):
+its fatigue load $\Phi^*=\HfFatStar$ leaves the ceiling
+$\HfCeilZero$, above the tipping point $\HfXtipZero$, so the baseline stream is sustainable --- and
+the margin is thin, $\lambda_0/\lambda_{\rm sus}=\HfSusRatioZero$.
+
+\section{Defences in closed form}\label{sec:defences}
+
+All four defences act on the same geometry: they either move the stream below a threshold,
+move the threshold, or move the state across the tipping point.
+
+\subsection{Selective escalation of the uncertain tier}
+
+Split the alert stream into an uncertain tier $L$ (share $\sigma$ of alerts, precision
+$p_L$) and a confident tier $H$ (precision $p_H=(p-\sigma p_L)/(1-\sigma)$). Policy SEL
+escalates only $L$ to the human, at rate $\lambda_e=\sigma\lambda$, and auto-acts $H$. This is
+the abstention rule of selective prediction \citep{geifman2017} with a person as the deferral
+target, and the human factors of that deferral have been measured: it reduces overreliance overall
+but shifts errors towards missed positives \citep{jabbour2025}, and its worth depends on how the
+interaction hands the uncertain case over \citep{bondi2022}.
+
+\begin{proposition}[Selective escalation]\label{prop:sel}
+Let $S_L=p_LD+(1-p_L)F$, $v_e(x)=v(x,\lambda_e)$, and
+$J_{\rm ALL}(x)=C(x)$.
+\begin{enumerate}
+\item[(i)] The cost rate of SEL is
+  $J_{\rm SEL}(x)=\nu\pi(1-q)D+\lambda(1-\sigma)(1-p_H)F+\lambda_e[x(c+(1-v_e)S_L)+(1-x)(1-p_L)F]$.
+\item[(ii)] $J_{\rm SEL}(1)<J_{\rm SEL}(0)$ if and only if $\lambda_e<\lambda_c(p_L)$, and
+  $J_{\rm SEL}(0)=C(0)$: a collapsed SEL gate is exactly a collapsed escalate-all gate.
+\item[(iii)] Hence SEL beats the collapsed gate, $J_{\rm SEL}(1)<C(0)$, if and only if
+  $\lambda_e<\lambda_c(p_L)$.
+\item[(iv)] With the two tier precisions held fixed, the share minimising $J_{\rm SEL}(1)$ is
+  $\sigma^*=(\sqrt{S_L/(S_L-A_H)}-1)/(\lambda T)$ with $A_H=(1-p_H)F-c$, clipped to $[0,1]$
+  (and $0$ when $A_H\le0$).
+\end{enumerate}
+\end{proposition}
+
+The threshold in (ii) uses the uncertain tier's own precision $p_L$: the escalated band is
+less precise than the raw alerts (at the $f=0.8$ stream, $p_L=\HfSelPLow$ against
+$p=\HfPrecEight$, with $p_H=\HfSelPHigh$), and a less precise band has a higher $\lambda_c$. Escalating the uncertain
+band therefore both reduces the stream (by the factor $\sigma$) and raises the threshold it
+must clear. At the collapsed $f=0.8$ stream $\lambda_e=\HfSelLamE$/h for $\sigma=\HfSelSigma$,
+comfortably inside $\lambda_c(p_L)$, and the cost falls from $\HfCostColEight$ to
+$\HfSelCost$ per hour ($\HfCostDropSel$\%), a gain of $\HfSelGain$; the measured value at the
+best share ($\sigma=\HfBestSelSigma$) is $\HfMeasBestSel$. The
+confident tier is \emph{not} reviewed: its false alarms are paid in $F$, which is the price of
+the policy.
+
+\subsection{Alert budget cap}
+
+A budget $\Lambda\in[0,\lambda]$ sends a random share $\Lambda/\lambda$ of the alerts to the
+human (same precision $p$) and auto-acts the rest.
+
+\begin{proposition}[Alert budget cap]\label{prop:cap}
+\begin{enumerate}
+\item[(i)] The cost rate of a budget $\Lambda$ is
+  \begin{equation}\label{eq:cap}
+  J_{\rm cap}(\Lambda)=\nu\pi(1-q)D+(\lambda-\Lambda)(1-p)F+\Lambda\Big[c+S\frac{\Lambda T}{1+\Lambda T}\Big],
+  \end{equation}
+  strictly convex in $\Lambda$ with $d^2J_{\rm cap}/d\Lambda^2=2ST/(1+\Lambda T)^3>0$.
+\item[(ii)] Its unconstrained minimiser is
+  $\Lambda^*=(\sqrt{S/(c+pD)}-1)/T=\lambda^*$, independent of $\lambda$, and
+  $0<\Lambda^*<\lambda_c$. The optimal budget is $\min(\lambda,\Lambda^*)$.
+\item[(iii)] For $\lambda\ge\Lambda^*$ the gain of the optimal cap over a collapsed gate is
+  \begin{equation}\label{eq:capgain}
+  \Delta_{\rm cap}=S\big(1-\sqrt{\theta}\big)^2/T.
+  \end{equation}
+  For $\lambda<\Lambda^*$ the feasible optimum is the whole stream, the cap coincides with the
+  engaged gate and the gain is $V(\lambda)$ of Proposition~\ref{prop:gate}, not
+  \eqref{eq:capgain}.
+\end{enumerate}
+\end{proposition}
+
+The cap is the answer to ``the stream is too large'': the human need not see everything, but
+the part they see must not exceed $\Lambda^*$---a quantity that depends on the stakes and the
+costs, not on the stream. The condition $\lambda\ge\Lambda^*$ is not cosmetic: at $\lambda=5$/h,
+below the cap optimum, the best budget is the whole stream, the cap reproduces $C(1)$ and its
+gain is $V(5)=\HfGateValFive$, far below $\Delta_{\rm cap}=\HfGateStar$; the equality
+\eqref{eq:capgain} begins exactly at $\Lambda^*$. At the $f=0.8$ stream ($\lambda=\HfLamEight$/h, $\lambda_c=\HfLcEight$/h, $q=\HfQEight$)
+$\Lambda^*=\HfLamStarEight$/h and $J_{\rm cap}(\Lambda^*)=\HfCostCapEight$ against
+$\HfCostColEight$ collapsed, a $\HfCostDropCap$\% saving; the measured minimum is
+$\HfMeasCapBest$ at $\Lambda=\HfCapBestBudget$/h, and note that the cap restores engagement
+because $\Lambda^*<\lambda_c$.
+
+\subsection{Cooldown and rotation}
+
+\begin{proposition}[Cooldown and rotation]\label{prop:cool}
+\begin{enumerate}
+\item[(i)] If the approver rests a fraction $r$ of the time, the average fatigue loading is
+  $\alpha_f\lambda(1-r)$ and the ceiling is $\bar x(r)=1-\alpha_f\lambda(1-r)/\rho_f$. The
+  engaged equilibrium survives if and only if
+  \begin{equation}\label{eq:cool}
+  r^*=1-\frac{\rho_f}{\alpha_f\lambda}\Big(1-\frac{\lambda}{\lambda_c}\Big)<r.
+  \end{equation}
+  $r^*\in(0,1)$ exactly for $\lambda_{\rm sus}<\lambda<\lambda_c$, and $r^*\to1$ as
+  $\lambda\to\lambda_c$.
+\item[(ii)] If $k$ approvers rotate over the stream, each sees $\lambda/k$; all are engaged
+  iff $\lambda/k<\lambda_{\rm sus}$, i.e.\ iff $k>\lambda/\lambda_{\rm sus}$. When engaged
+  the total cost is
+  $C_k=\nu\pi(1-q)D+\lambda[c+S(\lambda/k)T/(1+(\lambda/k)T)]$, strictly decreasing in $k$.
+\end{enumerate}
+\end{proposition}
+
+At $\lambda=40$/h the closed form gives $r^*=\HfCoolR$ (and $r^*=\HfCoolREight$ at
+$\lambda=38$/h); at the baseline $\lambda/\lambda_{\rm sus}=\HfRotStaff$, i.e.\ a second
+approver would take the baseline stream well inside the sustainable range.
+
+\subsection{Blind audit}
+
+Two designs go under the name blind audit, and they have opposite effects on the human's
+incentive. Let $a\in[0,1)$ be the audited fraction.
+
+\begin{proposition}[Blind audit]\label{prop:audit}
+\begin{enumerate}
+\item[(i)] \emph{Independent audit.} If an independent audit re-checks a fraction $a$ of all
+  alerts, catching any wrong decision with probability $a$ at cost $c_a$ per audited alert,
+  then verification pays iff $vS>pD+c/(1-a)$; the engagement threshold is
+  \begin{equation}\label{eq:audit}
+  \lambda_c(a)=\frac{(1-p)F-\frac{c}{1-a}}{\big(pD+\frac{c}{1-a}\big)T},
+  \end{equation}
+  strictly decreasing in $a$ and vanishing at $a_{\max}=1-c/((1-p)F)$. The audit crowds out the
+  human's own verification.
+\item[(ii)] In the collapsed state $x=0$ the cost rate is
+  $C_a=\nu\pi(1-q)D+\lambda[(1-a)(1-p)F+ac_a]$, linear in $a$: the optimal audit rate is
+  $a=1$ if $c_a<(1-p)F$ and $a=0$ otherwise.
+\item[(iii)] \emph{Forced re-verification.} If the approver must re-check a random fraction
+  $a$ of the alerts that would otherwise be stamped, the effective verification share is
+  $x_{\rm eff}=x+(1-x)a\ge a$ and the collapsed state $x=0$ is destabilised iff
+  $Sv(a,\lambda)>c+pD$, i.e.\ iff $a>x_{\rm tip}=\lambda/\lambda_c$ (with $\lambda<\lambda_c$).
+\end{enumerate}
+\end{proposition}
+
+An independent audit is a direct error-catching channel whose cost is linear in $a$; it pays
+whenever an audit costs less than the false-alarm loss it prevents, but it dilutes the human's
+incentive and shrinks the engagement window by \eqref{eq:audit}. A forced re-verification floor
+acts differently: it cannot help by itself when the stream exceeds $\lambda_c$, but below
+$\lambda_c$ a floor above the tipping point $x_{\rm tip}$ pulls the best-response dynamics into
+the engaged basin. In the vocabulary of the behavioural literature it is a cognitive forcing
+function \citep{bucinca2021} applied to the collapsed state, with the advantage that its strength
+has a closed-form threshold.
+
+\subsection{Decision rules}
+
+Table~\ref{tab:rules} collects the closed-form rules and their values at the baseline.
+
+\input{tables/tab_rules}
+
+\begin{corollary}[Policy]\label{cor:rules}
+At a stream $(\lambda,p)$:
+(0) if $(1-p)F\le c$, auto-process and drop the gate;
+(1) if $\lambda<\lambda_c$ and the approver is engaged ($x>x_{\rm tip}$), keep full review,
+but the marginal hour is worth most at $\lambda^*$;
+(2) if $\lambda>\Lambda^*$, cap the human's review at $\Lambda^*$ per hour and auto-process
+the rest;
+(3) if the stream has an uncertain tier with $\sigma\lambda<\lambda_c(p_L)$, escalate that tier
+only;
+(4) if the stream cannot be cut, staff $k>\lambda/\lambda_{\rm sus}$ approvers or rest a
+fraction $r>r^*$;
+(5) after a collapse, a forced re-check floor $a>x_{\rm tip}$ restarts engagement (only while
+$\lambda<\lambda_c$ and bias has not yet locked in); an independent audit pays $c_a<(1-p)F$
+per audited alert.
+\end{corollary}
+
+\section{Numerical verification in two independent environments}\label{sec:num}
+
+\paragraph{Environment 1 (continuous-time vigilance dynamics).} The state $(x,b,F)$ is
+integrated with the ODEs \eqref{eq:fast}--\eqref{eq:slow} over a $40$\,h shift with a small
+Euler--Maruyama noise ($\sigma=0.002$ per $\sqrt{\rm h}$ on $x$ and $b$). The environment
+knows no threshold: it only steps the equations and reports the late-window mean state.
+Cooldown is a square-wave duty cycle of period $1$\,h.
+
+\paragraph{Environment 2 (discrete-event escalation stream).} Cases arrive as a Poisson
+process at rate $\nu$; hazards and benign cases draw the Pareto score that realises the power-law
+ROC; every decision is realised (verification and success are Bernoulli draws) and the harms
+$D$, $F$, the verification cost $c$ and the audit cost are accumulated. The approver's
+attention follows the same best-response step per processed alert. The policy families are
+escalate-all, selective escalation of the uncertain band $[1/f,1/u)$, budget cap, rotation
+over $k$ approvers, and blind audit at cost $c_a=30$ per audited alert. The measured cost is
+the realised cost rate over the last three quarters of the shift, compared with the closed form
+of the predicted regime.
+
+\paragraph{Conditions.} There are $\HfNumCond$ conditions ($\HfNumVig$ in the continuous-time environment and
+$\HfNumStr$ in the stream environment), $\HfNumSeeds$ seeds each, one explicit seed per condition and
+one resumable part file; bootstrap intervals use $B=\HfNumBoot$ resamples. Table~\ref{tab:agreement}
+reports, per family, the largest deviation of the measured attention share from the closed form,
+the largest relative cost error and the number of conditions in which the predicted regime
+(engaged or collapsed) matches. Overall the regime matches in $\HfRegimeOk$ of $\HfRegimeN$
+conditions (the two ramp conditions carry no predicted regime); the largest deviation of $x$ is $\HfDevMax$ (environment 1; $\HfDevXVig$ over the
+vigilance families) and the stream conditions sit at their predicted corner to four decimals
+($\HfDevXStr$); the largest relative
+cost error is $\HfDevCostRel$\% (absolute $\HfDevCostAbs$), and the largest errors in accuracy
+and safety are $\HfDevAcc$ and $\HfDevSaf$. Figure~\ref{fig:agreement} plots closed form
+against measurement.
+
+\input{tables/tab_agreement}
+
+Table~\ref{tab:verif} lists the author-side numerical verifier: $\HfNumGroups$ groups of
+checks that re-derive each closed form by outcome enumeration, Monte Carlo, bisection or
+finite differences, sharing no algebra with \texttt{theory.py}.
+
+\input{tables/tab_verif}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_agreement.png}
+\caption{Closed form against measurement over every condition: (a) late-window attention
+share $x$; (b) realised cost rate in the stream environment; (c) accuracy. The diagonal is
+the identity.}
+\label{fig:agreement}
+\end{figure}
+
+At the baseline stream the measured cost is $\HfMeasBase$ against the closed form
+$\HfTheoBase$. The sweep tables give the detail: Table~\ref{tab:fold} (alert-rate fold, environment 1),
+Table~\ref{tab:roc} (ROC threshold sweep), Table~\ref{tab:bias} (fixed bias),
+Table~\ref{tab:fatigue} (fatigue ceiling and cooldown), and Tables~\ref{tab:sel}--\ref{tab:rotaudit}
+(selective escalation, budget cap, rotation and blind audit in environment 2).
+Figure~\ref{fig:fold} and Figure~\ref{fig:fatigue} show the fold and the slow states.
+
+\input{tables/tab_fold}
+\input{tables/tab_roc}
+\input{tables/tab_bias}
+\input{tables/tab_fatigue}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_bias_fatigue.png}
+\caption{(a) automation bias lowers the critical alert rate linearly; markers show the
+measured regime at fixed $b$. (b) the fatigue ceiling $\bar x$ and the tipping point cross at
+$\lambda_{\rm sus}$; points are the measured $x$ from the fatigue sweep. (c) cooldown rest
+fraction at $\lambda=40$/h: engagement returns above $r^*$.}
+\label{fig:fatigue}
+\end{figure}
+
+\input{tables/tab_sel}
+\input{tables/tab_cap}
+\input{tables/tab_rotaudit}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_defences.png}
+\caption{Defences at the collapsed $f=0.8$ stream: closed form (lines) and measurement
+(markers). (a) selective escalation against the escalated share $\sigma$; (b) alert budget cap
+against the review budget $\Lambda$, with the dotted line at $\Lambda^*$; (c) rotation over
+$k$ approvers; (d) independent blind audit of a fraction $a$.}
+\label{fig:defences}
+\end{figure}
+
+\input{tables/tab_policies}
+
+Table~\ref{tab:policies} puts the defences side by side at the collapsed $f=0.8$ stream: every
+one of them brings the cost rate below the collapsed escalate-all cost of $\HfCostColEight$ per
+hour (measured $\HfMeasColEight$; an engaged gate would cost $\HfCostEngEight$), by
+$\HfCostDropSel$\% (selective escalation), $\HfCostDropCap$\% (budget cap),
+$\HfCostDropRot$\% (four approvers: two give $\HfCostRotTwo$, four $\HfCostRotFour$) and
+$\HfCostDropAud$\% (blind audit of half the alerts, $\HfCostAuditHalf$). Half is the illustrative
+fraction: Proposition~\ref{prop:audit}(ii) makes $a=1$ the optimum of the collapsed state here,
+because $c_a=30<(1-p)F=94.1$, and it is worth $\HfCostAuditOne$/h, a reduction of
+$\HfCostDropAudOne$\% (closed form; the sweep in Figure~\ref{fig:defences}d stops at $a=0.5$).
+They are not interchangeable: the cap and rotation add
+capacity, selective escalation removes the confident tier from human view, and the audit adds
+an independent error channel.
+
+Two dynamic results deserve separate mention. First, a slow dose ramp (alert rate rising from
+$20$ to $55$/h over $80$\,h and back) collapses at $\lambda=\HfRampCross$/h rather than at
+$\lambda_c=\HfLcZero$/h: critical slowing down delays the fold, and the state does not return on
+the way back down (final $x=\HfRampFinal$). With bias dynamics on, the crossing is
+$\HfRampBiasCross$/h. The ramp peak itself is held below $\HfLamPhys$/h so that every alert rate it
+visits is still a realizable stream at precision $p_0$. Second, the bias dynamics reproduces the two regimes of
+Proposition~\ref{prop:bias}: from $(x_0,b_0)=(0.95,0.05)$ the bias decays to $0$
+($b_{\rm end}=\HfBEndTen$ at $\lambda=10$/h), while from $(0.05,0.95)$ it climbs to $1$ and the
+state stays collapsed at every alert rate tested.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Value and impact.}
+\emph{Mechanism.} An alert stream of rate $\lambda$ and precision $p$ lowers the verification
+quality $v(x,\lambda)$ of the approver's attention share, and because quality multiplies the
+value of checking, the gate has a fold at $\lambda_c=((1-p)F-c)/((c+pD)T)$ with the basin
+boundary $x_{\rm tip}=\lambda/\lambda_c$; automation bias and fatigue lower the threshold and
+can lock the collapsed state in. \emph{Who benefits.} The people who design or run
+human-in-the-loop gates (clinical decision support, fraud and transaction screening, security
+operations centres, driver assistance): they get explicit thresholds and a decision rule rather
+than an exhortation to stay vigilant. \emph{Which decision changes.} Whether to keep human
+review at all (automate when $(1-p)F\le c$); how many alerts a human should see per hour
+(cap at $\Lambda^*$, escalate only the uncertain tier, staff $k$ or rest $r^*$); and what to do
+after the gate has collapsed (forced re-verification above $x_{\rm tip}$, independent audit
+when $c_a<(1-p)F$). \emph{What this study cannot yet do.} There is no field or clinical
+measurement here: the parameters $\nu,\pi,\alpha,D,F,c,T,\alpha_f,\rho_f,\alpha_b,\gamma_b$
+are stylised, the attention law $v=x/(x+\lambda T)$ is an assumption rather than a measured
+psychometric curve, the ROC is a convenient power law, and the closed forms are checked against
+simulations of the model, not against a hospital or a trading desk. That is the next study.
+
+\paragraph{What the model says that the intuition does not.}
+Three results contradict the usual warning. (i) The cost is \emph{concave} in attention, so a
+policy of ``check more carefully'' has no interior optimum: partial checking is strictly
+dominated by one of the two corners (Proposition~\ref{prop:concavity}). (ii) A lower-precision
+stream has a \emph{higher} critical rate $\lambda_c$, because false alarms are what makes
+checking worth anything; the route from a good screen to collapse is automation bias, not
+error rate. (iii) An independent audit \emph{crowds out} the approver's own verification and
+shrinks the engagement window, while the same effort spent as a forced re-verification floor
+restarts engagement (Proposition~\ref{prop:audit}). The three findings share one geometry:
+thresholds and basins, not gradual diligence.
+
+\paragraph{Limitations.}
+(1) All parameter values are stylised; the truth of the thresholds is conditional on the model
+and no field data are used. (2) The attention law $v=x/(x+\lambda T)$ is assumed; a different
+concave shape would change the numbers but not the fold structure. (3) The screen is a static
+power-law ROC; learning, retraining and adversarial adaptation of the AI are out of scope.
+(4) The bias and fatigue equations are stylised dynamics; their parameters ($\alpha_b,\gamma_b,
+\alpha_f,\rho_f$) are not estimated. (5) Automation bias is modelled as a stake discount; the
+belief-updating mechanism behind it is not modelled. (6) No human peer review and no randomised
+experiment have been carried out on this version. One third-party adversarial audit was carried out
+on the previous version; every defect it listed is fixed here and answered in the response
+document, the numerical verifier remains author-side, and the corrected version has not been
+re-audited.
+
+\paragraph{Reproducibility.}
+The study folder contains the code (\texttt{src/}), the generated macros and tables
+(\texttt{latex/}), $\HfNumCond$ resumable condition files, the independent numerical verifier
+($\HfNumGroups$ groups, $\HfNumChecks$ checks), the number audit
+(\texttt{check\_numbers.py}: regeneration, claims, PDF text, prose numbers, formula claims) and
+the bibliography record ($\HfNumBib$ entries, $\HfNumBibOk$ matched, $\HfNumCited$ cited:
+$\HfNumArxiv$ arXiv and $\HfNumDoi$ Crossref). The unit test suite has $\HfNumTests$ tests.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Proofs}
+
+\subsection*{Lemma~\ref{lem:roc}}
+$\lambda'(f)=\nu[\pi\alpha f^{\alpha-1}+(1-\pi)]>0$ for $\alpha<1$, with $\lambda(f)\to0$ as
+$f\to0$ and $\lambda(1)=\nu$. Write $p(f)=\pi/[\pi+(1-\pi)f^{1-\alpha}]$, which is strictly
+decreasing because $1-\alpha>0$; its limits are $1$ and $\pi$. The missed-hazard rate is
+$\nu\pi(1-q)=\nu\pi(1-f^{\alpha})$. $\square$
+
+\subsection*{Proposition~\ref{prop:verify}}
+(i) Conditional on an alert the expected cost of verifying (probability $x$) is
+$c+(1-v)S$: the cost $c$ plus, on the $1-v$ chance that the check fails, the expected harm of
+the wrong decision $S=pD+(1-p)F$. Rubber-stamping costs $(1-p)F$: the flag is followed, so a
+false alarm is acted on and a true alarm is confirmed. Weighting by $x$ and adding the
+AI-missed hazards gives \eqref{eq:cost}; comparing $x=1$ and $x=0$ gives
+$C(1)-C(0)=\lambda[c+(1-v(1))S-(1-p)F]$ with $1-v(1)=\lambda T/(1+\lambda T)$.
+(ii) The difference between verifying a marginal alert and stamping it is
+$c+(1-v)S-(1-p)F=S v-(c+pD)=\Delta(x)$ using $S-(1-p)F=pD$. If $(1-p)F\le c$ then
+$\Delta(x)\le S\cdot1-(c+pD)=(1-p)F-c\le0$ for all $x$ and $\lambda$, and the inequality is strict
+whenever $\lambda>0$ (equality needs $v=1$, i.e.\ $\lambda=0$).
+(iii) With $(1-p)F>c$, solve $Sx/(x+\lambda T)=c+pD$: $x(S-c-pD)=(c+pD)\lambda T$, hence
+$x=\lambda T(c+pD)/((1-p)F-c)=\lambda/\lambda_c$. It lies in $(0,1)$ iff $\lambda<\lambda_c$,
+and $\Delta'(x)=S\lambda T/(x+\lambda T)^2>0$. $\square$
+
+\subsection*{Proposition~\ref{prop:concavity}}
+(i) Differentiating \eqref{eq:cost} twice,
+$C'(x)=\lambda[c+(1-v)S-xSv'-(1-p)F]$ and
+$C''(x)=\lambda[-2Sv'-xSv'']=-2\lambda S(\lambda T)^2/(x+\lambda T)^3<0$ because
+$v'=\lambda T/(x+\lambda T)^2$ and $v''=-2\lambda T/(x+\lambda T)^3$. A concave function on a
+compact interval attains its minimum at an endpoint; $C(1)<C(0)$ iff $\lambda<\lambda_c$ by
+Proposition~\ref{prop:verify}.
+(ii) At $x=0$, $\Delta(0)=-(c+pD)<0$, so $\dot x<0$ near $0$ and $x=0$ is locally stable. For
+$0<\lambda<\lambda_c$, $\Delta(0)<0<\Delta(1)$ so $\Delta$ changes sign once at $x_{\rm tip}$;
+between $0$ and $x_{\rm tip}$ $\dot x<0$ and above $x_{\rm tip}$ $\dot x>0$, so $x_{\rm tip}$ is
+unstable and $x=1$ is stable. For $\lambda>\lambda_c$, $\Delta(1)<0$ and $\Delta<0$ on
+$(0,1)$, so $x=0$ is globally stable; at $\lambda=\lambda_c$ one has $\Delta(1)=0$, so $x=1$
+remains a fixed point but $\Delta<0$ below it and $x=1$ repels.
+(iii) At $\lambda=\lambda_c$, $x_{\rm tip}=1$; for $\lambda>\lambda_c$ the root has left
+$[0,1]$ and the engaged equilibrium no longer exists. The hysteresis statement follows
+because $x=0$ remains a fixed point of \eqref{eq:fast} for every $\lambda$. $\square$
+
+\subsection*{Proposition~\ref{prop:gate}}
+$V(\lambda)=\lambda[(1-p)F-c-S\lambda T/(1+\lambda T)]$ attains $0$ at $\lambda=0$ and at
+$\lambda_c$ (where $S\lambda_cT/(1+\lambda_cT)=(1-p)F-c$ by direct substitution). Differentiating,
+$V'(\lambda)=A-S(2\lambda T+\lambda^2T^2)/(1+\lambda T)^2$ with $A=(1-p)F-c$, and
+$V''(\lambda)=-2ST/(1+\lambda T)^3<0$. Setting $V'=0$: using
+$(2u+u^2)/(1+u)^2=1-1/(1+u)^2$ with $u=\lambda T$ gives $1/(1+u)^2=1-A/S=(c+pD)/S$, hence
+$u=\sqrt{S/(c+pD)}-1$ and $\lambda^*$ of \eqref{eq:lamstar}. Substituting $u$ back,
+$V(\lambda^*)=\lambda^*[A-Su/(1+u)]$ and $S u/(1+u)=S-\sqrt{S(c+pD)}$, so the bracket is
+$\sqrt{S(c+pD)}-(c+pD)=(c+pD)(\sqrt{S/(c+pD)}-1)$, giving \eqref{eq:gatestar}. Finally
+$\lambda^*<\lambda_c$ because $\sqrt{S/(c+pD)}-1=(S-(c+pD))/(\sqrt{S(c+pD)}+c+pD)<(S-(c+pD))/(c+pD)=\lambda_cT$.
+$\square$
+
+\subsection*{Proposition~\ref{prop:bias}}
+(i) Verification needs $(1-b)Sv>c+pD$; since $v\le1$, a necessary condition is
+$(1-b)S>c+pD$, i.e.\ $b<1-(c+pD)/S=b_{\max}$; at equality no $\lambda$ pays.
+(ii) Replacing $S$ by $(1-b)S$ in the definition of $\lambda_c$,
+$\lambda_c(b)=((1-b)S-c-pD)/((c+pD)T)=\lambda_c(0)(1-bS/(S-c-pD))=\lambda_c(0)(1-b/b_{\max})$
+using $b_{\max}=(S-c-pD)/S$.
+(iii) $\dot b=0$ gives $\alpha_b(1-x)(1-b)=\gamma_b(1-p)xb$, solved by \eqref{eq:bstar}. Its
+derivative has the sign of $-\alpha_b[\alpha_b(1-x)+\gamma_b(1-p)x]-\alpha_b(1-x)[-\alpha_b+\gamma_b(1-p)]<0$.
+At $x=0$ the equilibrium is $b^*=1$, and $\lambda_c(1)=((0)S-c-pD)/((c+pD)T)<0$. $\square$
+
+\subsection*{Proposition~\ref{prop:fatigue}}
+(i) $\dot\Phi=0$ gives $\Phi^*=\alpha_f\lambda/\rho_f$. (ii) With the ceiling, the constrained
+equilibrium $x=\bar x$ requires $\bar x>x_{\rm tip}(\lambda)$, i.e.\
+$1-\alpha_f\lambda/\rho_f>\lambda/\lambda_c$; multiplying by $\rho_f\lambda_c$ gives
+$\lambda(\alpha_f\lambda_c+\rho_f)<\rho_f\lambda_c$, which is \eqref{eq:lassus}. (iii)
+Differentiate $\lambda_{\rm sus}=\rho_f\lambda_c/(\rho_f+\alpha_f\lambda_c)$ in $\alpha_f$ and
+$\rho_f$. $\square$
+
+\subsection*{Proposition~\ref{prop:sel}}
+(i) With probability $1-\sigma$ the alert is in $H$ and auto-acted: a false alarm costs $F$, a
+hazard is confirmed. With probability $\sigma$ it is in $L$ at rate $\lambda_e=\sigma\lambda$
+and precision $p_L$, handled exactly as in \eqref{eq:cost} with $S_L$. (ii)
+$J_{\rm SEL}(1)-J_{\rm SEL}(0)=\lambda_e[c+(1-v_e(1))S_L-(1-p_L)F]$, which is negative iff
+$\lambda_e<\lambda_c(p_L)$ by the argument of Proposition~\ref{prop:verify}. At $x=0$,
+$J_{\rm SEL}(0)=\nu\pi(1-q)D+\lambda(1-\sigma)(1-p_H)F+\lambda\sigma(1-p_L)F$ and
+$(1-\sigma)(1-p_H)+\sigma(1-p_L)=1-p$ because $\sigma p_L+(1-\sigma)p_H=p$. (iii) follows.
+(iv) $J_{\rm SEL}(1)$ is constant plus $\lambda(1-\sigma)(1-p_H)F+\sigma\lambda[c+S_L\sigma\lambda T/(1+\sigma\lambda T)]$;
+differentiating in $\sigma$ and setting $u=\sigma\lambda T$ gives
+$-(1-p_H)F+c+S_L u(2+u)/(1+u)^2=0$, hence $1/(1+u)^2=1-A_H/S_L$ and $u=\sqrt{S_L/(S_L-A_H)}-1$.
+$\square$
+
+\subsection*{Proposition~\ref{prop:cap}}
+(i) Direct differentiation: $J_{\rm cap}'( \Lambda)=-(1-p)F+c+S(2\Lambda T+\Lambda^2T^2)/(1+\Lambda T)^2$
+and $J_{\rm cap}''(\Lambda)=2ST/(1+\Lambda T)^3>0$.
+(ii) Setting $J_{\rm cap}'=0$ gives $1-1/(1+\Lambda T)^2=A/S$, the equation of
+Proposition~\ref{prop:gate} with root $\lambda^*$, and $\lambda^*<\lambda_c$.
+(iii) $J_{\rm cap}(\Lambda^*)-C(0)=\Lambda^*[c+S\Lambda^*T/(1+\Lambda^*T)-(1-p)F]$ and the bracket
+equals $-S\sqrt{\theta}(1-\sqrt{\theta})$ with $\theta=(c+pD)/S$; $\Delta_{\rm cap}=-\Lambda^*$
+times the bracket gives \eqref{eq:capgain} because $\Lambda^*S\sqrt{\theta}=S(1-\sqrt{\theta})/T$.
+The argument evaluates $J_{\rm cap}$ at $\Lambda^*$, so it presumes $\Lambda^*\le\lambda$; when
+$\lambda<\Lambda^*$ the feasible optimum is $\Lambda=\lambda$, $J_{\rm cap}(\lambda)=C(1)$ and
+the gain is $V(\lambda)$, which is the statement of part (iii). $\square$
+
+\subsection*{Proposition~\ref{prop:cool}}
+(i) The cycle-averaged $\dot F$ is zero when $\alpha_f\lambda(1-r)=\rho_f\bar F$; substituting
+$\bar x=1-\bar F>x_{\rm tip}$ gives \eqref{eq:cool}. (ii) Each of the $k$ approvers sees
+$\lambda/k$ and faces the fatigue ceiling; the condition $\lambda/k<\lambda_{\rm sus}$ is
+\eqref{eq:lassus}. With engagement the cost per alert is $c+(1-v(1,\lambda/k))S$, giving $C_k$,
+decreasing in $k$ because $\lambda/k$ falls. $\square$
+
+\subsection*{Proposition~\ref{prop:audit}}
+(i) Verifying costs $c+(1-a)(1-v)S$ (an error is caught by the audit with probability $a$);
+stamping costs $(1-a)(1-p)F$. Verifying is better iff $(1-a)vS>c+(1-a)pD$, i.e.\
+$vS>pD+c/(1-a)$. Substituting $v(1)=1/(1+\lambda T)$ gives \eqref{eq:audit}; the numerator is
+strictly decreasing in $a$ and the denominator is increasing, so $\lambda_c(a)$ decreases and
+vanishes at $1-a=c/((1-p)F)$. (ii) at $x=0$ the error rate is $(1-a)(1-p)F$ and the audit cost is
+$a c_a$ per alert; linearity gives the bang-bang optimum. (iii) with the floor $a$,
+$x_{\rm eff}=a$ at $x=0$; $\Delta=S v(a)>c+pD$ iff $a>x_{\rm tip}$ by
+Proposition~\ref{prop:verify}. $\square$
+
+\end{document}

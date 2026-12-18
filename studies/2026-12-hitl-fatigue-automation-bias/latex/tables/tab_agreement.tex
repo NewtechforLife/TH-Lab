@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrcr}
+\toprule
+family & conditions & max $\vert x - x_{\rm closed}\vert$ & max relative cost error & regime match \\
+\midrule
+alert-rate fold & 12 & 0.0016 & 0.00\% & 12/12 \\
+collapsed basin & 12 & 0.0003 & 0.00\% & 12/12 \\
+tipping-point basin & 6 & 0.0015 & 0.00\% & 6/6 \\
+ROC threshold sweep & 9 & 0.0017 & 0.00\% & 9/9 \\
+automation bias & 18 & 0.0027 & 0.00\% & 18/18 \\
+bias dynamics & 6 & 0.0015 & 0.00\% & 6/6 \\
+fatigue ceiling & 8 & 0.0003 & 0.00\% & 8/8 \\
+cooldown rest & 8 & 0.0050 & 0.00\% & 8/8 \\
+stream, escalate all & 9 & 0.0000 & 1.42\% & 9/9 \\
+selective escalation & 6 & 0.0000 & 0.52\% & 6/6 \\
+budget cap & 8 & 0.0000 & 0.79\% & 8/8 \\
+rotation & 4 & 0.0000 & 0.74\% & 4/4 \\
+blind audit & 8 & 0.0000 & 1.39\% & 8/8 \\
+parameter cells & 6 & 0.0000 & 1.55\% & 6/6 \\
+\bottomrule
+\end{tabular}
+\caption{Closed form against measurement over every condition (30 seeds each).}\label{tab:agreement}
+\end{table}
