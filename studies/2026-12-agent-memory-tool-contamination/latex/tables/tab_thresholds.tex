@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llcc}
+\toprule
+defence & single-defence critical condition & baseline value & critical cost $K_d^{\star}$ \\
+\midrule
+least-privilege partition & $C \ge C^{\star}=\tau_0/(1-\pi_0)$ & \AmCritC & \AmCostCritPart \\
+TTL forgetting & $f_T \le f_T^{\star}=(1-\tau_0)/\pi_0$ & \AmCritTTL{} turns ($\mu^{\star}=\AmCritMu$) & \AmCostCritTTL \\
+memory sanitization & $s \ge s^{\star}=(\tau_0+\pi_0-1)/\pi_0$ & \AmCritS & \AmCostCritSan \\
+provenance isolation & $p \ge p^{\star}=1-1/(\tau_0+\pi_0)$ & \AmCritP & \AmCostCritProv \\
+\bottomrule
+\end{tabular}
+\caption{Critical single-defence conditions for $R_{\rm eff}\le 1$ at the baseline ($\tau_0=\AmTauZero$, $\pi_0=\AmPiZero$). TTL and sanitization are feasible only while $\tau_0<1$; partition is feasible only while $\pi_0<1$; provenance isolation is always feasible when $\tau_0+\pi_0>1$. The critical cost is the closed-form cost $K_d^{\star}$ from Proposition~\ref{prop:frontier}.}\label{tab:thresholds}
+\end{table}

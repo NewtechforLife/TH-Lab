@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+verification group & checks & max err / margin$^\dagger$ \\
+\midrule
+r0\_nextgen & 42 & 2.22e-16 \\
+equilibrium & 111 & 9.99e-16 \\
+ode\_convergence & 17 & 7.33e-11 \\
+shares & 120 & 1.44e-15 \\
+stability & 36 & -7.07e-03$^\dagger$ \\
+defense\_thresholds & 30 & 0.00e+00 \\
+permission\_coupling & 20 & 2.78e-17 \\
+frontier\_kkt & 132 & 4.16e-11 \\
+branching & 39 & 5.33e-15 \\
+reignition & 25 & 5.77e-02 \\
+monotonicity & 49 & 0.00e+00 \\
+\bottomrule
+\end{tabular}
+\caption{Independent verification of the closed forms ($\texttt{src/verify\_theory.py}$): every group re-derives its claim by a route that does not call the closed form under test. Unless marked, the last column is the largest absolute residual of the group. $^\dagger$ For \texttt{stability} it is the largest real part of the Jacobian eigenvalues at the interior equilibrium --- a stability margin, so a negative value means stable, not an error. The Monte-Carlo cross-check dominates the \texttt{reignition} group (second from last); the last group, \texttt{monotonicity}, is exact.}\label{tab:verif}
+\end{table}

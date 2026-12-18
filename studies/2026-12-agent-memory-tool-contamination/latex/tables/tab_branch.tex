@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+group & env & parameters & quantity & theory & measured \\
+\midrule
+mf\_extinct & A & $\tau_0=0.75,\ \pi_0=0.50$ & u & 0.1470 & 0.153 [0.144, 0.161] \\
+mf\_extinct & A & $\tau_0=0.60,\ \pi_0=0.90$ & u & 0.2301 & 0.238 [0.229, 0.249] \\
+mf\_extinct & A & $\tau_0=0.90,\ \pi_0=0.20$ & u & 0.0763 & 0.077 [0.071, 0.083] \\
+mf\_extinct & A & $\tau_0=0.45,\ \pi_0=0.30$ & u & 0.0000 & 0.000 [0.000, 0.000] \\
+de\_intro & B & $\tau_0=0.75,\ \pi_0=0.50$ & u & 0.1470 & 0.140 [0.100, 0.180] \\
+de\_intro & B & $\tau_0=0.60,\ \pi_0=0.90$ & u & 0.2301 & 0.270 [0.227, 0.313] \\
+de\_intro & B & $\tau_0=0.90,\ \pi_0=0.20$ & u & 0.0763 & 0.087 [0.053, 0.123] \\
+de\_intro & B & $\tau_0=0.45,\ \pi_0=0.30$ & u & 0.0000 & 0.000 [0.000, 0.000] \\
+mf\_reseed & A & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=1$ & $p_{\rm re}$ & 0.1553 & 0.159 [0.149, 0.170] \\
+mf\_reseed & A & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=2$ & $p_{\rm re}$ & 0.2864 & 0.292 [0.282, 0.301] \\
+mf\_reseed & A & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=5$ & $p_{\rm re}$ & 0.5698 & 0.585 [0.571, 0.599] \\
+mf\_reseed & A & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=10$ & $p_{\rm re}$ & 0.8150 & 0.833 [0.820, 0.845] \\
+mf\_reseed & A & $\tau_0=0.45,\ \pi_0=0.30$ $M_0=5$ & $p_{\rm re}$ & 0.0000 & 0.000 [0.000, 0.001] \\
+mf\_reseed & A & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=5$ $p=0.10$ & $p_{\rm re}$ & 0.3729 & 0.369 [0.359, 0.380] \\
+de\_reseed & B & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=2$ & $p_{\rm re}$ & 0.2864 & 0.323 [0.270, 0.373] \\
+de\_reseed & B & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=5$ & $p_{\rm re}$ & 0.5698 & 0.593 [0.537, 0.647] \\
+de\_reseed & B & $\tau_0=0.75,\ \pi_0=0.50$ $M_0=10$ & $p_{\rm re}$ & 0.8150 & 0.883 [0.850, 0.913] \\
+de\_reseed & B & $\tau_0=0.45,\ \pi_0=0.30$ $M_0=10$ & $p_{\rm re}$ & 0.0000 & 0.000 [0.000, 0.000] \\
+mean total & A & $\tau_0=0.45,\ \pi_0=0.30$ (subcritical) & $R/(1-R)$ & 3.00 & 3.09 \\
+\bottomrule
+\end{tabular}
+\caption{Branching checks ($\lambda=0$ in every row). $u$ is the outbreak probability from one contaminated agent (Proposition~\ref{prop:branch}); $p_{\rm re}$ is the re-ignition probability from $M_0$ stale poisoned memory items. The last row is the mean number of new infections caused by one index case in the subcritical regime ($\tau_0=0.45$, $\pi_0=0.30$, $R_{\rm sum}=0.75$). 30 seeds; environment A uses 200 branching trials per seed, environment B 10 agent-level introductions per seed.}\label{tab:branch}
+\end{table}

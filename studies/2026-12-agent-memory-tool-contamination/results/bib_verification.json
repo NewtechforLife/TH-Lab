@@ -1,0 +1,513 @@
+{
+ "checked": "2026-12-18",
+ "entries": {
+  "greshake2023not": {
+   "id": "2302.12173",
+   "arxiv_id_full": "2302.12173v2",
+   "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+   "authors": [
+    "Kai Greshake",
+    "Sahar Abdelnabi",
+    "Shailesh Mishra",
+    "Christoph Endres",
+    "Thorsten Holz",
+    "Mario Fritz"
+   ],
+   "published": "2023-02-23",
+   "source": "arxiv",
+   "bib_key": "greshake2023not",
+   "match": true
+  },
+  "perez2022ignore": {
+   "id": "2211.09527",
+   "arxiv_id_full": "2211.09527v1",
+   "title": "Ignore Previous Prompt: Attack Techniques For Language Models",
+   "authors": [
+    "Fábio Perez",
+    "Ian Ribeiro"
+   ],
+   "published": "2022-11-17",
+   "source": "arxiv",
+   "bib_key": "perez2022ignore",
+   "match": true
+  },
+  "liu2023prompt": {
+   "id": "2306.05499",
+   "arxiv_id_full": "2306.05499v3",
+   "title": "Prompt Injection attack against LLM-integrated Applications",
+   "authors": [
+    "Yi Liu",
+    "Gelei Deng",
+    "Yuekang Li",
+    "Kailong Wang",
+    "Zihao Wang",
+    "Xiaofeng Wang",
+    "Tianwei Zhang",
+    "Yepang Liu",
+    "Haoyu Wang",
+    "Yan Zheng",
+    "Leo Yu Zhang",
+    "Yang Liu"
+   ],
+   "published": "2023-06-08",
+   "source": "arxiv",
+   "bib_key": "liu2023prompt",
+   "match": true
+  },
+  "debenedetti2024agentdojo": {
+   "id": "2406.13352",
+   "arxiv_id_full": "2406.13352v3",
+   "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+   "authors": [
+    "Edoardo Debenedetti",
+    "Jie Zhang",
+    "Mislav Balunović",
+    "Luca Beurer-Kellner",
+    "Marc Fischer",
+    "Florian Tramèr"
+   ],
+   "published": "2024-06-19",
+   "source": "arxiv",
+   "bib_key": "debenedetti2024agentdojo",
+   "match": true
+  },
+  "ruan2023identifying": {
+   "id": "2309.15817",
+   "arxiv_id_full": "2309.15817v2",
+   "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+   "authors": [
+    "Yangjun Ruan",
+    "Honghua Dong",
+    "Andrew Wang",
+    "Silviu Pitis",
+    "Yongchao Zhou",
+    "Jimmy Ba",
+    "Yann Dubois",
+    "Chris J. Maddison",
+    "Tatsunori Hashimoto"
+   ],
+   "published": "2023-09-25",
+   "source": "arxiv",
+   "bib_key": "ruan2023identifying",
+   "match": true
+  },
+  "chen2024agentpoison": {
+   "id": "2407.12784",
+   "arxiv_id_full": "2407.12784v1",
+   "title": "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases",
+   "authors": [
+    "Zhaorun Chen",
+    "Zhen Xiang",
+    "Chaowei Xiao",
+    "Dawn Song",
+    "Bo Li"
+   ],
+   "published": "2024-07-17",
+   "source": "arxiv",
+   "bib_key": "chen2024agentpoison",
+   "match": true
+  },
+  "zou2024poisonedrag": {
+   "id": "2402.07867",
+   "arxiv_id_full": "2402.07867v3",
+   "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models",
+   "authors": [
+    "Wei Zou",
+    "Runpeng Geng",
+    "Binghui Wang",
+    "Jinyuan Jia"
+   ],
+   "published": "2024-02-12",
+   "source": "arxiv",
+   "bib_key": "zou2024poisonedrag",
+   "match": true
+  },
+  "lee2024promptinfection": {
+   "id": "2410.07283",
+   "arxiv_id_full": "2410.07283v1",
+   "title": "Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems",
+   "authors": [
+    "Donghyun Lee",
+    "Mo Tiwari"
+   ],
+   "published": "2024-10-09",
+   "source": "arxiv",
+   "bib_key": "lee2024promptinfection",
+   "match": true
+  },
+  "yu2024netsafe": {
+   "id": "2410.15686",
+   "arxiv_id_full": "2410.15686v1",
+   "title": "NetSafe: Exploring the Topological Safety of Multi-agent Networks",
+   "authors": [
+    "Miao Yu",
+    "Shilong Wang",
+    "Guibin Zhang",
+    "Junyuan Mao",
+    "Chenlong Yin",
+    "Qijiong Liu",
+    "Qingsong Wen",
+    "Kun Wang",
+    "Yang Wang"
+   ],
+   "published": "2024-10-21",
+   "source": "arxiv",
+   "bib_key": "yu2024netsafe",
+   "match": true
+  },
+  "cohen2024worm": {
+   "id": "2403.02817",
+   "arxiv_id_full": "2403.02817v2",
+   "title": "Here Comes The AI Worm: Unleashing Zero-click Worms that Target GenAI-Powered Applications",
+   "authors": [
+    "Stav Cohen",
+    "Ron Bitton",
+    "Ben Nassi"
+   ],
+   "published": "2024-03-05",
+   "source": "arxiv",
+   "bib_key": "cohen2024worm",
+   "match": true
+  },
+  "chen2024struq": {
+   "id": "2402.06363",
+   "arxiv_id_full": "2402.06363v2",
+   "title": "StruQ: Defending Against Prompt Injection with Structured Queries",
+   "authors": [
+    "Sizhe Chen",
+    "Julien Piet",
+    "Chawin Sitawarin",
+    "David Wagner"
+   ],
+   "published": "2024-02-09",
+   "source": "arxiv",
+   "bib_key": "chen2024struq",
+   "match": true
+  },
+  "hines2024spotlighting": {
+   "id": "2403.14720",
+   "arxiv_id_full": "2403.14720v1",
+   "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+   "authors": [
+    "Keegan Hines",
+    "Gary Lopez",
+    "Matthew Hall",
+    "Federico Zarfati",
+    "Yonatan Zunger",
+    "Emre Kiciman"
+   ],
+   "published": "2024-03-20",
+   "source": "arxiv",
+   "bib_key": "hines2024spotlighting",
+   "match": true
+  },
+  "debenedetti2025camel": {
+   "id": "2503.18813",
+   "arxiv_id_full": "2503.18813v2",
+   "title": "Defeating Prompt Injections by Design",
+   "authors": [
+    "Edoardo Debenedetti",
+    "Ilia Shumailov",
+    "Tianqi Fan",
+    "Jamie Hayes",
+    "Nicholas Carlini",
+    "Daniel Fabian",
+    "Christoph Kern",
+    "Chongyang Shi",
+    "Andreas Terzis",
+    "Florian Tramèr"
+   ],
+   "published": "2025-03-24",
+   "source": "arxiv",
+   "bib_key": "debenedetti2025camel",
+   "match": true
+  },
+  "chen2024secalign": {
+   "id": "2410.05451",
+   "arxiv_id_full": "2410.05451v3",
+   "title": "SecAlign: Defending Against Prompt Injection with Preference Optimization",
+   "authors": [
+    "Sizhe Chen",
+    "Arman Zharmagambetov",
+    "Saeed Mahloujifar",
+    "Kamalika Chaudhuri",
+    "David Wagner",
+    "Chuan Guo"
+   ],
+   "published": "2024-10-07",
+   "source": "arxiv",
+   "bib_key": "chen2024secalign",
+   "match": true
+  },
+  "inan2023llamaguard": {
+   "id": "2312.06674",
+   "arxiv_id_full": "2312.06674v1",
+   "title": "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations",
+   "authors": [
+    "Hakan Inan",
+    "Kartikeya Upasani",
+    "Jianfeng Chi",
+    "Rashi Rungta",
+    "Krithika Iyer",
+    "Yuning Mao",
+    "Michael Tontchev",
+    "Qing Hu",
+    "Brian Fuller",
+    "Davide Testuggine",
+    "Madian Khabsa"
+   ],
+   "published": "2023-12-07",
+   "source": "arxiv",
+   "bib_key": "inan2023llamaguard",
+   "match": true
+  },
+  "park2023generative": {
+   "id": "2304.03442",
+   "arxiv_id_full": "2304.03442v2",
+   "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+   "authors": [
+    "Joon Sung Park",
+    "Joseph C. O'Brien",
+    "Carrie J. Cai",
+    "Meredith Ringel Morris",
+    "Percy Liang",
+    "Michael S. Bernstein"
+   ],
+   "published": "2023-04-07",
+   "source": "arxiv",
+   "bib_key": "park2023generative",
+   "match": true
+  },
+  "packer2023memgpt": {
+   "id": "2310.08560",
+   "arxiv_id_full": "2310.08560v2",
+   "title": "MemGPT: Towards LLMs as Operating Systems",
+   "authors": [
+    "Charles Packer",
+    "Sarah Wooders",
+    "Kevin Lin",
+    "Vivian Fang",
+    "Shishir G. Patil",
+    "Ion Stoica",
+    "Joseph E. Gonzalez"
+   ],
+   "published": "2023-10-12",
+   "source": "arxiv",
+   "bib_key": "packer2023memgpt",
+   "match": true
+  },
+  "liu2023formalizing": {
+   "id": "2310.12815",
+   "arxiv_id_full": "2310.12815v5",
+   "title": "Formalizing and Benchmarking Prompt Injection Attacks and Defenses",
+   "authors": [
+    "Yupei Liu",
+    "Yuqi Jia",
+    "Runpeng Geng",
+    "Jinyuan Jia",
+    "Neil Zhenqiang Gong"
+   ],
+   "published": "2023-10-19",
+   "source": "arxiv",
+   "bib_key": "liu2023formalizing",
+   "match": true
+  },
+  "zhang2024asb": {
+   "id": "2410.02644",
+   "arxiv_id_full": "2410.02644v4",
+   "title": "Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents",
+   "authors": [
+    "Hanrong Zhang",
+    "Jingyuan Huang",
+    "Kai Mei",
+    "Yifei Yao",
+    "Zhenting Wang",
+    "Chenlu Zhan",
+    "Hongwei Wang",
+    "Yongfeng Zhang"
+   ],
+   "published": "2024-10-03",
+   "source": "arxiv",
+   "bib_key": "zhang2024asb",
+   "match": true
+  },
+  "kim2025promptflow": {
+   "id": "2503.15547",
+   "arxiv_id_full": "2503.15547v2",
+   "title": "Prompt Flow Integrity to Prevent Privilege Escalation in LLM Agents",
+   "authors": [
+    "Juhee Kim",
+    "Woohyuk Choi",
+    "Byoungyoung Lee"
+   ],
+   "published": "2025-03-17",
+   "source": "arxiv",
+   "bib_key": "kim2025promptflow",
+   "match": true
+  },
+  "diekmann1990": {
+   "doi": "10.1007/BF00178324",
+   "title": "On the definition and the computation of the basic reproduction ratio R 0 in models for infectious diseases in heterogeneous populations",
+   "authors": [
+    "O. Diekmann",
+    "J.A.P. Heesterbeek",
+    "J.A.J. Metz"
+   ],
+   "year": 1990,
+   "source": "crossref",
+   "container": "Journal of Mathematical Biology",
+   "bib_key": "diekmann1990",
+   "match": true
+  },
+  "vandendriessche2002": {
+   "doi": "10.1016/S0025-5564(02)00108-6",
+   "title": "Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission",
+   "authors": [
+    "P. van den Driessche",
+    "James Watmough"
+   ],
+   "year": 2002,
+   "source": "crossref",
+   "container": "Mathematical Biosciences",
+   "bib_key": "vandendriessche2002",
+   "match": true
+  },
+  "hethcote2000": {
+   "doi": "10.1137/S0036144500371907",
+   "title": "The Mathematics of Infectious Diseases",
+   "authors": [
+    "Herbert W. Hethcote"
+   ],
+   "year": 2000,
+   "source": "crossref",
+   "container": "SIAM Review",
+   "bib_key": "hethcote2000",
+   "match": true
+  },
+  "kermack1927": {
+   "doi": "10.1098/rspa.1927.0118",
+   "title": "A contribution to the mathematical theory of epidemics",
+   "authors": [
+    "William Ogilvy Kermack",
+    "A. G. McKendrick"
+   ],
+   "year": 1927,
+   "source": "crossref",
+   "container": "Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character",
+   "bib_key": "kermack1927",
+   "match": true
+  },
+  "pastorsatorras2001": {
+   "doi": "10.1103/PhysRevLett.86.3200",
+   "title": "Epidemic Spreading in Scale-Free Networks",
+   "authors": [
+    "Romualdo Pastor-Satorras",
+    "Alessandro Vespignani"
+   ],
+   "year": 2001,
+   "source": "crossref",
+   "container": "Physical Review Letters",
+   "bib_key": "pastorsatorras2001",
+   "match": true
+  },
+  "lloydsmith2005": {
+   "doi": "10.1038/nature04153",
+   "title": "Superspreading and the effect of individual variation on disease emergence",
+   "authors": [
+    "J. O. Lloyd-Smith",
+    "S. J. Schreiber",
+    "P. E. Kopp",
+    "W. M. Getz"
+   ],
+   "year": 2005,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "lloydsmith2005",
+   "match": true
+  },
+  "athreya1972": {
+   "doi": "10.1007/978-3-642-65371-1",
+   "title": "Branching Processes",
+   "authors": [
+    "Krishna B. Athreya",
+    "Peter E. Ney"
+   ],
+   "year": 1972,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "athreya1972",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 27,
+ "n_matched": 27,
+ "n_arxiv": 20,
+ "n_doi": 7,
+ "n_cited": 27,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "athreya1972",
+  "chen2024agentpoison",
+  "chen2024secalign",
+  "chen2024struq",
+  "cohen2024worm",
+  "debenedetti2024agentdojo",
+  "debenedetti2025camel",
+  "diekmann1990",
+  "greshake2023not",
+  "hethcote2000",
+  "hines2024spotlighting",
+  "inan2023llamaguard",
+  "kermack1927",
+  "kim2025promptflow",
+  "lee2024promptinfection",
+  "liu2023formalizing",
+  "liu2023prompt",
+  "lloydsmith2005",
+  "packer2023memgpt",
+  "park2023generative",
+  "pastorsatorras2001",
+  "perez2022ignore",
+  "ruan2023identifying",
+  "vandendriessche2002",
+  "yu2024netsafe",
+  "zhang2024asb",
+  "zou2024poisonedrag"
+ ],
+ "bib_keys": [
+  "athreya1972",
+  "chen2024agentpoison",
+  "chen2024secalign",
+  "chen2024struq",
+  "cohen2024worm",
+  "debenedetti2024agentdojo",
+  "debenedetti2025camel",
+  "diekmann1990",
+  "greshake2023not",
+  "hethcote2000",
+  "hines2024spotlighting",
+  "inan2023llamaguard",
+  "kermack1927",
+  "kim2025promptflow",
+  "lee2024promptinfection",
+  "liu2023formalizing",
+  "liu2023prompt",
+  "lloydsmith2005",
+  "packer2023memgpt",
+  "park2023generative",
+  "pastorsatorras2001",
+  "perez2022ignore",
+  "ruan2023identifying",
+  "vandendriessche2002",
+  "yu2024netsafe",
+  "zhang2024asb",
+  "zou2024poisonedrag"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "6ad037dc9356e68598dbf32236c486847110380e80644ee6a3068c6704e0c742",
+  "main_tex_sha256": "aee81355543dbce6b47eb64a7bd6675c051efbf21976d913d8888eee16cc7540"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "checked": "2026-12-18",
+ "groups": {
+  "r0_nextgen": {
+   "passed": true,
+   "n": 42,
+   "max_err": 2.220446049250313e-16,
+   "detail": "spectral radius of raw FV^{-1} vs closed-form R_0; DFE Jacobian sign == R_sum-1"
+  },
+  "equilibrium": {
+   "passed": true,
+   "n": 111,
+   "max_err": 9.992007221626409e-16,
+   "detail": "quadratic residual, fixed-point residual, bisection root and L=0/R=0 limits"
+  },
+  "ode_convergence": {
+   "passed": true,
+   "n": 17,
+   "max_err": 7.325712259032002e-11,
+   "detail": "RK4 integration from two starts reaches the closed-form equilibrium"
+  },
+  "shares": {
+   "passed": true,
+   "n": 120,
+   "max_err": 1.4432899320127035e-15,
+   "detail": "share identities at equilibrium and hazard decomposition"
+  },
+  "stability": {
+   "passed": true,
+   "n": 36,
+   "max_err": -0.007066494242338656,
+   "detail": "max real part of the interior Jacobian (and of the DFE when subcritical)"
+  },
+  "defense_thresholds": {
+   "passed": true,
+   "n": 30,
+   "max_err": 0.0,
+   "detail": "R_eff = 1 at C*, f_T*, mu*/TTL*, s*, p*, theta coupling; infeasibility regions"
+  },
+  "permission_coupling": {
+   "passed": true,
+   "n": 20,
+   "max_err": 2.7755575615628914e-17,
+   "detail": "pi equals the raw product of read hazard and write rate; linear in theta_w*theta_r"
+  },
+  "frontier_kkt": {
+   "passed": true,
+   "n": 132,
+   "max_err": 4.163336342344337e-11,
+   "detail": "Lagrangian FOC residuals, SLSQP frontier match, feasibility, critical costs"
+  },
+  "branching": {
+   "passed": true,
+   "n": 39,
+   "max_err": 5.329070518200751e-15,
+   "detail": "backward equations, fixed-point iteration from (0,0), item extinction q_M"
+  },
+  "reignition": {
+   "passed": true,
+   "n": 25,
+   "max_err": 0.05766255278449073,
+   "detail": "1 - q_M^M0 identity, monotonicity, subcritical zero, branching MC (<4.5 SE)"
+  },
+  "monotonicity": {
+   "passed": true,
+   "n": 49,
+   "max_err": 0.0,
+   "detail": "R_eff and x* fall with every defence; frontier cost rises as r falls"
+  }
+ },
+ "_summary": {
+  "n_groups": 11,
+  "n_passed": 11,
+  "n_checks": 621,
+  "all_passed": true
+ }
+}

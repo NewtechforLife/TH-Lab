@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llccc}
+\toprule
+group & env & cond. & max $|\Delta x^{\star}|$ & max $|\Delta m^{\star}|$ \\
+\midrule
+mf\_grid & A & 16 & 0.0027 & 0.0035 \\
+mf\_lambda & A & 6 & 0.0033 & 0.0020 \\
+mf\_ttl & A & 5 & 0.0035 & 0.0018 \\
+mf\_sanit & A & 5 & 0.0017 & 0.0014 \\
+mf\_part & A & 5 & 0.0028 & 0.0008 \\
+mf\_prov & A & 5 & 0.0032 & 0.0021 \\
+mf\_mix & A & 8 & 0.0037 & 0.0023 \\
+mf\_perm & A & 6 & 0.0044 & 0.0011 \\
+de\_base & B & 3 & 0.0057 & 0.0035 \\
+de\_grid & B & 8 & 0.0092 & 0.0082 \\
+de\_perm & B & 10 & 0.0162 & 0.0069 \\
+de\_part & B & 3 & 0.0077 & 0.0043 \\
+de\_ttl & B & 3 & 0.0101 & 0.0046 \\
+de\_sanit & B & 3 & 0.0076 & 0.0037 \\
+de\_prov & B & 3 & 0.0062 & 0.0026 \\
+de\_mix & B & 5 & 0.0033 & 0.0020 \\
+\bottomrule
+\end{tabular}
+\caption{Agreement between the closed-form equilibrium and the two CPU environments, by condition group (30 seeds each; environment A = mean-field tau-leap, B = agent-level discrete-event). Each deviation is $|\text{measured mean}-\text{closed form}|$ over the stored conditions.}\label{tab:grid}
+\end{table}

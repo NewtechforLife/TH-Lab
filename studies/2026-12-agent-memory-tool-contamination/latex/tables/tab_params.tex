@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+parameter & value & meaning \\
+\midrule
+$\tau_0$ & \AmTauZero & direct tool reproduction number (baseline, no defence) \\
+$\pi_0$ & \AmPiZero & memory-loop reproduction number (baseline, no defence) \\
+$\gamma$ & \AmGamma & recovery (session reset) rate \\
+$TTL_0$ & \AmTTLZero & natural memory lifetime; $\rho_0=1/TTL_0=\AmRhoZero$ \\
+$k_{\rm tool}$ & \AmKtool & tool contacts per contaminated agent per unit time \\
+$\beta_t$ & \AmBetaT & per-contact infection probability ($\beta_t k/\gamma=\tau_0$) \\
+$\lambda$ & \AmLam & external indirect-injection rate per susceptible agent \\
+$\beta_m$ & \AmBetaM & read hazard per unit poisoned-memory density \\
+$w_0$ & \AmWZero & poisoned-write rate of a writer ($\beta_m w_0/(\gamma\rho_0)=\pi_0$) \\
+$\theta_w,\theta_r$ & 1, 1 & write-permission share, shared-memory read exposure \\
+$C,f_T,s,p$ & 1, 1, 0, 0 & undefended point used for all baseline macros \\
+$k_P,k_T,k_S,k_R$ & \AmCostKP, \AmCostKT, \AmCostKS, \AmCostKR & cost coefficients of the four defences \\
+\bottomrule
+\end{tabular}
+\caption{Baseline parameters. All dimensionless numbers in the paper are functions of this table; the timing unit is one agent turn (one cycle of the model).}\label{tab:params}
+\end{table}

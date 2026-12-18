@@ -2112,6 +2112,213 @@
     "docs/assets/figures/judge-capture-fig6-canary.png"
    ],
    "updated": "2026-12-18"
+  },
+  {
+   "id": "S13",
+   "study_group": "2026-12-agent-memory-tool-contamination",
+   "title": "Poisoned notes, shared minds: prompt-injection and contamination dynamics in shared-memory, tool-using AI agents",
+   "title_ko": "오염된 메모, 공유된 사고: 공유 메모리·도구 사용 AI 에이전트의 프롬프트 인젝션과 오염 전파 동역학",
+   "folder": "studies/2026-12-agent-memory-tool-contamination",
+   "landing_page": "studies/2026-12-agent-memory-tool-contamination/README.md",
+   "pdf": "studies/2026-12-agent-memory-tool-contamination/latex/main.pdf",
+   "package": "studies/2026-12-agent-memory-tool-contamination/agent_memory_contamination_package.zip",
+   "question": "When do indirect prompt injection and stale poisoned memory sustain an outbreak (R_0>1) and an endemic equilibrium across tool-using AI agents that share memory, how do tool permissions and shared memory combine into secondary spread, and what are the critical thresholds and cost-safety Pareto frontier of four defenses (least-privilege partitioning, TTL forgetting, memory sanitization, provenance isolation)?",
+   "method": "Two-state mean-field ODE (contaminated agents x, poisoned memory density m) with direct tool channel tau and shared-memory loop pi; next-generation R_0=(tau+sqrt(tau^2+4pi))/2 and threshold tau+pi>1; closed-form endemic equilibrium x* from a quadratic with L=lambda_eff/gamma; permission coupling pi=pi0*theta_w*theta_r and critical hyperbola theta_w*theta_r=(1-tau0)/pi0; critical single- and combined-defence thresholds; KKT closed-form cost-safety Pareto frontier over the four defences; continuous-time two-type branching for outbreak probability u and stale-memory re-ignition 1-q_M^{M0}. Verified in two independent CPU environments (A: mean-field stochastic tau-leap with multitype branching Monte Carlo; B: agent-level discrete-event simulator with compartments, permissions, TTL memory items), 112 conditions x 30 seeds, with part provenance hashes and two deterministic --force re-runs.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "baseline direct tool / memory-loop reproduction numbers (tau0, pi0) and their sum",
+     "value": "0.75, 0.50, 1.25 (each alone subcritical, together an outbreak)",
+     "grade": "A"
+    },
+    {
+     "label": "baseline basic reproduction number R_0",
+     "value": "1.1754",
+     "grade": "A"
+    },
+    {
+     "label": "endemic equilibrium at lambda=0.01 (x*, m*)",
+     "value": "0.2816, 0.1408",
+     "grade": "A"
+    },
+    {
+     "label": "secondary share of equilibrium infections (tool+memory)",
+     "value": "0.898 (tool 0.539, memory 0.359, external 0.102)",
+     "grade": "A"
+    },
+    {
+     "label": "critical permission product theta_w*theta_r = (1-tau0)/pi0",
+     "value": "0.50",
+     "grade": "A"
+    },
+    {
+     "label": "critical single-defence thresholds at baseline: C*, TTL*, mu*, s*, p*",
+     "value": "1.5, 2.5 turns, 0.20, 0.50, 0.20",
+     "grade": "A"
+    },
+    {
+     "label": "no-go regions",
+     "value": "partition impossible if pi0>=1; TTL/sanitization impossible if tau0>=1; provenance always feasible",
+     "grade": "A"
+    },
+    {
+     "label": "critical single-defence costs at R_eff=1: partition / provenance / sanitization / TTL",
+     "value": "0.0150 / 0.0375 / 0.0400 / 0.0500",
+     "grade": "A"
+    },
+    {
+     "label": "cheapest zero-outbreak portfolio (KKT) at r=1",
+     "value": "C=1.457, s=0.0294, cost 0.0149 (0.49% below partition alone)",
+     "grade": "A"
+    },
+    {
+     "label": "frontier active-set switches (partition alone -> PS -> PTS -> PTSR)",
+     "value": "r ≈ 1.030, 0.824, 0.493",
+     "grade": "A"
+    },
+    {
+     "label": "outbreak probability from one contaminated agent u and single-item extinction q_M",
+     "value": "0.1470, 0.8447",
+     "grade": "A"
+    },
+    {
+     "label": "stale-memory re-ignition probability from M0 items (1 / 2 / 5 / 10)",
+     "value": "0.155 / 0.286 / 0.570 / 0.815",
+     "grade": "A"
+    },
+    {
+     "label": "conditions x seeds",
+     "value": "112 x 30 (66 environment A, 46 environment B)",
+     "grade": "A"
+    },
+    {
+     "label": "max |measured - closed-form| at equilibrium: environment A (x, m) / environment B (x, m)",
+     "value": "0.0044, 0.0035 / 0.0162, 0.0082 (overall 0.0162)",
+     "grade": "A"
+    },
+    {
+     "label": "branching / re-ignition max deviations: env A u, p_re / env B u, p_re",
+     "value": "0.0084, 0.0179 / 0.0399, 0.0684",
+     "grade": "A"
+    },
+    {
+     "label": "independent verification groups / checks",
+     "value": "11 / 621 (all pass)",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests",
+     "value": "38 passed",
+     "grade": "A"
+    },
+    {
+     "label": "number audit",
+     "value": "PASS, 0 mismatches (9 gates, 89 macros, 0 unused, 20 formula claims, 10 tables, 19-page PDF)",
+     "grade": "A"
+    },
+    {
+     "label": "merged results JSON SHA-256 (deterministic re-merge, two --force runs)",
+     "value": "370072dbff01d99d204d38334ae52d30e9dde1da57423fe518ebed71575f28c5",
+     "grade": "A"
+    },
+    {
+     "label": "bibliography",
+     "value": "27 entries (20 arXiv, 7 DOI), 27 matched, 27 cited",
+     "grade": "A"
+    },
+    {
+     "label": "equilibrium conditions in the validation statistics (of 112 total)",
+     "value": "94 = 56 environment A + 38 environment B (remaining 18 are branching/re-ignition conditions)",
+     "grade": "A"
+    },
+    {
+     "label": "environment-B equilibrium bias (of 38 conditions)",
+     "value": "30 negative deviations; 10 bootstrap intervals exclude the closed form; systematic (discretisation + fixed reader/writer roles), not Monte-Carlo noise",
+     "grade": "A"
+    },
+    {
+     "label": "third-party adversarial audit (earlier version) / re-audit of revised version / human peer review",
+     "value": "audit run 2026-12-18 (8.0/10, 0 critical, 3 major, 11 minor; all fixed); re-audit and human peer review not performed",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Synthetic CPU model: no LLM agent, no real mailbox, shared memory or tool layer was used; the parameters (tau0, pi0, gamma, TTL0, lambda, beta_m, w0) are illustrative and not estimated from a deployed system.",
+    "The two simulation environments are independent in code path, random streams and seeds but both implement the same mean-field equations; their agreement is not independent evidence about the modelling assumptions (homogeneous mixing, Poisson contacts, exponential recovery, fixed compartment sizes).",
+    "The memory channel is the product of a write-permission share and a read-exposure share; the model assumes uniform write rates and uniform sampling. Heterogeneous agents, correlated permissions, adaptive attackers and a learning victim are out of scope.",
+    "The Pareto frontier and its ordering depend on the assumed convex cost form k_d(1/f_d-1) and on the illustrative coefficients k_P=0.03, k_T=0.05, k_S=0.04, k_R=0.15.",
+    "Finite-population extinction is captured only through the continuous-time two-type branching approximation (quadratic for u), not by the deterministic ODE; the Monte-Carlo checks are limited to 200 trials per seed (environment A) and 10 introductions per seed (environment B).",
+    "Simulators are tau-leap discretisations with an O(dt) remainder; the largest measured equilibrium deviation is 0.0162 (environment B, dt=0.025).",
+    "One third-party adversarial audit of the earlier version (2026-12-18) scored the study 8.0/10 (0 critical, 3 major, 11 minor defects); all defects are fixed in this revision (audit_response.md). The revised version has not been re-audited, there is no human peer review, and the verification remains author-side. The number audit guarantees consistency, not model validity."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-6) with 38 pytest tests and an 11-group independent verifier (621 checks): raw next-generation matrix, bisection, RK4 integration, fixed-point iteration, finite-difference FOCs, independent SLSQP optimization, branching Monte-Carlo cross-check",
+     "112 conditions x 30 seeds in two CPU environments: 66 in the mean-field tau-leap environment (A), 46 in the agent-level discrete-event simulator (B); max equilibrium deviation 0.0044 (A) and 0.0162 (B)",
+     "branching checks: u deviation 0.0084 (A) / 0.0399 (B), re-ignition deviation 0.0179 (A) / 0.0684 (B); subcritical mean total progeny 3.09 measured vs 3.00 closed form",
+     "number audit PASS with 0 mismatches (9 gates, 89 macros, 0 unused, 20 statement-level formula claims, 10 regenerated tables, 19-page PDF); Tectonic compile with zero warnings and zero Overfull boxes",
+     "bibliography verified against arXiv API and Crossref (27 entries: 20 arXiv + 7 DOI, all matched and cited, record bound to refs.bib and main.tex SHA-256)",
+     "deterministic replay: two full --force runs, merged JSON byte-identical (SHA-256 6916c403...); part provenance (code_sha256, condition_sha256) gate PASS",
+     "7 figures generated and visually inspected; every figure has a dedicated generated entry in the manuscript",
+     "third-party adversarial audit of the earlier version (2026-12-18): 8.0/10, 0 critical, 3 major, 11 minor defects; all fixed in this revision (audit_response.md), with prose/LaTeX/code gates re-run and results re-merged byte-identically"
+    ],
+    "not_run": [
+     "re-audit of the revised version by an independent agent (not performed; the one completed audit covered the earlier version, whose defects are fixed here)",
+     "human peer review / expert review of the modelling choices",
+     "real LLM agents, real mail/web/document streams, field estimation of the parameters",
+     "public docs/ site card, paper page and assets (out of scope; docs/ unchanged)"
+    ],
+    "estimate": [
+     "the four cost coefficients (k_P, k_T, k_S, k_R) are an assumed convex cost schedule, not measured costs"
+    ]
+   },
+   "open_gaps": [
+    "estimate (tau0, pi0, gamma, TTL0, lambda, beta_m, w0) on a deployed agent fleet with shared memory and tools, and test whether real outbreaks sit above the tau+pi=1 boundary",
+    "LLM-agent multi-agent simulation with real indirect prompt injection payloads and memory stores instead of rate-level hazards",
+    "heterogeneous agent populations, non-uniform networks and correlated permissions; the mean-field homogeneous-mixing assumption is the weakest part",
+    "adaptive attackers that react to sanitization, provenance tagging and partitioning; endogenous TTL or write rates",
+    "field or experiment test of the cost-safety frontier with measured defence costs rather than the assumed convex form",
+    "human expert review and a re-audit of the revised version (the first third-party adversarial audit covered the earlier version; its defects are fixed)"
+   ],
+   "artefacts": [
+    "studies/2026-12-agent-memory-tool-contamination/README.md",
+    "studies/2026-12-agent-memory-tool-contamination/README.ko.md",
+    "studies/2026-12-agent-memory-tool-contamination/AUDIT_CHECKLIST.md",
+    "studies/2026-12-agent-memory-tool-contamination/audit_response.md",
+    "studies/2026-12-agent-memory-tool-contamination/independent_verification_report.md",
+    "studies/2026-12-agent-memory-tool-contamination/manuscript_kr.md",
+    "studies/2026-12-agent-memory-tool-contamination/requirements.txt",
+    "studies/2026-12-agent-memory-tool-contamination/latex/main.tex",
+    "studies/2026-12-agent-memory-tool-contamination/latex/main.pdf",
+    "studies/2026-12-agent-memory-tool-contamination/latex/refs.bib",
+    "studies/2026-12-agent-memory-tool-contamination/latex/macros.tex",
+    "studies/2026-12-agent-memory-tool-contamination/src/theory.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/env_field.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/env_agent.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/experiments.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/verify_theory.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/formula_claims.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/build_tables.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/check_numbers.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/verify_bib.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/make_figures.py",
+    "studies/2026-12-agent-memory-tool-contamination/src/build_package.py",
+    "studies/2026-12-agent-memory-tool-contamination/tests/test_contamination.py",
+    "studies/2026-12-agent-memory-tool-contamination/tests/test_skeleton.py",
+    "studies/2026-12-agent-memory-tool-contamination/results/contamination_results.json",
+    "studies/2026-12-agent-memory-tool-contamination/results/theory_verification.json",
+    "studies/2026-12-agent-memory-tool-contamination/results/bib_verification.json",
+    "studies/2026-12-agent-memory-tool-contamination/results/macro_claims.json",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig1_r0.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig2_equilibrium.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig3_defenses.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig4_permission.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig5_frontier.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig6_branch.png",
+    "studies/2026-12-agent-memory-tool-contamination/figures/fig7_validation.png",
+    "studies/2026-12-agent-memory-tool-contamination/agent_memory_contamination_package.zip"
+   ],
+   "updated": "2026-12-18"
   }
  ]
 }

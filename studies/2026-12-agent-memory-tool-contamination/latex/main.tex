@@ -1,0 +1,853 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+
+\title{\bf Poisoned Notes, Shared Minds:\\[2pt]
+\large Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+AI agents increasingly read untrusted mail, web pages and documents, keep notes in a shared
+memory, and hold tool permissions that let them write to that memory or message other
+agents. Indirect prompt injection and poisoned memory are therefore no longer a single-agent
+incident: they are an epidemic on a network of agents with a persistent reservoir. This
+paper gives closed forms for that epidemic and tests them in two independent CPU
+simulations. The state is the fraction $x$ of contaminated agents and the density $m$ of
+poisoned memory notes; the basic reproduction number is $R_0=(\tau+\sqrt{\tau^2+4\pi})/2$,
+where $\tau$ is the direct tool reproduction number and $\pi$ is the memory-loop
+reproduction number, and an outbreak is possible if and only if $\tau+\pi>1$. The memory
+channel is the product of a tool write permission and shared read exposure,
+$\pi=\pi_0\theta_w\theta_r$, so a direct channel and a memory channel that are each subcritical
+($\tau_0=\AmTauZero<1$, $\pi_0=\AmPiZero<1$) still sustain an outbreak together
+($\tau_0+\pi_0=\AmRSum>1$, $R_0=\AmRZero$). With ongoing external injection
+$\lambda=\AmLam$ the endemic equilibrium is $x^\star=\AmXStar$ and $m^\star=\AmMStar$, and
+$\AmShareSec$ of all infections are secondary (tool or memory). Four defences have closed-form
+critical conditions: least-privilege partitioning stops the outbreak only if $\pi_0<1$
+($C^\star=\AmCritC$), TTL forgetting and memory sanitization only if $\tau_0<1$
+($TTL^\star=\AmCritTTL$ turns, $s^\star=\AmCritS$), and provenance isolation always
+($p^\star=\AmCritP$); at the baseline their critical costs are $\AmCostCritPart$,
+$\AmCostCritTTL$, $\AmCostCritSan$ and $\AmCostCritProv$ effort units. The cost--safety
+Pareto frontier is solved in closed form by KKT, and at $r=1$ a partition--sanitization mix
+(cost $\AmMixCost$) beats every single defence. Stale poisoned memory re-ignites an
+outbreak even after every agent has recovered: with $M_0=10$ surviving notes the
+probability is $\AmReigTen$. The closed forms agree with \AmNumCond{} conditions
+($\AmNumField$ in a mean-field tau-leap environment, $\AmNumAgent$ in an agent-level
+discrete-event simulator, \AmNumSeeds{} seeds each), and over the \AmNumEqAll{} equilibrium
+conditions ($\AmNumEqField$ and $\AmNumEqAgent$) the maximum absolute equilibrium
+deviation is $\AmDevFieldX$ (environment A) and $\AmDevAgentX$ (environment B); every one
+of the \AmNumGroups{} independent verification groups passes (\AmNumChecks{} checks) and the
+number audit passes with zero mismatches. The study is CPU-only, contains no language-model
+agent and no field measurement; the parameters are stylised and the claims are conditional
+on them. One third-party adversarial audit of the earlier version found no critical defect
+and three major and eleven minor defects, all fixed in this version; a re-audit of the
+revised version, human peer review and field measurement remain outstanding.
+\end{abstract}
+
+\section{Introduction}
+
+Large language models are now deployed as agents that read a mailbox, browse the web, open
+documents, write to a shared workspace and call tools on behalf of a user or an
+organisation. Each of those capabilities has been shown to be attackable. An indirect
+prompt injection hides instructions in content the agent is asked to read
+\citep{greshake2023not}, a direct injection talks the agent out of its instructions
+\citep{perez2022ignore,liu2023prompt}, and agent benchmarks now measure harmful tool use
+and attack success \citep{ruan2023identifying,debenedetti2024agentdojo}. When many agents share a memory or message each other, a single
+poisoned note can outlive the session that wrote it: memory and knowledge-base poisoning
+\citep{chen2024agentpoison,zou2024poisonedrag} and agent-to-agent prompt infection
+\citep{lee2024promptinfection,yu2024netsafe,cohen2024worm} have been demonstrated one at a
+time, but we lack a quantitative account of when contamination \emph{spreads and persists}
+in a population of agents rather than dying out in the agent that first read it.
+
+That question is an epidemic question, and it is a slightly unusual one because the
+reservoir is not a population of vectors but a \emph{store}: a poisoned memory note sits in
+the shared memory and keeps infecting readers long after its writer has been reset. The
+standard compartmental toolkit \citep{kermack1927,hethcote2000} and its next-generation
+generalisation \citep{diekmann1990,vandendriessche2002} apply, with one extra state for the
+reservoir. What the security practitioner needs from the model is not the general theory
+but four closed forms: a reproduction number that says whether an outbreak is possible, the
+endemic equilibrium that an unprotected deployment settles into under continuous external
+injection, the critical conditions of the concrete defences that vendors actually ship
+(partitioning, TTL forgetting, memory sanitization, provenance isolation), and the
+cost--safety frontier that says which defence to buy first.
+
+\paragraph{What this paper adds.} We build the two-state model, solve it in closed form, and
+test every formula in two CPU environments that differ in code path and random streams
+(though not in modelling assumptions, a limitation we state throughout). The results that
+matter for practice are:
+\begin{itemize}
+\item \textbf{An outbreak threshold a practitioner can evaluate.} $R_0=(\tau+\sqrt{\tau^2+4\pi})/2$
+with $\tau$ the direct tool reproduction number and $\pi$ the memory-loop reproduction
+number; outbreak is possible if and only if $\tau+\pi>1$ (Proposition~\ref{prop:r0}). A
+direct channel and a shared-memory channel that are each subcritical can still sustain an
+outbreak together (baseline $\tau_0=\AmTauZero$, $\pi_0=\AmPiZero$, sum $\AmRSum$).
+\item \textbf{Secondary spread is a product of a write permission and a read exposure.}
+$\pi=\pi_0\theta_w\theta_r$: a shared-memory channel exists only when some contaminated
+agents hold the write tool ($\theta_w$) and some agents' contexts read the shared memory
+($\theta_r$) (Proposition~\ref{prop:perm}).
+\item \textbf{An endemic equilibrium under continuous injection}
+$x^\star$ from a quadratic whose coefficients are $\tau+\pi$ and $L=\lambda_{\rm eff}/\gamma$,
+and the decomposition of infections into external, tool and memory shares
+(Proposition~\ref{prop:eq}).
+\item \textbf{Critical conditions and a no-go region for each defence.} Partitioning cannot
+stop a memory-only outbreak ($\pi_0\ge 1$); TTL forgetting and sanitization cannot stop a
+tool-only outbreak ($\tau_0\ge 1$); provenance isolation always has a feasible threshold
+(Proposition~\ref{prop:crit}).
+\item \textbf{A closed-form cost--safety Pareto frontier.} Single-defence costs at $R_{\rm eff}=1$
+and the KKT optimal portfolio for any target $r$ (Proposition~\ref{prop:frontier}); the
+frontier activates the four defences in sequence as the target tightens.
+\item \textbf{Stale memory re-ignites the outbreak.} A continuous-time two-type branching
+argument gives the outbreak probability $u$ from one contaminated agent and the
+re-ignition probability $1-q_M^{M_0}$ from $M_0$ surviving poisoned notes
+(Proposition~\ref{prop:branch}).
+\end{itemize}
+
+\section{Related work and what is new}
+
+\paragraph{Indirect prompt injection and agent security.}
+The vulnerability was named early \citep{perez2022ignore} and shown to work through
+retrieved content, web pages and emails \citep{greshake2023not,liu2023prompt}. Benchmarks
+such as LM-emulated sandboxes \citep{ruan2023identifying} and AgentDojo
+\citep{debenedetti2024agentdojo} measure attack success and defence utility side by side,
+and surveys catalogue attack and defence families \citep{liu2023formalizing,zhang2024asb}.
+What these works do not provide is a population-level threshold: they measure one agent
+and one task.
+
+\paragraph{Memory poisoning and multi-agent infection.}
+Poisoned documents corrupt retrieval-augmented generation \citep{zou2024poisonedrag} and
+poisoned memories redirect agent behaviour \citep{chen2024agentpoison}. In multi-agent
+systems infection can pass from agent to agent through messages or shared context
+\citep{lee2024promptinfection}, through network topology \citep{yu2024netsafe}, and in a
+zero-click worm that carries its payload between assistants \citep{cohen2024worm}. These
+papers establish the mechanism; they do not give a reproduction number, an equilibrium, or
+the critical conditions of the usual defences.
+
+\paragraph{Defences.}
+Structured queries and preference optimisation separate instructions from data
+\citep{chen2024struq,chen2024secalign}; spotlighting marks untrusted spans
+\citep{hines2024spotlighting}; a capability-based design routes privileged tool calls
+through a policy layer that never mixes with untrusted data \citep{debenedetti2025camel};
+prompt-flow integrity isolates data flows by privilege \citep{kim2025promptflow};
+input--output filters screen content \citep{inan2023llamaguard}. Memory-forgetting and TTL
+mechanisms appear in agent architectures \citep{park2023generative,packer2023memgpt}. We
+take four such levers --- least-privilege partitioning, TTL forgetting, memory
+sanitization and provenance isolation --- and give each an explicit rate-level effect in
+the model so that its critical threshold and its cost can be compared.
+
+\paragraph{Epidemic theory with a reservoir.}
+The basic reproduction number as the spectral radius of the next-generation matrix
+\citep{diekmann1990,vandendriessche2002}, the SIS threshold and equilibrium
+\citep{hethcote2000}, the SIR model \citep{kermack1927}, network heterogeneity
+\citep{pastorsatorras2001}, overdispersion and superspreading \citep{lloydsmith2005} and
+multitype branching processes \citep{athreya1972} are classical. Our model is a
+two-dimensional SIS system with an environmental reservoir (the shared memory); the
+non-standard feature is that the reservoir admits a \emph{coupled} channel whose strength
+is the product of a write permission and a read exposure, and that the defences act on
+different parts of that loop.
+
+\section{Model}
+
+\subsection{Agents, shared memory and two channels}
+
+Consider a population of $N$ agents within one organisation (or one workspace). Time is
+measured in agent turns. A fraction $x(t)\in[0,1]$ of agents is \emph{contaminated}: its
+context carries instructions or content derived from an injected payload and it acts on
+them. Shared memory holds poisoned notes at density $m(t)\ge 0$ (notes per agent); a
+poisoned note is a stored item an agent wrote while contaminated. Let $\lambda$ be the
+external injection rate per susceptible agent (it reads untrusted mail, web or documents),
+$\beta_m$ the read hazard per unit memory density, $w$ the rate at which a contaminated
+agent writes a poisoned note, $\beta_t k$ the rate at which a contaminated agent makes
+infectious tool contacts, $\gamma$ the recovery rate (session reset or context cleaning)
+and $\rho$ the memory removal rate (natural expiry plus TTL forgetting). The mean-field
+dynamics are
+\begin{equation}\label{eq:ode}
+\dot x = (1-x)\left(\lambda_{\rm eff} + \beta_m^{\rm eff} m + \gamma\tau x\right) - \gamma x,
+\end{equation}
+\begin{equation}\label{eq:mem}
+\dot m = w_{\rm eff}\, x - \rho\, m .
+\end{equation}
+The three infection hazards for a susceptible agent are, in order, external injection
+($\lambda_{\rm eff}$), reading the shared memory ($\beta_m^{\rm eff} m$), and tool contacts
+with contaminated agents ($\gamma\tau x$). The memory equation says that contaminated
+agents write poisoned notes at rate $w_{\rm eff}$ and notes disappear at rate $\rho$.
+
+\subsection{Dimensionless numbers}
+
+Three composites carry the whole theory. Define the \emph{direct tool reproduction number}
+$\tau$, the \emph{memory-loop reproduction number} $\pi$ and the external seeding ratio
+$L$:
+\begin{equation}\label{eq:tau}
+\tau = \frac{(1-p)\,\tau_0}{C}, \qquad
+\pi = (1-p)\,\pi_0\,\theta_w\theta_r\, f_T\,(1-s), \qquad
+\lambda_{\rm eff} = (1-p)\lambda,
+\qquad L = \frac{\lambda_{\rm eff}}{\gamma}. % L is defined again for readability
+\end{equation}
+Here $\tau_0=\beta_t k/\gamma$ and $\pi_0=\beta_m w_0/(\gamma\rho_0)$ are the undefended
+baseline reproduction numbers of the two channels, $\theta_w\in[0,1]$ is the share of
+agents holding the shared-memory write tool, $\theta_r\in[0,1]$ the share of agents whose
+context reads the shared memory, $f_T=\rho_0/\rho\in(0,1]$ the TTL forgetting factor,
+$s\in[0,1]$ the sanitization coverage, $p\in[0,1]$ the provenance-isolation coverage,
+$C\ge 1$ the number of least-privilege compartments and $\rho_0=1/TTL_0$ the natural
+memory decay rate. With $R=\tau+\pi$, the \emph{basic reproduction number} is
+\begin{equation}\label{eq:r0}
+R_0 = \frac{\tau + \sqrt{\tau^2 + 4\pi}}{2}.
+\end{equation}
+A single poisoned note causes $\beta_m^{\rm eff}/\rho$ infections in expectation before it
+decays (the baseline value is $\AmResOne$), and one contaminated agent writes
+$w_{\rm eff}/\gamma$ notes in its lifetime, so $\pi$ is the product of the two; $\tau$ is
+the number of direct tool infections one contaminated agent causes
+(Proposition~\ref{prop:r0}).
+
+\subsection{Four defences}
+
+\paragraph{Least-privilege partitioning ($C$).} The organisation is split into $C$ isolated
+compartments: tool contacts are delivered only inside the sender's own compartment, which
+removes a fraction $1-1/C$ of the tool reach and scales $\tau$ to $\tau_0/C$. Shared memory
+is also compartmentalised, but each compartment has the same poison density (notes per
+agent) as the whole organisation, so partitioning does \emph{not} reduce the memory hazard.
+This is the modelling statement behind the partition no-go result below.
+
+\paragraph{TTL forgetting ($\mu$, $f_T$).} Every memory note expires after a mean lifetime
+$TTL_0 f_T$ instead of $TTL_0$: $\rho=\rho_0+\mu$ with $f_T=\rho_0/(\rho_0+\mu)$ and
+$\mu=\rho_0(1/f_T-1)$ the purchased extra forgetting rate. Only the memory channel is
+affected.
+
+\paragraph{Memory sanitization ($s$).} A sanitizer neutralises a fraction $s$ of poisoned
+notes when they are retrieved, so the effective read hazard is
+$\beta_m^{\rm eff}=\beta_m\theta_r(1-s)$; again only the memory channel is affected.
+
+\paragraph{Provenance isolation ($p$).} Untrusted-origin content is tagged and a fraction
+$p$ of tainted writes, tool contacts and external injections is blocked. All three
+hazards are multiplied by $1-p$; this is the only single defence that acts on both
+channels.
+
+\paragraph{Cost.} Each defence has a convex effort cost per agent per turn. With the
+remaining-exposure factor $f\in(0,1]$ of a lever (for partition $f_P=1/C$, for TTL $f_T$,
+for sanitization $f_S=1-s$, for provenance $f_R=1-p$), its cost is $k_d(1/f-1)$; the
+first exposure removed is cheap and the last is expensive. Table~\ref{tab:params} lists
+the baseline parameters and the cost coefficients.
+
+\input{tables/tab_params}
+
+\section{Theory}
+
+All proofs are in Appendix~\ref{app:proofs}.
+
+\begin{proposition}[Reproduction number and threshold]\label{prop:r0}
+Linearise \eqref{eq:ode}--\eqref{eq:mem} at the disease-free equilibrium $(x,m)=(0,0)$
+with $\lambda=0$. The next-generation matrix is
+\begin{equation}\label{eq:ngm}
+K = FV^{-1} = \begin{pmatrix} \tau & \beta_m^{\rm eff}/\rho \\ w_{\rm eff}/\gamma & 0\end{pmatrix},
+\end{equation}
+and its spectral radius is $R_0$ in \eqref{eq:r0}. Moreover
+\begin{equation}\label{eq:threshold}
+R_0>1 \iff \tau+\pi>1, \qquad R_0 = \tau + \frac{\pi}{R_0}.
+\end{equation}
+If $\tau+\pi\le 1$ the disease-free equilibrium is globally asymptotically stable for
+$\lambda=0$; if $\tau+\pi>1$ it is unstable and the endemic equilibrium
+$x^\star=(\tau+\pi-1)/(\tau+\pi)$, $m^\star=w_{\rm eff}x^\star/\rho$ is positive.
+\end{proposition}
+
+At the baseline $\tau_0=\AmTauZero$ and $\pi_0=\AmPiZero$, i.e.\ $\tau=\AmTau$ and
+$\pi=\AmPi$: each channel alone is subcritical ($\tau_0<1$, $\pi_0<1$) and yet
+$\tau_0+\pi_0=\AmRSum>1$, so $R_0=\AmRZero>1$. The coupling of a subcritical tool channel with a subcritical memory
+channel is itself an outbreak.
+
+\begin{proposition}[Endemic equilibrium under external injection]\label{prop:eq}
+For $\lambda_{\rm eff}\ge 0$ let $R=\tau+\pi$ and $L=\lambda_{\rm eff}/\gamma$. The
+positive equilibrium of \eqref{eq:ode}--\eqref{eq:mem} is
+\begin{equation}\label{eq:xstar}
+x^\star = \frac{-(1+L-R) + \sqrt{(1+L-R)^2 + 4RL}}{2R},
+\end{equation}
+the positive root of $Rx^2+(1+L-R)x-L=0$ (for $R=0$, $x^\star=L/(1+L)$), and
+\begin{equation}\label{eq:mstar}
+m^\star = \frac{w_{\rm eff}\,x^\star}{\rho}.
+\end{equation}
+At equilibrium with $x^\star>0$ the shares of the infection hazard coming from external injection, tool
+contacts and shared memory are
+\begin{equation}\label{eq:shares}
+s_{\rm ext} = \frac{L(1-x^\star)}{x^\star}, \qquad
+s_{\rm tool} = \tau(1-x^\star), \qquad
+s_{\rm mem} = \pi(1-x^\star),
+\end{equation}
+and they sum to one. With $\lambda=0$ and $R>1$ the formula reduces to
+$x^\star=(R-1)/R$.
+\end{proposition}
+
+At the baseline ($L=\AmL$; stationary hazard per susceptible $A^\star=\AmHazard$) the
+equilibrium is $x^\star=\AmXStar$, $m^\star=\AmMStar$; the shares are $s_{\rm ext}=\AmShareExt$, $s_{\rm tool}=\AmShareTool$ and
+$s_{\rm mem}=\AmShareMem$, so a fraction $\AmShareSec$ of infections are secondary.
+
+\begin{proposition}[Memory channel and tool-permission coupling]\label{prop:perm}
+Let $\pi_0=\beta_m w_0/(\gamma\rho_0)$ be the memory-loop reproduction number at
+$\theta_w=\theta_r=1$. Then
+\begin{equation}\label{eq:piperm}
+\pi = \pi_0\,\theta_w\,\theta_r,
+\end{equation}
+with the other defences off. Hence each poisoned note causes $\beta_m^{\rm eff}/\rho$ infections
+over its lifetime, one contaminated agent produces $w_{\rm eff}/\gamma$ notes, and the memory
+channel vanishes if either the write permission or the read exposure is zero. With
+$\tau_0<1$ the outbreak boundary in the $(\theta_w,\theta_r)$ plane is the hyperbola
+\begin{equation}\label{eq:thetastar}
+\theta_w\,\theta_r = \frac{1-\tau_0}{\pi_0} \;\; (=\AmCritTheta\ \text{at baseline}),
+\end{equation}
+and outbreak is possible above it.
+\end{proposition}
+
+\begin{proposition}[Critical conditions of the four defences]\label{prop:crit}
+Starting from the undefended baseline ($\theta_w=\theta_r=1$) with $\tau_0+\pi_0>1$, each
+defence alone brings the outbreak to its threshold $R_{\rm eff}=1$ at
+\begin{equation}\label{eq:crit}
+C^\star = \frac{\tau_0}{1-\pi_0}, \quad
+f_T^\star = \frac{1-\tau_0}{\pi_0}, \quad
+s^\star = \frac{\tau_0+\pi_0-1}{\pi_0}, \quad
+p^\star = 1 - \frac{1}{\tau_0+\pi_0},
+\end{equation}
+with $\mu^\star=\rho_0(1/f_T^\star-1)$ and $TTL^\star=TTL_0 f_T^\star$. The partition
+threshold exists only if $\pi_0<1$; the TTL and sanitization thresholds exist only if
+$\tau_0<1$; the provenance threshold always exists when $\tau_0+\pi_0>1$. For a
+combination of all four defences the exact critical surface is
+\begin{equation}\label{eq:combined}
+f_R\bigl[\tau_0 f_P + \pi_0 \theta_w\theta_r f_T f_S\bigr] \le 1, \qquad
+f_P = \frac{1}{C},\quad f_T = \frac{\rho_0}{\rho},\quad f_S = 1-s,\quad f_R = 1-p .
+\end{equation}
+\end{proposition}
+
+At the baseline the excess reproduction is $\tau_0+\pi_0-1=\AmThresh$, and
+$C^\star=\AmCritC$ (so the integer compartment count \mbox{$C=2$} suffices),
+$f_T^\star=\AmCritFT$ ($TTL^\star=\AmCritTTL$ turns, $\mu^\star=\AmCritMu$),
+$s^\star=\AmCritS$ and $p^\star=\AmCritP$. The no-go half of the proposition is a practical warning: if
+$\tau_0\ge 1$ no amount of TTL forgetting or sanitization can stop the outbreak, and if
+$\pi_0\ge 1$ no amount of partitioning can.
+
+\begin{proposition}[Cost--safety Pareto frontier]\label{prop:frontier}
+Let $f_P=1/C$, $f_T=\rho_0/\rho$, $f_S=1-s$, $f_R=1-p$; throughout this proposition
+$\theta_w=\theta_r=1$ (the scope of the combined surface \eqref{eq:combined}). Let the cost of a portfolio be
+$K=\sum_d k_d(1/f_d-1)$. For a target $R_{\rm eff}\le r$ the single-defence costs are
+\begin{equation}\label{eq:critcost}
+K_P^\star = k_P\frac{\tau_0+\pi_0-1}{1-\pi_0},\quad
+K_T^\star = k_T\frac{\tau_0+\pi_0-1}{1-\tau_0},\quad
+K_S^\star = k_S\frac{\tau_0+\pi_0-1}{1-\tau_0},\quad
+K_R^\star = k_R(\tau_0+\pi_0-1)
+\end{equation}
+at $r=1$, and for general $r$: $K_R(r)=k_R(\tau_0+\pi_0-r)/r$,
+$K_S(r)=k_S(\pi_0/(r-\tau_0)-1)$ for $r>\tau_0$, $K_T(r)=k_T(\pi_0/(r-\tau_0)-1)$ for $r>\tau_0$,
+$K_P(r)=k_P(\tau_0/(r-\pi_0)-1)$ for $r>\pi_0$. When all four defences are active the KKT
+conditions solve in closed form:
+\begin{equation}\label{eq:kktall}
+f_P = \sqrt{\frac{k_P\, r}{k_R\,\tau_0}}, \quad
+f_T = \left(\frac{k_T^2\, r}{k_S k_R \pi_0}\right)^{1/3}, \quad
+f_S = \left(\frac{k_S^2\, r}{k_T k_R \pi_0}\right)^{1/3}, \quad
+f_R = \frac{r}{\sqrt{k_P\tau_0 r/k_R} + \left(\pi_0 k_T k_S r^2/k_R^2\right)^{1/3}} .
+\end{equation}
+On a boundary (some $f_d=1$) the same conditions hold on the active subset. As $r$ falls,
+defences switch on in the order of their unit prices $k_d/\text{leverage}_d$, and no
+defence ever switches back off.
+\end{proposition}
+
+At the baseline the critical single-defence costs are $\AmCostCritPart$ (partition),
+$\AmCostCritProv$ (provenance), $\AmCostCritSan$ (sanitization) and $\AmCostCritTTL$
+(TTL); the cheapest single lever costs $\AmCostCritMin$. The cheapest portfolio at $r=1$ is a
+partition--sanitization mix with $C=\AmMixC$ ($f_P=\AmMixFP$) and $s=\AmMixS$, costing $\AmMixCost$
+($\AmMixGainPct$ per cent less than partitioning alone). As the target tightens, the
+frontier activates partition first ($r\le\AmFrontSwPS$ adds sanitization, $r\le\AmFrontSwT$
+adds TTL, $r\le\AmFrontSwR$ adds provenance), reaching $\AmFrontCostEight$ at $r=0.8$,
+$\AmFrontCostHalf$ at $r=0.5$ and $\AmFrontCostAll$ at $r=0.3$.
+
+\begin{proposition}[Stale memory, extinction and re-ignition]\label{prop:branch}
+Consider the continuous-time two-type branching process of one contaminated agent (type A)
+and one poisoned note (type M) at $\lambda=0$: an A produces new A at rate $\gamma\tau$,
+produces notes at rate $w_{\rm eff}$ and recovers at rate $\gamma$; a note decays at rate
+$\rho$ and produces A at rate $\beta_m^{\rm eff}$. Let $u$ be the probability that the
+lineage of one contaminated agent causes a major outbreak and $q_M$ the probability that
+one note's lineage dies out. With $b=\beta_m^{\rm eff}/\rho$, $u$ is the positive root of
+\begin{equation}\label{eq:uquad}
+\tau b\,u^2 + \bigl[\tau+\pi+b(1-\tau)\bigr]u - (\tau+\pi-1) = 0 \qquad (\tau+\pi>1),
+\end{equation}
+and the extinction probability of one note is
+\begin{equation}\label{eq:reig}
+q_M = \frac{1}{1+bu}, \qquad p_{\rm re}(M_0) = 1 - q_M^{M_0} .
+\end{equation}
+Hence $M_0$ independent stale notes start a major outbreak with probability
+$p_{\rm re}(M_0)$, and for $\tau+\pi\le 1$ the re-ignition probability is zero.
+\end{proposition}
+
+At the baseline $u=\AmU$ and $q_M=\AmQItem$: one stale poisoned note re-ignites the
+outbreak with probability $\AmReigOne$, two notes with probability $\AmReigTwo$, five with
+$\AmReigFive$ and ten (expected $\AmResTen$ infections) with probability $\AmReigTen$.
+
+\section{Two CPU simulation environments}
+
+Both environments are deterministic given a seed, run on CPU with numpy only, and write
+one JSON part file per condition. They share the mathematical model but not their code
+path, random streams or seeds.
+
+\subsection{Environment A: mean-field stochastic propagation}
+
+The state of each seed is the pair of integer counts $(I,M)$ of contaminated agents and
+poisoned notes among $N=1000$ agents. Each step of length $\Delta t=0.02$ applies
+binomial and Poisson tau-leap draws with the hazards of \eqref{eq:ode}--\eqref{eq:mem}:
+new infections $\mathrm{Bin}(N-I,1-e^{-h\Delta t})$ with
+$h=\lambda_{\rm eff}+\beta_m^{\rm eff}m+\gamma\tau x$, recoveries
+$\mathrm{Bin}(I,1-e^{-\gamma\Delta t})$, note births $\mathrm{Po}(w_{\rm eff}I\Delta t)$
+and note removals $\mathrm{Bin}(M,1-e^{-\rho\Delta t})$. All \AmNumSeeds{} seeds of a
+condition are advanced together from the condition seed. A run lasts $T=300$ turns and the
+last 30\% is averaged. The same module runs a multitype branching Monte Carlo ($200$ trials per seed) for the introduction and stale-memory conditions.
+
+\subsection{Environment B: agent-level discrete-event simulator}
+
+Every agent is tracked individually: its compartment (from $C$), whether it holds the
+shared-memory write tool ($\theta_w$), whether its context reads shared memory
+($\theta_r$) and whether it is contaminated. Poisoned notes are explicit objects with a
+compartment and a birth time; they expire after $TTL_0 f_T$. In each step of
+$\Delta t=0.025$: susceptible readers are infected at hazard $\beta_m(1-s)m_c$, where
+$m_c$ is the density of poisoned notes in their own compartment; susceptible agents are
+injected externally at rate $(1-p)\lambda$; each contaminated agent places
+$\mathrm{Po}( \gamma\tau_0(1-p)\Delta t )$ tool contacts on uniformly random agents of
+the whole population, delivered only to the same compartment; contaminated agents recover
+at rate $\gamma$; contaminated writers add a note to their own compartment at rate
+$w_0(1-p)$; notes older than $TTL_0 f_T$ are removed. The population is $N=480$
+(divisible by $1,\dots,6$, so compartments are equal), $T=150$ turns, late window the last
+30\%. Rare-event conditions run repeated introductions from the same condition seed.
+
+\subsection{Registry, seeds, provenance and merge}
+
+A condition is a parameter point, an environment and an explicit seed
+($\text{SEED\_BASE}+\text{index}$). Every part file records a SHA-$256$ digest of the four code
+files that can change a number, a digest of its own condition definition and the run
+constants; \texttt{experiments.py --check} and \texttt{--merge} refuse a part whose
+provenance does not match the current code, and a full \texttt{--force} re-run is
+byte-identical to the first. The registry holds \AmNumCond{} conditions
+(\AmNumField{} in environment A, \AmNumAgent{} in environment B), \AmNumSeeds{} seeds
+each; percentile bootstrap intervals over the 30 seeds use $\AmNumBoot$ resamples. The
+merge is a sorted, deterministic JSON file.
+
+\input{tables/tab_grid}
+
+\section{Results}
+
+\subsection{Validation of the closed-form equilibrium}
+
+Table~\ref{tab:grid} summarises every equilibrium condition group. Across the
+\AmNumEqField{} environment-A equilibrium conditions the largest absolute deviation between the measured
+late-window mean and the closed form is $\AmDevFieldX$ in $x$ and $\AmDevFieldM$ in $m$;
+across the \AmNumEqAgent{} environment-B equilibrium conditions it is $\AmDevAgentX$ in $x$ and
+$\AmDevAgentM$ in $m$; the largest deviation anywhere is $\AmDevEqAll$ (the remaining
+conditions are branching and re-ignition runs, which have no equilibrium). The environment-B
+gap is a systematic negative bias, not 30-seed Monte-Carlo noise at $N=480$: \AmNegAgent{} of
+the \AmNumEqAgent{} equilibrium deviations are negative and \AmCiExclAgent{} bootstrap
+intervals exclude the closed form. It is consistent with the coarser step $\Delta t=0.025$
+(an $O(\Delta t)$ discretisation error) plus a small contribution from the fixed per-agent
+reader and writer roles, which the homogeneous closed form averages out.
+Figure~\ref{fig:validation} plots measured against closed-form $x^\star$
+for every equilibrium condition and the distribution of residuals.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_validation.png}
+\caption{Closed-form equilibrium against measurement over all \AmNumEqAll{} equilibrium conditions.
+(a) Measured late-window mean $x$ against the closed form $x^\star$; circles are
+environment A, crosses environment B. The diagonal is exact agreement. (b) Distribution
+of the residuals measured $-$ closed form, by environment.}
+\label{fig:validation}
+\end{figure}
+
+\subsection{The reproduction number and the two channels}
+
+Figure~\ref{fig:r0}(a) draws the phase boundary $\tau+\pi=1$ and contours of $R_0$ in
+the $(\tau,\pi)$ plane, with the baseline and the defended points of
+Table~\ref{tab:defenses} placed at their closed-form $R_{\rm eff}=\tau+\pi$. The
+baseline lies above the boundary although neither of its channel coordinates reaches one. Figure~\ref{fig:r0}(b) traces $R_0$ as each single defence is
+tightened: partitioning and provenance isolation bend the $\tau$ part of the curve, TTL
+forgetting and sanitization bend the $\pi$ part, and each crosses $R_0=1$ at the threshold
+of Proposition~\ref{prop:crit}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_r0.png}
+\caption{(a) The $(\tau,\pi)$ phase plane: the curve $\tau+\pi=1$ separates the
+disease-free region from the outbreak region, and thin contours show $R_0$; the baseline
+and the defended conditions sit at their closed-form coordinates. (b) $R_0$ as each single
+defence is tightened from the baseline: partition $C$, TTL factor $f_T$, sanitization
+$s$ and provenance $p$; the dotted line is $R_0=1$. The TTL and sanitization curves
+coincide because both multiply the memory reproduction number $\pi$ by the same factor.}
+\label{fig:r0}
+\end{figure}
+
+\subsection{External seeding and the endemic equilibrium}
+
+Table~\ref{tab:lambda} reports the sweep of the external injection rate $\lambda$ from
+zero to $0.10$ together with the measured equilibrium. Figure~\ref{fig:eq}(a) plots
+$x^\star$ and $m^\star$ against $\lambda$ with the environment-A measurements: the
+$\lambda=0$ row starts from a seeded infection and reaches the endemic equilibrium
+$x^\star=(\tau+\pi-1)/(\tau+\pi)$, while for $\lambda>0$ the closed form tracks the
+measured prevalence across the whole range. Figure~\ref{fig:eq}(b) shows $x^\star$ as a
+function of the memory reproduction number $\pi$ for four values of $\tau$ with the grid
+measurements of Table~\ref{tab:grid} overlaid: a larger memory channel moves the
+equilibrium up. Panel (b) is drawn at the baseline seeding $L=\AmL>0$, so at the boundary
+$\tau+\pi=1$ the curves sit at the positive root $x^\star=(-L+\sqrt{L^2+4L})/2\approx 0.181$
+of $x^2+Lx-L=0$, not on the disease-free line $x=0$; the line $x=0$ is met at $\tau+\pi=1$
+only for $\lambda=0$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_equilibrium.png}
+\caption{(a) Endemic equilibrium $x^\star$ (upper curves) and poisoned-memory density
+$m^\star$ (lower curves) against the external injection rate $\lambda$; markers are
+environment-A measurements with bootstrap intervals. (b) $x^\star$ against the memory
+reproduction number $\pi$ for $\tau=0.3,0.6,0.9,1.2$; markers are the measured
+equilibria of the $(\tau_0,\pi_0)$ grid.}
+\label{fig:eq}
+\end{figure}
+
+\input{tables/tab_lambda}
+
+\subsection{Single defences and mixed portfolios}
+
+Table~\ref{tab:defenses} lists the four single-defence sweeps (environment A) and
+Figure~\ref{fig:def}(a)--(d) plots them against the closed form: each sweep crosses the
+critical value of Proposition~\ref{prop:crit}, and the measured prevalence follows the
+closed-form curve on both sides of the crossing. For partition, the environment-B
+compartments $C=2,3,4$ reproduce the same curve. Table~\ref{tab:mix} reports eight mixed
+portfolios; the closed-form $R_{\rm eff}$ from the combined surface \eqref{eq:combined}
+predicts the measured equilibrium for all of them, including the subcritical portfolios.
+
+\input{tables/tab_defenses}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_defenses.png}
+\caption{Single-defence sweeps: (a) least-privilege partition $C$, (b) TTL factor $f_T$
+(equivalently memory lifetime $TTL_0f_T$), (c) sanitization coverage $s$, (d) provenance
+coverage $p$. Curves are closed-form $x^\star$; circles are environment A, crosses
+environment B; the dotted vertical line is the critical threshold of
+Proposition~\ref{prop:crit}.}
+\label{fig:def}
+\end{figure}
+
+\input{tables/tab_mix}
+
+\subsection{Tool permissions and shared memory: the coupling}
+
+Table~\ref{tab:perm} and Figure~\ref{fig:perm} isolate the coupling. Varying $\theta_w$
+(the share of agents that hold the write tool) or $\theta_r$ (the share whose context
+reads shared memory) moves $\pi$ exactly in proportion to the product
+$\theta_w\theta_r$: at $\theta_w=0.4$ the memory reproduction number is $0.4\pi_0$, and
+setting either permission to zero collapses $\pi$ and leaves only the subcritical tool
+channel ($R_{\rm sum}=0.75$). The measured $x$ follows $x^\star$ in both environments.
+Figure~\ref{fig:perm}(a) draws the hyperbola \eqref{eq:thetastar} in the
+$(\theta_w,\theta_r)$ plane with the environment-B conditions; Figure~\ref{fig:perm}(b)
+shows the linearity of $\pi$ in $\theta_w\theta_r$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_permission.png}
+\caption{(a) The permission-coupling boundary $\theta_w\theta_r=(1-\tau_0)/\pi_0=0.5$
+with the environment-B conditions (circles: closed-form $R_{\rm sum}>1$; squares:
+$R_{\rm sum}\le 1$; the shaded corner is the outbreak region). (b) Equilibrium $x$ against
+the product $\theta_w\theta_r$: the closed-form curve $x^\star(\pi_0\theta_w\theta_r)$
+and the measured equilibria of both environments.}
+\label{fig:perm}
+\end{figure}
+
+\input{tables/tab_perm}
+
+\subsection{The cost--safety Pareto frontier}
+
+Figure~\ref{fig:frontier}(a) plots the frontier: the thin curves are the four
+single-defence frontiers $K_d(r)$, and the thick curve is the KKT-optimal portfolio
+(Proposition~\ref{prop:frontier}). The dotted line marks the zero-outbreak boundary
+$r=1$; open markers at $r=1$ mark the critical single-defence costs (circle partition,
+square provenance, upward triangle sanitization, downward triangle TTL) and the star marks
+the frontier cost at $r=1$ ($\AmMixCost$). Figure~\ref{fig:frontier}(b) shows the composition of the optimal
+portfolio as the target $r$ changes: partition is active first, sanitization joins at
+$r\approx\AmFrontSwPS$, TTL forgetting at $r\approx\AmFrontSwT$ and provenance isolation
+at $r\approx\AmFrontSwR$. Table~\ref{tab:frontier} lists the optimal portfolio at eight
+targets. An independent SLSQP optimisation agrees with the KKT solution at every target in
+the verifier (maximum cost difference below $10^{-10}$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_frontier.png}
+\caption{(a) Cost--safety Pareto frontier: cost $K$ against the residual reproduction
+number $R_{\rm eff}$ (smaller is safer). Thin curves: single defences (P partition,
+T TTL, S sanitization, R provenance); thick curve: KKT-optimal portfolio. (b) Optimal
+portfolio under the frontier as a function of the target $r$: remaining-exposure factors
+and active levers.}
+\label{fig:frontier}
+\end{figure}
+
+\input{tables/tab_frontier}
+
+\subsection{Branching, extinction and stale memory}
+
+Table~\ref{tab:branch} and Figure~\ref{fig:branch} report the branching conditions. For
+one contaminated agent in a clean population the measured outbreak probability of
+environment A ($200$ branching trials per seed) and environment B (10 agent-level
+introductions per seed) follows the quadratic formula of Proposition~\ref{prop:branch};
+the largest deviation is $\AmDevBranchF$ in environment A and $\AmDevIntroA$ in
+environment B (the latter with $300$ introductions per condition). For stale memory,
+starting from $I=0$ and $M_0$ poisoned notes, the measured re-ignition probability follows
+$1-q_M^{M_0}$ (maximum deviation $\AmDevReseedF$ in A, $\AmDevReseedA$ in B), and is zero
+when the system is subcritical. In the subcritical condition ($\tau_0=0.45$, $\pi_0=0.30$)
+the mean number of new infections caused by one index case is $\AmSubMeas$ against the
+closed-form $R/(1-R)=\AmSubTotal$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_branch.png}
+\caption{(a) Outbreak probability $u$ from one contaminated agent as a function of the
+memory reproduction number $\pi$ for $\tau_0=0.60,0.75,0.90$; curves are the positive
+root of \eqref{eq:uquad}, markers are the stored branching conditions coloured by
+$\tau_0$ (circles environment A, crosses environment B; open markers: the subcritical
+condition, $u=0$). (b) Re-ignition probability from $M_0$ stale poisoned notes at the
+baseline: closed-form $1-q_M^{M_0}$ and measured values for both environments.}
+\label{fig:branch}
+\end{figure}
+
+\input{tables/tab_branch}
+
+\subsection{Independent verification and the number audit}
+\label{sec:verify}
+
+Table~\ref{tab:verif} lists the \AmNumGroups{} verification groups of
+\texttt{src/verify\_theory.py} (\AmNumChecks{} checks in total): each group re-derives a
+claim by a route that does not call the closed form under test (raw next-generation
+matrix, bisection, RK4 integration, fixed-point iteration, finite-difference FOCs,
+independent SLSQP optimisation, and a Monte-Carlo branching cross-check). All groups
+pass; the \texttt{stability} row reports the largest real part of the equilibrium Jacobian
+eigenvalues (a negative stability margin, not an error), and the Monte-Carlo cross-check
+dominates the \texttt{reignition} group. The number audit (\texttt{src/check\_numbers.py}) enforces nine gates: regeneration
+of every macro and table, claim resolution, coverage (no unclaimed or unused macro),
+PDF-text extraction, control-word/digit scan, statement-level formula claims
+(\texttt{src/formula\_claims.py}), prose-number scan, bibliography gate (the
+\AmNumBib{} entries, \AmNumArxiv{} arXiv records and \AmNumDoi{} DOI records, are
+re-checked against the primary records: \AmNumBibOk{} matched and all \AmNumCited{}
+cited), and part provenance. It passes with zero mismatches. The
+\AmNumTests{} unit tests in \texttt{tests/} pass as well.
+
+\input{tables/tab_verif}
+
+\section{Discussion: what decision this changes}
+
+\paragraph{Mechanism.} Contamination in a fleet of tool-using agents is not one
+epidemic but two coupled ones. The direct channel (agent $\to$ tool contact $\to$ agent)
+is familiar. The memory channel (agent $\to$ shared note $\to$ reader) is a reservoir with
+its own reproduction number $\pi$, and because it is the product of a write permission
+and a read exposure, it is invisible to a security review that only counts "how many
+tools an agent has". A team that gives every agent a shared notes file and a write tool
+has created the channel; the notes outlive the session.
+
+\paragraph{Who benefits and which decisions change.} The beneficiaries are the people on
+the receiving end of an agent fleet's mistakes: a user whose mailbox is read by an
+assistant, a patient whose records are summarised by a clinical agent, a company whose
+invoices are processed by agents that share a workspace. The study changes concrete
+design decisions, conditional on parameters estimated for a deployment:
+\begin{enumerate}
+\item \textbf{Measure the two channels separately before buying a defence.} Partitioning
+cannot stop an outbreak whose memory loop is supercritical ($\pi_0\ge1$), and TTL or
+sanitization cannot stop a supercritical tool channel ($\tau_0\ge1$). The threshold
+formulas of Proposition~\ref{prop:crit} say which family of defences can work at all.
+\item \textbf{Partition tools, not only teams, and do not assume partitioning cleans
+memory.} Partitioning scales the direct channel but leaves the per-agent poison density
+of shared memory unchanged; memory must be addressed by TTL forgetting or sanitization.
+\item \textbf{Provenance isolation is the universal single lever.} It is the only single
+defence that acts on both channels and on external injection, at a critical coverage
+$p^\star=1-1/(\tau_0+\pi_0)$.
+\item \textbf{Permission minimisation has a linear return.} Removing the shared-memory
+write tool from half the agents halves $\pi$; removing read exposure from a share of
+agents multiplies it by that share.
+\item \textbf{Spend along the frontier, not on one defence.} At the baseline the cheapest
+zero-outbreak portfolio is a partition--sanitization mix ($\AmMixCost$, $\AmMixC$
+compartments and $s=\AmMixS$), cheaper than any single defence; as the safety target
+tightens, the optimal portfolio adds the four levers in a fixed order.
+\item \textbf{Reset is not cleaning.} Even after every agent has been recovered, stale
+poisoned notes re-ignite the outbreak with probability $1-q_M^{M_0}$: ten surviving notes
+give $\AmReigTen$.
+\end{enumerate}
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Synthetic CPU model.} Both environments are synthetic stochastic models of
+a stylised population. No LLM agent, no real mailbox, memory store or tool layer was
+used; the parameters $(\tau_0,\pi_0,\gamma,TTL_0,\lambda,\beta_m,w_0)$ are chosen to be
+illustrative and are not estimated from a deployed system.
+\item \textbf{Two environments share one model.} They differ in code path, random streams
+and seeds, but both implement the same mean-field equations; agreement between them is
+not independent evidence about the assumptions (homogeneous mixing, fixed compartment
+sizes, Poisson contacts, exponential recovery).
+\item \textbf{Idealised channels.} The memory channel is a product of a write permission
+and a read exposure; $\pi$ assumes every writer writes at the same rate and every reader
+samples uniformly. Heterogeneous agents, correlation between permissions and trust,
+adaptive attackers and a learning victim are out of scope.
+\item \textbf{Cost coefficients are an assumption.} The Pareto frontier and its ordering
+depend on the convex cost form $k_d(1/f_d-1)$ and on the coefficients in
+Table~\ref{tab:params}; a different price model moves the numbers, though the KKT
+structure and the single-defence critical conditions remain.
+\item \textbf{No-go and equilibrium results are mean-field.} Finite-population extinction
+near the threshold is captured only by the branching approximation; we did report the
+branching cross-check, but the deterministic ODE itself does not model extinction.
+\item \textbf{One third-party audit, no re-audit and no human peer review.} An independent
+adversarial audit by a third-party agent was carried out on the earlier version (report
+and point-by-point response in the study folder); it found no critical defect and three
+major and eleven minor defects, all fixed in this version. The revised version has
+\emph{not} been re-audited by an outside reviewer, and human expert review has not been
+performed; the verification reported in Table~\ref{tab:verif} is author-side verification
+(independent code routes, but no human reviewer). The number audit guarantees consistency
+between data, macros and PDF, not the validity of the model.
+\item \textbf{Discretisation.} Both simulators are tau-leap discretisations; the
+remainder is $O(\Delta t)$ (the largest measured equilibrium deviation is
+$\AmDevEqAll$). In environment B the bias is systematic and negative (\AmNegAgent{} of
+\AmNumEqAgent{} equilibrium deviations), consistent with its coarser step
+$\Delta t=0.025$ together with the fixed per-agent reader and writer roles, rather than
+with Monte-Carlo noise.
+\end{itemize}
+
+\section{Conclusion}
+
+We modelled prompt-injection and memory contamination in a population of tool-using AI
+agents as a two-state epidemic with a persistent shared-memory reservoir, solved it in
+closed form, and verified every closed form in two CPU environments. The threshold
+$R_0=(\tau+\sqrt{\tau^2+4\pi})/2$ separates disease-free from endemic behaviour, and a
+subcritical direct channel coupled to a subcritical memory channel still produces an
+outbreak. The four defences have closed-form critical conditions, a no-go region each,
+and a KKT cost--safety frontier; memory outlives the agent, so stale notes re-ignite the
+outbreak. What remains is to estimate the parameters on real agent deployments and to
+test the predicted thresholds against measured incidents.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:r0}.} Write \eqref{eq:ode}--\eqref{eq:mem} as a
+two-dimensional system in $(x,m)$ and set $\lambda=0$. At $(0,0)$ the Jacobian is
+$J_{11}=\gamma\tau-\gamma$, $J_{12}=\beta_m^{\rm eff}$, $J_{21}=w_{\rm eff}$,
+$J_{22}=-\rho$. The next-generation decomposition splits the new-infection terms
+$F=\begin{pmatrix}\gamma\tau & \beta_m^{\rm eff}\\ w_{\rm eff} & 0\end{pmatrix}$
+and the exit terms $V=\mathrm{diag}(\gamma,\rho)$, so
+$FV^{-1}=\begin{pmatrix}\tau & \beta_m^{\rm eff}/\rho\\ w_{\rm eff}/\gamma & 0\end{pmatrix}$
+and its eigenvalues solve $\lambda^2-\tau\lambda-\pi=0$ with
+$\pi=(\beta_m^{\rm eff}/\rho)(w_{\rm eff}/\gamma)$: the spectral radius is
+$(\tau+\sqrt{\tau^2+4\pi})/2$. Squaring $\sqrt{\tau^2+4\pi}>2-\tau$ (separately for
+$\tau\ge2$ and $\tau<2$) gives $R_0>1\iff\tau+\pi>1$, and $\pi=R_0(R_0-\tau)$ is the
+second identity. For global stability when $\tau+\pi\le1$, $x(t)\in[0,1]$ satisfies the
+linear majorant $\dot x\le\beta_m^{\rm eff}m+\gamma\tau x-\gamma x$,
+$\dot m=w_{\rm eff}x-\rho m$; the majorant matrix has spectral abscissa below zero exactly
+when $\tau+\pi<1$ (by the same $2\times2$ calculation), so $(x,m)\to0$; at equality
+$\tau+\pi=1$ the Lyapunov function $V=x+\frac{\beta_m^{\rm eff}}{\rho}m$ gives
+$\dot V=-\beta_m^{\rm eff}xm-\gamma\tau x^2\le0$ (using $\dot x=(1-x)(\beta_m^{\rm eff}m+\gamma\tau x)-\gamma x$,
+$\dot m=w_{\rm eff}x-\rho m$ and $\pi=(\beta_m^{\rm eff}/\rho)(w_{\rm eff}/\gamma)=1-\tau$),
+and LaSalle's invariance principle gives $\{(x,m):\dot V=0\}=\{(0,0)\}$ as the largest
+invariant set (if $x=0$ then $\dot x=\beta_m^{\rm eff}m>0$ for $m>0$, and if $m=0$ then
+$\dot x=\gamma x((1-x)\tau-1)<0$ for $x>0$ when $\tau\le1$), so $(x,m)\to(0,0)$. For
+$\tau+\pi>1$ substitute $m=w_{\rm eff}x/\rho$ into $\dot x=0$ with $\lambda=0$: $x=0$ or
+$x=(R-1)/R$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:eq}.} At equilibrium $m=w_{\rm eff}x/\rho$, so
+$\beta_m^{\rm eff}m/\gamma=\pi x$ and \eqref{eq:ode} reads
+$0=(1-x)(L+\tau x+\pi x)-x$: the quadratic
+$Rx^2+(1+L-R)x-L=0$ with the positive root \eqref{eq:xstar}; for $R=0$ the equation is
+linear, $x=L/(1+L)$. The hazard shares follow from
+$A^\star=L+Rx^\star=x^\star/(1-x^\star)$ (the equilibrium balance) and
+$s_{\rm ext}=L/A^\star$, $s_{\rm tool}=\tau x^\star/A^\star$,
+$s_{\rm mem}=\pi x^\star/A^\star$, which simplify to \eqref{eq:shares} and sum to one.
+For $L=0$, $x^\star=(R-1)/R$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:perm}.} $\pi=\beta_m^{\rm eff}w_{\rm eff}/(\gamma\rho)$.
+With the other defences off, $\beta_m^{\rm eff}=\theta_r\beta_m$ and
+$w_{\rm eff}=\theta_w w_0$ with $\pi_0=\beta_m w_0/(\gamma\rho_0)$; hence
+$\pi=\pi_0\theta_w\theta_r$. A note produces $\beta_m^{\rm eff}/\rho$ infections before
+decay, and an agent writes $w_{\rm eff}/\gamma$ notes, so
+$(\beta_m^{\rm eff}/\rho)(w_{\rm eff}/\gamma)=\pi$. The boundary
+$R_{\rm eff}=\tau_0+\pi_0\theta_w\theta_r=1$ gives \eqref{eq:thetastar}. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:crit}.} Set one defence at a time and solve
+$R_{\rm eff}=1$ with \eqref{eq:tau}. Partition: $\tau_0/C+\pi_0=1$ gives
+$C^\star=\tau_0/(1-\pi_0)$ when $\pi_0<1$. TTL: $\tau_0+\pi_0 f_T=1$ gives
+$f_T^\star=(1-\tau_0)/\pi_0$ when $\tau_0<1$, and $\mu^\star=\rho_0(1/f_T^\star-1)$,
+$TTL^\star=1/(\rho_0+\mu^\star)=TTL_0 f_T^\star$. Sanitization:
+$\tau_0+\pi_0(1-s)=1$ gives $s^\star=(\tau_0+\pi_0-1)/\pi_0$. Provenance:
+$(1-p)(\tau_0+\pi_0)=1$ gives $p^\star=1-1/(\tau_0+\pi_0)$. For the combination, substitute
+$\tau=\tau_0 f_P f_R$ and $\pi=\pi_0\theta_w\theta_r f_T f_S f_R$ into $\tau+\pi\le1$. The no-go
+statements follow by letting the lever go to its limit: if $\tau_0\ge1$, $\tau+\pi\ge
+\tau_0\ge1$ for every $f_T,s\le1$; if $\pi_0\ge1$, $\tau+\pi\ge\pi_0\ge1$ for every $C$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:frontier}.} The combined constraint \eqref{eq:combined} is
+$g(f_R,f_P,f_T,f_S)=f_R(\tau_0f_P+\pi_0\theta_w\theta_r f_Tf_S)=r$ with $f_d\in(0,1]$ and the objective
+$\sum_d k_d(1/f_d-1)$; at the scope $\theta_w=\theta_r=1$ of this proposition it reads
+$f_R(\tau_0f_P+\pi_0f_Tf_S)=r$. The Lagrangian is convex in each variable; the first-order
+conditions, written with $\theta_w\theta_r$ and evaluated at $\theta_w=\theta_r=1$ below, are
+$-k_P/f_P^2+\lambda f_R\tau_0=0$,
+$-k_T/f_T^2+\lambda f_R\pi_0\theta_w\theta_r f_S=0$,
+$-k_S/f_S^2+\lambda f_R\pi_0\theta_w\theta_r f_T=0$ and
+$-k_R/f_R^2+\lambda(\tau_0f_P+\pi_0\theta_w\theta_r f_Tf_S)=0$.
+The last gives $f_R=k_R/(\lambda r)$; at $\theta_w=\theta_r=1$ the middle two give $f_T/f_S=k_T/k_S$ and
+$f_S^3=k_S^2 r/(k_Tk_R\pi_0)$ (using $\lambda f_R=k_R/r$); the first gives
+$f_P=\sqrt{k_Pr/(k_R\tau_0)}$. The constraint then gives the displayed $f_R$. Boundary
+solutions set the inactive $f_d=1$ and solve the reduced system; the single-defence costs
+follow by setting the other $f_d=1$ in $g=r$ and in the objective. The unit price of lever
+$d$ at the undefended point (at $\theta_w=\theta_r=1$) is $k_d/\text{leverage}_d$ with leverage
+$\tau_0,\pi_0,\pi_0,\tau_0+\pi_0$; because the cost is increasing and convex in the
+exposure removed and the constraint is linear in each $f_d$, levers switch on in
+increasing price order and stay on. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:branch}.} A continuous-time two-type branching process
+has extinction probabilities $q_A,q_M$ solving the backward equations obtained from the
+first event. For type A the total event rate is $\gamma+\gamma\tau+w_{\rm eff}$: with
+probability $\gamma/(\cdot)$ the agent recovers (extinction), with $\gamma\tau/(\cdot)$
+it splits into two A's ($q_A^2$) and with $w_{\rm eff}/(\cdot)$ it splits into A and M
+($q_Aq_M$):
+$(\gamma+\gamma\tau+w_{\rm eff})q_A=\gamma+\gamma\tau q_A^2+w_{\rm eff}q_Aq_M$.
+For type M the rate is $\rho+\beta_m^{\rm eff}$:
+$(\rho+\beta_m^{\rm eff})q_M=\rho+\beta_m^{\rm eff}q_Mq_A$. With $u=1-q_A$ the second
+equation gives $q_M=\rho/(\rho+\beta_m^{\rm eff}u)=1/(1+bu)$. Substituting $q_A=1-u$ and
+$q_M=1/(1+bu)$ into the first, dividing by $u>0$ and multiplying by $(1+bu)$ gives the
+quadratic \eqref{eq:uquad}. By the standard multitype branching theorem the smallest
+fixed point in $[0,1]^2$ is $(1,1)$ when $\tau+\pi\le1$ and $(1-u,1/(1+bu))$ with $u>0$
+when $\tau+\pi>1$. $M_0$ independent notes have independent lineages, so the probability
+that at least one survives is $1-q_M^{M_0}$. \hfill$\square$
+
+\section{Numerical checks and reproduction}\label{app:repro}
+
+From the study folder:
+\begin{verbatim}
+python3 -m pytest -q tests
+python3 src/experiments.py --check
+python3 src/experiments.py --workers 4      # regenerate parts if missing
+python3 src/experiments.py --merge
+python3 src/verify_theory.py                # 11 groups, 621 checks
+python3 src/verify_bib.py
+python3 src/build_tables.py
+python3 src/make_figures.py
+tectonic -X compile latex/main.tex
+python3 src/check_numbers.py --json         # 9 gates, PASS
+python3 src/build_package.py
+\end{verbatim}
+The manuscript has \AmNumTabs{} generated tables and \AmNumFigs{} figures; every number
+in the running text is a generated macro. The study has been verified by \AmNumTests{}
+unit tests; one third-party adversarial audit of the earlier version is recorded in the
+study folder and its defects are fixed here, while a re-audit of this revised version and
+human peer review have not been performed.
+
+\bibliography{refs}
+
+\end{document}

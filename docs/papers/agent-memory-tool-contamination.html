@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 13 · Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents · TH-Lab</title>
+<meta name="description" content="Tool-using AI agents read untrusted mail and documents, write to shared memory and message each other. This study models indirect prompt injection and poisoned shared memory as two coupled epidemics — a direct tool channel τ and a memory loop π — with closed forms for R₀ = (τ + √(τ² + 4π))/2 and the outbreak condition τ + π &gt; 1, the endemic equilibrium, the permission coupling π = π₀θwθr, the critical thresholds and cost–safety Pareto frontier of four defences (least-privilege partitioning, TTL forgetting, memory sanitization, provenance isolation) and the branching re-ignition probability of stale notes, checked on 112 conditions × 30 seeds in two CPU environments, 11 verification groups (621 checks), 38 unit tests, 27 primary-source references and one third-party adversarial audit (8.0/10, all defects fixed; no re-audit and no human peer review yet). 19-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/18">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/agent-memory-tool-contamination.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/agent-memory-tool-contamination.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="indirect prompt injection; poisoned memory; shared memory; multi-agent; tool permissions; epidemic model; reproduction number; endemic equilibrium; cost-safety Pareto frontier; least-privilege partitioning; TTL forgetting; memory sanitization; provenance isolation; branching process; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/18">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 13 · Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents">
+<meta property="og:description" content="Two channels, each subcritical alone, sustain an outbreak together: τ₀ = 0.75 and π₀ = 0.50 give R₀ = 1.175. The memory channel is the product of write permission and read exposure. Closed forms for the endemic equilibrium, four defence thresholds and their cost–safety frontier, and stale-memory re-ignition, checked on 112 conditions × 30 seeds.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/agent-memory-tool-contamination.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/agent-memory-fig1-r0.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/agent-memory-tool-contamination.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html" aria-current="page"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 13</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 13 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">오염된 메모, 공유된 사고: 공유 메모리·도구 사용 AI 에이전트의 프롬프트 인젝션과 오염 전파 동역학</span><span class="t-en">Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">AI 에이전트는 신뢰할 수 없는 메일·웹·문서를 읽고, 공유 메모리에 메모를 남기며, 다른 에이전트에게 메시지를 보내는 도구 권한을 갖습니다. 이 연구는 간접 프롬프트 인젝션과 오염된(낡은) 공유 메모리를 두 상태(오염된 에이전트 비율 <strong>x</strong>, 오염 메모 밀도 <strong>m</strong>)의 유행 모형으로 세우고, 직접 도구 채널 <strong>τ</strong>와 공유 메모리 고리 <strong>π</strong>가 각각 혼자서는 번지지 않아도 합쳐지면 번진다는 닫힌 해(<strong>R<sub>0</sub> = (τ + √(τ² + 4π))/2</strong>, 유행 조건 <strong>τ + π &gt; 1</strong>), 외부 유입 아래의 풍토 평형, 권한 결합 <strong>π = π₀θ<sub>w</sub>θ<sub>r</sub></strong>, 네 가지 방어(최소권한 분할·TTL 망각·메모리 정화·출처 격리)의 임계 조건과 KKT 비용–안전 파레토 경계, 낡은 메모의 재발 확률을 유도하고 <strong>112개 조건 × 30시드의 두 CPU 환경</strong>에서 확인했습니다. 제3자 적대적 감사 1회(8.0/10: 치명 0·중대 3·경미 11)의 결함은 전건 수정했으며, <strong>수정본 재감사·인간 동료심사·실제 LLM 에이전트·현장 데이터는 수행하지 않았습니다.</strong></span>
+        <span class="t-en">AI agents read untrusted mail, web pages and documents, keep notes in shared memory, and hold tool permissions that let them write to that memory or message other agents. This study models indirect prompt injection and stale poisoned memory as a two-state epidemic — the fraction <strong>x</strong> of contaminated agents and the density <strong>m</strong> of poisoned notes — and derives in closed form why a direct tool channel <strong>τ</strong> and a memory loop <strong>π</strong> that are each subcritical alone still sustain an outbreak together (<strong>R<sub>0</sub> = (τ + √(τ² + 4π))/2</strong>, outbreak iff <strong>τ + π &gt; 1</strong>), the endemic equilibrium under ongoing seeding, the permission coupling <strong>π = π₀θ<sub>w</sub>θ<sub>r</sub></strong>, the critical thresholds and KKT cost–safety Pareto frontier of four defences (least-privilege partitioning, TTL forgetting, memory sanitization, provenance isolation), and the re-ignition probability of stale notes. Every formula is checked on <strong>112 conditions × 30 seeds in two CPU environments</strong>. One third-party adversarial audit (8.0/10: 0 critical, 3 major, 11 minor) found defects that are all fixed in this version; <strong>a re-audit of the revised version, human peer review, a real LLM agent and field data have not been done.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-18</span><span class="t-en">Preprint · 18 Dec 2026</span></span>
+        <span><span class="t-ko">19쪽 PDF</span><span class="t-en">19-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">112개 조건 × 30시드 재현</span><span class="t-en">Replay 112 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 8.0/10 · 결함 전건 수정</span><span class="t-en">Third-party audit 8.0/10 · all fixed</span></li>
+        <li class="is-warn"><span class="t-ko">수정본 재감사 · 인간 동료심사 없음</span><span class="t-en">No re-audit or human peer review yet</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/agent-memory-tool-contamination.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (19쪽)</span><span class="t-en">Download paper PDF (19 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/agent_memory_contamination_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (164개 항목)</span><span class="t-en">Reproduction package ZIP (164 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>AI 에이전트는 점점 더 신뢰할 수 없는 메일·웹 페이지·문서를 읽고, 공유 메모리에 메모를 남기며, 그 메모에 쓰거나 다른 에이전트에게 메시지를 보내는 도구 권한을 갖습니다. 그래서 간접 프롬프트 인젝션과 오염된 메모리는 더 이상 단일 에이전트의 사건이 아니라, 영속 저장소를 가진 에이전트 네트워크 위의 유행입니다. 이 논문은 그 유행의 닫힌 해를 제시하고 두 개의 독립 CPU 시뮬레이션에서 검증합니다. 상태는 오염된 에이전트 비율 x와 오염 메모 밀도 m이고, 기본 재생산수는 R<sub>0</sub> = (τ + √(τ² + 4π))/2이며(τ는 직접 도구 재생산수, π는 메모리 고리 재생산수) 유행은 τ + π &gt; 1일 때, 그리고 오직 그때 가능합니다. 메모리 채널은 도구 쓰기 권한과 공유 읽기 노출의 곱 <strong>π = π₀θ<sub>w</sub>θ<sub>r</sub></strong>이므로, 각각 준임계인 직접 채널과 메모리 채널(τ₀ = 0.75 &lt; 1, π₀ = 0.50 &lt; 1)도 함께는 유행을 유지합니다(τ₀ + π₀ = 1.25, R<sub>0</sub> = 1.175). 계속되는 외부 인젝션 λ = 0.01 아래 풍토 평형은 x* = 0.2816, m* = 0.1408이고, 전체 감염의 89.8%가 2차 감염(도구 또는 메모리)입니다. 네 방어의 임계 조건은 닫힌 해로 나옵니다: 최소권한 분할은 π₀ &lt; 1일 때만(C* = 1.5), TTL 망각과 메모리 정화는 τ₀ &lt; 1일 때만(TTL* = 2.5턴, s* = 0.50), 출처 격리는 항상(p* = 0.20) 유행을 끌 수 있습니다. 기준점에서의 임계 비용은 분할 0.0150, TTL 0.0500, 정화 0.0400, 출처 격리 0.0375입니다. 비용–안전 파레토 경계는 KKT로 닫힌 해가 나오며, r = 1에서 분할+정화 혼합(비용 0.0149)이 모든 단일 방어를 이깁니다. 낡은 오염 메모는 모든 에이전트가 회복한 뒤에도 유행을 다시 일으킵니다: 남은 메모 M₀ = 10개일 때 확률은 0.815입니다. 닫힌 해는 112개 조건(평균장 확률 타우리프 환경 66개, 에이전트 개별 이산 사건 시뮬레이터 46개, 각 30시드)과 일치하며, 평형 조건 94개(56 + 38)에서 최대 절대 편차는 환경 A 0.0044, 환경 B 0.0162입니다. 독립 검증 11개 묶음(621개 검사)이 모두 통과하고 수치 감사는 불일치 0으로 통과합니다. 이 연구는 CPU 전용이며 언어모형 에이전트도 현장 측정도 없고, 매개변수는 예시값이라 결론은 그 값에 조건부입니다. 이전 판본에 대한 제3자 적대적 감사 1회는 치명 0·중대 3·경미 11건을 찾았고 이 판본에서 전건 수정했으며, 수정본 재감사·인간 동료심사·현장 측정은 아직 남아 있습니다.</p>
+      </div>
+      <div class="only-en">
+        <p>AI agents increasingly read untrusted mail, web pages and documents, keep notes in a shared memory, and hold tool permissions that let them write to that memory or message other agents. Indirect prompt injection and poisoned memory are therefore no longer a single-agent incident: they are an epidemic on a network of agents with a persistent reservoir. This paper gives closed forms for that epidemic and tests them in two independent CPU simulations. The state is the fraction x of contaminated agents and the density m of poisoned memory notes; the basic reproduction number is R<sub>0</sub> = (τ + √(τ² + 4π))/2, where τ is the direct tool reproduction number and π is the memory-loop reproduction number, and an outbreak is possible if and only if τ + π &gt; 1. The memory channel is the product of a tool write permission and shared read exposure, <strong>π = π₀θ<sub>w</sub>θ<sub>r</sub></strong>, so a direct channel and a memory channel that are each subcritical (τ₀ = 0.75 &lt; 1, π₀ = 0.50 &lt; 1) still sustain an outbreak together (τ₀ + π₀ = 1.25, R<sub>0</sub> = 1.175). With ongoing external injection λ = 0.01 the endemic equilibrium is x* = 0.2816 and m* = 0.1408, and 89.8% of all infections are secondary (tool or memory). Four defences have closed-form critical conditions: least-privilege partitioning stops the outbreak only if π₀ &lt; 1 (C* = 1.5), TTL forgetting and memory sanitization only if τ₀ &lt; 1 (TTL* = 2.5 turns, s* = 0.50), and provenance isolation always (p* = 0.20); at the baseline their critical costs are 0.0150, 0.0500, 0.0400 and 0.0375 effort units. The cost–safety Pareto frontier is solved in closed form by KKT, and at r = 1 a partition–sanitization mix (cost 0.0149) beats every single defence. Stale poisoned memory re-ignites an outbreak even after every agent has recovered: with M₀ = 10 surviving notes the probability is 0.815. The closed forms agree with 112 conditions (66 in a mean-field tau-leap environment, 46 in an agent-level discrete-event simulator, 30 seeds each), and over the 94 equilibrium conditions (56 and 38) the maximum absolute equilibrium deviation is 0.0044 (environment A) and 0.0162 (environment B); every one of the 11 independent verification groups passes (621 checks) and the number audit passes with zero mismatches. The study is CPU-only, contains no language-model agent and no field measurement; the parameters are stylised and the claims are conditional on them. One third-party adversarial audit of the earlier version found no critical defect and three major and eleven minor defects, all fixed in this version; a re-audit of the revised version, human peer review and field measurement remain outstanding.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">1.175 · 1.25</span>
+          <span class="stat-note"><span class="t-ko">기준점의 두 채널: τ₀ = 0.75(도구)와 π₀ = 0.50(메모리). 각각 혼자서는 1 아래지만 합 1.25가 되어 유행이 유지되고 재생산수는 R<sub>0</sub> = (τ + √(τ² + 4π))/2 = 1.175다. 유행 조건은 τ + π &gt; 1</span><span class="t-en">the two channels at the baseline: τ₀ = 0.75 (tool) and π₀ = 0.50 (memory). Each is below one alone, but their sum 1.25 sustains an outbreak and the reproduction number is R<sub>0</sub> = (τ + √(τ² + 4π))/2 = 1.175; the outbreak condition is τ + π &gt; 1</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.2816 · 0.1408</span>
+          <span class="stat-note"><span class="t-ko">외부 인젝션 λ = 0.01 아래 풍토 평형: 오염된 에이전트 비율 x* = 0.2816, 오염 메모 밀도 m* = 0.1408. 새 감염의 89.8%가 2차 감염(도구 0.539, 메모리 0.359, 외부 0.102)이다</span><span class="t-en">endemic equilibrium under external seeding λ = 0.01: x* = 0.2816 of agents contaminated and m* = 0.1408 poisoned-memory density. 89.8% of new infections are secondary (tool 0.539, memory 0.359, external 0.102)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.50</span>
+          <span class="stat-note"><span class="t-ko">권한 결합 경계 θ<sub>w</sub>θ<sub>r</sub> = (1 − τ₀)/π₀ = 0.50. 메모리 채널은 쓰기 권한 비율 θ<sub>w</sub>와 읽기 노출 비율 θ<sub>r</sub>의 곱 π = π₀θ<sub>w</sub>θ<sub>r</sub>이며, 어느 한 권한을 0으로 두면 π도 0이 된다</span><span class="t-en">the permission-coupling boundary θ<sub>w</sub>θ<sub>r</sub> = (1 − τ₀)/π₀ = 0.50. The memory channel is the product π = π₀θ<sub>w</sub>θ<sub>r</sub> of the write-permission share θ<sub>w</sub> and read-exposure share θ<sub>r</sub>, and setting either to zero collapses π</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.5 · 2.5 · 0.50 · 0.20</span>
+          <span class="stat-note"><span class="t-ko">기준점의 단일 방어 임계: 분할 C* = 1.5(팀 1.5개 규모), TTL* = 2.5턴(μ* = 0.20), 정화 s* = 0.50, 출처 격리 p* = 0.20. 불가능 영역: π₀ ≥ 1이면 분할 불가, τ₀ ≥ 1이면 TTL·정화 불가, 출처 격리는 항상 가능</span><span class="t-en">critical single-defence thresholds at the baseline: partition C* = 1.5, TTL* = 2.5 turns (μ* = 0.20), sanitization s* = 0.50, provenance p* = 0.20. No-go regions: partition impossible if π₀ ≥ 1; TTL and sanitization impossible if τ₀ ≥ 1; provenance always feasible</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0150 · 0.0375 · 0.0400 · 0.0500</span>
+          <span class="stat-note"><span class="t-ko">R<sub>eff</sub> = 1에서의 단일 방어 임계 비용: 분할 0.0150, 출처 격리 0.0375, 정화 0.0400, TTL 0.0500. 비용은 각 방어의 남은 노출 인자에 대해 가정한 볼록 형식 k<sub>d</sub>(1/f<sub>d</sub> − 1) 기준이다</span><span class="t-en">critical single-defence costs at R<sub>eff</sub> = 1: partition 0.0150, provenance 0.0375, sanitization 0.0400, TTL 0.0500. Costs use the assumed convex form k<sub>d</sub>(1/f<sub>d</sub> − 1) in the remaining exposure factor</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0149 · 1.457 · 0.0294</span>
+          <span class="stat-note"><span class="t-ko">r = 1에서 KKT 최적의 최저 비용 조합: 분할+정화 혼합(C = 1.457, s = 0.0294)으로 분할 단독보다 0.49% 싸다. 목표 r을 낮추면 분할 → 정화 → TTL → 출처 격리 순서로 켜지며(전환 r ≈ 1.030, 0.824, 0.493) 되돌아가지 않는다</span><span class="t-en">the cheapest zero-outbreak portfolio (KKT) at r = 1: a partition–sanitization mix (C = 1.457, s = 0.0294), 0.49% below partition alone. As the target r falls the levers switch on in order partition → sanitization → TTL → provenance (at r ≈ 1.030, 0.824, 0.493) and never switch back</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.147 · 0.845 · 0.815</span>
+          <span class="stat-note"><span class="t-ko">분기·낡은 메모리: 오염된 에이전트 1명에서 유행이 시작될 확률 u = 0.147, 메모 1개가 수명 동안 감염시키지 않고 소멸할 확률 q<sub>M</sub> = 0.8447, 남은 오염 메모 10개가 유행을 다시 일으킬 확률 1 − q<sub>M</sub><sup>M₀</sup> = 0.815(M₀ = 1/2/5/10에서 0.155/0.286/0.570/0.815)</span><span class="t-en">branching and stale memory: outbreak probability from one contaminated agent u = 0.147, extinction probability of one poisoned note q<sub>M</sub> = 0.8447, and re-ignition probability from M₀ = 10 surviving notes 1 − q<sub>M</sub><sup>M₀</sup> = 0.815 (for M₀ = 1/2/5/10: 0.155/0.286/0.570/0.815)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0044 · 0.0162</span>
+          <span class="stat-note"><span class="t-ko">평형 조건 94개(환경 A 56, 환경 B 38)에서 닫힌 해 대 측정 최대 절대 편차: 환경 A x 0.0044·m 0.0035, 환경 B x 0.0162·m 0.0082. 환경 B 편차는 체계적 음의 편향(38개 중 30개가 음수, 10개 부트스트랩 구간이 닫힌 해를 배제)이며 거친 시간 간격 Δt = 0.025의 이산화 오차로 설명된다</span><span class="t-en">largest absolute equilibrium deviations over the 94 equilibrium conditions (56 environment A, 38 environment B): environment A x 0.0044 and m 0.0035, environment B x 0.0162 and m 0.0082. The environment-B gap is a systematic negative bias (30 of 38 negative, 10 bootstrap intervals exclude the closed form), consistent with the coarser step Δt = 0.025</span></span>
+        </li>
+        <li>
+          <span class="stat-value">112 · 621 · 38</span>
+          <span class="stat-note"><span class="t-ko">112개 조건 × 30시드(환경 A 66, 환경 B 46), 독립 검증 11개 묶음 621개 검사 전부 통과, pytest 38개 통과, 수치 감사 PASS(불일치 0, 9게이트, 매크로 89, 수식 주장 20, 표 10, 19쪽 PDF), 서지 27/27(arXiv 20·DOI 7) 일치</span><span class="t-en">112 conditions × 30 seeds (66 environment A, 46 environment B), 11 independent verification groups with 621 checks all passing, 38 pytest tests, number audit PASS (0 mismatches, 9 gates, 89 macros, 20 formula claims, 10 tables, 19-page PDF) and 27/27 references matched (20 arXiv, 7 DOI)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">8.0 / 10</span>
+          <span class="stat-note"><span class="t-ko">이전 판본에 대한 제3자 적대적 독립검증(2026-12-18): <strong>8.0/10</strong>, 치명 0·중대 3·경미 11. 적출 결함은 이 판본에서 전건 수정했다(<code>audit_response.md</code>). <strong>수정본 재감사와 인간 동료심사는 미수행</strong>이고 실제 LLM 에이전트·현장 데이터도 없다</span><span class="t-en">third-party adversarial independent verification of the earlier version (2026-12-18): <strong>8.0/10</strong>, 0 critical, 3 major, 11 minor. Every defect is fixed in this version (<code>audit_response.md</code>). <strong>The revised version has not been re-audited and there is no human peer review</strong>, and there is no real LLM agent or field data</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig1-r0.png">
+          <img src="../assets/figures/agent-memory-fig1-r0.png" width="1750" height="615" loading="lazy"
+             alt="(τ, π) 위상 평면의 τ+π=1 경계와 R₀ 등고선, 그리고 단일 방어를 강화할 때의 R₀. / The (τ, π) phase plane with the τ+π=1 boundary and R₀ contours, and R₀ as each single defence is tightened.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) (τ, π) 위상 평면. 곡선 τ + π = 1이 무병 영역과 유행 영역을 가르고 가는 선은 R<sub>0</sub> 등고선이며, 기준점과 방어 조건은 닫힌 해 좌표에 놓인다. (b) 단일 방어(분할 C, TTL f<sub>T</sub>, 정화 s, 출처 격리 p)를 강화할 때의 R<sub>0</sub>; 점선은 R<sub>0</sub> = 1이다. TTL과 정화 곡선은 둘 다 π에 같은 인자를 곱하므로 겹친다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) the (τ, π) phase plane: τ + π = 1 separates the disease-free region from the outbreak region, thin contours show R<sub>0</sub>, and the baseline and defended conditions sit at their closed-form coordinates. (b) R<sub>0</sub> as each single defence (partition C, TTL f<sub>T</sub>, sanitization s, provenance p) is tightened; the dotted line is R<sub>0</sub> = 1. The TTL and sanitization curves coincide because both multiply π by the same factor.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig2-equilibrium.png">
+          <img src="../assets/figures/agent-memory-fig2-equilibrium.png" width="1750" height="644" loading="lazy"
+             alt="외부 인젝션 λ에 따른 풍토 평형 x*·m*와 메모리 재생산수 π에 따른 x*. / The endemic equilibrium x*, m* against external seeding λ and x* against the memory reproduction number π.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> (a) 외부 인젝션율 λ에 따른 풍토 평형 x*(위 곡선)와 오염 메모 밀도 m*(아래 곡선); 점은 환경 A 측정값과 부트스트랩 구간이다. (b) τ = 0.3, 0.6, 0.9, 1.2에 대해 메모리 재생산수 π에 따른 x*; 점은 (τ₀, π₀) 격자의 측정 평형이다. 기준 유입 L = 0.04 &gt; 0이므로 τ + π = 1 경계에서 곡선은 x = 0이 아니라 양의 근 약 0.181에 놓인다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> (a) endemic equilibrium x* (upper curves) and poisoned-memory density m* (lower curves) against the external injection rate λ; markers are environment-A measurements with bootstrap intervals. (b) x* against the memory reproduction number π for τ = 0.3, 0.6, 0.9, 1.2; markers are the measured equilibria of the (τ₀, π₀) grid. Because the baseline seeding is L = 0.04 &gt; 0, at τ + π = 1 the curves sit at the positive root ≈ 0.181, not at x = 0.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig3-defenses.png">
+          <img src="../assets/figures/agent-memory-fig3-defenses.png" width="1750" height="1239" loading="lazy"
+             alt="네 가지 단일 방어의 스윕: 분할 C, TTL 인자 f_T, 정화 s, 출처 격리 p. / Single-defence sweeps: partition C, TTL factor f_T, sanitization s and provenance p.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 단일 방어 스윕: (a) 최소권한 분할 C, (b) TTL 인자 f<sub>T</sub>(= 메모 수명 TTL<sub>0</sub>f<sub>T</sub>), (c) 정화 범위 s, (d) 출처 격리 범위 p. 곡선은 닫힌 해 x*, 원은 환경 A, 십자는 환경 B이며 점선 세로선은 명제 4의 임계값이다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> single-defence sweeps: (a) least-privilege partition C, (b) TTL factor f<sub>T</sub> (equivalently memory lifetime TTL<sub>0</sub>f<sub>T</sub>), (c) sanitization coverage s, (d) provenance coverage p. Curves are the closed-form x*, circles are environment A, crosses environment B, and the dotted vertical line is the critical threshold of Proposition 4.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig4-permission.png">
+          <img src="../assets/figures/agent-memory-fig4-permission.png" width="1751" height="646" loading="lazy"
+             alt="권한 결합 경계 θwθr = 0.5와 θwθr 곱에 대한 평형 x. / The permission-coupling boundary θwθr = 0.5 and equilibrium x against the product θwθr.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> (a) 권한 결합 경계 θ<sub>w</sub>θ<sub>r</sub> = (1 − τ₀)/π₀ = 0.5와 환경 B 조건(원: 닫힌 해 R<sub>sum</sub> &gt; 1, 사각형: R<sub>sum</sub> ≤ 1, 음영: 유행 영역). (b) 곱 θ<sub>w</sub>θ<sub>r</sub>에 대한 평형 x: 닫힌 해 곡선 x*(π₀θ<sub>w</sub>θ<sub>r</sub>)와 두 환경의 측정 평형이다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> (a) the permission-coupling boundary θ<sub>w</sub>θ<sub>r</sub> = (1 − τ₀)/π₀ = 0.5 with the environment-B conditions (circles: closed-form R<sub>sum</sub> &gt; 1; squares: R<sub>sum</sub> ≤ 1; shaded: outbreak region). (b) equilibrium x against the product θ<sub>w</sub>θ<sub>r</sub>: the closed-form curve x*(π₀θ<sub>w</sub>θ<sub>r</sub>) and the measured equilibria of both environments.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig5-frontier.png">
+          <img src="../assets/figures/agent-memory-fig5-frontier.png" width="1750" height="615" loading="lazy"
+             alt="비용–안전 파레토 경계와 목표 r에 따른 최적 방어 조합. / The cost–safety Pareto frontier and the optimal portfolio as the target r changes.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> (a) 비용–안전 파레토 경계: 잔여 재생산수 R<sub>eff</sub>에 대한 비용 K(작을수록 안전). 가는 곡선은 단일 방어(P 분할, T TTL, S 정화, R 출처 격리), 굵은 곡선은 KKT 최적 조합이며, r = 1의 빈 마커(원 분할, 사각형 출처, 위 삼각형 정화, 아래 삼각형 TTL)는 임계 단일 방어 비용, 별표는 r = 1의 경계 비용 0.0149다. (b) 목표 r에 따른 최적 조합(남은 노출 인자와 활성 수단): 분할이 먼저 켜지고 정화(r ≈ 1.030), TTL(0.824), 출처 격리(0.493)가 차례로 더해진다.</span>
+          <span class="t-en"><strong>Figure 5.</strong> (a) cost–safety Pareto frontier: cost K against the residual reproduction number R<sub>eff</sub> (smaller is safer). Thin curves are single defences (P partition, T TTL, S sanitization, R provenance), the thick curve is the KKT-optimal portfolio, open markers at r = 1 are the critical single-defence costs (circle partition, square provenance, upward triangle sanitization, downward triangle TTL) and the star marks the frontier cost 0.0149 at r = 1. (b) optimal portfolio as the target r changes (remaining-exposure factors and active levers): partition is active first, sanitization joins at r ≈ 1.030, TTL at 0.824 and provenance at 0.493.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig6-branch.png">
+          <img src="../assets/figures/agent-memory-fig6-branch.png" width="1750" height="644" loading="lazy"
+             alt="오염된 에이전트 1명의 발병 확률 u와 낡은 메모 M0개의 재발 확률. / Outbreak probability u from one contaminated agent and re-ignition probability from M0 stale notes.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> (a) τ₀ = 0.60, 0.75, 0.90에 대해 메모리 재생산수 π에 따른 오염된 에이전트 1명의 발병 확률 u; 곡선은 분기 이차식의 양의 근, 마커는 저장된 분기 조건(원 환경 A, 십자 환경 B, 빈 마커는 준임계 조건 u = 0)이다. (b) 기준점에서 낡은 오염 메모 M₀개로부터의 재발 확률: 닫힌 해 1 − q<sub>M</sub><sup>M₀</sup>와 두 환경의 측정값이다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> (a) outbreak probability u from one contaminated agent as a function of the memory reproduction number π for τ₀ = 0.60, 0.75, 0.90; curves are the positive root of the branching quadratic and markers are the stored branching conditions (circles environment A, crosses environment B, open markers the subcritical condition u = 0). (b) re-ignition probability from M₀ stale poisoned notes at the baseline: the closed form 1 − q<sub>M</sub><sup>M₀</sup> and the measured values for both environments.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/agent-memory-fig7-validation.png">
+          <img src="../assets/figures/agent-memory-fig7-validation.png" width="1750" height="645" loading="lazy"
+             alt="평형 조건 94개에서 닫힌 해와 측정값의 대조 및 잔차 분포. / Closed-form equilibrium against measurement over the 94 equilibrium conditions, and the residual distribution.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 7.</strong> 평형 조건 94개 전체에서의 닫힌 해 대 측정값. (a) 후기 구간 평균 측정값 x 대 닫힌 해 x*(원 환경 A, 십자 환경 B; 대각선은 정확 일치). (b) 환경별 잔차(측정 − 닫힌 해) 분포로, 환경 B의 가장 큰 음의 편차 −0.01625까지 모두 포함한다.</span>
+          <span class="t-en"><strong>Figure 7.</strong> closed-form equilibrium against measurement over all 94 equilibrium conditions. (a) measured late-window mean x against the closed form x* (circles environment A, crosses environment B; the diagonal is exact agreement). (b) distribution of the residuals (measured minus closed form) by environment, including the largest environment-B negative deviation −0.01625.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 모형(명제 1–6)</span><span class="t-en">closed-form model (Propositions 1–6)</span></td><td><span class="t-ko">부록에 증명, <code>src/theory.py</code>에 구현, pytest 38개 통과</span><span class="t-en">proved in the appendix, implemented in <code>src/theory.py</code>, 38 pytest tests pass</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">11개 그룹 621개 검사 전부 통과(<code>src/verify_theory.py</code>: 원시 다음 세대 행렬, 이분법, RK4 적분, 고정점 반복, 유한차분 FOC, 독립 SLSQP 최적화, 분기 몬테카를로)</span><span class="t-en">11 groups, 621 checks, all pass (<code>src/verify_theory.py</code>: raw next-generation matrix, bisection, RK4 integration, fixed-point iteration, finite-difference FOCs, independent SLSQP optimisation, branching Monte Carlo)</span></td></tr>
+          <tr><td><span class="t-ko">핵심 실험 112개 조건 × 30시드</span><span class="t-en">core experiments, 112 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 A 66개 조건(평균장 확률 타우리프 + 분기 몬테카를로), 환경 B 46개 조건(에이전트 개별 이산 사건: 구획·권한·TTL 메모)</span><span class="t-en">measured on CPU: 66 environment-A conditions (mean-field stochastic tau-leap plus branching Monte Carlo) and 46 environment-B conditions (agent-level discrete-event simulator with compartments, permissions and TTL memory items)</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">평형 조건 94개(환경 A 56, B 38)에서 최대 편차 x 0.0044(A)·0.0162(B), m 0.0035(A)·0.0082(B); 분기 u 0.0084(A)·0.0399(B), 재발 0.0179(A)·0.0684(B); 준임계 총감염 실측 3.09 대 이론 3.00. 환경 B 편차는 체계적 음의 편향(30/38 음수, 10개 CI 배제)</span><span class="t-en">across 94 equilibrium conditions (56 A, 38 B): max deviation x 0.0044 (A) and 0.0162 (B), m 0.0035 (A) and 0.0082 (B); branching u 0.0084 (A) and 0.0399 (B), re-ignition 0.0179 (A) and 0.0684 (B); subcritical mean total progeny 3.09 measured against 3.00 closed form. The environment-B gap is a systematic negative bias (30 of 38 negative, 10 bootstrap intervals exclude the closed form)</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 2회 병합 JSON 바이트 동일, SHA-256 370072db…f28c5. 각 part에 코드·조건 SHA-256을 기록하고 <code>--check</code> PASS</span><span class="t-en">two full <code>--force</code> re-runs give a byte-identical merged JSON, SHA-256 370072db…f28c5. Every part records its code and condition SHA-256; <code>--check</code> PASS</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 89 · 표 10 · 수식 주장 20개(4개 매개변수 점) · 19쪽 PDF, 불일치 0(PASS, 9게이트), 미사용 매크로 0. Tectonic 컴파일 경고 0, Overfull 0, 미정의 참조 0, BibTeX 경고 0</span><span class="t-en">89 macros, 10 tables, 20 formula claims at four parameter points, 19-page PDF, 0 mismatches (PASS, 9 gates), 0 unused macros. Tectonic compile with 0 warnings, 0 Overfull boxes, 0 undefined references and 0 BibTeX warnings</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 27/27(arXiv 20 · DOI 7), 27편 모두 인용</span><span class="t-en">27/27 matched against arXiv and Crossref primary records (20 arXiv, 7 DOI), all 27 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 164개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(감사 보고서·응답서 포함)</span><span class="t-en">164 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the audit report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사(이전 판본)</span><span class="t-en">third-party AI adversarial audit (earlier version)</span></td><td><span class="t-ko">2026-12-18 <strong>8.0/10</strong>, 치명 0·중대 3·경미 11. 결함은 이 판본에서 전건 수정(<code>audit_response.md</code>)</span><span class="t-en">2026-12-18, <strong>8.0/10</strong>, 0 critical, 3 major, 11 minor. All defects are fixed in this version (<code>audit_response.md</code>)</span></td></tr>
+          <tr><td><span class="t-ko">수정본 재감사 · 인간 동료심사 · 실제 LLM 에이전트 · 현장 데이터</span><span class="t-en">re-audit of the revised version · human peer review · real LLM agents · field data</span></td><td><span class="t-ko"><strong>미수행.</strong> 감사는 이전 판본을 대상으로 했고 수정본 재감사는 없다. 실제 메일함·공유 메모리·도구 계층과 LLM 에이전트는 쓰지 않았고 매개변수는 예시값이다. 두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 같은 평균장 방정식을 구현한다</span><span class="t-en"><strong>not run.</strong> The audit covered the earlier version and there is no re-audit of the revised one. No real mailbox, shared memory store, tool layer or LLM agent was used, and the parameters are stylised. The two CPU environments are independent in code path, seeds and random streams but implement the same mean-field equations</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 모형 안의 값이다. 어떤 배포된 에이전트 무리에 대한 예측도 아니며, (τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀)를 실제 배포에서 추정했다면 바뀔 설계 결정을 제시한다.</span><span class="t-en">Scope warning: every number is a property of the model, not a prediction for any deployed agent fleet; the paper offers the design decisions that would change if (τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀) were estimated in a real deployment.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">1차 감사(8.0/10)에서 찾아 고친 것</span><span class="t-en">What the first audit (8.0/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-18에 이전 판본을 격리 사본에서 전수 감사해 <strong>8.0/10</strong>, 치명 0건·중대 3건·경미 11건을 적출했다. <strong>중대 3건</strong>: (M-1) 명제 5의 일반 r 정화 비용이 k<sub>S</sub>(τ₀ + π₀ − r)/π₀로 잘못 인쇄되어 같은 명제의 r = 1 식과도 모순(r = 0.9에서 0.028 대 올바른 0.0933) → k<sub>S</sub>(π₀/(r − τ₀) − 1)로 정정하고 일반 r 비용식 4개를 문장 수준 수식 주장으로 등록(16 → 20개). (M-2) 명제 1 증명의 τ + π = 1 경우 Lyapunov 함수 문장이 수식째 파손 → V = x + (β<sub>m</sub><sup>eff</sup>/ρ)m로 교체하고 LaSalle 불변집합 {(0,0)} 논증을 명시. (M-3) 명제 3·4·5의 본문·증명과 <code>tab_mix</code> 캡션에 θ<sub>w</sub>θ<sub>r</sub> 범위가 빠짐 → 복원·범위 명시. <strong>경미 11건</strong>: fig7(b) 히스토그램이 가장 큰 음의 잔차 −0.01625를 버리던 범위, <code>tab_branch</code>의 p = 0.10 누락, <code>tab_verif</code> 캡션과 안정성 행, “무병선” 문장, 평형 조건 수 56/38/94, 국문 요약의 매개변수 점 수(4점), <code>check_numbers.py</code> 오류 메시지 파일명, τb = 0 퇴화 분기 방어와 단위시험 2개 추가(36 → 38), fig5(a) 마커 서술, 환경 B 편차의 원인(잡음이 아닌 체계적 편향), ToolEmu 인용 문구를 전건 수정했다. 수치·표·그림은 옳았으므로 데이터 재실행은 필요 없었으나, <code>theory.py</code> 해시가 바뀌어 112개 조건을 전수 재실행했고 측정·이론 값은 그대로이며 병합 JSON SHA-256은 6916c403…에서 370072db…로 갱신됐다. 항목별 응답은 <code>audit_response.md</code>에 있다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the earlier version in an isolated copy on 2026-12-18 and scored it <strong>8.0/10</strong>: 0 critical, 3 major and 11 minor defects. <strong>Three major items</strong>: (M-1) Proposition 5 printed the general-r sanitization cost as k<sub>S</sub>(τ₀ + π₀ − r)/π₀, contradicting its own r = 1 value (0.028 against the correct 0.0933 at r = 0.9) → corrected to k<sub>S</sub>(π₀/(r − τ₀) − 1) and the four general-r cost formulas were registered as statement-level formula claims (16 to 20). (M-2) the τ + π = 1 Lyapunov proof sentence of Proposition 1 was broken → replaced with V = x + (β<sub>m</sub><sup>eff</sup>/ρ)m and the LaSalle invariant-set argument {(0,0)}. (M-3) propositions 3–5 and the <code>tab_mix</code> caption dropped the θ<sub>w</sub>θ<sub>r</sub> scope → restored and scoped. <strong>Eleven minor items</strong>: the fig7(b) histogram range that discarded the largest negative residual −0.01625, the missing p = 0.10 in <code>tab_branch</code>, the <code>tab_verif</code> caption and stability row, the “disease-free line” sentence, the equilibrium-condition counts 56/38/94, the Korean summary's parameter-point count (4), the <code>check_numbers.py</code> error-message filename, the τb = 0 degenerate branching defence and two added unit tests (36 to 38), the fig5(a) marker description, the cause of the environment-B gap (a systematic bias, not noise) and the ToolEmu citation wording were all fixed. The numbers, tables and figures were correct so no data re-run was needed, but the <code>theory.py</code> hash changed, all 112 conditions were re-run with the same measured and theoretical values, and the merged JSON SHA-256 moved from 6916c403… to 370072db…. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">수정본의 자체 재검증과 남은 미수행 항목</span><span class="t-en">Self re-verification of the revised version and what remains not run</span></h3>
+        <p>
+          <span class="t-ko">수정본에서 자체 재검증은 모두 통과했다: pytest 38개, <code>verify_theory.py</code> 11개 묶음 621개 검사, <code>verify_bib.py</code> 27/27, <code>check_numbers.py --json</code> PASS(0 불일치, 매크로 89, 수식 주장 20/20, 19쪽 PDF), <code>--force</code> 2회 병합 JSON 바이트 동일, <code>experiments.py --check</code> part 출처 PASS, ZIP 164항목 재빌드. 그러나 이 재검증은 감사자가 아닌 자체 기계 게이트이고, <strong>수정본에 대한 제3자 재감사는 수행하지 않았다.</strong> 인간 동료심사·전문가 검토도 없고, 실제 LLM 에이전트·실제 메일함·공유 메모리·도구 계층·현장 데이터도 없다. 감사와 수정이 같은 맹점을 공유할 가능성은 남아 있으며, 지금 수준은 “정교한 이론 노트 + CPU 전수 검증”이지 실증 논문이 아니다.</span>
+          <span class="t-en">Self re-verification of the revised version passes on every gate: 38 pytest tests, <code>verify_theory.py</code> 11 groups and 621 checks, <code>verify_bib.py</code> 27/27, <code>check_numbers.py --json</code> PASS (0 mismatches, 89 macros, 20/20 formula claims, 19-page PDF), two <code>--force</code> runs with a byte-identical merged JSON, <code>experiments.py --check</code> part provenance PASS, and a rebuilt 164-entry ZIP. But this is an author-side machine gate, not a re-audit, and <strong>the revised version has not been re-audited by a third party.</strong> There is no human peer review or expert review either, and there is no real LLM agent, real mailbox, shared memory store, tool layer or field data. The audit and the fixes can share the same blind spot; at this point it is a careful theory note with CPU verification, not an empirical paper.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 CPU 환경은 모형의 사상을 구현한 것이지 실제 LLM 에이전트·메일함·공유 메모리·도구 계층이 아니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생이다. 모형 선택(균일 혼합, 푸아송 접촉, 지수 회복, 고정 구획 크기, 볼록 비용 형식과 계수)의 과학적 타당성과 선행연구 대비 새로움은 이 검증이 답하지 않는다. 두 환경은 코드 경로·시드·난수 스트림은 독립이지만 같은 평균장 방정식을 구현하므로, 일치는 산술·구현의 확인이지 모델 가정의 독립적 증거가 아니다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못한다.</strong></span>
+          <span class="t-en">The two CPU environments implement the maps of the model; they are not a real LLM agent, mailbox, shared memory store or tool layer. What is observed is reproducibility, arithmetic, internal consistency and package hygiene. The scientific merit of the modelling choices (homogeneous mixing, Poisson contacts, exponential recovery, fixed compartment sizes, the convex cost form and its coefficients) and novelty against prior work are not what this verification answers. The two environments are independent in code path, seeds and random streams but implement the same mean-field equations, so their agreement confirms arithmetic and implementation, not the modelling assumptions. Mechanical auditing <strong>cannot catch a wrong model</strong>.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 38 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (621 checks) · <code>python3 src/verify_bib.py</code> 27/27 · <code>python3 src/check_numbers.py --json</code> 매크로 89/89, 표 10개, 19쪽 PDF 텍스트 0불일치, 수식 주장 20/20, 9개 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 164개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 38 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (621 checks) · <code>python3 src/verify_bib.py</code> 27/27 · <code>python3 src/check_numbers.py --json</code> 89/89 macros, 10 tables, a 19-page PDF with zero mismatches, 20/20 formula claims, 9 gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 164 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>메커니즘.</strong> 도구 사용 에이전트 무리의 오염은 결합된 두 유행이다: 에이전트가 도구로 다른 에이전트에게 직접 보내는 채널 τ와, 공유 메모장에 남긴 오염 메모를 다른 에이전트가 읽는 저장소 채널 π. 메모리 채널은 쓰기 권한 비율 θ<sub>w</sub>와 읽기 노출 비율 θ<sub>r</sub>의 곱이고, “에이전트가 가진 도구 수”만 세는 검토에는 보이지 않으며, 메모리는 메모리를 쓴 세션이 끝난 뒤에도 남는다. 두 채널은 각각 혼자서는 번지지 않을 만큼 약해도(0.75와 0.50) 합이 1을 넘으면(1.25) 유행이 유지된다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> Contamination in a fleet of tool-using agents is two coupled epidemics: a direct tool channel τ, in which an agent passes contamination straight to another agent, and a shared-memory reservoir channel π, in which a poisoned note written into shared memory is read by other agents. The memory channel is the product of a write permission θ<sub>w</sub> and a read exposure θ<sub>r</sub>; it is invisible to a review that only counts how many tools an agent has, and it outlives the session that wrote it. The two channels are each too weak to spread alone (0.75 and 0.50) yet sustain an outbreak together (sum 1.25).</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 에이전트 무리의 실수로 피해를 받는 사람들 — 비서가 메일을 읽는 사용자, 임상 에이전트가 기록을 요약하는 환자, 공유 작업공간의 에이전트가 청구서를 처리하는 조직 — 과 그 에이전트를 배포·운영하는 보안·플랫폼 팀이 이 기준을 쓴다. 방어를 고를 때 “도구를 몇 개 주었는가”가 아니라 “쓰기 권한과 읽기 노출이 곱으로 얼마나 열려 있는가”를 보게 된다.</span>
+        <span class="t-en"><strong>Who benefits.</strong> The people on the receiving end of an agent fleet's mistakes — users whose mail is read by an assistant, patients whose records are summarised by a clinical agent, organisations whose invoices run through agents sharing a workspace — and the security and platform teams that deploy those agents use this criterion. Choosing a defence starts from how far write permission and read exposure are open as a product, not from how many tools an agent holds.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> (i) 방어를 사기 전에 τ와 π를 따로 측정한다 — π₀ ≥ 1이면 분할만으로 막을 수 없고, τ₀ ≥ 1이면 TTL·정화만으로 막을 수 없다. (ii) 도구를 분할하되 메모리는 따로 닦는다 — 분할은 τ만 줄이고 같은 팀 안의 메모 밀도는 그대로이므로 메모리에는 TTL 망각이나 정화가 필요하다. (iii) 출처 격리가 두 채널과 외부 유입을 모두 줄이는 유일한 단일 수단이다. (iv) 권한 최소화는 선형으로 돌아온다 — 쓰기 도구 보유 비율을 절반으로 줄이면 π도 절반이다. (v) 파레토 경계를 따라 지출한다 — 기준점에서 가장 싼 유행 차단 조합은 분할+정화 혼합(비용 0.0149)이고, 더 엄격한 목표에서는 TTL과 출처 격리가 정해진 순서로 더해진다. (vi) 에이전트 초기화는 정화가 아니다 — 남은 오염 메모 10개가 유행을 다시 일으킬 확률은 0.815다.</span>
+        <span class="t-en"><strong>What decision changes.</strong> (i) Measure τ and π separately before buying a defence — partitioning cannot stop a memory-supercritical outbreak (π₀ ≥ 1) and TTL or sanitization cannot stop a tool-supercritical one (τ₀ ≥ 1). (ii) Partition tools and clean memory separately — partitioning scales τ but leaves the per-agent poison density of shared memory unchanged, so memory needs TTL forgetting or sanitization. (iii) Provenance isolation is the only single lever that acts on both channels and on external injection. (iv) Permission minimisation has a linear return — halving the share of write-tool holders halves π. (v) Spend along the frontier — at the baseline the cheapest zero-outbreak portfolio is a partition–sanitization mix (cost 0.0149), and deeper safety targets add TTL and provenance in a fixed order. (vi) Resetting agents is not cleaning — ten surviving poisoned notes re-ignite the outbreak with probability 0.815.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 LLM 에이전트도, 실제 메일함·공유 메모리·도구 계층도, 현장 실측도 없다. (τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀)와 비용 계수는 예시값이며 닫힌 해는 모형의 시뮬레이션으로만 검증했다. 그래서 지금의 가치는 특정 시스템에 대한 예측이 아니라 설계 규칙과 경고다. 첫 번째 열린 과제는 실제 배포에서 τ와 π를 따로 추정하고 예측 임계값을 측정 사고와 대조하는 것이다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> There is no real LLM agent, no real mailbox, shared memory store or tool layer, and no field measurement. The parameters (τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀) and the cost coefficients are stylised and the closed forms are checked only against simulations of the model. Today's value is therefore a design rule and a warning, not a prediction for a particular system. The first open gap is to measure τ and π separately in a real deployment and compare the predicted thresholds with observed incidents.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 CPU 모형이다. LLM 에이전트도 실제 메일함·공유 메모리·도구 계층도 쓰지 않았고, 매개변수(τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀)는 예시값이며 배포 시스템에서 추정하지 않았다.</span><span class="t-en">A synthetic CPU model: no LLM agent, real mailbox, shared memory or tool layer was used, and the parameters (τ₀, π₀, γ, TTL₀, λ, β<sub>m</sub>, w₀) are illustrative, not estimated from a deployed system.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 코드 경로·난수 스트림·시드가 독립이지만 같은 평균장 방정식을 구현한다. 둘의 일치는 모델 가정(균일 혼합, 푸아송 접촉, 지수 회복, 고정 구획 크기)에 대한 독립적 증거가 아니다.</span><span class="t-en">The two CPU environments are independent in code path, random streams and seeds but both implement the same mean-field equations; their agreement is not independent evidence about the modelling assumptions (homogeneous mixing, Poisson contacts, exponential recovery, fixed compartment sizes).</span></li>
+        <li><span class="t-ko">메모리 채널은 쓰기 권한 비율과 읽기 노출 비율의 곱이며 균일한 쓰기율과 균일한 표본 추출을 가정한다. 이질적 에이전트, 상관된 권한, 적응형 공격자, 학습하는 피해자는 범위 밖이다.</span><span class="t-en">The memory channel is the product of a write-permission share and a read-exposure share, assuming uniform write rates and uniform sampling. Heterogeneous agents, correlated permissions, adaptive attackers and a learning victim are out of scope.</span></li>
+        <li><span class="t-ko">파레토 경계와 그 순서는 가정한 볼록 비용 형식 k<sub>d</sub>(1/f<sub>d</sub> − 1)과 예시 계수(k<sub>P</sub> = 0.03, k<sub>T</sub> = 0.05, k<sub>S</sub> = 0.04, k<sub>R</sub> = 0.15)에 의존한다.</span><span class="t-en">The Pareto frontier and its ordering depend on the assumed convex cost form k<sub>d</sub>(1/f<sub>d</sub> − 1) and on the illustrative coefficients (k<sub>P</sub> = 0.03, k<sub>T</sub> = 0.05, k<sub>S</sub> = 0.04, k<sub>R</sub> = 0.15).</span></li>
+        <li><span class="t-ko">유한 개체군 소멸은 연속시간 2형 분기 근사(발병 확률 u의 이차식)로만 다룬다. 몬테카를로 검사는 환경 A 시드당 200회, 환경 B 시드당 도입 10회로 제한된다.</span><span class="t-en">Finite-population extinction is captured only through the continuous-time two-type branching approximation (the quadratic for u), not by the deterministic ODE; the Monte-Carlo checks are limited to 200 trials per seed (environment A) and 10 introductions per seed (environment B).</span></li>
+        <li><span class="t-ko">시뮬레이터는 시간 간격 Δt의 타우리프 이산화라 O(Δt) 나머지가 남는다. 가장 큰 측정 평형 편차는 0.0162(환경 B, Δt = 0.025)이며, 환경 B 편차 38개 중 30개가 음수인 체계적 편향이다.</span><span class="t-en">The simulators are tau-leap discretisations with an O(Δt) remainder; the largest measured equilibrium deviation is 0.0162 (environment B, Δt = 0.025), and 30 of the 38 environment-B deviations are negative, a systematic bias.</span></li>
+        <li><span class="t-ko">이전 판본의 제3자 적대적 감사 1회(2026-12-18, 8.0/10: 치명 0·중대 3·경미 11)의 결함은 이 판본에서 전건 수정했다(<code>audit_response.md</code>). <strong>수정본 재감사와 인간 동료심사는 없고 검증은 저자 측이다.</strong> 수치 감사는 일관성을 보장할 뿐 모형의 타당성을 보장하지 않는다.</span><span class="t-en">One third-party adversarial audit of the earlier version (2026-12-18) scored the study 8.0/10 (0 critical, 3 major, 11 minor defects); all defects are fixed in this revision (<code>audit_response.md</code>). <strong>The revised version has not been re-audited, there is no human peer review, and the verification remains author-side.</strong> The number audit guarantees consistency, not model validity.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents.</em> Independent Researcher, 18 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Poisoned Notes, Shared Minds: Prompt-Injection and Contamination Dynamics in Shared-Memory, Tool-Using AI Agents.</em> Independent Researcher, 18 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

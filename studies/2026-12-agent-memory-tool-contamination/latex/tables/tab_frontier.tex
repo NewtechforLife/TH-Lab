@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llccccc}
+\toprule
+$r$ & active & $C$ & $TTL$ & $s$ & $p$ & cost $K$ \\
+\midrule
+$1.00$ & PS & 1.457 & 5.000 & 0.029 & 0.000 & 0.0149 \\
+$0.90$ & PS & 1.619 & 5.000 & 0.126 & 0.000 & 0.0244 \\
+$0.80$ & PTS & 1.814 & 4.915 & 0.214 & 0.000 & 0.0361 \\
+$0.70$ & PTS & 2.035 & 4.552 & 0.272 & 0.000 & 0.0509 \\
+$0.60$ & PTS & 2.326 & 4.165 & 0.334 & 0.000 & 0.0698 \\
+$0.50$ & PTS & 2.724 & 3.748 & 0.400 & 0.000 & 0.0952 \\
+$0.40$ & PTSR & 3.062 & 3.467 & 0.445 & 0.085 & 0.1300 \\
+$0.30$ & PTSR & 3.536 & 3.150 & 0.496 & 0.191 & 0.1802 \\
+\bottomrule
+\end{tabular}
+\caption{The cost-safety Pareto frontier: the KKT-optimal portfolio for a target $R_{\rm eff}\le r$ (baseline costs $k_P=\AmCostKP$, $k_T=\AmCostKT$, $k_S=\AmCostKS$, $k_R=\AmCostKR$). Active levers are P=partition, T=TTL, S=sanitization, R=provenance isolation; inactive levers sit at their undefended values ($C=1$, $TTL=TTL_0$, $s=p=0$). Rows were checked against an independent SLSQP optimisation in Section~\ref{sec:verify}.}\label{tab:frontier}
+\end{table}

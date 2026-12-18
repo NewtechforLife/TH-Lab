@@ -1249,5 +1249,103 @@ contract interventions).
   superlative, "the largest", "same run", condition id) from the data or pin it with an assertion
   test on the stored values; when a claim names a maximum or a sign, test it against the full
   stored vector, not one cell. Check that every compared pair carries the same condition id.
+- **Extension (agent-memory-tool-contamination, 2026-12-18).** An independent audit found three
+  more prose claims that every numeric literal passed: a table caption said "the last group's
+  error is dominated by its Monte-Carlo cross-check" when the last group was exact and the
+  Monte-Carlo group was second from last; a stability row printed a negative number in a
+  "max error" column when it was a stability margin; and "over all N conditions" described
+  a statistic defined on only 94 of the 112 conditions (the other 18 had no equilibrium); a
+  figure caption also named "bars" where the plot has open markers. Proofread claims about a
+  table or figure against the generated artefact itself: name the row or group explicitly
+  ("second from last", not "last"), label non-error columns with their quantity, and state
+  the denominator as the subset where the quantity is defined (emit it as a generated macro).
+  Where a caption or text describes a plot's marks, read the plotting code's marker list.
 
-*Next id: L-84.*
+### L-84 · A discrete-generation branching extinction formula cannot test a continuous-time birth–death process (agent-memory-tool-contamination, 2026-12-18)
+- **Symptom.** The first closed form for the outbreak probability used the Galton–Watson
+  Poisson generating-function fixed point
+  $u=1-\exp(-\tau u-a(1-e^{-bu}))$, giving $u=0.279$ at the baseline; the branching Monte
+  Carlo (environment A) returned $0.136$–$0.147$ at any horizon, and the stale-memory
+  re-ignition curve was off in the same direction ($0.97$ predicted vs $0.83$ measured at
+  $M_0=10$). Every other closed form agreed with the simulation; only the branching formula
+  disagreed.
+- **Root cause.** In a *continuous-time* birth–death branching process an individual's
+  lifetime is exponential, so the number of offspring it produces before dying is
+  geometric, not Poisson. The correct backward equations come from the first-event
+  balance (rate $\gamma$ death vs $\gamma\tau$ split vs $w$ split), which reduce to a
+  quadratic in $u$ and give $q_M=1/(1+bu)$; the Poisson-offspring fixed point belongs to a
+  discrete-generation process.
+- **Defence rule.** Derive an extinction probability from the same time model as the
+  simulator that tests it: write the first-event backward equations (or the generator
+  fixed point) for the continuous-time rates and check that the root satisfies them to
+  $10^{-12}$. Compare against a branching Monte Carlo *before* quoting the value; when the
+  two disagree and every other formula matches, check the offspring-distribution
+  assumption (Poisson vs geometric) before suspecting the simulator.
+
+### L-85 · A general-looking display equation keeps the scope it was derived under (agent-memory-tool-contamination, 2026-12-18)
+- **Symptom.** The single-defence critical conditions were derived at the undefended
+  baseline ($\theta_w=\theta_r=1$), and the combined critical surface was then printed as
+  $f_R[\tau_0 f_P+\pi_0 f_T f_S]\le 1$ — without the permission factors $\theta_w\theta_r$
+  that enter $\pi$ in the paper's own definition. At the baseline the omission is
+  invisible; at the second off-baseline parameter point ($\theta_w=0.7$, $\theta_r=0.8$) the
+  printed expression gave $0.684$ against the theory's $0.541$.
+- **Root cause.** The display equation was assembled from a reduced derivation and copied
+  the formula without its scope. All statement-level checks were first run at the baseline
+  and at reduced-form points where the omitted factors are one.
+- **Defence rule.** Every display equation that restates a reduced derivation must carry
+  every factor of the definition it cites, or state its scope in the equation line itself
+  (`with $\theta_w=\theta_r=1$`). Evaluate the statement-level formula claims at points
+  where *every* scope factor (permissions, defences, coverage) is away from one, so an
+  omitted factor changes the number; this is the same trap as L-82 but visible in a
+  formula rather than a sentence.
+
+### L-86 · A general-$r$ formula in proposition prose escapes the formula gate and contradicts its own $r=1$ case (agent-memory-tool-contamination, 2026-12-18)
+- **Symptom.** Proposition 5 printed the general-$r$ sanitization cost inline as
+  $K_S(r)=k_S(\tau_0+\pi_0-r)/\pi_0$. At $r=0.9$ it gave $0.028$ against the correct $0.0933$, and
+  at $r=1$ it gave $0.02$ against the display formula (14) $K_S^\star=0.04$ — one proposition
+  contradicted itself. The statement-level gate (`formula_claims.py`) listed 16 labelled display
+  equations and none of the four inline general-$r$ cost formulas, so all gates passed.
+- **Root cause.** The claim registry was keyed to labelled display equations. General-$r$ formulas
+  live in proposition prose, typed inline, and were never evaluated; and because no check compared
+  a general formula at the boundary $r=1$ with its already-checked special case, a single
+  substitution would have exposed the misprint without any new theory.
+- **Defence rule.** Register inline formulas that carry a proposition's general-$r$ claim in the
+  statement-level claim registry too (snippet plus literal transcription plus theory function).
+  For every closed form that specialises at a boundary ($r=1$, $\theta=1$, $L=0$), evaluate it at
+  an interior point *and* at the boundary and assert equality with the special-case formula; a
+  general formula that disagrees with its own special case is a defect no parameter sweep needed.
+
+### L-87 · A closed-form quadratic root whose leading coefficient vanishes inside the stated domain (agent-memory-tool-contamination, 2026-12-18)
+- **Symptom.** Proposition 6 stated the branching quadratic $\tau b\,u^2+[\tau+\pi+b(1-\tau)]u-(\tau+\pi-1)=0$
+  for $\tau+\pi>1$, and the code divided by $2\tau b$. Both $b=0$ (here $\pi=0$: no memory route,
+  e.g. $\tau_0=1.5$, $s=1$) and $\tau=0$ (no direct route, e.g. $\tau_0=0$, $\pi_0=1.5$) lie inside
+  $\tau+\pi>1$; the code raised `ZeroDivisionError` although the equation is linear there and has
+  the closed roots $(\tau-1)/\tau$ and $(\pi-1)/(\pi+b)$. Threshold helpers also divided by
+  $\pi_0=0$ outside the outbreak region.
+- **Root cause.** The stated existence condition ($\tau+\pi>1$) is necessary and sufficient for a
+  positive root but says nothing about the vanishing of the leading coefficient or of a
+  denominator. The generic quadratic formula and the threshold formulas assumed both are nonzero.
+- **Defence rule.** For every closed-form root or ratio, enumerate the coefficients and
+  denominators and find the boundary parameter values where they vanish inside the stated domain
+  (here $\tau b=0$, $\pi_0=0$). Branch to the reduced closed form (linear root; vacuous threshold),
+  state the degenerate branch in the proposition, and add a unit test that asserts the analytical
+  degenerate value — "does not raise" is not enough.
+
+### L-88 · A residual explained as Monte-Carlo noise without checking its sign (agent-memory-tool-contamination, 2026-12-18)
+- **Symptom.** Environment B's equilibrium deviation (max 0.0162) was explained in the paper as
+  "consistent with its coarser step $\Delta t=0.025$ and with 30-seed Monte-Carlo noise at $N=480$".
+  The stored residuals were systematic: 30 of 38 equilibrium deviations negative and 10 of 38
+  bootstrap intervals excluded the closed form. A fixed-role heterogeneous ODE put the true
+  limit 0.0032 below the homogeneous closed form, and refining $\Delta t$ moved the simulation
+  toward that limit, leaving a discretisation component — not symmetric seed noise.
+- **Root cause.** A single maximum was given a narrative instead of a test. Seed noise of a mean
+  over 30 seeds is symmetric and cannot produce a sign bias across 30 of 38 conditions; the
+  coarser step was mentioned but never tested by refinement, and the fixed per-agent reader and
+  writer roles of the simulator were not in the homogeneous closed form at all.
+- **Defence rule.** Before attributing residuals to noise, count the sign asymmetry, report how
+  many bootstrap intervals exclude the closed form, and run a refinement (halve $\Delta t$, add
+  seeds) to see which way the gap moves. When the sign is systematic, name the mechanism
+  (discretisation order, heterogeneity the closed form averages out) and put the same statement
+  in the limitations; only scatter with no sign pattern may be called Monte-Carlo noise.
+
+*Next id: L-89.*
