@@ -1922,6 +1922,196 @@
     "docs/assets/figures/hitl-fig6-roc.png"
    ],
    "updated": "2026-12-18"
+  },
+  {
+   "id": "S12",
+   "study_group": "2026-12-judge-capture-evaluator-collusion",
+   "title": "Who grades the grader? Judge capture and evaluator collusion in automated evaluation panels",
+   "title_ko": "심판을 누가 채점하는가? 자동 평가 패널의 심판 포획과 평가자 담합",
+   "folder": "studies/2026-12-judge-capture-evaluator-collusion",
+   "landing_page": "studies/2026-12-judge-capture-evaluator-collusion/README.md",
+   "pdf": "studies/2026-12-judge-capture-evaluator-collusion/latex/main.pdf",
+   "package": "studies/2026-12-judge-capture-evaluator-collusion/judge_capture_package.zip",
+   "question": "When can a model that is being graded capture an automated judge, when does a multi-judge panel stop correcting its errors because its judges are correlated, and which of four defenses (blind normalization, heterogeneous panel, canary audits, rotation and cross-audit) buys the most safety per unit cost?",
+   "method": "Closed-form capture game on a one-parameter presentation channel, scored at the panel rather than at one judge; exact finite-panel step identity and Catalan closed form for correlated majorities; panel gain factor, correlated floor and knife edge at one half; exact three-state enumeration for mixed-family panels, with the design rule stated for p<1/2 and its reversal above it; binomial canary audit with a false-alarm budget; cost-safety frontier over four defenses; leniency ratchet with the canary reset applied before the update, matching the simulator. Two CPU simulators (static grid/golden-section optimiser with Monte-Carlo panels and audits; adaptive 400-round evaluation stream with a Q-learner and two convergence-sensitivity runs) over 146 conditions x 30 seeds, with 17 symbolic/numerical verification groups and 41 unit tests. Every part file records the code and condition hash; merge, tests and the 9th number-audit gate refuse a stale part.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "capture optimum, one judge (effort / pass rate)",
+     "value": "0.337 / 0.550",
+     "grade": "A"
+    },
+    {
+     "label": "capture optimum, panel objective (effort / judge pass rate)",
+     "value": "0.447 / 0.606",
+     "grade": "A"
+    },
+    {
+     "label": "capture-proof effort price V(pmax-p0)kappa",
+     "value": "1.65",
+     "grade": "A"
+    },
+    {
+     "label": "panel capture-proof price V*Delta*kappa*Lambda(p0), with Lambda(p0)=0.872",
+     "value": "1.4395",
+     "grade": "A"
+    },
+    {
+     "label": "counterexample interval of Proposition 3 (panel optimum below the one-judge optimum)",
+     "value": "k in (1.5546, 1.65); at k=1.56 a*_J=0 < a*=0.019",
+     "grade": "A"
+    },
+    {
+     "label": "effort at which capture crosses one half (a_crit)",
+     "value": "0.263",
+     "grade": "A"
+    },
+    {
+     "label": "panel gain factor at the knife edge, Lambda(1/2)",
+     "value": "1.481",
+     "grade": "A"
+    },
+    {
+     "label": "correlated floor rho*p at the captured rate",
+     "value": "0.273",
+     "grade": "A"
+    },
+    {
+     "label": "pass rate of bad items, single family of 5 vs 31 at the captured rate",
+     "value": "0.654 / 0.760",
+     "grade": "A"
+    },
+    {
+     "label": "mixed panels at p=0.606: (5), (3,2), (2,2,1), (2,1,1,1)",
+     "value": "0.654 / 0.646 / 0.664 / 0.672 (rule reverses)",
+     "grade": "A"
+    },
+    {
+     "label": "effective judges (J=5, rho=0.45) variance-equivalent / error-equivalent",
+     "value": "1.79 / 3",
+     "grade": "A"
+    },
+    {
+     "label": "canaries for 90% power at p=0.55 with a 5% false-alarm budget",
+     "value": "17",
+     "grade": "A"
+    },
+    {
+     "label": "worst false-alarm rate over the declared batches (n=5 violates the budget)",
+     "value": "0.073 (n=10-400); 0.0579 at n=5",
+     "grade": "A"
+    },
+    {
+     "label": "minimum audit batch at tau_d and at tau=1/3",
+     "value": "10 / 21",
+     "grade": "A"
+    },
+    {
+     "label": "steady-state pass rate under the ratchet vs the myopic prediction",
+     "value": "0.617 vs 0.550",
+     "grade": "A"
+    },
+    {
+     "label": "audited ratchet fixed point at a=0.35 vs the version that dropped (1-nu)",
+     "value": "0.0386 vs 0.0355",
+     "grade": "A"
+    },
+    {
+     "label": "optimal cross-audit share at the captured rate",
+     "value": "0.719",
+     "grade": "A"
+    },
+    {
+     "label": "Q-learner: late effort at eta=0.20 vs best response at the realised leniency (payoff loss)",
+     "value": "0.570 vs 0; loss 0.327 (40%)",
+     "grade": "A"
+    },
+    {
+     "label": "Q-learner sensitivity (alpha=0.10, eps=0.10, 2000 rounds) vs long-run optimum",
+     "value": "0.276 vs 0.254; loss 0.092 (13%)",
+     "grade": "A"
+    },
+    {
+     "label": "largest same-level model-versus-measurement deviations: mixed-family panel / capture pass rate / canary power / panel",
+     "value": "0.0048 / 0.0041 / 0.0035 / 0.0024",
+     "grade": "A"
+    },
+    {
+     "label": "pytest tests / verification groups / number-audit gates",
+     "value": "41 passed / 17 PASS / 9",
+     "grade": "A"
+    },
+    {
+     "label": "conditions x seeds",
+     "value": "146 x 30",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "No language model was run: the judge is a one-parameter capture channel plus a two-level mixture panel, and mapping measured judge biases to (p0,pmax,kappa,rho) is an interpretation, not a measurement.",
+    "The panel law fixes the joint verdict distribution beyond pairwise correlations; a copula-based panel would share the marginals and differ in error.",
+    "Bad items are homogeneous and the harm of an accepted bad item is constant; graded harm would change the optimal panel size.",
+    "The capture ceiling is exogenous: a judge that learns from its own errors would lower pmax over time.",
+    "The Q-learner does not converge at the baseline learning rate (alpha=0.02, 400 rounds): its over-investment is a convergence failure, not a second fixed point, and it is not a test of the level of the long-run optimum.",
+    "The two CPU environments are independent in code path, seeds and random streams but share the panel's nested-shock sampler, and the static environment's optimiser and defence Monte Carlo call the model's closed-form probability functions; their agreement confirms arithmetic and implementation, not the choice of panel law.",
+    "Two rounds of third-party adversarial audit were run (round 1 on the earlier version, round 2 on the corrected version), but there is no human peer review or field trial with real LLM judges."
+   ],
+   "validation": {
+    "measured": [
+     "146 conditions x 30 seeds in two CPU environments; merged JSON byte-identical over two full --force re-runs (SHA-256 091d4f80a82bf2ef3367373e33bd6d4d103568f80065c99ffeeef990a44cd0df); every part carries the code and condition hash and the merge refuses a stale part",
+     "17 verification groups PASS: exact integer-polynomial step and Catalan identities, joint-law enumeration for the panel, dense grids, bisection for every root, fixed-point iteration for the audited ratchet, Monte Carlo for panel, block and canary models",
+     "41 unit tests PASS; 9-gate number audit PASS with 0 mismatches (the 9th gate is part provenance); 9 display formulas checked at 3 parameter points each",
+     "20 bibliography entries matched to arXiv/Crossref primary records, all 20 cited; BibTeX error removed",
+     "largest same-level model-versus-measurement deviations: mixed-family panel 0.0048, capture pass rate 0.0041, canary power 0.0035, panel 0.0024, stream leniency 0.0001",
+     "second-round independent re-audit (Round 2, 2026-12-18) in an isolated copy: 8.6/10, 0 critical, 0 major, 6 minor (R2-4-R2-9), 146/146 parts byte-identical on full replay; m-11 found unresolved; all six minor items and m-11 fixed in this version (audit_response.md section 6)"
+    ],
+    "not_run": [
+     "human peer review or expert review of the modelling choices",
+     "real LLM judges, real panels and field estimation of (p0,pmax,kappa,rho)"
+    ],
+    "estimate": [
+     "the mapping from published judge-bias findings to the capture parameters is an interpretation of those findings"
+    ]
+   },
+   "open_gaps": [
+    "estimate (p0,pmax,kappa,rho) from a real LLM judge and a real multi-judge panel, and test whether the knife edge sits where the model predicts",
+    "a copula-based or factor-model panel instead of the nested-shock mixture, keeping the same marginals",
+    "graded harm and heterogeneous items: optimal panel size when a false pass can be catastrophic",
+    "an endogenous capture ceiling: a judge that recalibrates from its own errors",
+    "field test of the four-defense menu with a real audit budget (cost per item measured, not assumed)",
+    "human expert review of the modelling choices and field estimation of the parameters"
+   ],
+   "artefacts": [
+    "studies/2026-12-judge-capture-evaluator-collusion/README.md",
+    "studies/2026-12-judge-capture-evaluator-collusion/README.ko.md",
+    "studies/2026-12-judge-capture-evaluator-collusion/manuscript_kr.md",
+    "studies/2026-12-judge-capture-evaluator-collusion/AUDIT_CHECKLIST.md",
+    "studies/2026-12-judge-capture-evaluator-collusion/latex/main.pdf",
+    "studies/2026-12-judge-capture-evaluator-collusion/latex/main.tex",
+    "studies/2026-12-judge-capture-evaluator-collusion/latex/refs.bib",
+    "studies/2026-12-judge-capture-evaluator-collusion/results/judge_results.json",
+    "studies/2026-12-judge-capture-evaluator-collusion/results/theory_verification.json",
+    "studies/2026-12-judge-capture-evaluator-collusion/results/bib_verification.json",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig1_capture.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig2_panel.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig3_step.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig4_defense.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig5_ratchet.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/figures/fig6_canary.png",
+    "studies/2026-12-judge-capture-evaluator-collusion/judge_capture_package.zip",
+    "studies/2026-12-judge-capture-evaluator-collusion/audit_response.md",
+    "studies/2026-12-judge-capture-evaluator-collusion/independent_verification_report.md",
+    "docs/papers/judge-capture-evaluator-collusion.html",
+    "docs/assets/judge-capture-evaluator-collusion.pdf",
+    "docs/assets/judge_capture_package.zip",
+    "docs/assets/figures/judge-capture-fig1-capture.png",
+    "docs/assets/figures/judge-capture-fig2-panel.png",
+    "docs/assets/figures/judge-capture-fig3-step.png",
+    "docs/assets/figures/judge-capture-fig4-defense.png",
+    "docs/assets/figures/judge-capture-fig5-ratchet.png",
+    "docs/assets/figures/judge-capture-fig6-canary.png"
+   ],
+   "updated": "2026-12-18"
   }
  ]
 }

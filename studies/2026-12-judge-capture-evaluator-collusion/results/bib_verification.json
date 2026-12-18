@@ -1,0 +1,403 @@
+{
+ "checked": "2026-12-18",
+ "entries": {
+  "chiang2024arena": {
+   "id": "2403.04132",
+   "arxiv_id_full": "2403.04132v1",
+   "title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference",
+   "authors": [
+    "Wei-Lin Chiang",
+    "Lianmin Zheng",
+    "Ying Sheng",
+    "Anastasios Nikolas Angelopoulos",
+    "Tianle Li",
+    "Dacheng Li",
+    "Hao Zhang",
+    "Banghua Zhu",
+    "Michael Jordan",
+    "Joseph E. Gonzalez",
+    "Ion Stoica"
+   ],
+   "published": "2024-03-07",
+   "source": "arxiv",
+   "bib_key": "chiang2024arena",
+   "match": true
+  },
+  "denison2024sycophancy": {
+   "id": "2406.10162",
+   "arxiv_id_full": "2406.10162v3",
+   "title": "Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models",
+   "authors": [
+    "Carson Denison",
+    "Monte MacDiarmid",
+    "Fazl Barez",
+    "David Duvenaud",
+    "Shauna Kravec",
+    "Samuel Marks",
+    "Nicholas Schiefer",
+    "Ryan Soklaski",
+    "Alex Tamkin",
+    "Jared Kaplan",
+    "Buck Shlegeris",
+    "Samuel R. Bowman",
+    "Ethan Perez",
+    "Evan Hubinger"
+   ],
+   "published": "2024-06-14",
+   "source": "arxiv",
+   "bib_key": "denison2024sycophancy",
+   "match": true
+  },
+  "du2023debate": {
+   "id": "2305.14325",
+   "arxiv_id_full": "2305.14325v1",
+   "title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
+   "authors": [
+    "Yilun Du",
+    "Shuang Li",
+    "Antonio Torralba",
+    "Joshua B. Tenenbaum",
+    "Igor Mordatch"
+   ],
+   "published": "2023-05-23",
+   "source": "arxiv",
+   "bib_key": "du2023debate",
+   "match": true
+  },
+  "feuer2024style": {
+   "id": "2409.15268",
+   "arxiv_id_full": "2409.15268v3",
+   "title": "Style Outweighs Substance: Failure Modes of LLM Judges in Alignment Benchmarking",
+   "authors": [
+    "Benjamin Feuer",
+    "Micah Goldblum",
+    "Teresa Datta",
+    "Sanjana Nambiar",
+    "Raz Besaleli",
+    "Samuel Dooley",
+    "Max Cembalest",
+    "John P. Dickerson"
+   ],
+   "published": "2024-09-23",
+   "source": "arxiv",
+   "bib_key": "feuer2024style",
+   "match": true
+  },
+  "gao2022overoptimization": {
+   "id": "2210.10760",
+   "arxiv_id_full": "2210.10760v1",
+   "title": "Scaling Laws for Reward Model Overoptimization",
+   "authors": [
+    "Leo Gao",
+    "John Schulman",
+    "Jacob Hilton"
+   ],
+   "published": "2022-10-19",
+   "source": "arxiv",
+   "bib_key": "gao2022overoptimization",
+   "match": true
+  },
+  "gu2024survey": {
+   "id": "2411.15594",
+   "arxiv_id_full": "2411.15594v6",
+   "title": "A Survey on LLM-as-a-Judge",
+   "authors": [
+    "Jiawei Gu",
+    "Xuhui Jiang",
+    "Zhichao Shi",
+    "Hexiang Tan",
+    "Xuehao Zhai",
+    "Chengjin Xu",
+    "Wei Li",
+    "Yinghan Shen",
+    "Shengjie Ma",
+    "Honghao Liu",
+    "Saizhuo Wang",
+    "Kun Zhang",
+    "Yuanzhuo Wang",
+    "Wen Gao",
+    "Lionel Ni",
+    "Jian Guo"
+   ],
+   "published": "2024-11-23",
+   "source": "arxiv",
+   "bib_key": "gu2024survey",
+   "match": true
+  },
+  "mizrahi2024state": {
+   "id": "2401.00595",
+   "arxiv_id_full": "2401.00595v3",
+   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation",
+   "authors": [
+    "Moran Mizrahi",
+    "Guy Kaplan",
+    "Dan Malkin",
+    "Rotem Dror",
+    "Dafna Shahaf",
+    "Gabriel Stanovsky"
+   ],
+   "published": "2023-12-31",
+   "source": "arxiv",
+   "bib_key": "mizrahi2024state",
+   "match": true
+  },
+  "oren2024contamination": {
+   "id": "2310.17623",
+   "arxiv_id_full": "2310.17623v2",
+   "title": "Proving Test Set Contamination in Black Box Language Models",
+   "authors": [
+    "Yonatan Oren",
+    "Nicole Meister",
+    "Niladri Chatterji",
+    "Faisal Ladhak",
+    "Tatsunori B. Hashimoto"
+   ],
+   "published": "2023-10-26",
+   "source": "arxiv",
+   "bib_key": "oren2024contamination",
+   "match": true
+  },
+  "panickssery2024self": {
+   "id": "2404.13076",
+   "arxiv_id_full": "2404.13076v1",
+   "title": "LLM Evaluators Recognize and Favor Their Own Generations",
+   "authors": [
+    "Arjun Panickssery",
+    "Samuel R. Bowman",
+    "Shi Feng"
+   ],
+   "published": "2024-04-15",
+   "source": "arxiv",
+   "bib_key": "panickssery2024self",
+   "match": true
+  },
+  "sclar2023format": {
+   "id": "2310.11324",
+   "arxiv_id_full": "2310.11324v2",
+   "title": "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting",
+   "authors": [
+    "Melanie Sclar",
+    "Yejin Choi",
+    "Yulia Tsvetkov",
+    "Alane Suhr"
+   ],
+   "published": "2023-10-17",
+   "source": "arxiv",
+   "bib_key": "sclar2023format",
+   "match": true
+  },
+  "singhal2023long": {
+   "id": "2310.03716",
+   "arxiv_id_full": "2310.03716v2",
+   "title": "A Long Way to Go: Investigating Length Correlations in RLHF",
+   "authors": [
+    "Prasann Singhal",
+    "Tanya Goyal",
+    "Jiacheng Xu",
+    "Greg Durrett"
+   ],
+   "published": "2023-10-05",
+   "source": "arxiv",
+   "bib_key": "singhal2023long",
+   "match": true
+  },
+  "wang2022consistency": {
+   "id": "2203.11171",
+   "arxiv_id_full": "2203.11171v4",
+   "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+   "authors": [
+    "Xuezhi Wang",
+    "Jason Wei",
+    "Dale Schuurmans",
+    "Quoc Le",
+    "Ed Chi",
+    "Sharan Narang",
+    "Aakanksha Chowdhery",
+    "Denny Zhou"
+   ],
+   "published": "2022-03-21",
+   "source": "arxiv",
+   "bib_key": "wang2022consistency",
+   "match": true
+  },
+  "wang2023fair": {
+   "id": "2305.17926",
+   "arxiv_id_full": "2305.17926v2",
+   "title": "Large Language Models are not Fair Evaluators",
+   "authors": [
+    "Peiyi Wang",
+    "Lei Li",
+    "Liang Chen",
+    "Zefan Cai",
+    "Dawei Zhu",
+    "Binghuai Lin",
+    "Yunbo Cao",
+    "Qi Liu",
+    "Tianyu Liu",
+    "Zhifang Sui"
+   ],
+   "published": "2023-05-29",
+   "source": "arxiv",
+   "bib_key": "wang2023fair",
+   "match": true
+  },
+  "zheng2023judging": {
+   "id": "2306.05685",
+   "arxiv_id_full": "2306.05685v4",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "authors": [
+    "Lianmin Zheng",
+    "Wei-Lin Chiang",
+    "Ying Sheng",
+    "Siyuan Zhuang",
+    "Zhanghao Wu",
+    "Yonghao Zhuang",
+    "Zi Lin",
+    "Zhuohan Li",
+    "Dacheng Li",
+    "Eric P. Xing",
+    "Hao Zhang",
+    "Joseph E. Gonzalez",
+    "Ion Stoica"
+   ],
+   "published": "2023-06-09",
+   "source": "arxiv",
+   "bib_key": "zheng2023judging",
+   "match": true
+  },
+  "boland1989majority": {
+   "doi": "10.2307/2348873",
+   "title": "Majority Systems and the Condorcet Jury Theorem",
+   "authors": [
+    "Philip J. Boland"
+   ],
+   "year": 1989,
+   "source": "crossref",
+   "container": "The Statistician",
+   "bib_key": "boland1989majority",
+   "match": true
+  },
+  "grofman1983thirteen": {
+   "doi": "10.1007/bf00125672",
+   "title": "Thirteen theorems in search of the truth",
+   "authors": [
+    "Bernard Grofman",
+    "Guillermo Owen",
+    "Scott L. Feld"
+   ],
+   "year": 1983,
+   "source": "crossref",
+   "container": "Theory and Decision",
+   "bib_key": "grofman1983thirteen",
+   "match": true
+  },
+  "hastie2005robust": {
+   "doi": "10.1037/0033-295x.112.2.494",
+   "title": "The Robust Beauty of Majority Rules in Group Decisions.",
+   "authors": [
+    "Reid Hastie",
+    "Tatsuya Kameda"
+   ],
+   "year": 2005,
+   "source": "crossref",
+   "container": "Psychological Review",
+   "bib_key": "hastie2005robust",
+   "match": true
+  },
+  "ladha1992condorcet": {
+   "doi": "10.2307/2111584",
+   "title": "The Condorcet Jury Theorem, Free Speech, and Correlated Votes",
+   "authors": [
+    "Krishna K. Ladha"
+   ],
+   "year": 1992,
+   "source": "crossref",
+   "container": "American Journal of Political Science",
+   "bib_key": "ladha1992condorcet",
+   "match": true
+  },
+  "ladha1993finetti": {
+   "doi": "10.1007/bf00187434",
+   "title": "Condorcet's jury theorem in light of de Finetti's theorem",
+   "authors": [
+    "KrishnaK. Ladha"
+   ],
+   "year": 1993,
+   "source": "crossref",
+   "container": "Social Choice and Welfare",
+   "bib_key": "ladha1993finetti",
+   "match": true
+  },
+  "sorkin2001signal": {
+   "doi": "10.1037/0033-295x.108.1.183",
+   "title": "Signal-detection analysis of group decision making.",
+   "authors": [
+    "Robert D. Sorkin",
+    "Christopher J. Hays",
+    "Ryan West"
+   ],
+   "year": 2001,
+   "source": "crossref",
+   "container": "Psychological Review",
+   "bib_key": "sorkin2001signal",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 20,
+ "n_matched": 20,
+ "n_arxiv": 14,
+ "n_doi": 6,
+ "n_cited": 20,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "boland1989majority",
+  "chiang2024arena",
+  "denison2024sycophancy",
+  "du2023debate",
+  "feuer2024style",
+  "gao2022overoptimization",
+  "grofman1983thirteen",
+  "gu2024survey",
+  "hastie2005robust",
+  "ladha1992condorcet",
+  "ladha1993finetti",
+  "mizrahi2024state",
+  "oren2024contamination",
+  "panickssery2024self",
+  "sclar2023format",
+  "singhal2023long",
+  "sorkin2001signal",
+  "wang2022consistency",
+  "wang2023fair",
+  "zheng2023judging"
+ ],
+ "bib_keys": [
+  "boland1989majority",
+  "chiang2024arena",
+  "denison2024sycophancy",
+  "du2023debate",
+  "feuer2024style",
+  "gao2022overoptimization",
+  "grofman1983thirteen",
+  "gu2024survey",
+  "hastie2005robust",
+  "ladha1992condorcet",
+  "ladha1993finetti",
+  "mizrahi2024state",
+  "oren2024contamination",
+  "panickssery2024self",
+  "sclar2023format",
+  "singhal2023long",
+  "sorkin2001signal",
+  "wang2022consistency",
+  "wang2023fair",
+  "zheng2023judging"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "e32149314785210b518b5cd04430efa83a5552862ed5c5e7422478b611d574af",
+  "main_tex_sha256": "1fadbc745e50acf198154816710e4839d46c61354b259a529ca6a5a15d00f17d"
+ }
+}

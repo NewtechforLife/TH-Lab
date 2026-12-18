@@ -1172,4 +1172,82 @@ contract interventions).
   text with the numbers ($\lambda_0<\lambda_{\rm sus}<\lambda_c$). A paragraph is a set of
   relations, not a list of numbers.
 
-*Next id: L-79.*
+### L-79 · An objective written for the wrong payer hides the panel's own incentive (judge-capture-evaluator-collusion, 2026-12-18)
+- **Symptom.** The capture proposition maximised $U(a)=Vp(a)-ka$, the payoff of a model scored by
+  *one* judge, and the static environment ran the same objective. The learner in the multi-round
+  environment, which is actually paid when the **panel** accepts, settled at effort $0.53$ against a
+  predicted $0.337$; the gap looked like a learner defect.
+- **Root cause.** Two different payers were written into one model. The graded model profits when the
+  panel accepts, and the panel's pass probability $P_A(J,p(a),\rho)$ is S-shaped in $p$, so the
+  marginal return to capture is multiplied by $\Lambda(p)$ and the optimum moves from $0.337$ to
+  $0.447$. Nothing threw an error: the closed form was correct for the objective it was written for.
+- **Defence rule.** Name the payer in every objective and derive it once (`payoff_panel`), then check
+  that each simulator optimises the same object the theory maximises: a learner that lands far from a
+  predicted optimum is evidence about the *objective* first and about the learner second. Keep the
+  one-judge objective only as a named benchmark (`a_star`), and add a comparison test that the two
+  optima differ in the predicted direction (`a_star_panel >= a_star`).
+
+### L-80 · A decision rule with an integer threshold has an error rate that is not monotone in the sample size (judge-capture-evaluator-collusion, 2026-12-18)
+- **Symptom.** Two numbers from the same helper were both wrong and both plausible. The smallest
+  canary batch reaching ninety-per-cent power against an $p=0.70$ judge came out as **two** items
+  (true, because two canaries pass the integer threshold by luck) while its false-alarm rate was
+  thirty-six per cent; and the claim "from $n=n_{\min}$ on, the false-alarm rate stays under five per
+  cent" was false — the rate oscillates and reached $0.073$ at a larger batch.
+- **Root cause.** Both rates are $P(\mathrm{Bin}(n,p)\ge\lfloor n\tau\rfloor+1)$: the threshold jumps by
+  one at $n=1/\tau$, so neither the power nor the false-alarm rate decreases monotonically. A scan for
+  "the first $n$ that reaches the target" therefore returns a fluke, and a bound proved at one $n$ does
+  not transfer to larger $n$.
+- **Defence rule.** Size a decision rule with **both** error constraints in the same scan (here
+  `n_required(p, tau, power, level)` requires power ≥ target *and* false alarm ≤ level), report the
+  achieved pair at the returned $n$, and never extrapolate a rate from one batch size: tabulate it at
+  the batch actually used, and state the non-monotonicity where it is visible. The same rule applies to
+  any counted threshold (§ "at least $k$ of $n$"), not only to audits.
+
+### L-81 · A stored result carries no record of the code that produced it (judge-capture-evaluator-collusion, 2026-12-18)
+- **Symptom.** Twelve of 139 part files had been produced before the stream horizon changed from 200
+  to 400 rounds. The merged JSON therefore differed from the published SHA-256, the manuscript's
+  "re-running reproduces the merged JSON byte for byte" was false, and the number audit passed
+  **because it compared the stale data with itself**. The audit that found it had to re-run all 139
+  conditions in an isolated copy and diff part by part.
+- **Root cause.** A resumable part file is keyed by condition id only. Nothing inside it says which
+  code, horizon or parameter set produced it, and the resume logic skips any part that exists — so a
+  change to the simulator silently splits the results into two generations that merge cleanly.
+- **Defence rule.** Write a **provenance record into every part**: a hash of the source files that can
+  change a number, a hash of the condition definition and of the run constants, and the constants
+  themselves. Make the merge and a standalone `--check` refuse a part whose hash differs from the
+  current code, repeat the check as a numbered gate of the number audit, and pin it with a unit test.
+  When a horizon or parameter changes, run `--force` and delete parts that no longer belong to any
+  registered condition, so no orphan generation survives.
+
+### L-82 · A proposition's condition disappears when the result is restated as a design rule (judge-capture-evaluator-collusion, 2026-12-18)
+- **Symptom.** Two sentences that the paper itself used as advice were false outside a regime it had
+  already derived. "No family may hold a majority" holds for $p<1/2$; at $p=0.606$ the ordering
+  reverses and the majority-family panel is the safest. "The panel-objective optimum is always larger"
+  holds when $\Lambda(p(a^\star))>1$; at $k=1.56$ the panel optimum is $0$ and the one-judge optimum
+  $0.019$. Both contradicted the study's own tables, and in both cases the experimental grid had
+  stepped over the region where the condition binds (k from 1.00 to 1.65, block $p\le0.45$).
+- **Root cause.** The condition lives in the proposition's hypothesis. Compressing the result into an
+  introduction bullet, a table row caption or a checklist item drops the hypothesis, and a grid chosen
+  around the baseline never visits the boundary — so nothing in the pipeline can object.
+- **Defence rule.** A design rule is quoted **with its regime**. Add the cell that flips the sign to
+  the experiment grid and the table (marked as the reversal cell), and add a test that asserts both
+  directions — the rule holds on one side and reverses on the other. When a headline claim is
+  unconditional, either prove it or find the counterexample cell; do not let the grid decide.
+
+### L-83 · A number audit checks that a literal equals a macro, not that a caption's sign or superlative is true (judge-capture-evaluator-collusion, 2026-12-18)
+- **Symptom.** The generated caption of the step table said "positive below one half, negative
+  above it" while the table's own cells were negative below and positive above (and Proposition 2
+  says the same). Separately the abstract called 0.0001 one of the "largest" deviations when it
+  was the smallest of eight, and the Korean summary compared a value from one condition with a
+  value from another condition. Every numeric literal was a macro or a regenerated cell, so the
+  number audit passed in all three cases.
+- **Root cause.** A number audit binds *literals* to sources; it cannot see the relations between
+  them — sign, ordering, "largest"/"lowest", or "same condition". Captions and table cells are
+  outside the running-text scan, and a comparison can silently pair two different conditions
+  when each number is individually correct.
+- **Defence rule.** Generate every comparative phrase whose truth depends on data (sign word,
+  superlative, "the largest", "same run", condition id) from the data or pin it with an assertion
+  test on the stored values; when a claim names a maximum or a sign, test it against the full
+  stored vector, not one cell. Check that every compared pair carries the same condition id.
+
+*Next id: L-84.*

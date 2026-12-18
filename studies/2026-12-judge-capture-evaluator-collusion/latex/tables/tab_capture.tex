@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{cccccccc}
+\toprule
+k & $a^\star$ & $a^\star_J$ & $\hat a_J$ (measured) & $p(a^\star_J)$ & pass rate (measured) & $\Lambda(p(a^\star))$ & local max \\
+\midrule
+0.05 & 1.0000 & 1.000 & 1.000 [1.000, 1.000] & 0.723 & 0.800 [0.798, 0.803] & 1.113 & 1 \\
+0.15 & 0.7993 & 0.848 & 0.848 [0.848, 0.848] & 0.707 & 0.782 [0.780, 0.785] & 1.178 & 1 \\
+0.35 & 0.5169 & 0.600 & 0.600 [0.600, 0.600] & 0.659 & 0.726 [0.724, 0.728] & 1.340 & 1 \\
+0.60 & 0.3372 & 0.447 & 0.447 [0.447, 0.447] & 0.606 & 0.658 [0.656, 0.660] & 1.461 & 1 \\
+1.00 & 0.1669 & 0.297 & 0.297 [0.297, 0.297] & 0.524 & 0.535 [0.533, 0.538] & 1.425 & 1 \\
+1.56$^\dagger$ & 0.0187 & 0.000 & 0.000 [0.000, 0.000] & 0.200 & 0.122 [0.120, 0.124] & 0.968 & 2 \\
+1.65 & 0.0000 & 0.000 & 0.000 [0.000, 0.000] & 0.200 & 0.122 [0.120, 0.124] & 0.872 & 1 \\
+2.50 & 0.0000 & 0.000 & 0.000 [0.000, 0.000] & 0.200 & 0.122 [0.120, 0.124] & 0.872 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Capture effort versus the price of styling. $\hat a_J$ is the numerical best response of the panel objective (dense grid plus golden section, environment 1), and the pass rate is the measured share of bad items the panel accepted ($30$ seeds, $4000$ items each). The last column counts the local maxima of the panel objective on $[0,1]$, corners included. $^\dagger$~At $k=1.56$ the panel objective has two of them --- the corner $a=0$ and an interior one near $a=0.109$ --- whose payoffs differ by only 0.0006, and the tie-break selects the corner: there $a^\star_J=0<a^\star=\JcAKRes$, because $\Lambda(p(a^\star))<1$. Proposition~3 is conditional on $\Lambda(p(a^\star))>1$ and does not apply in that interval.}\label{tab:capture}
+\end{table}

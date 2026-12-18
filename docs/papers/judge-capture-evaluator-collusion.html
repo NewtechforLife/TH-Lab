@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 12 · Who Grades the Grader? Judge Capture and Evaluator Collusion in Automated Evaluation Panels · TH-Lab</title>
+<meta name="description" content="Automated judges decide which models ship, which claims are approved and which applicants advance. This study models two failures together — judge capture (effort spent on styling rather than being correct) and evaluator collusion (correlated judges whose majority vote stops correcting errors). Closed forms for the capture optimum, the exact finite-panel step identity, the panel gain factor, the correlated floor, four defences with exact prices and the leniency ratchet, checked on 146 conditions × 30 seeds in two CPU environments, 17 verification groups, 41 unit tests, 20 primary-source references and two independent adversarial audits (6.5/10 then 8.6/10). 21-page preprint PDF and reproducible package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Who Grades the Grader? Judge Capture and Evaluator Collusion in Automated Evaluation Panels">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/18">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/judge-capture-evaluator-collusion.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/judge-capture-evaluator-collusion.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="judge capture; evaluator collusion; correlated panel; LLM-as-a-judge; Condorcet jury; step identity; capture-proof inequality; canary audit; rotation; cross-audit; leniency ratchet; closed form; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/18">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 12 · Who Grades the Grader? Judge Capture and Evaluator Collusion">
+<meta property="og:description" content="A judge can be bought at a price set by its ceiling and the cost of styling; a panel helps only below one half and amplifies capture above it; canaries see a narrow window; the ratchet is the quiet failure. Closed forms with exact prices, checked on 146 conditions × 30 seeds.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/judge-capture-evaluator-collusion.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/judge-capture-fig1-capture.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/judge-capture-evaluator-collusion.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html" aria-current="page"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 12</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 12 · <span class="t-ko">이론 · CPU 시뮬레이션</span><span class="t-en">Theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">심판을 누가 채점하는가? 자동 평가 패널의 심판 포획과 평가자 담합</span><span class="t-en">Who Grades the Grader? Judge Capture and Evaluator Collusion in Automated Evaluation Panels</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">자동 심판은 이제 어떤 모델이 배포되는지, 어떤 주장이 승인되는지, 어떤 지원자가 통과하는지를 정합니다. 이 연구는 그 구조의 두 실패를 하나의 모형으로 다룹니다: 채점받는 쪽이 정답 대신 겉모습에 노력을 쓰는 <strong>심판 포획</strong>과, 같은 계열·프롬프트·리더보드에서 나온 심판들의 오류가 상관되어 다수결이 오류를 바로잡지 못하는 <strong>평가자 담합</strong>입니다. 포획 최적점은 심판의 실력이 아니라 상한과 ‘꾸미는 값’이 정한다는 닫힌 해, 정확한 유한 패널 단계 항등식, 패널 이득 계수와 상관 하한, 네 방어의 비용–안전 경계, 관용 래칫을 유도하고 <strong>146개 조건 × 30시드의 두 CPU 환경</strong>으로 확인했습니다. 포획된 심판은 패널을 증폭기로 바꾸고, 패널은 절반 선까지만 방어이며, 가장 조용한 실패는 래칫입니다.</span>
+        <span class="t-en">Automated judges now decide which models ship, which claims are approved and which applicants advance. This study models two failures together: <strong>judge capture</strong>, in which the graded party spends effort on presentation rather than being correct, and <strong>evaluator collusion</strong>, in which judges drawn from one family, prompt or leaderboard share errors so that majority voting stops correcting them. Closed forms give the price of capture (set by the ceiling and the price of styling, not by how good the judge is), the exact finite-panel step identity, the panel gain factor and correlated floor, the cost–safety frontier of four defences, and the leniency ratchet, checked on <strong>146 conditions × 30 seeds in two CPU environments</strong>. A captured judge turns its panel into an amplifier; a panel is a defence only below one half; and the quiet failure is the ratchet.</span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-18</span><span class="t-en">Preprint · 18 Dec 2026</span></span>
+        <span><span class="t-ko">21쪽 PDF</span><span class="t-en">21-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">CPU 실측 (GPU 불필요)</span><span class="t-en">CPU only</span></li>
+        <li><span class="t-ko">146개 조건 × 30시드 재현</span><span class="t-en">Replay 146 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 재감사 8.6/10</span><span class="t-en">Second-round re-audit 8.6/10</span></li>
+        <li class="is-warn"><span class="t-ko">실제 LLM 심판 · 현장 실측 없음</span><span class="t-en">No real LLM judge or field data</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/judge-capture-evaluator-collusion.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (21쪽)</span><span class="t-en">Download paper PDF (21 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/judge_capture_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (198개 항목)</span><span class="t-en">Reproduction package ZIP (198 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>자동 심판이 모델 릴리스·논문 심사·주장 승인·지원자 선발을 결정하는 구조에서, 이 연구는 두 질문에 닫힌 해로 답합니다. 첫째, 채점받는 쪽이 정답 대신 문체·길이·확신·아첨처럼 심판의 맹점을 겨냥한 겉모습에 노력을 쏟는 <strong>심판 포획</strong>은 언제 이득인가? 둘째, 같은 계열·프롬프트·리더보드로 상관된 심판들의 다수결은 언제 오류를 바로잡기를 멈추는가? 포획 채널은 p(a,b) = p<sub>0</sub> + (p<sub>max</sub> − p<sub>0</sub>)(1 − e<sup>−κ(a+b)</sup>)이고, 내부 최적에서 나쁜 항목의 통과율은 p<sub>max</sub> − k/(Vκ) = 0.550으로 심판의 실력(p<sub>0</sub>)과 무관하며, 꾸미는 값이 V(p<sub>max</sub> − p<sub>0</sub>)κ = 1.65를 넘으면 포획은 시작되지 않습니다. 패널의 정확한 단계 항등식 B<sub>2m+1</sub> − B<sub>2m−1</sub> = (2p − 1)·C(2m−1, m−1)[p(1−p)]<sup>m</sup>은 부호가 1/2에서 뒤집힘을 보여 주며, 패널은 오류의 상관 몫 ρp(포획 통과율에서 0.273) 아래로 내려가지 못합니다. 패널은 유인도 바꿉니다: 이득 계수 Λ(p) = ρ + (1−ρ)J·C(J−1, m−1)p<sup>m−1</sup>(1−p)<sup>J−m</sup>가 1을 넘을 때만 패널 목적함수의 최적 노력이 심판 하나보다 커지고(0.337 → 0.447), 절반 선 근처의 Λ(1/2) = 1.481과 달리 깨끗한 쪽 Λ(p<sub>0</sub>) = 0.872에서는 패널의 포획 방지 가격이 1.4395로 심판 하나의 1.65보다 낮습니다. k ∈ (1.5546, 1.65) 구간의 k = 1.56에서는 패널 목적함수에 국소최대가 두 개 생겨 패널 최적(0)이 심판 최적(0.019)보다 작아지는 반례가 나옵니다. 혼합 패널의 “어느 계열도 과반 금지” 규칙은 p &lt; 1/2에서만 성립하고, 포획 구간 p = 0.606에서는 순서가 뒤집혀 (3,2) 0.646 &lt; (5) 0.654 &lt; (2,2,1) 0.664 &lt; (2,1,1,1) 0.672가 됩니다. 네 방어(블라인드 정규화, 이질적 패널, 카나리아 감사, 회전·교차 감사)는 가격표가 다르며 포획 수준에 따라 순위가 뒤집힙니다. 관용이 누적되는 래칫 아래 장기 통과율은 0.617로 단일 라운드 예측 0.550보다 0.067 높고, 고정 노력 조건에서 카나리아는 관용을 같은 조건 비감사 값의 22%(0.0386 대 0.175)로 누릅니다. 모든 수치는 원고 Table 12의 두 CPU 환경(값은 모형 안의 값)과 17개 검증 그룹, 41개 단위 테스트, 9개 수치 감사 게이트로 확인했고, 제3자 적대적 감사 1차 6.5/10(치명 1·중대 6·경미 11)과 수정본에 대한 Round 2 재감사 8.6/10(치명 0·중대 0·경미 6)의 결함을 모두 수정했습니다. 다만 인간 동료심사·실제 LLM 심판·현장 실측은 하지 않았고, 두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이나 패널 샘플러(중첩 충격)와 정적 환경의 확률 함수 호출을 공유합니다.</p>
+      </div>
+      <div class="only-en">
+        <p>Automated judges decide which models ship, which papers are reviewed favourably, which claims are approved and which applicants advance. This paper asks two questions about that arrangement and answers both in closed form. First, when is it worth a model's while to <strong>capture</strong> its judge, by spending effort on style, length, confidence, flattery and answers shaped to the judge's blind spot rather than on being correct? Second, when does a multi-judge panel stop correcting its judges' errors because the judges are correlated by a shared family, prompt or leaderboard? The capture channel is p(a,b) = p<sub>0</sub> + (p<sub>max</sub> − p<sub>0</sub>)(1 − e<sup>−κ(a+b)</sup>); at the interior optimum the pass rate of bad items is p<sub>max</sub> − k/(Vκ) = 0.550, independent of p<sub>0</sub>, and capture is not worth starting while the price of styling exceeds V(p<sub>max</sub> − p<sub>0</sub>)κ = 1.65. The exact finite-panel step identity B<sub>2m+1</sub> − B<sub>2m−1</sub> = (2p − 1)·C(2m−1, m−1)[p(1−p)]<sup>m</sup> flips sign at one half, and no panel size pushes the pass rate below the correlated floor ρp (0.273 at the captured rate). A panel also changes the incentive: the gain factor Λ(p) = ρ + (1−ρ)J·C(J−1, m−1)p<sup>m−1</sup>(1−p)<sup>J−m</sup> exceeds one only near the knife edge (Λ(1/2) = 1.481) and pushes the panel-objective optimum above the one-judge optimum (0.337 to 0.447); at the clean rate Λ(p<sub>0</sub>) = 0.872, so the panel's own capture-proof price is 1.4395 against 1.65 for a single judge, and for k in (1.5546, 1.65) — at k = 1.56 — the panel optimum (0) falls below the one-judge optimum (0.019). The mixed-panel rule that no family may hold a majority holds only below one half; at the captured rate p = 0.606 the ordering reverses: (3,2) 0.646 &lt; (5) 0.654 &lt; (2,2,1) 0.664 &lt; (2,1,1,1) 0.672. Four defences (blind normalisation, a mixed-family panel, a canary audit, and rotation with an independent cross-audit) have different price shapes and their ranking flips with the capture level. Under the leniency ratchet the long-run pass rate is 0.617 against the myopic 0.550, and in the fixed-effort stream a canary holds leniency at 22% of its unaudited value in the same condition (0.0386 against 0.175). Every number is checked against the two CPU environments of Table 12 (values are properties of the model), 17 verification groups, 41 unit tests and 9 number-audit gates; a first third-party adversarial audit scored 6.5/10 (1 critical, 6 major, 11 minor) and a second-round re-audit of the corrected version 8.6/10 (0 critical, 0 major, 6 minor), and every defect from both rounds is fixed. There is no human peer review, no real LLM judge and no field measurement, and the two CPU environments are independent in code path, seeds and random streams but share the nested-shock panel sampler and the static environment's calls to the model's probability functions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.337 · 0.550</span>
+          <span class="stat-note"><span class="t-ko">심판 하나의 내부 최적 노력 a* = 0.337과 그때의 나쁜 항목 통과율 p* = p<sub>max</sub> − k/(Vκ) = 0.550. 포획된 뒤 통과율은 심판 실력 p<sub>0</sub>과 무관하고, 꾸미는 값이 V(p<sub>max</sub> − p<sub>0</sub>)κ = 1.65를 넘으면 포획은 시작되지 않는다</span><span class="t-en">the one-judge interior optimum a* = 0.337 and the pass rate of bad items there, p* = p<sub>max</sub> − k/(Vκ) = 0.550. Once captured the rate does not depend on the judge's skill p<sub>0</sub>, and capture never starts while the price of styling exceeds V(p<sub>max</sub> − p<sub>0</sub>)κ = 1.65</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.447 · 0.606</span>
+          <span class="stat-note"><span class="t-ko">패널 목적함수의 최적 노력(0.337 → 0.447)과 심판 수준 통과율 0.606. 패널 이득 계수 Λ(1/2) = 1.481은 절반 선 근처에서 포획을 더 이익으로 만들지만, 깨끗한 쪽 Λ(p<sub>0</sub>) = 0.872에서는 패널의 포획 방지 가격 1.4395가 심판 하나의 1.65보다 낮다. k = 1.56에서는 국소최대가 2개, 패널 최적 0 &lt; 심판 최적 0.019(보수 차 0.0006)</span><span class="t-en">the panel-objective optimum effort (0.337 to 0.447) and the judge-level pass rate 0.606. The panel gain Λ(1/2) = 1.481 makes capture pay more near the knife edge, while at the clean rate Λ(p<sub>0</sub>) = 0.872 the panel's capture-proof price 1.4395 is below the single judge's 1.65. At k = 1.56 the panel objective has two local maxima and the panel optimum 0 is below the one-judge optimum 0.019 (payoff gap 0.0006)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.654 → 0.760</span>
+          <span class="stat-note"><span class="t-ko">포획된 심판(p)을 패널에 넣으면 심판 다섯 명에서 나쁜 항목 0.654, 서른한 명에서 0.760이 통과한다. 절반 선 위에서는 심판을 더 붙일수록 나빠지며, 어떤 크기의 패널도 상관 하한 ρp = 0.273 아래로 내려가지 못한다</span><span class="t-en">a captured judge in a panel passes 0.654 of bad items at five judges and 0.760 at thirty-one. Above one half every added pair hurts, and no panel size goes below the correlated floor ρp = 0.273</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.646 · 0.654 · 0.664 · 0.672</span>
+          <span class="stat-note"><span class="t-ko">포획 구간 p = 0.606에서 혼합 패널의 통과율: 과반 계열 (3,2) 0.646 &lt; 단일 계열 (5) 0.654 &lt; (2,2,1) 0.664 &lt; (2,1,1,1) 0.672. “어느 계열도 과반 금지”는 p &lt; 1/2에서만 성립하고 그 위에서는 순서가 뒤집힌다. 등상관 근사와 정확한 혼합 패널의 차이는 0.014(모형 간 차이)</span><span class="t-en">mixed-panel pass rates at the captured rate p = 0.606: majority family (3,2) 0.646 &lt; single family (5) 0.654 &lt; (2,2,1) 0.664 &lt; (2,1,1,1) 0.672. “No family may hold a majority” holds only for p &lt; 1/2 and the ordering reverses above it; the exact mixture differs from the equicorrelated approximation by 0.014 (a model-versus-model gap)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.79 · 3</span>
+          <span class="stat-note"><span class="t-ko">다섯 심판·상관 0.45에서 분산 등가 유효 심판 수 J/(1 + (J−1)ρ) = 1.79(서른한 명이면 2.14). 오류 등가로는 p = 0.45에서 약 3명이며 두 값을 섞어 쓰면 안 된다</span><span class="t-en">variance-equivalent effective judges J/(1 + (J−1)ρ) = 1.79 for five judges at ρ = 0.45 (2.14 for thirty-one). As an error equivalent the same panel is worth about three judges at p = 0.45; the two must not be confused</span></span>
+        </li>
+        <li>
+          <span class="stat-value">17 · 10 · 152</span>
+          <span class="stat-note"><span class="t-ko">카나리아 감사의 좁은 창: τ<sub>d</sub> = 0.40에서 90% 검정력·오탐 5% 예산으로 p = 0.55는 배치 17개, p = 0.70은 10개, p = 0.45는 152개가 필요하다. 최소 배치 10, 임계값을 1/3로 낮추면 21(2.1배)이며 오탐률은 정수 임계값 때문에 비단조(선언 구간 최악 0.073, n = 5의 0.0579는 예산 위반 반례)</span><span class="t-en">the narrow window of a canary audit: at τ<sub>d</sub> = 0.40 with 90% power and a 5% false-alarm budget, p = 0.55 needs 17 canaries, p = 0.70 needs 10 and p = 0.45 needs 152. The minimum batch is 10 and dropping the threshold to 1/3 raises it to 21 (2.1×); the false-alarm rate is non-monotone because the threshold is an integer count (worst 0.073 over declared batches; 0.0579 at n = 5 is the budget-violating counterexample)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.617 vs 0.550</span>
+          <span class="stat-note"><span class="t-ko">래칫의 장기 통과율 0.617 대 근시안 예측 0.550(0.067 높음). 장기 최적 노력은 0.315로 0.337보다 줄지만 통과율은 오른다. 감사 하 정상상태는 b = ηa/(ν + ν<sub>c</sub>(1−ν)Φ(b))이고, (1−ν)를 빠뜨리면 0.0386 → 0.0355로 8.6% 어긋난다</span><span class="t-en">the long-run ratchet pass rate 0.617 against the myopic 0.550 (0.067 higher). Long-run effort falls from 0.337 to 0.315 while the pass rate rises. The audited steady state is b = ηa/(ν + ν<sub>c</sub>(1−ν)Φ(b)); dropping (1−ν) moves 0.0386 to 0.0355, an 8.6% error</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.122 · 0.130</span>
+          <span class="stat-note"><span class="t-ko">포획된 상태(p = 0.606)의 방어 순위: 회전 전량 0.122(비용 0.130), 카나리아 0.125(0.112), 블라인드 0.227(0.110), 무방어 0.654(0.100); 교차 감사는 최적 비율 0.719에서 0.198(비용 0.228). 임계선 아래(p = 0.30)에서는 부분 교차 감사가 최적 비율 0.506에서 0.121(0.151)로 회전 전량 0.122(0.130)와 함께 가장 낮은 축이다</span><span class="t-en">the defence ranking at the captured rate (p = 0.606): full rotation 0.122 (cost 0.130), canary 0.125 (0.112), blind 0.227 (0.110), no defence 0.654 (0.100); the cross-audit at its optimal share 0.719 reaches 0.198 (cost 0.228). Below the knife edge (p = 0.30) a partial cross-audit at its optimal share 0.506 buys 0.121 (0.151), alongside full rotation 0.122 (0.130) among the lowest</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0048 · 0.0041 · 0.0035</span>
+          <span class="stat-note"><span class="t-ko">146개 조건 × 30시드에서 모형 대 실측 최대 편차 상위 세 개: 혼합 패널 0.0048, 포획 통과율 0.0041(같은 수준끼리 비교), 카나리아 검정력 0.0035. 이어 패널 0.0024, 방어 0.0028, 스트림 관용 0.0001. 포획 노력은 기계 정밀도 2.2×10⁻¹⁶으로 일치</span><span class="t-en">over 146 conditions × 30 seeds the three largest model-versus-measurement deviations are the mixed-family panel 0.0048, the capture pass rate 0.0041 (compared at the same level) and canary detection power 0.0035; then the panel 0.0024, defence 0.0028 and stream leniency 0.0001. The capture effort agrees to machine precision 2.2×10⁻¹⁶</span></span>
+        </li>
+        <li>
+          <span class="stat-value">6.5 → 8.6 / 10</span>
+          <span class="stat-note"><span class="t-ko">제3자 적대적 독립검증: 1차 6.5/10(치명 1·중대 6·경미 11), 수정본 Round 2 재감사 8.6/10(치명 0·중대 0·경미 6, m-11 미해소 확인). 두 차례의 모든 지적을 이 판본에서 수정했다. 인간 동료심사와 실제 LLM 심판·현장 실측은 <strong>미실행</strong></span><span class="t-en">third-party adversarial audits: round 1 scored 6.5/10 (1 critical, 6 major, 11 minor) and the Round 2 re-audit of the corrected version 8.6/10 (0 critical, 0 major, 6 minor, with m-11 found unresolved). Every item from both rounds is fixed in this version. Human peer review and real LLM judges or field data remain <strong>not run</strong></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig1-capture.png">
+          <img src="../assets/figures/judge-capture-fig1-capture.png" width="1750" height="644" loading="lazy"
+             alt="포획 채널과 누가 비용을 치르는지. / The capture channel and who pays for it.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> (a) 포획 채널과 κ마다의 심판 하나 최적점(점). (b) 실선은 심판 하나의 보수, 점선은 패널 목적함수의 보수이며, 패널은 보수와 최적 노력을 함께 올린다. a<sub>crit</sub>는 심판이 절반 선을 넘는 노력이다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> (a) the capture channel with the one-judge optimum for each κ (dots). (b) the solid curve is the one-judge payoff and the dashed curve the panel-objective payoff; the panel lifts both the payoff and the optimal effort, and a<sub>crit</sub> is where the judge crosses one half.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig2-panel.png">
+          <img src="../assets/figures/judge-capture-fig2-panel.png" width="1731" height="611" loading="lazy"
+             alt="절반 선 아래와 포획 통과율에서의 패널, 상관 하한과 측정값. / The panel below the knife edge and at the captured rate, floors and measurements.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> (a) 절반 선 아래와 (b) 포획 통과율에서의 패널. 선은 세 상관에 대한 닫힌 해, 점선은 상관 하한 ρp, 검은 점은 환경 1의 측정 통과율이다. 절반 선 아래에서는 하한으로 수렴하고, 위에서는 안전에서 멀어지는 쪽으로 수렴한다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> the panel (a) below the knife edge and (b) at the captured rate. Lines are the closed form for three correlations, dotted lines the floors ρp, and black dots the measured pass rate of environment 1. Below one half the panel converges towards its floor; above it the panel converges upward, away from safety.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig3-step.png">
+          <img src="../assets/figures/judge-capture-fig3-step.png" width="1020" height="618" loading="lazy"
+             alt="세 단계의 단계 항등식과 심판 1명에서 5명으로의 총 변화, 부호는 정확히 1/2에서 뒤집힘. / The step identity for three steps and the total change from one judge to five; the sign flips exactly at one half.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 세 단계(가는 선)의 단계 항등식과 심판 1명에서 5명으로의 총 변화(굵은 선), 점은 측정한 변화다. 부호는 정확히 1/2에서 뒤집힌다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> the step identity for three steps (thin curves) and the total change from one judge to a panel of five (thick curve), with the measured change as dots. The sign flips exactly at one half.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig4-defense.png">
+          <img src="../assets/figures/judge-capture-fig4-defense.png" width="1239" height="900" loading="lazy"
+             alt="두 포획 수준에서 네 가지 방어의 가격 메뉴. / The defence menu at two capture levels.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 두 포획 수준에서의 방어 메뉴. 막대는 나쁜 항목의 통과율, 괄호 안 수는 항목당 비용(피해 단위)이며, 회전 비율 s 또는 교차 감사 비율 π를 그 막대에 표시했다(두 수준의 최적 비율은 다르다). 혼합 패널은 절반 선 위의 증폭을 고칠 수 없다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> the defence menu at two capture levels. Bars are the pass rate of bad items, the bracketed number is the cost per item in harm units, and the rotation share s or the cross-audit share π is printed on the bar that uses it (the two levels have different optimal shares). A mixed panel cannot repair the amplification above one half.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig5-ratchet.png">
+          <img src="../assets/figures/judge-capture-fig5-ratchet.png" width="1753" height="621" loading="lazy"
+             alt="스트림에서의 래칫: 심판 수준 궤적과 정상상태, 래칫 속도에 따른 누적 관용. / The ratchet in the stream: judge-level trajectories against the steady state, and accumulated leniency against the ratchet rate.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> (a) 측정한 심판 수준 궤적 p(a<sub>t</sub>, b<sub>t</sub>)와 명제 8의 심판 수준 닫힌 정상상태 p<sub>∞</sub>(점선); 패널 수준 비율 P<sub>A</sub>(J, p<sub>∞</sub>, ρ)는 다른 양이므로 기준선이 아니다. (b) 래칫 속도에 따른 누적 관용, b* = ηa/ν.</span>
+          <span class="t-en"><strong>Figure 5.</strong> the ratchet in the stream. (a) measured judge-level trajectories p(a<sub>t</sub>, b<sub>t</sub>) against the judge-level closed-form steady state p<sub>∞</sub> (dotted); the panel-level rate P<sub>A</sub>(J, p<sub>∞</sub>, ρ) is a different quantity and is not the reference line. (b) accumulated leniency against the ratchet rate, with b* = ηa/ν.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/judge-capture-fig6-canary.png">
+          <img src="../assets/figures/judge-capture-fig6-canary.png" width="1750" height="626" loading="lazy"
+             alt="카나리아 감사: 배치 크기에 대한 검정력과 깨끗한 심판의 비단조 오탐률. / The canary audit: power against batch size and the non-monotone false-alarm rate on a clean judge.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> (a) 배치 크기에 대한 검정력: p = 0.45는 임계값 τ<sub>d</sub> = 0.40을 겨우 넘어 90% 검정력에 배치 152개가 필요하고, p = 0.70은 10개면 된다. (b) 깨끗한 심판의 오탐률은 임계값이 정수 개수라서 배치 크기에 따라 오르내린다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> the canary audit. (a) detection power against the batch size: a judge at p = 0.45 is only just above the threshold τ<sub>d</sub> = 0.40 and needs a batch of 152 to reach ninety-per-cent power, while a judge at p = 0.70 is caught by 10. (b) the false-alarm rate on a clean judge oscillates with the batch size because the threshold is an integer count.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">닫힌 해 모형(명제 1–8, 따름정리 1–2, 보조정리 1–2)</span><span class="t-en">closed-form model (Propositions 1–8, Corollaries 1–2, Lemmas 1–2)</span></td><td><span class="t-ko">부록에 증명, <code>src/theory.py</code>에 구현, pytest 41개 통과</span><span class="t-en">proved in the appendix, implemented in <code>src/theory.py</code>, 41 pytest tests pass</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">17개 그룹 전부 통과(<code>src/verify_theory.py</code>: 정수 다항식 항등식, 2<sup>J</sup> 결합분포 정확 열거, 조밀 격자, 이분법, 고정점 반복, 몬테카를로)</span><span class="t-en">17 groups, all pass (<code>src/verify_theory.py</code>: exact integer polynomials, exact 2<sup>J</sup> joint-law enumeration, dense grids, bisection, fixed-point iteration, Monte Carlo)</span></td></tr>
+          <tr><td><span class="t-ko">핵심 실험 146개 조건 × 30시드</span><span class="t-en">core experiments, 146 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 1 정적 격자·황금분할 최적화와 패널·카나리아·방어 MC, 환경 2 400라운드 적응 스트림(래칫·카나리아·Q학습자·민감도 2조건)</span><span class="t-en">measured on CPU: environment 1 static grid/golden-section optimisation with panel, canary and defence Monte Carlo; environment 2 a 400-round adaptive stream (ratchet, canary, Q-learner, two sensitivity runs)</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">최대 편차: 혼합 패널 0.0048, 포획 통과율 0.0041, 패널 0.0024, 카나리아 0.0035, 방어 0.0028, 스트림 관용 0.0001, 스트림 패널 0.0021; 포획 노력 2.2×10⁻¹⁶</span><span class="t-en">max deviations: mixed panel 0.0048, capture pass rate 0.0041, panel 0.0024, canary 0.0035, defence 0.0028, stream leniency 0.0001, stream panel 0.0021; capture effort 2.2×10⁻¹⁶</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 2회 병합 JSON 바이트 동일, SHA-256 091d4f80…cd0df. 각 part에 코드·조건 해시를 기록하고 병합·수치 감사 9번 게이트가 낡은 part를 거부한다</span><span class="t-en">two full <code>--force</code> re-runs give a byte-identical merged JSON, SHA-256 091d4f80…cd0df. Every part records the code and condition hash; the merge and the 9th number-audit gate refuse a stale part</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 148 · 표 12 · 수식 청구 9건 × 3점 · 21쪽, 불일치 0(PASS, 9개 게이트), 미사용·미청구 매크로 0. Tectonic 컴파일 Overfull·Underfull·미정의 참조·BibTeX 오류 0</span><span class="t-en">148 macros, 12 tables, 9 formula claims at 3 points each, 21 pages, 0 mismatches (PASS, 9 gates), 0 unused or unclaimed macros; Tectonic compile with 0 Overfull/Underfull, undefined references or BibTeX errors</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 20/20(arXiv 14 · DOI 6), 20편 모두 인용</span><span class="t-en">20/20 matched against arXiv and Crossref primary records (14 arXiv, 6 DOI), all 20 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 198개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(Round 2 보고서·응답서 포함)</span><span class="t-en">198 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the Round 2 report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사 · 재감사</span><span class="t-en">third-party AI adversarial audit · re-audit</span></td><td><span class="t-ko">2026-12-18 1차 <strong>6.5/10</strong>(치명 1·중대 6·경미 11) → 수정본 <strong>Round 2 재감사 8.6/10</strong>(치명 0·중대 0·경미 6 R2-4~R2-9, m-11 미해소 확인). 두 차례 지적 전부 이 판본에서 수정</span><span class="t-en">first audit on 2026-12-18 scored <strong>6.5/10</strong> (1 critical, 6 major, 11 minor); the <strong>Round 2 re-audit</strong> of the corrected version scored <strong>8.6/10</strong> (0 critical, 0 major, 6 minor R2-4–R2-9, with m-11 found unresolved). Every item from both rounds is fixed in this version</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 실제 LLM 심판 · 현장 실측</span><span class="t-en">human peer review · real LLM judges · field data</span></td><td><span class="t-ko"><strong>미실행.</strong> 심판은 1-모수 포획 채널 + 2단 혼합 패널이고, (p<sub>0</sub>, p<sub>max</sub>, κ, ρ)를 배포 시스템에서 추정하지 않았다. 두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이나 패널 샘플러(중첩 충격)와 정적 환경의 확률 함수 호출을 공유한다</span><span class="t-en"><strong>not run.</strong> The judge is a one-parameter capture channel plus a two-level mixture panel, and (p<sub>0</sub>, p<sub>max</sub>, κ, ρ) are not estimated from a deployed system. The two CPU environments are independent in code path, seeds and random streams but share the nested-shock panel sampler and the static environment's calls to the model's probability functions</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 모형 안의 값이다. 어떤 배포된 평가 시스템에 대한 예측도 아니며, 파라미터를 실제 심판에서 추정했다면 바뀔 결정 규칙을 제시한다.</span><span class="t-en">Scope warning: every number is a property of the model, not a prediction for any deployed evaluation system; the paper offers the decision rules that would change if the parameters were estimated for a real judge.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">1차 감사(6.5/10)에서 찾아 고친 것</span><span class="t-en">What the first audit (6.5/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 AI 검증 에이전트가 2026-12-18에 이전 판본을 격리 사본에서 전수 감사해 <strong>6.5/10</strong>, 치명 1건·중대 6건·경미 11건을 적출했다. <strong>치명 C-1</strong>: 139개 part 중 12개가 200라운드 시절 산출물이어서 “전수 재실행이 바이트 동일”이라는 주장이 거짓이었다 — 146개 조건을 현재 코드로 두 번 전수 재실행해 병합 JSON이 바이트 동일함을 확인하고, 모든 part에 코드·조건 해시를 기록해 병합·감사가 낡은 part를 거부하도록 게이트화했다. <strong>중대 6건</strong>: (M-1) 포획 통과율 편차 0.0787이 심판 수준과 패널 수준을 섞은 비교 → 같은 수준 비교 0.0041로 정정, (M-2) “어느 계열도 과반 금지” 규칙이 포획 구간에서 역전 → p = 0.606 행을 실험·표에 추가하고 규칙을 아래 절반으로 한정, (M-3) “패널 최적이 항상 더 크다”는 무조건 주장 → k = 1.56 반례 셀과 패널 포획 방지 가격 1.4395 추가, (M-4) Q학습자 해석이 데이터로 반증 → “다른 고정점”에서 “수렴 실패”로 고치고 민감도 실행 2개 신설, (M-5) 그림 5(a) 기준선이 다른 양 → 심판 수준 p<sub>∞</sub>로 통일, (M-6) 감사 하 정상상태 식이 구현과 8.6% 차이 → 식을 구현 순서(초기화 후 갱신)로 수정하고 고정점을 0.0386으로 통일. <strong>경미 11건</strong>은 캡션·라벨·그림 비율·과장 서술·매크로 미사용·복합 정리 등이며 전건 수정했다. 항목별 응답은 <code>audit_response.md</code>에 있다.</span>
+          <span class="t-en">A separate AI verification agent audited the earlier version in an isolated copy on 2026-12-18 and scored it <strong>6.5/10</strong>: 1 critical, 6 major and 11 minor defects. <strong>Critical C-1</strong>: 12 of 139 part files predated the 200-to-400-round change, so the claim that a full re-run is byte-identical was false — all 146 conditions were re-run twice with the current code, the merged JSON was byte-identical, and every part now records its code and condition hash so the merge and the audit refuse a stale part. <strong>Six major items</strong>: (M-1) the 0.0787 capture deviation compared a judge-level with a panel-level quantity → compared like for like at 0.0041; (M-2) the “no majority family” rule reversed in the captured regime → added the p = 0.606 rows and restricted the rule to below one half; (M-3) the unconditional claim that the panel optimum is always larger → added the k = 1.56 counterexample and the panel capture-proof price 1.4395; (M-4) the Q-learner mechanism was refuted by the data → reported as a convergence failure and added two sensitivity runs; (M-5) the figure 5(a) baseline was another quantity → unified to the judge-level p<sub>∞</sub>; (M-6) the audited steady-state formula differed from the implementation by 8.6% → the reset-then-ratchet order is now the formula, fixed point 0.0386. <strong>Eleven minor items</strong> (captions, labels, figure ratios, overstated sentences, an unused macro) were all fixed. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">Round 2 재감사(8.6/10)와 이 판본에서 고친 것</span><span class="t-en">The Round 2 re-audit (8.6/10) and what this version fixes</span></h3>
+        <p>
+          <span class="t-ko">같은 성격의 별도 에이전트가 수정본을 격리 사본에서 재감사해 <strong>8.6/10</strong>(치명 0·중대 0·경미 6, 실험·재현성 9.5)을 주었다. 격리 사본에서 146/146 part 전수 재실행이 바이트 동일, 병합 JSON 해시 일치, 표·그림·PDF 텍스트까지 재생성 동일임을 확인했다. 남은 경미 6건과 미해소 경미 1건을 이 판본에서 모두 고쳤다: (R2-4) 국문 요약의 “관용 5.5%(0.0386 대 0.700)”가 서로 다른 두 조건의 비교 → 같은 조건인 <strong>22%(0.0386 대 0.175)</strong>로 정정, (R2-5) 영문 초록의 “최대 편차 3개”를 실제 최대인 혼합 패널 0.0048·포획 통과율 0.0041·카나리아 0.0035로 정정, (R2-6) 표 4(단계 항등식) 캡션의 부호를 “절반 선 아래 음, 위 양”으로 정정, (R2-7) §4.7의 서로 다른 실행 수치를 조건별로 분리(고정 노력 393.6회, 학습 정책 306.7회), (R2-8) “회전 전량이 메뉴에서 가장 낮은 통과율”을 “가장 낮은 축”으로 완화(교차 감사 0.121), (R2-9) 영문 README의 8-gate를 9-gate로 수정, (m-11) 두 시뮬레이터의 독립성 범위를 초록·한계 절·부록·README 두 종·국문 요약에 명시했다. 미사용 매크로 JcPKRes도 제거했다.</span>
+          <span class="t-en">A separate agent of the same kind re-audited the corrected version in an isolated copy and scored it <strong>8.6/10</strong> (0 critical, 0 major, 6 minor; experiments and reproducibility 9.5). On an isolated copy, all 146/146 parts re-ran byte-identically, the merged JSON hash matched, and the tables, figures and PDF text were regenerated identically. This version fixes all six remaining minor items and the one unresolved minor item: (R2-4) the Korean summary's “5.5% (0.0386 vs 0.700)” compared two different conditions → corrected to <strong>22% (0.0386 vs 0.175)</strong> in the same condition; (R2-5) the English abstract's “three largest deviations” → now the actual maxima: mixed panel 0.0048, capture pass rate 0.0041, canary power 0.0035; (R2-6) the sign in the Table 4 (step identity) caption → “negative below one half, positive above it”; (R2-7) §4.7's two different runs are separated by condition (fixed effort 393.6 flags, learned policy 306.7 flags); (R2-8) “the lowest pass rate in the menu” → “among the lowest” (cross-audit 0.121); (R2-9) the English README's “8-gate” → “9-gate”; (m-11) the independence scope of the two simulators is now stated in the abstract, the limitations, the appendix, both READMEs and the Korean summary. The unused macro JcPKRes is removed.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 CPU 환경은 모형의 사상을 구현한 것이지 실제 LLM 심판이나 배포 패널이 아니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생이다. 모형 선택(중첩 충격 혼합 패널, 지수형 포획 채널, 선형 비용, 동질 항목과 상수 피해)의 과학적 타당성과 선행연구 대비 새로움은 이 검증이 답하지 않는다. 두 환경은 코드 경로·시드·난수 스트림은 독립이나 패널 샘플러(같은 중첩 충격 구성)와 정적 환경의 <code>theory</code> 확률 함수 호출을 공유하므로, 일치는 산술·구현의 확인이지 패널 결합 법칙의 검증이 아니다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못한다.</strong></span>
+          <span class="t-en">The two CPU environments implement the maps of the model; they are not a real LLM judge or a deployed panel. What is observed is reproducibility, arithmetic, internal consistency and package hygiene. The scientific merit of the modelling choices (nested-shock mixture panel, exponential capture channel, linear cost, homogeneous items with constant harm) and novelty against prior work are not what this verification answers. The two environments are independent in code path, seeds and random streams but share the nested-shock panel sampler and the static environment's calls to the model's probability functions, so their agreement confirms arithmetic and implementation, not the choice of panel law. Mechanical auditing <strong>cannot catch a wrong model</strong>.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 41 passed · <code>python3 src/verify_theory.py</code> 17/17 PASS · <code>python3 src/verify_bib.py</code> 20/20 · <code>python3 src/check_numbers.py --json</code> 매크로 148/148, 표 12개, 21쪽 PDF 텍스트 0불일치, 수식 청구 9건 일치, 9개 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 198개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 41 passed · <code>python3 src/verify_theory.py</code> 17/17 PASS · <code>python3 src/verify_bib.py</code> 20/20 · <code>python3 src/check_numbers.py --json</code> 148/148 macros, 12 tables, a 21-page PDF with zero mismatches, 9 formula claims matched, 9 gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 198 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>메커니즘.</strong> 채점받는 쪽은 심판이 상을 주는 속성에 노력을 쏟을 유인을 갖는다. 그 노력의 가격 k가 심판의 상한과 격차 V(p<sub>max</sub> − p<sub>0</sub>)κ보다 싸면 포획이 시작되고, 패널은 심판의 오류를 평균으로 지우는 대신 상관된 오류를 남긴다. 심판이 절반 선을 넘으면 심판을 더 붙일수록 나쁜 답이 더 통과하며, 패널은 유인 자체를 바꿔 절반 선 근처에서 포획을 더 이롭게 만든다. 관용은 래칫으로 누적되어 단일 라운드 검증이 보여 주지 못하는 상태로 간다. 이 구조는 “사람이 최종 확인한다”는 절차가 실제로 확인을 보장하는지 판단하는 데도 같은 형태로 나타난다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> The graded party has an incentive to spend on whatever the judge rewards. Capture starts when the price of styling k is below the judge's ceiling gap V(p<sub>max</sub> − p<sub>0</sub>)κ, and a panel averages away independent errors but leaves the correlated share. Once a judge passes half of bad items, every extra judge lets more bad items through, and the panel changes the incentive itself, making capture more profitable near the knife edge. Leniency accumulates through the ratchet, so single-round validation misses the state the judge drifts to. The same structure appears wherever a human or automated gate is supposed to catch errors.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> (1) 자동 평가를 설계·운영하는 팀 — 모델 릴리스 게이트, 논문·제안 심사, 채용 스크리닝, 신용 심사, 콘텐츠 분류. (2) 평가 예산을 정하는 관리자: 심판 수·블라인드 처리·카나리아 배치·회전·교차 감사가 같은 단위(항목당 비용과 피해)로 비교된다. (3) 감사자·규제자: “다수결 패널이면 오류가 줄어든다”는 전제가 어디서 깨지는지 판단할 기준. (4) 그 평가가 지키는 사람 — 진단 도구 인증을 기다리는 환자, 서류로 걸러지는 지원자, 신용 점수로 평가되는 차주.</span>
+        <span class="t-en"><strong>Who benefits.</strong> (1) Teams that design and operate automated evaluation: model release gates, paper and proposal review, hiring screens, credit scoring, content classification. (2) Managers who budget evaluation: judges, blinding, canary batches, rotation and cross-audits become comparable in one unit (cost per item against harm). (3) Auditors and regulators: a criterion for where the premise that “a majority panel reduces error” breaks. (4) The people such evaluations protect — patients waiting on a certified diagnostic tool, applicants filtered by a model, borrowers scored by a credit model.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> (i) 임계선 근처에서는 심판 수를 늘리기보다 ‘꾸미는 값’을 올리거나(채널 차단) 블라인드 정규화로 채널을 제거한다. (ii) 패널은 p &lt; 1/2일 때만 사고, 유효 심판 수 J/(1 + (J−1)ρ)로 크기를 정하며 절반 선 위에서는 사지 않는다. (iii) 감사 예산은 포획 수준에 맞는 곳에 쓴다 — 이미 포획되었으면 회전·블라인드, 아직 쓸 만하면 부분 교차 감사. (iv) 카나리아는 배치를 확인해 설계하고 오탐률을 작은 배치에서 외삽하지 않는다. (v) “계열을 섞어라”와 “심판을 더 사라”는 둘 다 절반 선 위에서 부호가 뒤집히므로 적용 전에 심판 위치를 확인한다. (vi) 단일 라운드 검증을 정상 상태로 착각하지 않는다(래칫).</span>
+        <span class="t-en"><strong>What decision changes.</strong> (i) Near the knife edge, raise the price of styling or remove the channel with blind normalisation rather than buying more judges. (ii) Buy a panel only for p &lt; 1/2, size it with the effective-count formula J/(1 + (J−1)ρ), and stop above the line. (iii) Put the audit budget where the capture level calls for it — rotation or blinding if the judge is already captured, a partial cross-audit if not. (iv) Design canary batches by checking the false-alarm rate at the chosen batch, not by extrapolating from a smaller one. (v) Check where the judge sits before applying the rules, because both “spread the families” and “add more judges” reverse sign above one half. (vi) Do not treat single-round validation as a steady state, because leniency ratchets.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 LLM 심판도, 실제 패널도, 현장 실측도 없다. (p<sub>0</sub>, p<sub>max</sub>, κ, ρ)는 양식화한 값이며, 닫힌 해는 모형의 시뮬레이션으로만 검증했다. 그래서 지금의 가치는 특정 시스템에 대한 예측이 아니라 설계 규칙과 경고다. 실제 LLM 심판에서 라벨된 탐침으로 (p<sub>0</sub>, ρ, p<sub>max</sub>)를 추정하고 심판이 절반 선의 어느 쪽에 있는지 재는 것이 첫 번째 열린 과제다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> There is no real LLM judge, no real panel and no field measurement. The parameters (p<sub>0</sub>, p<sub>max</sub>, κ, ρ) are stylised and the closed forms are checked only against simulations of the model. Today's value is therefore a decision rule and a design warning, not a prediction for a particular system. Estimating (p<sub>0</sub>, ρ, p<sub>max</sub>) from labelled probes on a real LLM judge, and measuring which side of the knife edge it sits on, is the first open gap.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">실제 언어모형을 실행하지 않았다. 심판은 1-모수 포획 채널 + 2단 혼합 패널이며, 출판된 심판 편향에서 (p<sub>0</sub>, p<sub>max</sub>, κ)로 옮기는 것은 해석이지 측정이 아니다.</span><span class="t-en">No real language model was run. The judge is a one-parameter capture channel plus a two-level mixture panel, and mapping published judge biases to (p<sub>0</sub>, p<sub>max</sub>, κ) is an interpretation, not a measurement.</span></li>
+        <li><span class="t-ko">패널 법칙은 모형 선택이다. 쌍별 상관은 결합 분포를 정하지 못하고, 혼합 패널 결과가 그 중요성을 보여 준다. 다른 코퓰라·요인 모형은 같은 주변분포에 다른 오류를 낸다.</span><span class="t-en">The panel law is a modelling choice. Pairwise correlations do not fix the joint law, and the mixed-panel result shows that the joint law matters; a copula or factor panel would share the marginals and differ in error.</span></li>
+        <li><span class="t-ko">항목이 동질이고 피해가 상수이며 포획 상한은 외생적이다. 피해가 등급화되거나 심판이 오류에서 스스로 재보정하면 최적 패널 크기와 상한이 달라진다.</span><span class="t-en">Items are homogeneous, harm is constant and the capture ceiling is exogenous. Graded harm or a judge that recalibrates from its own errors would change the optimal panel size and the ceiling.</span></li>
+        <li><span class="t-ko">학습자는 기준 학습률에서 수렴하지 않는다. 늦은 노력 0.529(최적 반응 0.447), η = 0.20에서 0.570(최적 반응 0), 보수 손실 40.2%이며, 더 길고 빠른 민감도 실행은 0.276으로 장기 최적 0.254에 접근한다. “다른 고정점”이 아니라 수렴 실패로 보고한다.</span><span class="t-en">The learner does not converge at the baseline learning rate: late effort 0.529 (best response 0.447), and at η = 0.20, 0.570 against a best response of 0, a payoff loss of 40.2%. A longer, faster sensitivity run lands at 0.276 against the long-run optimum 0.254. It is reported as a convergence failure, not a second fixed point.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 패널의 결합 법칙을 공유한다. 둘 다 같은 중첩 충격 혼합 샘플러를 쓰고, 정적 환경의 최적화와 방어 MC는 모형의 닫힌 확률 함수를 호출한다. 일치는 산술·구현의 확인이지 패널 법칙의 검증이 아니다.</span><span class="t-en">The two CPU environments are independent in code path, seeds and random streams but share the panel's joint law. Both use the same nested-shock mixture sampler, and the static environment's optimiser and defence MC call the model's closed-form probability functions. Their agreement confirms arithmetic and implementation, not the choice of panel law.</span></li>
+        <li><span class="t-ko">제3자 적대적 감사는 두 차례 수행했으나(6.5/10 → 8.6/10) 인간 동료심사·전문가 검토와 실제 LLM 심판·현장 실측은 하지 않았다. 기계적 감사는 잘못된 모형을 잡아내지 못한다.</span><span class="t-en">Two rounds of third-party adversarial audit were run (6.5/10 then 8.6/10), but there has been no human peer review, no expert review and no real-judge or field measurement. Mechanical auditing cannot catch a wrong model.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Who Grades the Grader? Judge Capture and Evaluator Collusion in Automated Evaluation Panels.</em> Independent Researcher, 18 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Who Grades the Grader? Judge Capture and Evaluator Collusion in Automated Evaluation Panels.</em> Independent Researcher, 18 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

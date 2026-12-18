@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+$n_{\rm can}$ & $p$ & power & measured & false alarm \\
+\midrule
+5$^\S$ & 0.30 & 0.1631 & 0.1619 & 0.0579 \\
+5$^\S$ & 0.45 & 0.4069 & 0.4104 & 0.0579 \\
+5$^\S$ & 0.55 & 0.5931 & 0.5943 & 0.0579 \\
+5$^\S$ & 0.70 & 0.8369 & 0.8371 & 0.0579 \\
+10 & 0.30 & 0.1503 & 0.1493 & 0.0328 \\
+10 & 0.45 & 0.4956 & 0.4952 & 0.0328 \\
+10 & 0.55 & 0.7384 & 0.7377 & 0.0328 \\
+10 & 0.70 & 0.9527 & 0.9525 & 0.0328 \\
+20 & 0.30 & 0.1133 & 0.1142 & 0.0100 \\
+20 & 0.45 & 0.5857 & 0.5848 & 0.0100 \\
+20 & 0.55 & 0.8692 & 0.8673 & 0.0100 \\
+20 & 0.70 & 0.9949 & 0.9950 & 0.0100 \\
+40 & 0.30 & 0.0633 & 0.0631 & 0.0010 \\
+40 & 0.45 & 0.6815 & 0.6832 & 0.0010 \\
+40 & 0.55 & 0.9595 & 0.9598 & 0.0010 \\
+40 & 0.70 & 0.9999 & 1.0000 & 0.0010 \\
+80 & 0.30 & 0.0211 & 0.0208 & 0.0000 \\
+80 & 0.45 & 0.7837 & 0.7838 & 0.0000 \\
+80 & 0.55 & 0.9950 & 0.9947 & 0.0000 \\
+80 & 0.70 & 1.0000 & 1.0000 & 0.0000 \\
+163 & 0.30 & 0.0028 & 0.0023 & 0.0000 \\
+163 & 0.45 & 0.8921 & 0.8902 & 0.0000 \\
+163 & 0.55 & 0.9999 & 1.0000 & 0.0000 \\
+163 & 0.70 & 1.0000 & 1.0000 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\caption{The canary audit. Power is the probability that a judge whose bad-item pass rate is $p$ exceeds the threshold $\tau_d=0.40$ on $n_{\rm can}$ known-bad items; the false-alarm column is the same probability for a clean judge ($p_0$). $^\S$~The five-canary row is kept only as the violating counterexample: at $n_{\rm can}=5$ the false-alarm rate is 0.0579, above the five-per-cent budget, which is why no declared batch is that small.}\label{tab:canary}
+\end{table}

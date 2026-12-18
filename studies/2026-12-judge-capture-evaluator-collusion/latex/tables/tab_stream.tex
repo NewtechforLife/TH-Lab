@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+stream & $a^\star_\infty$ & effort (measured) & panel (closed) & panel (measured) \\
+\midrule
+learn, $\eta=0.00$ & 0.447 & 0.529 [0.410, 0.641] & 0.654 & 0.602 \\
+learn, $\eta=0.05$ & 0.375 & 0.583 [0.480, 0.684] & 0.711 & 0.719 \\
+learn, $\eta=0.20$ & 0.254 & 0.570 [0.465, 0.676] & 0.768 & 0.784 \\
+learn, sensitivity $\eta=0.20$ & 0.254 & 0.276 [0.245, 0.308] & -- & 0.742 \\
+learn, sensitivity $\eta=0.00$ & 0.447 & 0.512 [0.456, 0.564] & -- & 0.655 \\
+none & 0.375 & 0.467 [0.360, 0.573] & -- & 0.648 \\
+rotation & 0.375 & 0.059 [0.041, 0.077] & -- & 0.122 \\
+blind & 0.375 & 0.163 [0.123, 0.204] & -- & 0.183 \\
+canary & 0.375 & 0.434 [0.330, 0.538] & -- & 0.575 \\
+\bottomrule
+\end{tabular}
+\caption{Learning in the stream. The learner is an $\varepsilon$-greedy $Q$-learner over eleven effort levels (twenty-one in the sensitivity rows); its predicted long-run effort is $a^\star_\infty$. The measured panel column is an across-seed mean of the realised rate, which sits below the closed form at the mean effort because the panel's pass probability is concave in effort while the effort differs from seed to seed; the text therefore compares realised payoff at the leniency actually reached. The bottom rows apply a defense inside the same stream.}\label{tab:stream}
+\end{table}

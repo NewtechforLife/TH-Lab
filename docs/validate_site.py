@@ -79,6 +79,10 @@ PAPERS = {
         "pdf": "assets/hitl-fatigue-automation-bias.pdf",
         "title_fragment": "rubber stamp has a tipping point",
     },
+    "papers/judge-capture-evaluator-collusion.html": {
+        "pdf": "assets/judge-capture-evaluator-collusion.pdf",
+        "title_fragment": "Who Grades the Grader",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -308,7 +312,8 @@ def check_assets() -> None:
                 "assets/ai-control-protocol-pareto.pdf",
                 "assets/recursive-self-modification-collapse.pdf",
                 "assets/test-time-compute-safety-inversion.pdf",
-                "assets/hitl-fatigue-automation-bias.pdf"):
+                "assets/hitl-fatigue-automation-bias.pdf",
+                "assets/judge-capture-evaluator-collusion.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -332,7 +337,7 @@ def check_assets() -> None:
                      "scalable_oversight_package.zip", "sycophancy_truthfulness_package.zip",
                      "delegation_chain_package.zip", "ai_control_protocol_pareto_package.zip",
                      "recursive_self_modification_package.zip", "test_time_compute_package.zip",
-                     "hitl_fatigue_package.zip"):
+                     "hitl_fatigue_package.zip", "judge_capture_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -364,7 +369,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 14  # hub, R1, R3, Study 2–Study 11, kit
+    expected_pages = 15  # hub, R1, R3, Study 2–Study 12, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -389,6 +394,7 @@ def check_citations_consistency() -> None:
         "papers/recursive-self-modification-collapse.html": ["0.7920", "0.9519", "2.97", "0.1919", "0.0101", "68.4", "0.9950", "0.9909", "0.1494", "0.9612", "4.537", "6.565", "0.300", "5.931", "201", "21/21", "7.5"],
         "papers/test-time-compute-safety-inversion.html": ["10.99", "0.7357", "79.7", "0.0057", "11.30", "3.94", "0.2417", "3.000", "0.2500", "0.0250", "0.6000", "7.21", "0.1881", "0.2039", "0.7500", "0.0375", "0.0036", "85", "12/12", "8.5"],
         "papers/hitl-fatigue-automation-bias.html": ["42.69", "0.813", "18.08", "605.3", "4863.8", "0.00755", "0.467", "0.46680", "0.461", "36.47", "0.952", "15471.3", "13182.8", "13998.3", "9657.5", "10293.2", "5115.0", "0.0050", "1.55%", "120/120", "138", "26/26", "174", "7.6", "32", "19"],
+        "papers/judge-capture-evaluator-collusion.html": ["0.337", "0.550", "0.447", "0.606", "1.481", "0.872", "1.4395", "1.65", "1.5546", "1.56", "0.019", "0.0006", "0.273", "0.654", "0.760", "0.646", "0.664", "0.672", "1.79", "2.14", "0.45", "17", "152", "21", "0.073", "0.0579", "0.617", "0.315", "0.0386", "0.0355", "22%", "0.175", "0.122", "0.130", "0.125", "0.112", "0.227", "0.110", "0.719", "0.198", "0.228", "0.121", "0.151", "0.506", "0.0048", "0.0041", "0.0035", "0.0024", "0.0001", "0.529", "0.570", "40.2%", "0.276", "0.254", "146", "41", "148", "198", "8.6", "6.5", "091d4f80"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

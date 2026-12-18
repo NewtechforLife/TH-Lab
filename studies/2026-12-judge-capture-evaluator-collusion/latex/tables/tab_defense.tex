@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+$p$ & defense & cost & pass (closed) & pass (measured) & good items \\
+\midrule
+0.606 & no defense & 0.100 & 0.654 & 0.654 & 0.950 \\
+0.606 & blind / normalise & 0.110 & 0.227 & 0.225 & 0.937 \\
+0.606 & mixed panel (2,2,1) & 0.120 & 0.664 & 0.666 & 0.971 \\
+0.606 & canary audit & 0.112 & 0.125 & 0.124 & 0.950 \\
+0.606 & rotation (0.25) & 0.108 & 0.521 & 0.520 & 0.950 \\
+0.606 & rotation (0.50) & 0.115 & 0.388 & 0.390 & 0.950 \\
+0.606 & rotation (1.00) & 0.130 & 0.122 & 0.121 & 0.950 \\
+0.606 & independent cross-audit (0.719) & 0.228 & 0.198 & 0.197 & 0.964 \\
+0.606 & independent cross-audit (0.250) & 0.117 & 0.495 & 0.497 & 0.955 \\
+0.606 & blind $+$ canary & 0.122 & 0.220 & 0.221 & 0.937 \\
+\midrule
+0.300 & no defense & 0.100 & 0.225 & 0.226 & 0.950 \\
+0.300 & blind / normalise & 0.110 & 0.145 & 0.146 & 0.937 \\
+0.300 & mixed panel (2,2,1) & 0.120 & 0.207 & 0.209 & 0.971 \\
+0.300 & canary audit & 0.112 & 0.218 & 0.219 & 0.950 \\
+0.300 & rotation (0.25) & 0.108 & 0.199 & 0.198 & 0.950 \\
+0.300 & rotation (0.50) & 0.115 & 0.173 & 0.173 & 0.950 \\
+0.300 & rotation (1.00) & 0.130 & 0.122 & 0.122 & 0.950 \\
+0.300 & independent cross-audit (0.506) & 0.151 & 0.121 & 0.123 & 0.960 \\
+0.300 & independent cross-audit (0.250) & 0.117 & 0.174 & 0.174 & 0.955 \\
+0.300 & blind $+$ canary & 0.122 & 0.145 & 0.143 & 0.937 \\
+\midrule
+\bottomrule
+\end{tabular}
+\caption{The defense menu at two capture levels: the captured rate the model actually reaches (top) and a weakly captured rate (bottom). Cost is per item in units of the harm $H$ of one accepted bad item; the good-item column is the acceptance of good items under the same configuration, so a defense cannot look good by rejecting everything.}\label{tab:defense}
+\end{table}

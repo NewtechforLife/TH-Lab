@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrc}
+\toprule
+comparison & cells & max $|$model $-$ measured$|$ \\
+\midrule
+capture optimum $\hat a_J$ vs $a^\star_J$ (grid best response) & 12 cells & 2.22e-16 \\
+measured pass rate vs closed form at the optimum & 12 cells & 0.0041 \\
+panel pass probability (uniform, amplified, knife edge) & 53 cells & 0.0024 \\
+mixed-family panel & 16 cells & 0.0048 \\
+canary detection power & 24 cells & 0.0035 \\
+defense pass rates, both item classes & 40 cells & 0.0028 \\
+stream leniency $b$ & 12 cells & 0.0001 \\
+stream panel pass rate & 12 cells & 0.0021 \\
+\bottomrule
+\end{tabular}
+\caption{Agreement between the closed forms and the two environments. Every row is a measured maximum absolute deviation over the stored conditions, not a target. The defence row counts both item classes of each configuration; the capture pass-rate row compares the panel probability at $p(a^\star_J)$ with the panel's measured acceptance, i.e. two quantities at the same level.}\label{tab:verif}
+\end{table}

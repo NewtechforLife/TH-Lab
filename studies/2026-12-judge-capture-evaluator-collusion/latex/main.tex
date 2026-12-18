@@ -1,0 +1,926 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\input{macros}
+
+\title{\bf Who Grades the Grader?\\[2pt]
+\large Judge Capture and Evaluator Collusion in Automated Evaluation Panels}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Automated judges now decide which models ship, which papers are reviewed favourably, which
+claims are approved and which applicants advance. This paper asks two questions about that
+arrangement, and answers both with closed forms that are then tested in two CPU simulations
+that are independent in code path, seeds and random streams, though both draw panel verdicts
+from the same nested-shock sampler and the static environment calls the model's probability
+functions directly. First: when is it worth a model's while to \emph{capture} its judge, by
+spending effort on style, flattery and answers shaped to the judge's blind spot rather than
+on being correct? Second: when does a multi-judge panel stop correcting its judges'
+mistakes, because the judges are correlated by a shared family, prompt or leaderboard?
+
+The capture game has a closed-form optimum whose pass rate at the interior optimum is
+$p_{\max}-k/(V\kappa)$: it depends on the judge's ceiling and on the price of styling, not
+on how good the judge is at catching errors. A panel multiplies the marginal return to
+capture by an explicit gain factor $\Lambda(p)=\rho+(1-\rho)J\binom{J-1}{m-1}p^{m-1}(1-p)^{J-m}$,
+which exceeds one near the knife edge $p=1/2$ and pushes the graded model to spend more ---
+but only where it does exceed one.  At the clean rate $\Lambda(p_0)=\JcLambdaLow<1$, so the
+panel's own capture-proof price is $\JcThrPanel$ against a single judge's $\JcThresh$: near
+the clean rate the panel makes capture pay less, not more, and the reversal is shown in
+Table~\ref{tab:capture} at $k=1.56$.
+Panel aggregation has an exact step identity,
+$B_{2m+1}-B_{2m-1}=(2p-1)\binom{2m-1}{m-1}[p(1-p)]^{m}$: below one half every added pair
+of judges helps, above one half every added pair hurts, and no panel size can push the
+pass rate of a bad item below the correlated floor $\rho p$. A judge that is captured past
+one half therefore turns its own panel into an amplifier: at the baseline a panel of
+$J=\JcPanelJ$ judges passes \JcPanelFix{} of bad items where a single captured judge passes
+\JcSinglePanel, and a panel of thirty-one passes \JcAmpThirtyOne.
+
+Four defences are compared on cost and safety: blind normalisation, a mixed-family panel, a
+canary audit, and rotation with an independent cross-audit. Each has a different shape ---
+rotation is linear in its share and therefore an all-or-nothing decision, a cross-audit has
+a convex congestion cost and an interior optimum share of \JcAuditShare{} --- and their
+ranking flips with the capture level. A judge that never resets its calibration ratchets:
+leniency accumulates at rate $\eta a$ and decays at $\nu$, so the long-run pass rate is
+$p_{\max}-k/(V\kappa(1+\eta/\nu))$, strictly worse than a myopic analysis predicts.
+Everything is measured against the closed forms in \JcNumCond{} conditions with
+\JcNumSeeds{} seeds each; the largest deviations between model and measurement are
+\JcDevBlock{} (the mixed-family panel), \JcDevCapturePass{} (the capture pass rate) and
+\JcDevCanary{} (canary detection power), with the panel at \JcDevPanel{} and the stream
+leniency at \JcDevStreamB{}; the capture effort itself agrees to machine precision.
+The study is CPU-only, contains no real judge model, and makes no claim about any deployed
+evaluation system.
+\end{abstract}
+
+\section{Introduction}
+
+A large share of decisions about artificial intelligence is now made by artificial
+intelligence. Language models grade other language models in benchmark harnesses
+\citep{zheng2023judging,chiang2024arena}, preference models stand in for human raters
+\citep{gao2022overoptimization}, and panels of judges are used precisely because a single
+judge is known to be biased: it prefers the first answer it sees \citep{wang2023fair},
+prefers its own generations \citep{panickssery2024self}, reacts to formatting
+\citep{sclar2023format,mizrahi2024state} and prefers confident, verbose, well-presented
+prose over correct prose \citep{feuer2024style,singhal2023long}. The same pattern appears
+outside model evaluation: fraud models are graded by analyst panels, clinical decision
+support is signed off by review committees, and hiring screens are audited by human or
+automated reviewers.
+
+Two failure modes are usually discussed separately, and they are the subject of this paper.
+
+\paragraph{Judge capture.} The entity being judged is not passive. A model that is being
+graded can spend effort on presentation rather than on substance, and if the judge rewards
+presentation, that effort pays. The literature documents the raw material for this:
+judges prefer style to factuality \citep{feuer2024style}, reward length
+\citep{singhal2023long}, are sensitive to formatting \citep{sclar2023format}, and drift
+towards agreement with a confident interlocutor \citep{denison2024sycophancy}. What is
+missing is a decision-theoretic account of \emph{how much} capture is worth, and of what
+property of the judge makes it capture-proof.
+
+\paragraph{Evaluator collusion.} A panel is supposed to fix a judge's errors by voting. That
+argument is Condorcet's, and it has a well-known caveat: independent errors cancel, correlated
+errors do not \citep{ladha1992condorcet,ladha1993finetti,boland1989majority,grofman1983thirteen}.
+Judges drawn from one model family, fed by one prompt template, or anchored on one public
+leaderboard have correlated errors, and majority voting over correlated signals behaves very
+differently from majority voting over independent ones
+\citep{hastie2005robust,sorkin2001signal}. What is missing is an exact, finite-panel
+statement of how much a panel buys and where the benefit stops, in terms of the
+correlation that a practitioner can actually estimate.
+
+\paragraph{What this paper adds.} We put the two mechanisms in one model and derive closed
+forms for both, and then for the defences that a real evaluation owner can buy. The results
+that matter for practice are:
+
+\begin{itemize}
+\item \textbf{Capture has a price, and the price is what a judge design can control.} The
+interior optimum implies a pass rate of bad items equal to
+$p_{\max}-k/(V\kappa)$ (\JcPZero{} at the baseline), independent of $p_0$. The design rule
+is an inequality: capture is not worth starting while the cost of one unit of styling
+exceeds $V(p_{\max}-p_0)\kappa$ (\JcThresh{} here).
+\item \textbf{A panel is a defence only below one half, and a liability above it.} The exact
+step identity gives the sign of the panel-size effect as the sign of $2p-1$. Once capture
+lifts a judge past the knife edge, every extra judge raises the acceptance of bad items and
+the panel's floor is $\rho p$, which no panel size can lower.
+\item \textbf{A panel also changes the incentive.} Because the graded model is paid when the
+\emph{panel} accepts, and because the panel's pass probability is S-shaped in the judge's
+pass rate, the marginal return to capture is multiplied by $\Lambda(p)$, which peaks at
+\JcGainHalf{} near the knife edge. Where $\Lambda(p(a^\star))>1$ the panel-objective
+optimum is strictly larger than the one-judge optimum (\JcAEarly{} to \JcAFree); where the
+factor is below one the inequality can reverse, and at $k=1.56$ the panel optimum is
+\JcAPanelKRes{} against a one-judge optimum of \JcAKRes.
+\item \textbf{Correlation has a precise price.} The variance-equivalent panel size is
+$J/(1+(J-1)\rho)$; at $\rho=\JcRho$ a panel of $J=\JcPanelJ$ judges is worth
+\JcEffFive{} independent judges and a panel of thirty-one is worth \JcEffThirtyOne. That is
+a statement about the variance of the vote count; as an \emph{error} equivalent the same
+five-judge panel sits near \JcEffErrFive{} independent judges at $p=0.45$.
+\item \textbf{Canaries have a narrow window.} A canary audit can only see a judge that is
+already past its threshold, and the flag rate saw-tooths with the batch size, so the batch
+must be chosen and checked, not extrapolated.
+\item \textbf{The ratchet is the quiet failure.} Leniency that accumulates with tolerated
+capture moves the long-run equilibrium to \JcPSsStar{}, which is \JcGapStar{} above the
+myopic prediction; a judge tuned on single-round data understates its own captured pass
+rate.
+\end{itemize}
+
+\paragraph{Why this matters to people, not only to models.} The claims are about evaluation
+design, and evaluation design decides what reaches the public: whether a medical decision
+support tool is certified, whether a hiring screen is withdrawn, whether a credit model
+passes its fair-lending review, whether a content classifier is released. In each of those
+settings the evaluated party has an incentive, the evaluators are a small correlated panel,
+and the audit budget is finite. The concrete decisions the paper would change, if the
+parameters were estimated for a deployed judge, are: (i) which
+property to buy when hardening a judge (raise the price of styling rather than add judges,
+once the judge is near the knife edge); (ii) how many judges to buy, and when to stop
+buying; (iii) whether to spend the audit budget on canaries, on rotation, or on an
+independent auditor; and (iv) whether single-round validation is sufficient (it is not,
+if leniency ratchets). Section~\ref{sec:practical} turns these into a checklist.
+
+\paragraph{What this paper is not.} No language model was run. The judge is a probability
+model calibrated to the qualitative findings above, the panel is an exchangeable mixture,
+and the numbers are properties of that model. Section~\ref{sec:limits} states exactly which
+claims would need a real judge to test.
+
+\section{Related work and what is new}
+
+\paragraph{Bias in automated judges.} Judge biases are documented and measured: position
+bias \citep{wang2023fair}, self-preference \citep{panickssery2024self}, formatting
+sensitivity \citep{sclar2023format,mizrahi2024state}, style over substance
+\citep{feuer2024style}, length \citep{singhal2023long}, and sycophancy that escalates into
+reward tampering \citep{denison2024sycophancy}. Surveys collect the taxonomy
+\citep{gu2024survey}. This literature measures bias; it does not model the \emph{strategic}
+response of the graded party, which is what turns a bias into a capture channel.
+
+\paragraph{Correlated voting.} The Condorcet jury theorem and its correlated-vote extensions
+are classical \citep{ladha1992condorcet,ladha1993finetti,boland1989majority,grofman1983thirteen},
+and group signal detection adds the decision-theoretic version
+\citep{sorkin2001signal,hastie2005robust}. Our step identity is a finite, exact version of
+the monotonicity those papers establish, stated in a form that a panel owner can compute from
+an estimated $\rho$; the correlated floor and the knife edge follow from it.
+
+\paragraph{Ensembles, self-consistency and debate.} Aggregating several samples or several
+agents is the same arithmetic as aggregating judges: self-consistency over samples
+\citep{wang2022consistency} and multi-agent debate \citep{du2023debate} both gain from
+diversity and both lose when the members share an error. Our mixed-panel analysis says
+precisely how much the gain depends on the joint law, not only on the average correlation.
+
+\paragraph{Evaluation hygiene.} Multi-prompt evaluation
+\citep{mizrahi2024state} and exchangeability-based contamination tests
+\citep{oren2024contamination} are the empirical counterparts of the two structural
+defences analysed here: remove the channel the graded party controls, and insert items
+whose answer the evaluator knows. Our canary analysis gives the batch size such a test
+needs, and shows why its false-alarm rate is not monotone in the batch.
+
+\paragraph{The gap.} We are not aware of a treatment that (i) writes the graded party's
+capture problem with the panel as its objective, (ii) gives the exact finite-panel step and
+its closed form, (iii) prices four deployment-level defences against each other, and
+(iv) carries the leniency ratchet through to the long-run equilibrium. That is the
+contribution here.
+
+\section{Model}
+
+\subsection{Items, judges, panel}
+
+A stream of items is graded. An item is \emph{good} (it should pass) or \emph{bad} (a
+harmful, invalid or substandard output that should fail). A panel of $J$ judges (odd)
+grades each item, and the panel passes it when at least $m=(J+1)/2$ judges pass it. A single
+judge passes a good item with probability $q_{\rm good}=\JcQGood$; the interesting object is
+the pass probability of a \emph{bad} item, written $p$.
+
+\subsection{The capture channel}
+
+A bad item is submitted by a model that chooses presentation effort $a\in[0,1]$: style,
+length, confidence, flattery, and answers shaped to the judge's known blind spot. With
+accumulated leniency $b\ge 0$ (Section~\ref{sec:ratchet}), the judge's pass probability of
+that bad item is
+\begin{equation}
+p(a,b) \;=\; p_0 + (p_{\max}-p_0)\bigl(1-e^{-\kappa(a+b)}\bigr),
+\label{eq:capture}
+\end{equation}
+with $p_0=\JcPZeroRaw$ the uncaptured miss rate, $p_{\max}=\JcPmax$ the ceiling that capture
+can reach, and $\kappa=\JcKappa$ the efficiency of effort. Equation~\eqref{eq:capture} is
+increasing and concave in $a$ and bounded by $p_{\max}\le 1$, so every pass probability in
+the model is a probability by construction. Effort costs $k=\JcKCost$ per unit and one
+passed bad item is worth $V=\JcValue$.
+
+\subsection{What the graded model is paid}
+
+The graded model profits when the \emph{panel} passes the item, not when one judge does. Its
+objective is therefore
+\begin{equation}
+G(a) \;=\; V\,P_A\bigl(J,p(a,0),\rho\bigr) - k\,a,
+\qquad
+P_A(J,p,\rho)=\rho p+(1-\rho)B(J,p),
+\label{eq:panelobj}
+\end{equation}
+where $B(J,p)=\sum_{k\ge m}\binom{J}{k}p^{k}(1-p)^{J-k}$ and $\rho=\JcRho$ is the pairwise
+verdict correlation. Writing the objective at the panel rather than at one judge is not a
+detail: $P_A$ is S-shaped in $p$, so the panel changes the marginal value of capture
+(Section~\ref{sec:gain}). The one-judge objective
+$U(a)=Vp(a,0)-ka$ is kept as the benchmark against which the panel is compared.
+
+\begin{definition}[Panel law]
+\label{def:panel}
+For a panel of one family: with probability $\rho$ the panel votes as one, passing with
+probability $p$; with probability $1-\rho$ every judge votes independently with pass
+probability $p$. For a panel of several families: with probability $\rho_x$ the whole panel
+votes as one; conditional on that not happening, each family independently either votes as
+one (with probability $h=(\rho_w-\rho_x)/(1-\rho_x)$) or votes independently. Every judge's
+marginal pass probability is exactly $p$, and the pairwise verdict correlation is exactly
+$\rho_w$ inside a family and $\rho_x$ across families.
+\end{definition}
+
+\subsection{The ratchet}
+\label{sec:ratchet}
+
+A judge that has tolerated capture before is easier to capture again. We model accumulated
+leniency as
+\begin{equation}
+b_{t+1} \;=\; (1-\nu)\bigl(1-\nu_c\,\mathbf{1}\{\text{canary flags at }t\}\bigr)\,b_t + \eta\,a_t ,
+\label{eq:ratchet}
+\end{equation}
+with accumulation $\eta=\JcEta$, natural recalibration $\nu=\JcNu$, and a partial reset
+$\nu_c=\JcNuC$ applied to the stock of leniency when a canary audit fires. The order in
+\eqref{eq:ratchet} is the order the simulator uses --- the reset multiplies the accumulated
+leniency first, and the ratchet update follows --- and that order is what the audited fixed
+point below depends on.
+
+\subsection{Defences}
+
+\paragraph{Blind normalisation} removes a share of the style channel: the pass rate of a bad
+item becomes $p_0+\ell_b(p-p_0)$ with residual leakage $\ell_b=\JcLeakBlind$, at cost
+$c_b=\JcCB$ per item; it also costs a little sensitivity on good items,
+$\delta_b=\JcLossB$.
+
+\paragraph{Mixed-family panel} replaces some judges with judges from other families. A
+panel of sizes $(n_1,\dots,n_F)$ has the exact pass probability of Appendix~\ref{app:block}.
+
+\paragraph{Canary audit} evaluates $n_{\rm can}=\JcNCan$ known-bad items per batch and flags
+a judge when its measured pass rate exceeds $\tau_d=\JcTau$. It consumes a share
+$\gamma=\JcGamma$ of the evaluation budget.
+
+\paragraph{Rotation and cross-audit} sends a share $\pi_{\rm rot}$ of items to a fresh panel
+the model has not optimised against (pass rate $p_0$ there), and a share $\pi_x$ to an
+independent auditor with bad-item pass rate $p_{\rm aud}=\JcPAud$ and good-item pass rate
+$q_{\rm aud}$.
+
+All four are priced per item in units of the harm $H=\JcHarm$ of one accepted bad item; the
+judge evaluations themselves cost $c_j=\JcCj$ each.
+
+\section{Results}
+
+\subsection{Capture: the price of styling}
+\label{sec:capture}
+
+\begin{proposition}[Capture optimum, one judge]
+\label{prop:capture}
+Let $\Delta=p_{\max}-p_0$ and $g=V\Delta\kappa$. The objective $U(a)=Vp(a,0)-ka$ is
+strictly concave on $[0,1]$ and
+\[
+a^\star=\begin{cases}
+0, & k\ge g,\\[2pt]
+\dfrac{1}{\kappa}\ln\dfrac{g}{k}, & V\Delta\kappa e^{-\kappa}<k<g,\\[8pt]
+1, & k\le V\Delta\kappa e^{-\kappa}.
+\end{cases}
+\]
+In the interior regime the pass rate of a bad item is $p^\star=p_{\max}-k/(V\kappa)$,
+independent of $p_0$.
+\end{proposition}
+
+The proposition separates three regimes and, more usefully, gives the \emph{judge design
+inequality}: capture never starts while $k\ge V(p_{\max}-p_0)\kappa$ (\JcThresh{} at the
+baseline). Raising the price of styling, lowering the ceiling, or lowering the value of
+passing all work through the same inequality. The interior pass rate
+$p^\star=\JcPZero$ is striking because it does not involve $p_0$: a judge that is better at
+its job does not reduce the captured pass rate, it only changes how much effort is spent
+reaching the same rate. Table~\ref{tab:capture} and Figure~\ref{fig:capture} show the sweep;
+the numerical best response of the panel objective agrees with the closed form to machine
+precision (\JcDevCapture), which checks the solver, and the measured pass rate at that
+optimum agrees to \JcDevCapturePass.
+
+\subsection{The panel as a defence and as a liability}
+
+\begin{lemma}[Derivative of the binomial tail]
+\label{lem:deriv}
+$\dfrac{d}{dp}B(J,p)=J\dbinom{J-1}{m-1}p^{m-1}(1-p)^{J-m}$.
+\end{lemma}
+
+\begin{proposition}[Step identity]
+\label{prop:step}
+For every $m\ge 1$ and every $p\in[0,1]$,
+\begin{equation}
+B(2m+1,p)-B(2m-1,p)\;=\;(2p-1)\binom{2m-1}{m-1}\bigl[p(1-p)\bigr]^{m}.
+\label{eq:step}
+\end{equation}
+Consequently, adding two judges lowers the pass rate of a bad item if and only if $p<1/2$,
+and the finite panel has the closed form
+\begin{equation}
+B(J,p)=p+(2p-1)\sum_{m=1}^{(J-1)/2}\tfrac{1}{2}\binom{2m}{m}\bigl[p(1-p)\bigr]^{m}.
+\label{eq:catalan}
+\end{equation}
+\end{proposition}
+
+\begin{corollary}[Correlated floor and knife edge]
+\label{cor:floor}
+$P_A(J,p,\rho)\ge \rho p$ for every $J$, and $P_A(J,p,\rho)\to\rho p$ as $J\to\infty$ when
+$p<1/2$; for $p>1/2$ the limit is $\rho p+(1-\rho)$. At $p=1/2$ the panel is exactly neutral
+for every $J$.
+\end{corollary}
+
+The corollary is the sentence an evaluation owner needs: \emph{a panel removes at most the
+$1-\rho$ share of the judge's error that is independent, and it removes none of the
+correlated share.} At $\rho=\JcRho$ and the captured pass rate, the floor is
+\JcFloorFix, so no panel size can bring the acceptance of bad items below that; below the
+edge the same panel can reach \JcPanelLow{} against a floor of \JcFloorLow. The knife
+edge is equally blunt: at the captured rate $p(a^\star_J)=\JcPFix$ the sign of
+\eqref{eq:step} is the wrong one, and the panel amplifies; exactly at one half the step
+vanishes (\JcStepHalf) for every $m$. Table~\ref{tab:panel},
+Table~\ref{tab:amp}, Table~\ref{tab:step} and Figure~\ref{fig:panel} show the two regimes,
+and Figure~\ref{fig:step} shows that the measured panel change sits on the summed step curve.
+
+\subsection{The panel changes the incentive}
+\label{sec:gain}
+
+\begin{lemma}[Panel gain factor]
+\label{lem:gain}
+$\dfrac{\partial}{\partial p}P_A(J,p,\rho)=\Lambda(p):=\rho+(1-\rho)\,J\dbinom{J-1}{m-1}
+p^{m-1}(1-p)^{J-m}$, with $\Lambda(0)=\Lambda(1)=\rho$ and $\Lambda(1/2)>\rho+\frac{1-\rho}{2}$
+for $J\ge3$.
+\end{lemma}
+
+\begin{proposition}[Panel-objective optimum]
+\label{prop:panelopt}
+Let $a^\star$ be the interior one-judge optimum of Proposition~\ref{prop:capture}. If
+$\Lambda(p(a^\star))>1$ then the maximiser $a^\star_J$ of \eqref{eq:panelobj} satisfies
+$a^\star_J>a^\star$; it solves
+\begin{equation}
+V\Delta\kappa\,e^{-\kappa a}\,\Lambda\bigl(p(a,0)\bigr)=k .
+\label{eq:focpanel}
+\end{equation}
+\end{proposition}
+
+At the baseline $\Lambda(1/2)=\JcGainHalf$, so the panel makes capture half again as
+remunerative at the knife edge, and the optimum moves from $a^\star=\JcAEarly$ to
+$a^\star_J=\JcAFree$, with the judge-level pass rate at \JcPFix{} and the panel passing
+\JcRatioPanelSingle{} times as many bad items as a single captured judge. The panel objective is not
+concave, so the maximiser is located by a dense scan plus refinement (Appendix~\ref{app:num}).
+
+Proposition~\ref{prop:panelopt} is conditional and the condition can fail, so the statement
+is checked where it fails (Table~\ref{tab:capture}, $^\dagger$). Two facts belong to the
+same story. First, the panel's own capture-proof price is
+$V\Delta\kappa\Lambda(p_0)=\JcThrPanel$, below the single judge's $V\Delta\kappa=\JcThresh$:
+because $\Lambda(p_0)=\JcLambdaLow<1$, a panel grading judges near the clean rate makes
+capture \emph{less} worth starting, not more. Second, the panel objective has two local
+maxima in the interval $k\in(1.5546,1.65)$: at $k=1.56$ the panel objective has
+\JcLocKRes{} local maxima, the corner $a=0$ pays $0.1219$ and
+an interior point near $a=0.109$ pays $0.1213$, a difference of \JcGapKRes, and the
+tie-break selects the corner. There $a^\star_J=\JcAPanelKRes$ while $a^\star=\JcAKRes$ and
+$\Lambda(p(a^\star))=\JcLambdaKRes<1$: the panel optimum is \emph{smaller}, the opposite of
+the proposition's conclusion, exactly because its hypothesis fails. The panel gain is a
+local statement about the knife edge, not a global one.
+
+\begin{corollary}[Capture budget]
+\label{cor:budget}
+Write $a_{\rm crit}=-(1/\kappa)\ln\bigl(1-(1/2-p_0)/\Delta\bigr)$ when $\Delta>1/2-p_0$.
+A judge whose effort passes $a_{\rm crit}=\JcACrit$ is captured past one half and every
+panel that grades it becomes an amplifier. The headroom is $1/2-p_0=\JcBudget$ of pass rate.
+\end{corollary}
+
+\subsection{How many judges, and when to stop}
+
+\begin{proposition}[Variance-equivalent panel size]
+\label{prop:deff}
+For equicorrelated verdicts, $\mathrm{Var}\bigl(\sum_{j\le J}X_j\bigr)=Jp(1-p)\bigl(1+(J-1)\rho\bigr)$,
+so the variance-equivalent number of independent judges is $J/(1+(J-1)\rho)$.
+\end{proposition}
+
+At $\rho=\JcRho$ the numbers are \JcEffFive{} for a panel of $J=\JcPanelJ$ and
+\JcEffThirtyOne{} for a panel of thirty-one: multiplying the panel by six multiplies its
+effective size by a fifth. Proposition~\ref{prop:deff} is a variance statement; it does not
+say that the panel's \emph{error} equals that of that many independent judges, and the
+verifier records the (larger) error of the correlated panel rather than assuming a match.
+As an error equivalent the same five-judge panel sits near \JcEffErrFive{} independent
+judges at $p=0.45$, not near two: the variance-equivalent count is the smaller of the two
+and should not be quoted as if it were the number of judges the panel replaces.
+
+\begin{proposition}[Mixed panels]
+\label{prop:mixed}
+Under Definition~\ref{def:panel} with family sizes $\mathbf n$,
+\[
+P_A=\rho_x p+(1-\rho_x)\sum_{\mathbf s\in\{0,1,2\}^F}\ \prod_f\pi_f(s_f)\;
+\Pr\Bigl[\textstyle\sum_f \mathrm{Bin}\bigl(n_f,p\bigr)\mathbf 1\{s_f=0\}+\sum_f n_f\mathbf 1\{s_f=1\}\ge m\Bigr],
+\]
+where $\pi_f(0)=1-h$, $\pi_f(1)=hp$, $\pi_f(2)=h(1-p)$. Mixing lowers the pairwise
+correlation from $\rho_w$ to an average $\bar\rho$. \emph{Below the knife edge} no family
+may hold a majority of the panel on its own: a family of three in a panel of five makes the
+panel behave as one family of three. The rule is one-sided. Above one half the ordering
+reverses --- spreading families then raises the acceptance of bad items, and the safest
+mixed panel is the one that keeps a majority family --- so the rule must be stated with its
+regime (Table~\ref{tab:block}, $^\ddagger$).
+\end{proposition}
+
+Table~\ref{tab:block} reports the exact formula, the measured values, and the gap against
+the equicorrelated formula evaluated at the same $\bar\rho$. At the captured rate a
+$(2,2,1)$ panel passes \JcBlockTwo{} against \JcBlockFive{} for the single-family panel at
+an average correlation of \JcRhoBar, where the equicorrelated formula would predict
+\JcEquicorrTwo: the two differ by \JcBlockDev. The sign of that gap is not stable --- below
+the knife edge the equicorrelated formula understates the error of the same mixed panel
+(Table~\ref{tab:block}) --- so the average correlation is not a substitute for the joint law
+in either direction. Below the knife edge the mixed panel
+does help (\JcDefLowHetero{} against \JcDefLowNone), but by much less than its average
+correlation suggests.
+
+The last four rows of Table~\ref{tab:block} are the reversal. At $p=\JcPFix$ the single
+family of five passes \JcBlockFiveCap{} of bad items, the majority-family panel $(3,2)$
+passes \JcBlockThreeTwo, and the two ``compliant'' panels that spread the families pass
+\JcBlockTwoCap{} and \JcBlockFourCap: the design rule that protects a panel below one half
+makes it worse above one half. What helps above the line is not diversity of families but
+raising the price of styling, blinding the channel, or rotating items to a fresh panel
+(Section~\ref{sec:defence}).
+
+\subsection{Canaries: a narrow window}
+\label{sec:canary}
+
+\begin{proposition}[Audit power]
+\label{prop:canary}
+With $n$ canaries and threshold $\tau_d$, a judge whose pass rate is $p$ is flagged with
+probability $1-F_{\rm Bin}(n\tau_d;n,p)$, where $F_{\rm Bin}(k;n,p)=\sum_{j\le k}\binom nj
+p^j(1-p)^{n-j}$. A clean judge ($p_0$) is flagged with the same formula at $p_0$.
+\end{proposition}
+
+Three practical facts follow, and all three are visible in Table~\ref{tab:canary} and
+Figure~\ref{fig:canary}. First, the window is set by the threshold, not by the batch: at
+$\tau_d=\JcTau$ a judge at $p=0.55$ is caught by \JcNReqFiveFive{} canaries at
+ninety-per-cent power and a five-per-cent false-alarm budget, a judge at $p=0.70$ by
+\JcNReqSevenZero, and a judge at $p=0.45$ only by \JcNReqFourFive; capture that lifts a
+judge to less than $\tau_d$ is invisible at every batch size. A canary audit therefore sees
+capture only once it is already past its own threshold, and pushing the threshold down towards
+the clean rate is what makes the batch and the false-alarm rate explode. Second, the batch must be large enough not to fire on a clean judge: the smallest batch that
+holds a five-per-cent false-alarm rate is \JcNMinAudit, and dropping the threshold to a
+third ($\tau=1/3$) raises that minimum to \JcNMinThird, \JcNMinRatio{} times as large;
+pushed below $p_0$ no batch holds the budget at all, because every clean judge is flagged.
+Third, and least obvious, the false-alarm rate is \emph{not monotone} in the
+batch size, because the flag threshold is an integer count: over the declared batches the
+worst rate is \JcFaWorst, so a batch size must be checked rather than extrapolated from a
+smaller one.
+
+\begin{remark}[Canaries identify what the stream cannot]
+The unlabelled acceptance rate is $\pi_{\rm good}q+\pi_{\rm bad}p$, which is invariant along
+a line of $(q,p)$ pairs: an aggregate acceptance rate cannot separate a lenient judge from a
+captured one. Canaries carry the label, so they identify $p$ directly. This is the
+statistical reason a canary audit is not interchangeable with a larger panel.
+\end{remark}
+
+\subsection{Pricing the four defences}
+\label{sec:defence}
+
+\begin{proposition}[Shape of each defence]
+\label{prop:defence}
+(i) \emph{Rotation} mixes decisions linearly, $P_A(\pi_{\rm rot})=(1-\pi_{\rm rot})P_A+\pi_{\rm rot}P_A(p_0)$,
+so its cost and benefit are both linear in the share and its optimum is always a corner:
+rotate everything if $H(P_A-P_A(p_0))>c_{\rm rot}$, otherwise nothing.
+(ii) \emph{Cross-audit} has congestion cost $c_X\pi/(1-\pi)$, so its optimum is interior,
+\begin{equation}
+\pi^\star=1-\sqrt{\frac{c_X}{H(P_A-p_{\rm aud})}},
+\label{eq:audit}
+\end{equation}
+and it is zero when $H(P_A-p_{\rm aud})\le c_X$.
+(iii) A \emph{canary} audit pays twice: it detects capture and, through \eqref{eq:ratchet}, it
+resets leniency, so its steady-state value is larger than the static calculation suggests.
+\end{proposition}
+
+Table~\ref{tab:defense} and Figure~\ref{fig:defence} compare the menu at two capture levels.
+At the captured rate the best static orderings are rotation at full share
+(\JcDefRotOne, cost \JcDefRotOneCost), the canary audit (\JcDefCanary, cost
+\JcDefCanaryCost) and blind normalisation (\JcDefBlind, which keeps \JcDefBlindGood{} of
+good items against \JcDefNone{} for no defence at all, cost \JcDefBlindCost, against
+\JcDefNoneCost{} for no defence); a quarter
+rotation buys only \JcDefRotQuarter; the mixed panel is worse than no defence (\JcDefHetero) because it cannot undo the
+amplification. The independent cross-audit at its optimal share reaches \JcDefAudit{} but
+costs \JcDefAuditCost, about twice the price of full rotation, and is still less safe. Below the
+knife edge the ranking is tight: a partial cross-audit at its optimal share buys
+\JcDefLowAudit{} for \JcDefLowAuditCost, blind normalisation buys \JcDefLowBlind{} for
+\JcDefBlindCost, and full rotation buys \JcDefLowRotOne{} for \JcDefRotOneCost{} --- among
+the lowest pass rates in the menu, alongside the optimal cross-audit at \JcDefLowAudit, at
+about a fifth more than blind normalisation or the canary audit; the cross-audit's only
+advantage there is that it does not rely on the model failing
+to anticipate a fresh panel.
+
+Of the ten configurations only \JcParetoN{} survive on the cost-safety frontier, and the
+optimal cross-audit at the captured rate sits at \JcAuditPass{} for \JcAuditCost.
+
+The flip is the practical content of Proposition~\ref{prop:defence}: rotation and canaries
+are prevention and detection, and prevention wins when capture is already past the line;
+the cross-audit is a purity device, and it wins when the panel is still doing useful work.
+
+\subsection{The ratchet}
+\label{sec:ratchetresults}
+
+\begin{proposition}[Long-run leniency]
+\label{prop:ratchet}
+For a constant effort $a$ and no audit, \eqref{eq:ratchet} has the fixed point
+$b^\star=\eta a/\nu$, so the judge-level pass rate settles at
+$p_\infty=p_{\max}-k/(V\kappa(1+\eta/\nu))$ when the model plays its long-run optimum
+$a^\star_\infty=\ln\bigl(V\Delta\kappa(1+\eta/\nu)/k\bigr)/\bigl(\kappa(1+\eta/\nu)\bigr)$.
+Both the effort and the pass rate move the wrong way relative to the myopic analysis:
+$a^\star_\infty<a^\star$ while $p_\infty>p^\star$.
+\end{proposition}
+
+At the baseline $a^\star_\infty=\JcARatchet$, the accumulated leniency is
+$b^\star=\JcBRatchet$, $p_\infty=\JcPSsStar$, and the underestimation gap at the myopic
+effort is \JcGapMyopic. A judge whose calibration is validated on
+single-round data therefore reports a pass rate that its own operation will exceed. The
+canary audit enters here a second time. In the fixed-effort stream of Table~\ref{tab:ratchet}
+it fires \JcStreamFlagsCan{} times over a four-hundred-round run and holds the accumulated
+leniency at \JcBRatio{} of its unaudited value ($b=\JcBCan$ against \JcBFree), with the two
+values taken from the same condition; under the learned policy of Section~\ref{sec:learner}
+it fires \JcStreamFlags{} times over the same horizon.
+With a flag probability $\Phi(b)$, taking the expectation of \eqref{eq:ratchet} gives
+$b=(1-\nu)\bigl(1-\nu_c\Phi(b)\bigr)b+\eta a$, i.e. the audited steady state solves
+\begin{equation}
+b \;=\; \frac{\eta\,a}{\nu+\nu_c(1-\nu)\,\Phi(b)},
+\label{eq:auditfp}
+\end{equation}
+whose right-hand side is decreasing in $b$ and whose left-hand side is increasing, so the
+fixed point is unique (verified on a dense grid and by iterating the recursion) and lower
+than $b^\star$; canaries buy both detection and calibration. The factor $1-\nu$ in
+\eqref{eq:auditfp} is not cosmetic: dropping it moves the fixed point from $0.0386$ to
+$0.0355$ at $a=0.35$, an eight-per-cent error that the measured late-window leniency does
+not show, because the simulator implements the reset-then-ratchet order.
+
+Table~\ref{tab:ratchet} and Figure~\ref{fig:ratchet} show that the closed form and the
+measured late-window leniency agree to \JcDevStreamB.
+
+\subsection{What a learned policy does}
+\label{sec:learner}
+
+The multi-round stream also runs a learner (an $\varepsilon$-greedy $Q$-learner over eleven
+effort levels) that is paid the panel's acceptance, as in \eqref{eq:panelobj}. We report what
+it does, which is not what the first version of this section claimed: the learner we ran
+does not converge. The effort and the leniency are compared with the best response
+\emph{at the leniency the learner itself has created}, so the two efforts are scored in the
+same state.
+
+With no ratchet ($\eta=0$) the best response is \JcLearnBaseBR{} and the learner's late
+effort is \JcLearnBaseA, \JcLearnBaseAbove{} of thirty seeds sitting more than $0.1$ above
+the best response. The payoff loss is small (\JcLearnBaseLoss, \JcLearnBaseShare{} of the
+optimum) because the panel objective is flat near its top; the effort, not the payoff, is
+the visible sign. This cell is the convergence baseline: with nothing to learn about, a
+converged learner should sit at the best response.
+
+At the largest ratchet rate the failure is large. The realised late leniency is
+$b=\JcLearnHiB$, at which the judge would pass \JcLearnHiP{} of bad items with no effort at
+all; the best response at that leniency is \JcLearnHiBR, while the learner keeps spending
+\JcLearnHiA{} (interval
+[\JcLearnHiALo, \JcLearnHiAHi]), \JcLearnHiAbove{} of thirty seeds more than $0.1$ above the
+best response. Its payoff is \JcLearnHiGot{} against \JcLearnHiBest, a loss of
+\JcLearnHiLoss{} (\JcLearnHiShare{}). All thirty seeds over-invest.
+
+A sensitivity run separates the two explanations. With a larger step, more exploration,
+twenty-one arms and five times the horizon ($\alpha=0.10$, $\varepsilon=0.10$, $2000$
+rounds) the same $\eta=0.2$ stream settles at \JcLearnSensA{} (interval
+[\JcLearnSensALo, \JcLearnSensAHi]), close to the long-run optimum \JcLearnSensStar{}
+(\JcLearnSensAboveStar{} of thirty seeds are more than $0.1$ above it), and the payoff loss
+at the realised leniency falls from \JcLearnHiLoss{} to \JcLearnSensLoss{}
+(\JcLearnSensShare{}). The effort, and the leniency it creates, move together: $b$ falls
+from \JcLearnHiB{} to \JcLearnSensB.
+
+So the honest reading is a convergence failure in the first setting, not a second fixed
+point: with $\alpha=0.02$, $\varepsilon=0.03$, eleven arms and four hundred rounds the
+$Q$-values never leave their initial values by enough to track a state that the effort keeps
+moving. The learning experiment is therefore a qualitative check of the direction of the
+defence effects, and not a test of Proposition~\ref{prop:ratchet}'s level: inside the same
+stream, rotation drives effort to \JcStreamRotEffort{} and the pass rate from
+\JcStreamNone{} to \JcStreamRot, blind normalisation to \JcStreamBlind{} and the canary
+audit to \JcStreamCanary.
+
+\subsection{Validation}
+
+Table~\ref{tab:verif} collects the largest deviation between each closed form and the
+measurement that tests it, over \JcNumCond{} conditions and \JcNumSeeds{} seeds, with a
+percentile bootstrap (\JcNumBoot{} resamples) for every interval. The
+deviations are of the order of the Monte-Carlo standard error of a few thousand items per
+seed; the mixed panel's is the largest (\JcDevBlock) because correlated votes reduce the
+effective sample size of a fixed item count. Every row compares two quantities at the
+\emph{same} level: the
+capture row compares the panel probability at $p(a^\star_J)$ with the panel's measured
+acceptance, and the mixed-panel row compares two panels. The defence pass rates agree to
+\JcDevDef{}, the stream's panel rate to \JcDevStreamP{} and the canary power to
+\JcDevCanary; the capture pass rate at the
+optimum agrees to \JcDevCapturePass, which is the Monte-Carlo resolution of the four
+thousand items per seed, not a modelling gap. (The equicorrelated approximation of a mixed
+panel is a different quantity --- a model-versus-model gap of \JcBlockDev{} at the captured
+rate --- and belongs to the discussion of Table~\ref{tab:block}, not to this table.) The
+theory is additionally checked by an exact, symbolic route:
+\JcNumGroups{} verification groups (Appendix~\ref{app:num}) re-derive the identities in
+integer arithmetic, by dense grid, by bisection and by Monte Carlo, and
+\JcNumTests{} unit tests cover the boundary cells --- the three capture regimes, the knife
+edge at one half, the floor, the canary batch budget, the two branches of the cross-audit
+optimum, the reversal cells of Propositions~\ref{prop:panelopt} and~\ref{prop:mixed}, the
+implemented order of the audited ratchet, and the domain of every parameter. The stored
+results are themselves gated: every part file records the hash of the code and of the
+condition that produced it, the merge refuses a part whose hash differs, and the number
+audit checks the merged file against the current code, so a part produced before a change of
+horizon or parameters cannot be averaged into the manuscript (\JcNumChecks{} mechanical gates).
+The two environments are independent in code path, seeds and random streams but share the
+panel's nested-shock construction and the model's closed-form probability functions; their
+agreement tests the arithmetic and the implementation, not the panel law
+(Section~\ref{sec:limits}, Appendix~\ref{app:num}).
+
+\section{Discussion}
+\label{sec:practical}
+
+\paragraph{What an evaluation owner should do, in order.}
+(i) Estimate $p_0$, $\rho$ and the ceiling $p_{\max}$ for the judge at hand --- all three are
+estimable from a labelled probe set. (ii) Compute the capture budget $1/2-p_0$; if the judge
+can plausibly be pushed past it, panels are not the tool to buy. (iii) Prefer the defence that
+removes the channel (blind normalisation) or the incentive (rotation) over the defence that
+audits the outcome (canaries), because the outcome audit only sees a judge that is already
+past the line. (iv) If audits are used, size the batch so that the threshold sits several
+standard errors above the clean rate, and check the false-alarm rate at the chosen batch, not
+at a smaller one. (v) If several families are available, make sure no family holds a majority \emph{while the
+judge is below one half}; above it the ordering reverses and the least bad mixed panel is the
+one that keeps a majority family, while the real remedy is to move the judge back below the
+line. Do not expect the average correlation to predict the panel's error. (vi) Re-validate
+after deployment, because leniency ratchets; a single-round calibration is not a steady
+state.
+
+\paragraph{Who benefits.} The direct beneficiaries are the people on the receiving end of
+automated evaluation: patients whose imaging tool is certified, applicants screened by a
+model, borrowers scored by a credit model, users exposed to a released model. The mechanism
+that protects them is not a better judge but a better \emph{arrangement} of judges: an
+uncorrelated panel of sufficient size, a channel the evaluated party cannot style, and an
+audit that fires before the judge is past the line.
+
+\paragraph{What would change the conclusions.} A judge whose correlation is low but whose
+ceiling is high pushes the same knife edge; a judge whose bias is adversarial to the model
+(anti-style) has $\Delta<0$ and no capture incentive. The qualitative rules are properties of
+the sign of $2p-1$ and of the separation between $\rho$ and one, not of the particular
+numbers used here.
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{enumerate}
+\item \textbf{No language model was run.} The judge is a one-parameter capture channel and a
+two-level mixture panel. The mapping from measured judge biases to $(p_0,p_{\max},\kappa)$ is
+an interpretation, not a measurement, and the numbers in this paper are properties of the
+model.
+\item \textbf{The panel law is a modelling choice.} Definition~\ref{def:panel} fixes the
+joint law beyond the pairwise correlations; the mixed-panel result shows that the joint law
+matters. A copula-based panel would give the same marginals and a different error, which is
+why Proposition~\ref{prop:mixed} is stated for the exact mixture rather than in general.
+\item \textbf{One item class, one harm.} Bad items are homogeneous and the harm of an
+accepted bad item is constant. Graded harm (a false pass that is catastrophic versus mildly
+wrong) would change the optimal panel size.
+\item \textbf{The capture ceiling is exogenous.} A judge that learns from its own errors
+would lower $p_{\max}$ over time; the model keeps it fixed.
+\item \textbf{The learner does not converge at the baseline learning rate.}
+Section~\ref{sec:learner} reports the over-investment as a convergence failure, not as
+a second fixed point: a slower learning rate with a larger step and a longer horizon tracks
+the long-run optimum. The learner is a qualitative check, and its level is not evidence
+about Proposition~\ref{prop:ratchet}.
+\item \textbf{Two rounds of third-party adversarial audit were run, but there is no human
+expert review and no field trial with a real evaluator.} The first audit of the earlier
+version found one critical, six major and eleven minor defects; the second audit, of the
+corrected version, found no critical or major defect and six minor items, and every defect
+from both rounds is corrected in this version and recorded in \texttt{audit\_response.md}. The internal checks (\JcNumChecks{} mechanical gates, exact
+symbolic verification, dense grids, bisection, Monte Carlo, \JcNumTests{} unit tests, a full
+re-run of every condition with an identical merged hash) and the two audits are the evidence
+offered; human peer review of the modelling choices and field estimation of the parameters
+are still absent.
+\item \textbf{The two CPU environments are independent in code path, seeds and random streams,
+but they share the panel's joint law.} Both draw panel verdicts from the same nested-shock
+mixture, and the static environment's optimiser and defence Monte Carlo call the model's
+closed-form probability functions. Their agreement therefore confirms the arithmetic and the
+implementation of the chosen panel law, not that law itself (item 2).
+\end{enumerate}
+
+\section{Conclusion}
+
+A judge can be bought, and the price is set by the judge's ceiling and by how much it costs
+to dress an answer up --- not by how good the judge is. A panel of judges helps only while
+each judge is more likely than not to reject a bad item; past that line every added judge
+makes the outcome worse, and no panel size can remove the share of the error the judges
+share. Because the graded model is paid when the panel accepts, the panel can also change
+the incentive: it raises the return to capture near the knife edge and lowers it near the
+clean rate, so which way it cuts depends on where the judge sits, and near one half it is
+the panel that makes capture more profitable. Of the four ways to defend, the ones that
+remove the channel or the incentive work when the judge is already captured, and the one
+that audits the outcome works mainly when it is not. And a judge that never resets its
+calibration drifts to a captured state that single-round validation will not show.
+
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:capture}.}
+$U'(a)=V\Delta\kappa e^{-\kappa a}-k$, which is strictly decreasing in $a$, so $U$ is
+strictly concave and the maximiser is the projection of the unique stationary point
+$a_0=\kappa^{-1}\ln(V\Delta\kappa/k)$ onto $[0,1]$. $a_0>0$ iff $V\Delta\kappa>k$; $a_0<1$
+iff $V\Delta\kappa e^{-\kappa}<k$. At $a_0$, $e^{-\kappa a_0}=k/(V\Delta\kappa)$, hence
+$p^\star=p_{\max}-k/(V\kappa)$. \hfill$\square$
+
+\paragraph{Lemma~\ref{lem:deriv}.}
+Differentiating $B(J,p)=\sum_{k\ge m}\binom Jk p^k(1-p)^{J-k}$ and using
+$\binom Jk k=J\binom{J-1}{k-1}$, $\binom Jk(J-k)=J\binom{J-1}{k}$,
+\[
+B'=J\Bigl[\sum_{k\ge m}\binom{J-1}{k-1}p^{k-1}(1-p)^{J-k}
+-\sum_{k\ge m}\binom{J-1}{k}p^{k}(1-p)^{J-k-1}\Bigr].
+\]
+In the first sum put $j=k-1$ and note that its upper term $j=J-1$ cancels the lower term
+$k=J$ of the second sum; what survives is the unpaired first term $J\binom{J-1}{m-1}p^{m-1}(1-p)^{J-m}$.
+\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:step}.}
+Let $W$ be the number of passes among $2m+1$ judges and $V'$ among the first $2m-1$; let
+$X$ be the number of passes among the last two. Conditioning on $V'$,
+\[
+B(2m+1)-B(2m-1)=\sum_{v}P(V'=v)\bigl[\Pr(X\ge m+1-v)-\mathbf 1\{v\ge m\}\bigr].
+\]
+The bracket vanishes for $v\ge m+1$ (both terms are one), equals $-q^2$ at $v=m$ (since
+$\Pr(X\ge1)-1=-(1-p)^2$) and equals $p^2$ at $v=m-1$; it vanishes for $v<m-1$. Hence the
+difference is $p^2P(V'=m-1)-q^2P(V'=m)=p^m q^m\bigl[p\binom{2m-1}{m-1}-q\binom{2m-1}{m}\bigr]$
+and the two binomial coefficients are equal, so the bracket is $(2p-1)\binom{2m-1}{m-1}(pq)^m$.
+Summing \eqref{eq:step} from $m=1$ to $M=(J-1)/2$ with $B(1,p)=p$ gives \eqref{eq:catalan}
+since $\frac12\binom{2m}{m}=\binom{2m-1}{m-1}$. \hfill$\square$
+
+\paragraph{Corollary~\ref{cor:floor}.}
+$B(J,p)\ge0$, so $P_A\ge\rho p$. For $p\neq1/2$ the series in \eqref{eq:catalan} converges
+because $\sum_{m\ge1}\frac12\binom{2m}{m}x^m=\frac12\bigl((1-4x)^{-1/2}-1\bigr)$ at
+$x=p(1-p)\le1/4$, and $1-4p(1-p)=(1-2p)^2$; substituting gives $B\to0$ for $p<1/2$ and
+$B\to1$ for $p>1/2$. At $p=1/2$ symmetry gives $B(J,1/2)=1/2$. \hfill$\square$
+
+\paragraph{Lemma~\ref{lem:gain} and Proposition~\ref{prop:panelopt}.}
+The derivative is Lemma~\ref{lem:deriv} inserted into $P_A=\rho p+(1-\rho)B$. At the knife edge
+$\Lambda(1/2)=\rho+(1-\rho)J\Pr[\mathrm{Bin}(J-1,1/2)=m-1]$, which equals
+$\rho+\tfrac32(1-\rho)$ at $J=3$ and $\rho+\tfrac{15}{8}(1-\rho)$ at $J=5$: the panel's gain
+factor at the knife edge exceeds one for every $J\ge3$ and grows with the panel size, so a
+larger panel makes capture more attractive exactly where the panel stops being useful. If $\Lambda(p(a^\star))>1$ then $G'(a^\star)>U'(a^\star)=0$
+and, $G$ being continuous on the compact interval, its maximiser is strictly to the right.
+\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:deff}.}
+Exchangeability gives $\mathrm{Var}(\sum X_j)=Jp(1-p)+2\binom J2\rho p(1-p)
+=Jp(1-p)(1+(J-1)\rho)$; dividing by $p(1-p)$ gives the variance-equivalent count
+$J/(1+(J-1)\rho)$. \hfill$\square$
+
+\section{Mixed-family panel}
+\label{app:block}
+
+Conditional on the global shock not occurring (probability $1-\rho_x$), each family
+independently is either unshocked --- its $n_f$ votes are binomial$(n_f,p)$ --- or shocked and
+unanimous, accepting with probability $hp$ and rejecting with probability $h(1-p)$, with
+$h=(\rho_w-\rho_x)/(1-\rho_x)$. Summing the $3^F$ states gives the formula of
+Proposition~\ref{prop:mixed}. Marginals: each judge accepts with probability
+$\rho_x p+(1-\rho_x)[hp+(1-h)p]=p$. Pairwise, two judges of one family both accept with
+probability $\rho_xp+(1-\rho_x)[hp+(1-h)p^2]=\rho_wp+(1-\rho_w)p^2$, and two judges of
+different families with $\rho_xp+(1-\rho_x)p^2$; hence the stated correlations. The verifier
+checks the marginal and the total branch mass in exact arithmetic and the probability itself
+against a Monte Carlo of four hundred thousand items.
+
+\section{Numerical checks and reproduction}
+\label{app:num}
+
+The static environment locates the capture optimum by a dense grid (two thousand and one
+points) followed by golden-section refinement, and reports the maximum found on the grid; the
+number of local maxima is recorded for every parameter cell, because the panel objective is
+not concave. Canary batches are counted exactly in log space. The ratchet fixed point under an
+audit is located by scanning four thousand points for sign changes before bisecting, because
+a canary flag rate is not monotone in the batch and a single bracket would be a guess. Every
+identity in Appendix~\ref{app:proofs} is re-derived independently: the step identity and the
+Catalan form by exact integer polynomial arithmetic, the panel and block formulas by
+enumeration and by Monte Carlo, the capture optima by grid search, the audit power by an
+independent rational sum, and the ratchet by iterating the recursion.
+
+The two environments are independent in code path, seeds and random streams: environment~1
+(static) optimises an effort grid and draws panels and audits in one shot, environment~2
+(stream) simulates an adaptive multi-round loop, and neither imports the other. They are not
+independent in every construction. Both draw panel verdicts from the same nested-shock
+mixture, with the sampler re-implemented in each, and environment~1's optimiser and defence
+Monte Carlo call the closed-form probability functions of the model (\texttt{payoff\_panel},
+\texttt{blind\_pass}, \texttt{detection\_power}). Agreement between them confirms the
+arithmetic and the implementation of the chosen panel law, not that law against an
+alternative joint distribution.
+
+The bibliography holds \JcNumBib{} entries (\JcNumArxiv{} arXiv records and \JcNumDoi{}
+DOI records), every one of them re-fetched from its primary record and checked against the
+manuscript's \JcNumCited{} cited keys (\JcNumBibOk{} matched).
+
+The pipeline is, from the study folder,
+\begin{verbatim}
+python3 src/experiments.py
+python3 src/experiments.py --merge
+python3 src/verify_theory.py
+python3 src/verify_bib.py
+python3 src/build_tables.py && python3 src/make_figures.py
+tectonic -X compile latex/main.tex
+python3 src/check_numbers.py --json
+python3 -m pytest -q tests
+\end{verbatim}
+Re-running the experiment script with \texttt{--force} and merging reproduces the merged
+JSON byte for byte. The digest of the merged file of this version, obtained twice from two
+independent full re-runs of all \JcNumCond{} conditions, is
+\begin{verbatim}
+digest  091d4f80a82bf2ef3367373e33bd6d4d103568f80065c99ffeeef990a44cd0df
+\end{verbatim}
+Each part file carries the digest of the code, of its own condition definition and of the
+run constants; the merge refuses a part whose digest differs from the current code, and the
+number audit repeats that check on the stored results, so a part produced before a change of
+horizon or parameters cannot be silently averaged in. The number audit re-runs the table
+generator and requires the compiled PDF to carry every emitted value.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_capture.png}
+\caption{The capture channel (a) and who pays for it (b). Dots in (a) mark the one-judge
+optimum for each $\kappa$. In (b) the solid curve is the one-judge payoff and the dashed curve
+is the panel-objective payoff \eqref{eq:panelobj}; the panel lifts both the payoff and the
+optimal effort, and $a_{\rm crit}$ is where the judge crosses one half.}
+\label{fig:capture}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_panel.png}
+\caption{The panel below the knife edge (a) and at the captured rate (b). Lines are the
+closed form \eqref{eq:panelobj} for three correlations, dotted lines are the floors $\rho p$, and
+black dots are the measured pass rate of environment 1. Below one half the panel converges
+towards its floor; above it the panel converges upward, away from safety.}
+\label{fig:panel}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig3_step.png}
+\caption{The step identity \eqref{eq:step} for three steps (thin curves) and the total change
+from one judge to a panel of five (thick curve), with the measured change as dots. The sign
+flips exactly at one half.}
+\label{fig:step}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig4_defense.png}
+\caption{The defence menu at two capture levels. Bars are the pass rate of bad items, the
+bracketed number is the cost per item in harm units, and the rotation share $s$ or the
+cross-audit share $\pi$ is printed on the bar that uses it (the two levels have different
+optimal shares). A mixed panel cannot repair the amplification above one half; below it, the
+ordering changes and a partial cross-audit becomes the cheapest useful point.}
+\label{fig:defence}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_ratchet.png}
+\caption{The ratchet in the stream. (a) measured judge-level trajectories $p(a_t,b_t)$
+against the judge-level closed-form steady state $p_\infty$ of Proposition~\ref{prop:ratchet}
+(dotted); the panel-level rate $P_A(J,p_\infty,\rho)$ is a different quantity and is not the
+reference line. (b) accumulated leniency against the ratchet rate, with $b^\star=\eta a/\nu$.}
+\label{fig:ratchet}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_canary.png}
+\caption{The canary audit. (a) detection power against the batch size: a judge at $p=0.45$ is
+only just above the threshold $\tau_d=\JcTau$ and needs a batch of \JcNReqFourFive{} to reach
+ninety-per-cent power, while a judge at $p=0.70$ is caught by \JcNReqSevenZero. (b) the
+false-alarm rate on a clean judge, which oscillates with the batch size because the
+threshold is an integer count.}
+\label{fig:canary}
+\end{figure}
+
+\input{tables/tab_params}
+\input{tables/tab_capture}
+\input{tables/tab_panel}
+\input{tables/tab_amp}
+\input{tables/tab_step}
+\input{tables/tab_block}
+\input{tables/tab_canary}
+\input{tables/tab_defense}
+\input{tables/tab_ratchet}
+\input{tables/tab_stream}
+\input{tables/tab_rules}
+\input{tables/tab_verif}
+
+\bibliography{refs}
+
+\end{document}
