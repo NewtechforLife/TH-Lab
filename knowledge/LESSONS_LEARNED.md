@@ -1330,6 +1330,22 @@ contract interventions).
   (here $\tau b=0$, $\pi_0=0$). Branch to the reduced closed form (linear root; vacuous threshold),
   state the degenerate branch in the proposition, and add a unit test that asserts the analytical
   degenerate value — "does not raise" is not enough.
+- **Extension (instruction-hierarchy-pareto, 2026-12-19).** An independent audit found that
+  the study's `Params.check()` also admitted the endpoints kappa = alpha_p = 0 (the p_lo
+  denominator vanishes), w = 1 (log 0 in tau_U) and q = 1 (division by zero in tau_X).
+  Enumerate the corners of every validated parameter box, not only interior singular points,
+  and return the analytical limit at each (here p_lo = +inf with a closed band; tau_U = -inf;
+  tau_X = +inf; w = q = 1 -> FPR = ASR = 0); add a unit test and a verifier check that assert
+  the limit value at every endpoint the validator accepts.
+- **Extension 2 (instruction-hierarchy-pareto, Round 2, 2026-12-19).** The allowed endpoint
+  c_rho = 0 (with high eps, K(1) < m <= K(0)) also changed the *candidate set*, not just a
+  formula limit: the feasible interval is [0, rho_max] with x = m/K(rho) <= 1 and the
+  optimum is the x = 1 boundary rho_max (status boundary, cost 0), which the solver — and
+  the Proposition's candidate list — omitted; with a tiny positive c_rho the FOC root sits
+  just inside rho_max and beats both corner0 and the boundary point. Map the candidate grid
+  onto the feasible interval and include the feasibility boundary itself whenever the
+  validator admits an endpoint that shrinks the domain; check random sets drawn from the
+  whole validated box against a dense feasible grid, not only against corner cases.
 
 ### L-88 · A residual explained as Monte-Carlo noise without checking its sign (agent-memory-tool-contamination, 2026-12-18)
 - **Symptom.** Environment B's equilibrium deviation (max 0.0162) was explained in the paper as
@@ -1489,6 +1505,75 @@ contract interventions).
 - **Defence rule.** Add a payload hash (`part_sha256`) over every field of the part except the hash itself
   (measurements, hyper-parameters, theory targets, provenance) and verify it in --check and --merge, with
   a tamper unit test. Add ordering/identity tests for stored fields that no table reads.
+- **Extension (instruction-hierarchy-pareto, 2026-12-19).** An independent audit re-sealed a
+  part after editing its `hyper` or `theory`: the part still passed `--check`, because the
+  condition hash was never recomputed from the part's own fields nor compared with the
+  registry. Recompute `condition_sha256` from the part's own hyper/theory/seed, compare
+  those fields with the condition registry, and test a resealed edit. Because the hashes
+  have no key, a resealed edit of a measurement itself cannot be detected by any unkeyed
+  digest; state that limitation instead of claiming tamper-proofing.
 
-*Next id: L-100.*
+### L-100 · A closed form with a removable 0/0 limit hands an optimiser a spurious interior root (instruction-hierarchy-pareto, 2026-12-19)
+- **Symptom.** The KKT solver reported an interior optimum rho* = 4.7e-7 with first-order-condition residual 26 for
+  T = 1, where sanitization cannot change the exposure (K = T identically) and the answer must be the corner rho = 0;
+  the analytic exposure derivative returned 23 at rho = 1e-6 instead of 0.
+- **Root cause.** The closed form (delta/rho)(T - (1-(1-rho)^T)/rho) and its analytic derivative cancel leading
+  terms for small rho; rounding noise changes the sign of the cost derivative at rho ~ 1e-6 and the root finder
+  reports that sign change as an interior optimum.
+- **Defence rule.** Evaluate a closed form that has a removable singularity through the finite-sum / polynomial form
+  without cancellation (here sum_{j=0}^{T-2} (T-1-j)(1-rho)^j and its derivative), assert the FOC residual at every
+  reported interior optimum, and classify corners explicitly instead of trusting a sign-change scan alone.
+
+### L-101 · An optimum that is worse than the restricted policy it contains is a derivation error (instruction-hierarchy-pareto, 2026-12-19)
+- **Symptom.** The closed-form loss of the three-action escalation gate came out above the two-action loss it
+  generalises (0.0437 vs 0.0405 at gamma = 10), because the derived accept/escalate boundary p_lo was missing the
+  lambda*alpha_p term in its denominator.
+- **Root cause.** Solving the accept = escalate tie dropped a term; the algebra looked natural and nothing in the
+  derivation flagged it; only comparing against the nested (zero-band) policy exposed the error.
+- **Defence rule.** Encode nesting as a verifier group and a unit test: the richer action set's optimum must be
+  <= the restricted optimum at every parameter point, with equality when the extra action is never chosen; also
+  substitute both boundary points back into the tie equations.
+
+### L-102 · An implausibly large z-score from a sanity check is a wrong variance input, not a finding (instruction-hierarchy-pareto, 2026-12-19)
+- **Symptom.** The independent Monte-Carlo spot check reported a 67-sigma deviation for a gate rate whose actual
+  deviation was about one standard error.
+- **Root cause.** The standard error was computed with a placeholder scale (1.0) instead of the predicted rate, so
+  the variance collapsed to its 1e-6 floor; and class-conditional rates were divided by the total sample rather
+  than the number of cases of that class.
+- **Defence rule.** Compute the standard error from the predicted rate and the class-specific count (n*pi for an
+  attack-conditional rate), print every check's z separately, and treat |z| > 8 in a spot check as a bug in the
+  test before reporting it as disagreement.
+
+### L-103 · Generated table files already own their float, and their column spec is unchecked against the rows (instruction-hierarchy-pareto, 2026-12-19)
+- **Symptom.** LaTeX aborted with "Not in outer par mode" at the first \input of a generated table because main.tex
+  wrapped it in a second table environment; after removing the wrapper, one generated tabular failed with "Extra
+  alignment tab" because its hand-written column spec had one column fewer than the header and rows.
+- **Root cause.** The generator writes complete \begin{table}...\end{table} floats and the per-table column
+  specification is typed by hand next to a row list whose cell count is never compared with it.
+- **Defence rule.** \input generated float files directly (never inside another table environment), and add a
+  build-time check that every generated tabular's column-spec length equals every row's cell count.
+
+### L-104 · A corner rule read off the endpoint signs silently assumes a single crossing (instruction-hierarchy-pareto, 2026-12-19)
+- **Symptom.** Proposition 6 said the optimum is at the corner rho = 0 when the left-hand side
+  g(rho) of the interior first-order condition, evaluated at rho = 0, is at most c_rho, and at
+  rho = 1 when it stays above c_rho at rho = 1. Inside the allowed parameter box g is not
+  monotone: at T = 3, a = 0.795, b = 2.724, delta = 0.669, mu = 3.368, c_F = 0.668,
+  eps = 0.04, c_rho = 0.0153, g(0) = 0.014005 <= c_rho = 0.0153 < g(1) = 0.016973, so both
+  clauses held at once while the true global optimum was rho = 1 (C(1) = 0.130165 <
+  C(0) = 0.130258) and the interior stationary point was a local maximum. A random search
+  over the allowed box failed the endpoint rule in 89 of 6870 sets.
+- **Root cause.** The endpoint test is the optimality sign test of a quasiconvex problem.
+  When the one-dimensional cost can have several stationary points, the sign at the two
+  endpoints says nothing about the global minimiser. The code compared all candidates, so
+  only the theorem text was wrong and no stored number moved.
+- **Defence rule.** State the optimum as the minimum of the objective over the two corners
+  and every stationary point of the reduced one-dimensional problem, give the FOC as a
+  necessary condition for an interior candidate, and state the endpoint rule as the
+  single-crossing (quasiconvex) special case. Search the validated parameter box for a
+  counterexample to any claimed single crossing and pin it as a unit test and a verifier
+  check. (Round 2: C' = c_rho - g, so quasiconvexity means C' changes from negative to
+  positive at most once — g crosses c_rho from *above*; state the direction explicitly in
+  both the proposition and its proof.)
+
+*Next id: L-105.*
 

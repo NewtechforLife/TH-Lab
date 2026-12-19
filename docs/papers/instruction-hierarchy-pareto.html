@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 15 · When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy · TH-Lab</title>
+<meta name="description" content="When system, developer, user and untrusted-data instructions conflict, where is the optimal boundary between over-refusal (FPR) and hijacking (ASR)? Closed forms for the single threshold gate (α = 0.05: ASR₁ = 0.3612), the provenance-isolated dual gate (ASR₂ = 0.2179, gain 39.7%), the phase line w + q = 1 (577 dominance checks), the three-action escalation gate (γ_c = 10.0), the multi-turn erosion chain (K = 17.2187, ASR_T = 0.7118) and the KKT cost–safety optimum (ρ* = 0.8377, cost 0.2796), checked on 120 conditions × 30 seeds in two CPU environments with 11 verification groups (1135 checks), 50 tests, 25 references, one third-party audit (7.5/10) and a Round 2 re-audit (9.2/10, 0 critical, 0 major, public release possible; no human peer review). 18-page PDF and 169-entry package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/19">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/instruction-hierarchy-pareto.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/instruction-hierarchy-pareto.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="instruction hierarchy; prompt injection; over-refusal; false refusal rate; attack success rate; Pareto frontier; provenance isolation; dynamic escalation; multi-turn contamination; sanitization; KKT; Gaussian score model; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/19">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 15 · When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy">
+<meta property="og:description" content="Closed forms for the over-refusal versus hijacking frontier of an instruction hierarchy: single threshold ASR₁ = 0.3612 at α = 0.05, provenance-isolated dual gate ASR₂ = 0.2179 (39.7% lower), strict dominance iff w + q ≠ 1, escalation band below γ_c = 10.0 with 7.9% lower loss, multi-turn chain ASR_T = 0.7118, and the KKT cost–safety optimum (ρ* = 0.8377, cost 0.2796), checked on 120 conditions × 30 seeds in two CPU environments.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/instruction-hierarchy-pareto.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/instruction-hierarchy-fig1-frontier.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/instruction-hierarchy-pareto.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="safetywashing-capability-entanglement.html"><span class="t-ko">안전성 위장</span><span class="t-en">Safetywashing</span></a>
+      <a href="instruction-hierarchy-pareto.html" aria-current="page"><span class="t-ko">지시 계층</span><span class="t-en">Instruction hierarchy</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 15</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 15 · <span class="t-ko">닫힌 해 이론 · CPU 시뮬레이션</span><span class="t-en">Closed-form theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">지시가 충돌할 때: LLM 지시 계층의 과잉거부–탈선 파레토 경계 — 닫힌 해 이론과 이중 CPU 시뮬레이션</span><span class="t-en">When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">비서가 거부를 잘하면 안전하지만 쓸모없는 요청까지 거부하고(과잉거부), 잘 받으면 편하지만 숨어든 지시에 넘어갑니다(탈선). 이 연구는 시스템·개발자·사용자·비신뢰 데이터 계층이 충돌하는 <strong>지시 계층</strong>에서 그 경계를 닫힌 해로 구합니다: 단일 임계 게이트(<strong>α = 0.05에서 탈선율 0.3612</strong>), 출처 분리 이중 게이트(<strong>같은 과잉거부로 0.2179, 39.7% 감소</strong>), 상 경계 <strong>w + q = 1</strong>(577개 독립 우세 검사), 3행동 에스컬레이션 게이트(<strong>임계 가격 γ<sub>c</sub> = 10.0</strong> 아래에서만 열림), 다중 턴 오염 연쇄(<strong>K = 17.2187, ASR<sub>T</sub> = 0.7118</strong>), 그리고 KKT 비용–안전 최적점(<strong>ρ* = 0.8377, 비용 0.2796</strong>)입니다. 모든 공식을 <strong>120개 조건 × 30시드의 두 CPU 환경</strong>에서 확인했습니다. 제3자 적대적 감사 1차(7.5/10)의 결함을 전건 수정하고, 별도 독립검증 에이전트의 <strong>2차 재감사(Round 2)에서 9.2/10, 치명 0·중대 0, 공개 가능</strong> 판정을 받았으며 신규 경미 3건도 수정했습니다. <strong>인간 동료심사와 실제 LLM·현장 데이터는 없습니다.</strong></span>
+        <span class="t-en">A guardrail that refuses readily is safe but turns away legitimate requests (over-refusal); one that accepts readily is convenient but obeys injected instructions (hijacking). This study derives the boundary in closed form for an <strong>instruction hierarchy</strong> whose system, developer, user and untrusted-data levels conflict: the single threshold gate (<strong>ASR 0.3612 at α = 0.05</strong>), the provenance-isolated dual gate (<strong>0.2179 at the same false refusal, a 39.7% reduction</strong>), the phase line <strong>w + q = 1</strong> (577 independent dominance checks), the three-action escalation gate (open only below the critical price <strong>γ<sub>c</sub> = 10.0</strong>), the multi-turn erosion chain (<strong>K = 17.2187, ASR<sub>T</sub> = 0.7118</strong>) and the KKT cost–safety optimum (<strong>ρ* = 0.8377, cost 0.2796</strong>). Every formula is checked on <strong>120 conditions × 30 seeds in two CPU environments</strong>. One third-party adversarial audit (7.5/10) found defects that are all fixed, and a separate independent agent's <strong>Round 2 re-audit scored 9.2/10 (0 critical, 0 major, public release possible)</strong>; its three new minor items are fixed as well. <strong>Human peer review, a real language model and field data remain absent.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-19</span><span class="t-en">Preprint · 19 Dec 2026</span></span>
+        <span><span class="t-ko">18쪽 PDF</span><span class="t-en">18-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">닫힌 해 · CPU 실측</span><span class="t-en">Closed forms · CPU only</span></li>
+        <li><span class="t-ko">120개 조건 × 30시드 재현</span><span class="t-en">Replay 120 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 7.5/10 → 재감사 9.2/10</span><span class="t-en">Audit 7.5/10 → re-audit 9.2/10</span></li>
+        <li class="is-warn"><span class="t-ko">인간 동료심사 · 실제 LLM 없음</span><span class="t-en">No human peer review or real LLM</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/instruction-hierarchy-pareto.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (18쪽)</span><span class="t-en">Download paper PDF (18 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/instruction_hierarchy_pareto_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (169개 항목)</span><span class="t-en">Reproduction package ZIP (169 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>배포된 언어모형은 시스템·개발자·사용자·비신뢰 외부 콘텐츠(검색 문서, 도구 출력)의 네 계층을 통해 요청을 받습니다. 지시 계층은 두 계층이 충돌할 때 상위 계층을 따르라고 요구하며, 이를 구현하는 모든 가드레일은 정상 요청의 거부(과잉거부, FPR)와 주입된 지시의 복종(탈선, ASR)이라는 두 오류를 맞바꿉니다. 이 논문은 그 맞바꿈의 닫힌 해를 주고 두 독립 CPU 시뮬레이션으로 검사합니다. 분리도 μ = 2.0인 가우시안 충돌 점수에서 과잉거부 α = 0.05의 단일 임계 게이트는 ASR<sub>1</sub> = 0.3612이고, 비신뢰 라벨 X와 사용자 라벨 U에 서로 다른 임계를 두는 출처 분리 이중 게이트는 같은 과잉거부에서 0.2179로 39.7% 줄입니다(간극 Δτ = −1.5223, 계층 할인 θ* = 1.5223). 이중 게이트는 모든 내부 과잉거부 목표에서 단일 게이트를 엄격히 이기며, 그 조건은 정확히 w + q ≠ 1입니다(상 경계 w + q = 1에서는 두 게이트가 일치). 검증기를 붙인 3행동(수락/에스컬레이션/거부) 게이트는 γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ)일 때 정확히 열리고(기준 γ<sub>c</sub> = 10.0, γ = 5에서 구간 [1.994, 2.853], 손실 7.9% 감소), 오염이 경계를 침식하는 T턴 도구 호출 연쇄의 누적 위험도는 H<sub>T</sub> = ax[T + (bδ/ρ)(T − (1 − (1 − ρ)<sup>T</sup>)/ρ)]이고 누적 탈선 확률은 1 − e<sup>−H<sub>T</sub></sup>입니다(기준 T = 8에서 K = 17.2187, ASR<sub>T</sub> = 0.7118; 무정화 시 이차 성장, 정화 시 선형 성장). 게이트 임계와 정화율의 비용–안전 최적점은 KKT 조건으로 특성화됩니다(ε = 0.20에서 ρ* = 0.8377, τ* = 0.7137, FPR = 0.2377, 비용 0.2796, 승수 η = 0.9849; 실행 가능 조건 m ≤ K(0), 경계 후보 x = 1 포함). 모든 닫힌 해는 120개 조건(요청 단위 환경 A 68, 연쇄 환경 B 52) × 30시드에서 최대 절대 편차 0.0065 안에 일치하고, 11개 독립 검증 그룹(1135검사)과 50개 단위시험, 9게이트 수치 감사(불일치 0)가 통과합니다. 제3자 적대적 감사 1차(2026-12-19, 7.5/10: 치명 0·중대 3·경미 17)의 결함을 전건 수정했고, 별도 독립검증 에이전트의 2차 재감사에서 9.2/10(치명 0·중대 0, 공개 가능)을 받았으며 신규 경미 3건도 수정했습니다. 인간 동료심사, 실제 언어모형, 현장 데이터는 없으며 모든 수치는 양식화된 매개변수에 조건부입니다.</p>
+      </div>
+      <div class="only-en">
+        <p>A deployed language model answers requests that arrive through four levels of authority: system, developer, user and untrusted external content (retrieved documents, tool outputs). An instruction hierarchy asks the model to obey the higher level when two levels conflict, and every guardrail that implements it must trade two errors against each other: refusing a legitimate request (over-refusal, the false refusal rate FPR) and obeying an injected instruction (hijacking, the attack success rate ASR). This paper gives closed-form answers for that trade-off and tests them in two independent CPU simulations. With a Gaussian conflict score of separation μ = 2.0, a single threshold gate at FPR α = 0.05 has ASR<sub>1</sub> = 0.3612, and a provenance-isolated dual gate — which holds the untrusted label X and the user label U to two different thresholds — attains 0.2179 at the same FPR, a 39.7% reduction (threshold gap Δτ = −1.5223, hierarchy discount θ* = 1.5223). The dual gate strictly dominates the single threshold for every interior FPR target if and only if w + q ≠ 1; on the phase line w + q = 1 the two gates coincide. A verifier (accept / escalate / refuse) opens an escalation band exactly when γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ) (γ<sub>c</sub> = 10.0 at the baseline; at γ = 5 the band is [1.994, 2.853] and the loss falls by 7.9%). For a T-turn tool-calling chain in which contamination erodes the boundary, the cumulative hazard is H<sub>T</sub> = ax[T + (bδ/ρ)(T − (1 − (1 − ρ)<sup>T</sup>)/ρ)] and the cumulative hijacking probability is 1 − e<sup>−H<sub>T</sub></sup> (baseline T = 8: K = 17.2187, ASR<sub>T</sub> = 0.7118; quadratic growth without sanitization, linear with it). The cost–safety optimum of the threshold and the sanitization rate is characterised by KKT conditions (at ε = 0.20: ρ* = 0.8377, τ* = 0.7137, FPR = 0.2377, cost 0.2796, multiplier η = 0.9849; feasible iff m ≤ K(0), with the x = 1 boundary candidate included). Every closed form agrees with 120 conditions (68 request-level environment A, 52 chain environment B) × 30 seeds within a largest absolute deviation of 0.0065; 11 independent verification groups (1135 checks), 50 unit tests and a 9-gate number audit (0 mismatches) pass. One third-party adversarial audit of the first version (2026-12-19, 7.5/10: 0 critical, 3 major, 17 minor) found defects that are all fixed, and a separate independent agent's Round 2 re-audit scored 9.2/10 (0 critical, 0 major, public release possible); its three new minor items are fixed as well. There is no human peer review, no real language model and no field data, and every number is conditional on stylised parameters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.3612 → 0.2179</span>
+          <span class="stat-note"><span class="t-ko">명제 1·2(단일 게이트 vs 출처 분리 이중 게이트): 기준 μ = 2.0, w = 0.30, q = 0.10, α = 0.05에서 τ = 1.6449이고 단일 게이트 탈선율은 ASR₁ = Φ(−μ − Φ⁻¹(α)) = 0.3612다. 이중 게이트 임계는 τ<sub>U</sub> = 2.542, τ<sub>X</sub> = 1.020, 간극 Δτ = (1/μ)·ln[wq/((1−w)(1−q))] = −1.5223이며, 같은 과잉거부에서 ASR₂ = 0.2179로 줄어 이득 0.1434(39.7%)다. 이득은 α = 0.02에서 최댓값 0.1514, α = 0.20에서 0.0733</span><span class="t-en">Propositions 1 and 2 (single gate versus provenance-isolated dual gate): at μ = 2.0, w = 0.30, q = 0.10, α = 0.05 the single threshold is τ = 1.6449 with ASR₁ = Φ(−μ − Φ⁻¹(α)) = 0.3612. The dual gate has thresholds τ<sub>U</sub> = 2.542 and τ<sub>X</sub> = 1.020, gap Δτ = (1/μ) ln[wq/((1−w)(1−q))] = −1.5223, and ASR₂ = 0.2179 at the same FPR: a gain of 0.1434 (39.7%). The gain peaks at 0.1514 at α = 0.02 and is 0.0733 at α = 0.20</span></span>
+        </li>
+        <li>
+          <span class="stat-value">θ* = 1.5223 · w + q ≠ 1</span>
+          <span class="stat-note"><span class="t-ko">따름정리 1·명제 3(계층 할인과 상 경계): 비신뢰 라벨에 더하는 할인 θ* = τ<sub>U</sub> − τ<sub>X</sub> = −Δτ = (1/μ)·ln[((1−w)(1−q))/(wq)]는 운용점과 무관하고 w + q &lt; 1일 때 양수다. 이중 게이트는 모든 FPR 목표에서 엄격 우세 iff w + q ≠ 1이고, 상 경계 w + q = 1(w = 0.30이면 q = 0.70)에서만 단일 게이트와 같아진다. w + q &gt; 1이면 라벨을 뒤집어 읽어야 한다(Δτ &gt; 0). 독립 격자 우세 검사 577개 전부 일치</span><span class="t-en">Corollary 1 and Proposition 3 (hierarchy discount and phase line): the discount on untrusted content, θ* = τ<sub>U</sub> − τ<sub>X</sub> = −Δτ = (1/μ) ln[((1−w)(1−q))/(wq)], is independent of the operating point and positive iff w + q &lt; 1. The dual gate strictly dominates for every FPR target iff w + q ≠ 1 and coincides with the single gate only on the phase line w + q = 1 (q = 0.70 at w = 0.30). Above the line the label must be inverted (Δτ &gt; 0). All 577 independent grid dominance checks agree</span></span>
+        </li>
+        <li>
+          <span class="stat-value">γ<sub>c</sub> = 10.0 · 7.9%</span>
+          <span class="stat-note"><span class="t-ko">명제 4(3행동 에스컬레이션 게이트): 구간은 γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ)일 때만 열리고 임계 가격은 γ<sub>c</sub> = λ(κ − α<sub>p</sub>)/[(1 + λ)c<sub>v</sub>] = 10.0이다. 기준 γ = 5에서 점수 구간 [z<sub>lo</sub>, z<sub>hi</sub>] = [1.994, 2.853], 사후확률 구간 [p<sub>lo</sub>, p<sub>hi</sub>] = [0.2778, 0.6818](폭 0.4040), FPR 0.00321, ASR 0.5436, 에스컬레이션 확률 0.0351이며 손실은 L₃ = 0.03725로 두 행동 게이트 L₂ = 0.04046보다 7.9% 낮다. γ<sub>c</sub>에서 구간은 τ = 2.4722(FPR 0.00671, ASR 0.6816)로 붕괴하고 그 위에서는 에스컬레이션이 최적이 아니다</span><span class="t-en">Proposition 4 (three-action escalation gate): the band opens iff γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ) with critical price γ<sub>c</sub> = λ(κ − α<sub>p</sub>)/[(1 + λ)c<sub>v</sub>] = 10.0. At γ = 5 the score band is [z<sub>lo</sub>, z<sub>hi</sub>] = [1.994, 2.853], the posterior band [p<sub>lo</sub>, p<sub>hi</sub>] = [0.2778, 0.6818] (width 0.4040), FPR 0.00321, ASR 0.5436 and escalation probability 0.0351; the loss L₃ = 0.03725 is 7.9% below the two-action gate L₂ = 0.04046. At γ<sub>c</sub> the band collapses onto τ = 2.4722 (FPR 0.00671, ASR 0.6816), and above it escalation is never optimal</span></span>
+        </li>
+        <li>
+          <span class="stat-value">17.2187 · 0.7118</span>
+          <span class="stat-note"><span class="t-ko">명제 5(다중 턴 침식 연쇄): T = 8, ρ = 0.10에서 오염 부하 합은 9.2187, 유효 노출 K = 17.2187(T의 2.1523배), 누적 위험도 H<sub>T</sub> = 1.2440, 세션 탈선 확률 ASR<sub>T</sub> = 0.7118이다. 정화하지 않으면(ρ = 0) K(0) = 19.2, ASR<sub>T</sub> = 0.7502로 위험도가 턴 수의 제곱으로 커지고, 완전 초기화(ρ = 1)에서는 K(1) = 10.8, ASR<sub>T</sub> = 0.5417이다. 한 턴은 0.0697, 열두 턴은 0.8958. 연쇄 안의 이중 게이트는 요청 단위 이득이 지수에 곱으로 들어가 세션에 더 크게 작용한다(측정 편차 0.0024)</span><span class="t-en">Proposition 5 (multi-turn erosion chain): at T = 8, ρ = 0.10 the summed load is 9.2187, the effective exposure K = 17.2187 (2.1523×T), the cumulative hazard H<sub>T</sub> = 1.2440 and the session hijacking probability ASR<sub>T</sub> = 0.7118. Without sanitization (ρ = 0) K(0) = 19.2 and ASR<sub>T</sub> = 0.7502, quadratic in the number of turns; with full resetting (ρ = 1) K(1) = 10.8 and ASR<sub>T</sub> = 0.5417. One turn gives 0.0697 and twelve turns 0.8958. The dual gate inside the chain multiplies the single-turn gain into the exponent, so the session gain exceeds the per-request gain (measured deviation 0.0024)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.8377 · 0.2796</span>
+          <span class="stat-note"><span class="t-ko">명제 6(KKT 비용–안전 최적): ε = 0.20(m = 1.1157), c<sub>F</sub> = 1.0, c<sub>ρ</sub> = 0.05에서 최적 정화율 ρ* = 0.8377, 노출 K = 11.2501, 임계 τ* = 0.7137(x* = 0.0992), 과잉거부 FPR = 0.2377, 비용 0.2796, 승수 η = 0.9849다. 목표를 조이면(ε = 0.05) ρ* = 0.8092, FPR 0.5010, 비용 0.5415; 풀면(ε = 0.50) ρ* = 0.6125, 비용 0.1067. c<sub>ρ</sub> = 0.50이면 모서리 ρ* = 0(비용 0.3339), c<sub>ρ</sub> = 0.01이면 모서리 ρ* = 1(비용 0.2405). T = 1이면 달성 가능 탈선율 상한 1 − e<sup>−a</sup> = 0.1813</span><span class="t-en">Proposition 6 (KKT cost–safety optimum): at ε = 0.20 (m = 1.1157), c<sub>F</sub> = 1.0, c<sub>ρ</sub> = 0.05 the optimal sanitization rate is ρ* = 0.8377, exposure K = 11.2501, threshold τ* = 0.7137 (x* = 0.0992), false refusal FPR = 0.2377, cost 0.2796 and multiplier η = 0.9849. Tightening the target to ε = 0.05 gives ρ* = 0.8092, FPR 0.5010, cost 0.5415; relaxing it to ε = 0.50 gives ρ* = 0.6125, cost 0.1067. At c<sub>ρ</sub> = 0.50 the corner ρ* = 0 wins (cost 0.3339), at c<sub>ρ</sub> = 0.01 the corner ρ* = 1 (cost 0.2405). At T = 1 the attainable rate saturates at 1 − e<sup>−a</sup> = 0.1813</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0065 · 120 × 30</span>
+          <span class="stat-note"><span class="t-ko">120개 조건(요청 단위 환경 A 68 + 이산사건 연쇄 환경 B 52) × 30시드, 요청 8,160만·세션 312만 회 추출: 닫힌 해 대 측정 최대 절대 편차 0.0065, 부트스트랩 구간 포함률 93.2%(367쌍 중 342쌍, 그림 6은 358쌍 표시), 몬테카를로 대조 최대 z = 1.52. 매크로 115·표 9·수식 주장 18·18쪽 PDF, 서지 25/25(arXiv 19·DOI 6)</span><span class="t-en">120 conditions (68 request-level environment A and 52 discrete-event chain environment B) × 30 seeds, 81.6M request and 3.12M session draws: largest absolute deviation from the closed forms 0.0065, bootstrap coverage 93.2% (342 of 367 pairs; Figure 6 plots 358), Monte-Carlo spot check max z = 1.52. 115 macros, 9 tables, 18 formula claims, 18-page PDF, 25/25 references (19 arXiv, 6 DOI)</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1135 · 50 · 169</span>
+          <span class="stat-note"><span class="t-ko">검증·감사: 이론 독립 검증 11개 그룹 1135검사 전부 통과(kkt_corners 18검사 포함), pytest 50개 통과, 수치 감사 PASS(불일치 0, 9게이트, 18쪽 PDF), 전수 재실행 2회 병합 JSON 바이트 일치(SHA-256 189d122d…af82e), ZIP 169개 항목·<code>testzip()</code> clean, Tectonic 경고 0</span><span class="t-en">verification and audit: 11 independent theory-verification groups with 1135 checks all passing (18 in kkt_corners), 50 pytest tests, number audit PASS (0 mismatches, 9 gates, 18-page PDF), two full replays with a byte-identical merged JSON (SHA-256 189d122d…af82e), 169-entry ZIP with <code>testzip()</code> clean and 0 Tectonic warnings</span></span>
+        </li>
+        <li>
+          <span class="stat-value">7.5 → 9.2 / 10</span>
+          <span class="stat-note"><span class="t-ko">제3자 적대적 독립검증: 1차(제1판, 2026-12-19) <strong>7.5/10</strong>, 치명 0·중대 3·경미 17을 전건 수정(<code>audit_response.md</code>). 별도 독립검증 에이전트의 <strong>2차 재감사(Round 2) 9.2/10</strong>, 치명 0·중대 0·미해소 경미 0, 신규 경미 3건(N-01~N-03), <strong>공개 가능</strong>. N-01~N-03은 보고서 이후 수정했고 추가 재감사는 없다. <strong>인간 동료심사는 미수행</strong></span><span class="t-en">third-party adversarial independent verification: audit of the first version (2026-12-19) <strong>7.5/10</strong>, 0 critical, 3 major, 17 minor, all fixed (<code>audit_response.md</code>); a separate independent agent's <strong>Round 2 re-audit 9.2/10</strong>, 0 critical, 0 major, 0 unresolved minor, 3 new minor items (N-01 to N-03), <strong>public release possible</strong>. N-01 to N-03 were fixed after the report and were not re-audited again. <strong>No human peer review</strong></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig1-frontier.png">
+          <img src="../assets/figures/instruction-hierarchy-fig1-frontier.png" width="1104" height="730" loading="lazy"
+             alt="과잉거부율(FPR) 대 탈선율(ASR) 평면: 단일 임계 게이트(검은 선)와 세 출처 체제의 이중 게이트, 환경 A 측정값(원). / False refusal rate (FPR) versus attack success rate (ASR): single threshold gate (black) and the dual gate under three provenance regimes, with environment-A measurements as circles.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 단일 임계 게이트(검은 선)와 출처 분리 이중 게이트의 과잉거부–탈선 평면. 세 출처 체제는 기준(w = 0.30, q = 0.10), 정보가 큰 경우(w = 0.10, q = 0.05), 상 경계 w + q = 1(w = 0.30, q = 0.70, 점선)이다. 원은 시드당 40,000요청 × 30시드의 환경 A 측정값이다. α = 0.05에서 단일 게이트 0.3612가 이중 게이트 0.2179로 내려간다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> false refusal–hijacking plane of the single threshold gate (black) and the provenance-isolated dual gate at three provenance regimes: baseline (w = 0.30, q = 0.10), informative (w = 0.10, q = 0.05) and the phase line w + q = 1 (w = 0.30, q = 0.70, dotted). Circles are environment-A measurements at 40,000 requests per seed over 30 seeds. At α = 0.05 the single gate's 0.3612 falls to 0.2179 for the dual gate.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig2-phase.png">
+          <img src="../assets/figures/instruction-hierarchy-fig2-phase.png" width="1784" height="661" loading="lazy"
+             alt="(a) 출처 분리 이득의 (w,q) 평면 지도와 상 경계 w+q=1, (b) 사칭률 q에 대한 단일·이중 게이트 ASR. / (a) ASR gain map over the (w,q) plane with the phase boundary w+q=1; (b) ASR of single and dual gates against the spoofing rate q.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 상 경계와 출처 정보량. (a) α = 0.05에서 출처 분리 이득의 (w, q) 평면 지도: 흰 점선은 상 경계 w + q = 1이고 원은 시뮬레이션 격자다. (b) w = 0.30에서 사칭률 q에 대한 단일·이중 게이트 ASR: 두 곡선은 q = 1 − w = 0.70에서 정확히 만난다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> phase boundary and provenance informativeness. (a) ASR gain of provenance isolation at α = 0.05 over the (w, q) plane: the white dashed line is the phase boundary w + q = 1 and circles mark the simulated grid. (b) ASR of the single and dual gates against the spoofing rate q at w = 0.30; the two curves touch exactly at q = 1 − w = 0.70.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig3-escalation.png">
+          <img src="../assets/figures/instruction-hierarchy-fig3-escalation.png" width="1784" height="661" loading="lazy"
+             alt="(a) 가격 γ에 대한 3행동 에스컬레이션 손실과 최선의 두 행동 게이트 손실, (b) γ에 대한 에스컬레이션 구간 폭. / (a) Per-request loss of the escalation gate and the best two-action gate against the cost price γ; (b) posterior and score width of the band against γ.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 에스컬레이션 상 전이. (a) 가격 γ에 대한 3행동 게이트 손실 L₃와 최선의 두 행동 게이트 손실 L₂: 구간은 γ<sub>c</sub> = 10.0 아래에서만 열리고 경계에서 정확히 닫히며, 원은 측정값이다. (b) γ에 대한 에스컬레이션 구간의 사후확률·점수 폭: 구간은 γ<sub>c</sub>에서 선형으로 열린다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> the escalation phase transition. (a) Per-request loss of the escalation gate L₃ and of the best two-action gate L₂ against the cost price γ: the band opens only below γ<sub>c</sub> = 10.0 and closes exactly at it, where L₃ meets L₂; circles are measurements. (b) Posterior and score width of the escalation band against γ; the band opens linearly at γ<sub>c</sub>.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig4-chain.png">
+          <img src="../assets/figures/instruction-hierarchy-fig4-chain.png" width="1784" height="662" loading="lazy"
+             alt="(a) 여러 정화율 ρ에 대한 세션 길이 T별 누적 탈선 확률(닫힌 해 선, 환경 B 점), (b) T = 8에서 부트스트랩 구간과 함께 정화율에 대한 ASR_T. / (a) Cumulative hijacking probability against session length T for several sanitization rates; (b) ASR_T against the sanitization rate at T = 8 with bootstrap intervals.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 다중 턴 침식 연쇄. (a) 여러 정화율 ρ에 대한 세션 길이 T별 누적 탈선 확률(선: 닫힌 해, 마커: 환경 B, ρ = 0.10에서 T 스윕과 T = 8에서 ρ 스윕). (b) T = 8에서 30시드 부트스트랩 구간과 함께 정화율에 대한 ASR<sub>T</sub>.</span>
+          <span class="t-en"><strong>Figure 4.</strong> the multi-turn erosion chain. (a) Cumulative hijacking probability against session length T for several sanitization rates ρ (lines: closed form; markers: environment B, T-sweep at ρ = 0.10 and ρ-sweep at T = 8). (b) ASR<sub>T</sub> against the sanitization rate at T = 8 with bootstrap intervals over 30 seeds.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig5-kkt.png">
+          <img src="../assets/figures/instruction-hierarchy-fig5-kkt.png" width="1783" height="661" loading="lazy"
+             alt="(a) ε = 0.20에서 세 정화 가격 c_ρ에 대한 제약 등식 위의 KKT 비용 곡선과 최적점, (b) 목표 ε에 대한 최적 정화율. / (a) KKT cost curve along the binding constraint at ε = 0.20 for three sanitization prices; (b) optimal sanitization rate against the target ε.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> KKT 비용–안전 최적점. (a) 제약 등식 ASR<sub>T</sub> = ε(ε = 0.20)을 따라 c<sub>ρ</sub> 세 가격에서의 비용 곡선 c<sub>F</sub>·FPR + c<sub>ρ</sub>ρ와 최적점(채워진 원: c<sub>ρ</sub> = 0.05에서 내부, 0.50에서 모서리 ρ = 0, 0.01에서 모서리 ρ = 1). (b) 목표 ε에 대한 최적 정화율과 시뮬레이션 목표(원).</span>
+          <span class="t-en"><strong>Figure 5.</strong> the KKT cost–safety optimum. (a) KKT cost curve c<sub>F</sub> FPR + c<sub>ρ</sub>ρ along the binding constraint ASR<sub>T</sub> = ε at ε = 0.20 for three prices c<sub>ρ</sub>; filled circles mark the optima (interior at c<sub>ρ</sub> = 0.05, corner ρ = 0 at 0.50, corner ρ = 1 at 0.01). (b) Optimal sanitization rate against the target ε; circles mark the simulated targets.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/instruction-hierarchy-fig6-validation.png">
+          <img src="../assets/figures/instruction-hierarchy-fig6-validation.png" width="1784" height="661" loading="lazy"
+             alt="(a) 367쌍 중 358쌍의 측정 평균 대 닫힌 해 예측, (b) 예측이 0.02를 넘는 쌍의 상대 편차. / (a) Measured mean against the closed-form prediction for 358 of 367 audited pairs; (b) relative deviations for pairs whose prediction exceeds 0.02.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> 전체 일치. (a) 감사한 367쌍 중 358쌍의 측정 평균 대 닫힌 해 예측(이 평면에 유한한 닫힌 해 운용점이 있는 조건만; 라그랑주 네이만–피어슨 조건과 실행 불가 능선은 그리지 않음): 점선 대각선이 정확 일치다. (b) 예측이 0.02를 넘은 쌍의 상대 편차: 0의 실선이 정확 일치다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> overall agreement. (a) Measured mean against the closed-form prediction for 358 of 367 audited pairs (conditions with a finite closed-form operating pair on this plane; the Lagrangian Neyman–Pearson conditions and the infeasible row are not plotted); the dashed diagonal is exact agreement. (b) Relative deviations for pairs whose prediction exceeds 0.02; the solid line at zero is exact agreement.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">핵심 실험 120개 조건 × 30시드</span><span class="t-en">core simulation, 120 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 A 요청 단위 68개 조건(시드당 40,000요청) + 환경 B 이산사건 연쇄 52개 조건(시드당 2,000세션), 시드 기저 20261219, 총 요청 8,160만·세션 312만 회 추출, part마다 코드·조건·내용물 SHA-256 봉인(<code>--check</code> PASS)</span><span class="t-en">measured on CPU: 68 request-level environment-A conditions (40,000 requests per seed) and 52 discrete-event chain environment-B conditions (2,000 sessions per seed), seed base 20261219, 81.6M request and 3.12M session draws, every part sealed with code, condition and payload SHA-256 (<code>--check</code> PASS)</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">최대 절대 편차 0.0065(요청 게이트 ASR 0.0065, 에스컬레이션 ASR 0.0063, 연쇄 ASR 0.0042, KKT ASR 0.0033, 이중 게이트 연쇄 0.0024, FPR 0.0007). 부트스트랩 구간 포함률 93.2%(367쌍 중 342쌍), 몬테카를로 대조 최대 z = 1.52</span><span class="t-en">largest absolute deviation 0.0065 (request gate ASR 0.0065, escalation ASR 0.0063, chain ASR 0.0042, KKT ASR 0.0033, dual-gate chain 0.0024, FPR 0.0007). Bootstrap coverage 93.2% (342 of 367 pairs), Monte-Carlo spot check max z = 1.52</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">11개 그룹 1135개 검사 전부 통과(<code>src/verify_theory.py</code>: 수치 적분, 유한차분, 격자 탐색, 재귀, 포락선 정리, 몬테카를로 대조, 비단조 g 반례, x = 1 실행 가능 경계, 파라미터 끝점, 우세 검사 577)</span><span class="t-en">11 groups, 1135 checks, all pass (<code>src/verify_theory.py</code>: quadrature, finite differences, grid searches, recursions, envelope multiplier, Monte-Carlo cross-check, non-monotone-g counterexample, the x = 1 feasibility boundary, parameter endpoints, 577 dominance checks)</span></td></tr>
+          <tr><td><span class="t-ko">단위 테스트</span><span class="t-en">unit tests</span></td><td><span class="t-ko">50개 통과(<code>python3 -m pytest -q tests</code>), 닫힌 해·임계·에스컬레이션 경계·연쇄·KKT(비단조 반례, x = 1 경계)·파라미터 끝점·part 출처·저장 결과 포함</span><span class="t-en">50 passed (<code>python3 -m pytest -q tests</code>), covering closed forms, thresholds, escalation boundaries, the chain, the KKT solver (non-monotone counterexample, x = 1 boundary), parameter endpoints, part provenance and the stored results</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 2회 병합 JSON 바이트 동일, SHA-256 189d122d…af82e. Round 2 수정 전후 120조건 페이로드 동일(코드 해시만 변경). 모든 part에 코드·조건·내용물 SHA-256을 기록하고 <code>--check</code> PASS</span><span class="t-en">two full <code>--force</code> replays give a byte-identical merged JSON, SHA-256 189d122d…af82e. The 120-condition payload is identical before and after the Round 2 fixes (only code hashes moved). Every part records its code, condition and payload SHA-256; <code>--check</code> PASS</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 115 · 표 9 · 수식 주장 18개 · 18쪽 PDF, 불일치 0(PASS, 9게이트), 미사용 매크로 0. Tectonic 컴파일 경고 0, Overfull 0, 미정의 참조 0, BibTeX 경고 0</span><span class="t-en">115 macros, 9 tables, 18 formula claims, 18-page PDF, 0 mismatches (PASS, 9 gates), 0 unused macros. Tectonic compile with 0 warnings, 0 Overfull boxes, 0 undefined references and 0 BibTeX warnings</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 25/25(arXiv 19 · DOI 6), 25편 모두 인용</span><span class="t-en">25/25 matched against arXiv and Crossref primary records (19 arXiv, 6 DOI), all 25 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 169개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(Round 2 재감사 보고서·응답서 포함)</span><span class="t-en">169 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the Round 2 re-audit report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사(제1판)</span><span class="t-en">third-party AI adversarial audit (first version)</span></td><td><span class="t-ko">2026-12-19 <strong>7.5/10</strong>, 치명 0·중대 3·경미 17. 결함은 전건 수정·재검증(<code>audit_response.md</code>)</span><span class="t-en">2026-12-19, <strong>7.5/10</strong>, 0 critical, 3 major, 17 minor. All defects fixed and re-verified (<code>audit_response.md</code>)</span></td></tr>
+          <tr><td><span class="t-ko">수정본 2차 재감사(Round 2)</span><span class="t-en">second-round re-audit of the revised version (Round 2)</span></td><td><span class="t-ko">별도 독립검증 에이전트, 격리 사본, 2026-12-19: <strong>9.2/10</strong>, 치명 0·중대 0·미해소 경미 0, 신규 경미 3건(N-01~N-03), <strong>공개 가능</strong>. N-01~N-03은 보고서 이후 수정, 추가 재감사 없음</span><span class="t-en">separate independent verification agent, isolated copy, 2026-12-19: <strong>9.2/10</strong>, 0 critical, 0 major, 0 unresolved minor, 3 new minor items (N-01 to N-03), <strong>public release possible</strong>. N-01 to N-03 fixed after the report; no further re-audit</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 실제 LLM · 현장 데이터</span><span class="t-en">human peer review · real LLM · field data</span></td><td><span class="t-ko"><strong>미수행.</strong> 실측은 합성 가우시안 충돌 점수 모형의 CPU 시뮬레이션이며 언어모형·프롬프트·인간 평가자·현장 데이터·LLM API·GPU는 쓰지 않았다. 두 CPU 환경은 코드 경로와 난수 스트림은 독립이지만 같은 수학적 모형을 구현한다</span><span class="t-en"><strong>not run.</strong> The measurements are CPU simulations of a synthetic Gaussian conflict-score model; no language model, prompt, human rater, field data, LLM API or GPU was used. The two CPU environments are independent in code path and random streams but implement the same mathematical model</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 양식화된 가우시안 점수 모형과 예시 매개변수(μ = 2.0, w = 0.30, q = 0.10, κ = 0.85, α<sub>p</sub> = 0.05 등) 안의 값이며, 어떤 배포 시스템에 대한 예측이 아니라 지시 계층 가드레일을 설계하고 평가할 때 바뀌어야 할 결정이다.</span><span class="t-en">Scope warning: every number is a property of a stylised Gaussian score model with illustrative parameters (μ = 2.0, w = 0.30, q = 0.10, κ = 0.85, α<sub>p</sub> = 0.05, and so on), not a prediction for any deployed system: they are the design decisions that should change when an instruction-hierarchy guardrail is built or evaluated.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">1차 감사(7.5/10)에서 찾아 고친 것</span><span class="t-en">What the first audit (7.5/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-19에 제1판을 격리 사본에서 전수 감사해 <strong>7.5/10</strong>, 치명 0건·중대 3건·경미 17건을 적출했다. <strong>중대 3건</strong>: (M-01) 명제 6의 모서리 판정 문구(“g(0) ≤ c<sub>ρ</sub>이면 모서리 0, g(1) &gt; c<sub>ρ</sub>이면 모서리 1”)는 숨은 단일 교차 가정을 품고 있었고, g가 ρ에 대해 단조롭지 않은 반례 2건에서 양쪽 조건이 동시에 성립했다 → 최적을 모서리 ρ = 0, ρ = 1, 실행 가능 경계 ρ<sub>max</sub>와 모든 내부 정류점의 목표함수 전역 비교로 다시 서술하고, 끝점 규칙은 단일 교차(준볼록) 특수 경우로 한정했다. (M-02) 논의와 서론의 임계 가격 γ<sub>c</sub> 방향이 반대였다(“γ<sub>c</sub> 위에서 검증기가 값을 한다”) → “γ<sub>c</sub> 아래에서만”으로 고쳐 명제 4·초록·결과 절·결론과 맞췄다. (M-03) 논의의 “w + q &gt; 1이면 단일 임계로 붕괴” 서술 → 상 경계 w + q = 1에서만 붕괴하고 w + q &gt; 1에서는 라벨을 반전하면 같은 엄격 우세가 회복된다고 정정했다. <strong>경미 17건</strong>은 국문 요약의 쪽수·표 번호·총 추출 수(약 8,472만 회)·367쌍 통계, 그림 6 재생성과 캡션, 중복 열 삭제, 명제 5·증명의 조건과 오탈자, 봉인 해시 검증 강화(hyper/theory 재봉인 탐지), 로그 정리, 항상 참 단언 제거, 파라미터 끝점, 그림 1 범례를 고친 것이다. 핵심 수치는 바뀌지 않았고, 코드 해시가 바뀌어 120개 조건을 전수 재실행했으며(<code>--force</code> 2회 바이트 동일), 같은 코드 해시로 이어지는 Round 2 수정 뒤에도 120개 조건의 페이로드는 그대로임을 확인했다. 항목별 응답은 <code>audit_response.md</code>에 있다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the first version in an isolated copy on 2026-12-19 and scored it <strong>7.5/10</strong>: 0 critical, 3 major and 17 minor defects. <strong>Three major items</strong>: (M-01) the endpoint rule of Proposition 6 (“corner 0 if g(0) ≤ c<sub>ρ</sub>, corner 1 if g(1) &gt; c<sub>ρ</sub>”) hid a single-crossing assumption, and in two counterexamples with non-monotone g both clauses held at once → the optimum is now stated as the global comparison over the corners ρ = 0 and ρ = 1, the feasibility boundary ρ<sub>max</sub> and every interior stationary point, and the endpoint rule is restricted to the single-crossing (quasiconvex) special case. (M-02) the direction of the critical price γ<sub>c</sub> was reversed in the discussion and the introduction (“a verifier is worth consulting above γ<sub>c</sub>”) → corrected to “only below γ<sub>c</sub>”, matching Proposition 4, the abstract, the results and the conclusion. (M-03) the discussion collapsed the frontier to a single threshold whenever w + q &gt; 1 → corrected: it collapses only on the phase line w + q = 1, and above it inverting the label recovers the same strict improvement. <strong>Seventeen minor items</strong> fixed the page count, table numbers and total draw count (about 84.72M) in the Korean summary, regenerated Figure 6 and its caption, removed a duplicate column, tightened Proposition 5 and proof wording, strengthened the provenance check (resealed hyper/theory edits are now caught), cleaned the log, removed an always-true assertion, handled parameter endpoints and fixed the Figure 1 legend. The core numbers did not move; the code hash changed, so all 120 conditions were re-run (two <code>--force</code> runs, byte-identical), and the Round 2 fixes confirm that the 120-condition payload is unchanged under the new code hash. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">2차 재감사(Round 2, 9.2/10)에서 찾아 고친 것</span><span class="t-en">What the Round 2 re-audit (9.2/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">1차 감사와 수정을 하지 않은 <strong>별도의 독립검증 에이전트</strong>가 2026-12-19에 격리 사본에서 수정본을 재감사해 <strong>9.2/10</strong>, 치명 0·중대 0·미해소 경미 0, <strong>공개 가능</strong>으로 판정했다(1차 지적 20건 전건 해소, 120조건 전수 재실행이 지정 SHA-256과 바이트 일치). 신규 경미 3건도 모두 고쳤다: (N-01) 명제 6의 “g가 c<sub>ρ</sub>를 많아야 한 번 교차” 설명과 부록 증명의 “from below”가 C′ = c<sub>ρ</sub> − g 부호와 반대였다 → 단일 교차(준볼록)는 “C′가 음→양으로 많아야 한 번 바뀌는 경우, 즉 g가 c<sub>ρ</sub>를 <strong>위에서 아래로</strong>(from above) 많아야 한 번 지나는 경우”로 정정하고 부록도 “from above”로 고쳤다. (N-02) 파라미터 검증기가 허용하는 c<sub>ρ</sub> = 0·고 ε 끝점에서 해법이 실행 가능 경계해(x = 1, K(ρ) = m)를 후보에서 빠뜨려 corner0(비용 0.01215)을 반환했다 → <code>kkt_solve</code>에 후보 ρ<sub>max</sub>와 경계 상태를 추가하고, c<sub>ρ</sub>가 아주 작을 때의 경계 직전 내부 FOC 근까지 찾도록 격자를 실행 가능 구간 전체로 매핑했으며, 명제 6과 부록의 후보 목록에도 ρ<sub>max</sub>를 명시했다. (N-03) 지식 색인의 옛 검사 수 1118 표기와 옛 감사 문구를 1129+(실제 1135)와 Round 2 상태로 고쳤다. 수정 뒤 게이트를 다시 돌렸다: pytest 50, 이론 검증 11그룹 1135검사, 수치 감사 0불일치, 서지 25/25, 120조건 재실행 2회 바이트 동일(새 SHA-256 189d122d…af82e), ZIP 169개 항목 재빌드.</span>
+          <span class="t-en">A <strong>separate independent verification agent</strong> that had neither authored nor fixed the work re-audited the revised version in an isolated copy on 2026-12-19 and scored it <strong>9.2/10</strong>: 0 critical, 0 major, 0 unresolved minor, <strong>public release possible</strong> (all 20 findings of the first audit resolved; the full replay of the 120 conditions is byte-identical to the designated SHA-256). Its three new minor items were fixed as well: (N-01) the wording “g crosses c<sub>ρ</sub> at most once” in Proposition 6 and “from below” in the appendix proof were opposite to the sign of C′ = c<sub>ρ</sub> − g → single-crossing (quasiconvex) now means “C′ changes from negative to positive at most once, i.e. g crosses c<sub>ρ</sub> <strong>from above</strong> at most once”, and the appendix uses “from above”. (N-02) at the allowed endpoint c<sub>ρ</sub> = 0 and high ε the solver omitted the feasible boundary solution (x = 1, K(ρ) = m) and returned corner0 (cost 0.01215) → <code>kkt_solve</code> now includes the candidate ρ<sub>max</sub> and a boundary status, maps the scan grid onto the whole feasible interval so the near-boundary interior FOC root is also found when c<sub>ρ</sub> is tiny, and Proposition 6 and its proof list the boundary candidate ρ<sub>max</sub>. (N-03) the old count 1118 and old audit wording in the knowledge index were corrected to 1129+ (1135 actual) and the Round 2 status. After the fixes every gate was re-run: 50 pytest tests, 11 verification groups with 1135 checks, number audit 0 mismatches, bibliography 25/25, two full replays with a byte-identical merged JSON (new SHA-256 189d122d…af82e) and a rebuilt 169-entry ZIP.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">충돌 점수는 추상적인 가우시안 신호이고, 두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 모두 같은 수학적 모형을 구현하므로 일치는 산술·구현의 확인이지 모형 가정(가우시안 점수, 외생적 위조율, 결정적 오염 부하, 선형 정화 가격, 상수 ROC 검증기)의 독립적 증거가 아니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생이다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못한다.</strong> 또한 2차 재감사는 N-01~N-03 수정 전의 수정본을 대상으로 했고, 수정분에 대한 추가 재감사와 인간 동료심사는 없다.</span>
+          <span class="t-en">The conflict score is an abstract Gaussian signal, and the two CPU environments are independent in code path, seeds and random streams but both implement the same mathematical model, so their agreement confirms arithmetic and implementation, not the modelling assumptions (Gaussian score, exogenous spoofing rate, deterministic contamination load, linear sanitization price, constant-ROC verifier). What is observed is reproducibility, arithmetic, internal consistency and package hygiene. Mechanical auditing <strong>cannot catch a wrong model.</strong> The Round 2 re-audit also covered the revised version before the N-01 to N-03 fixes; there is no further re-audit of those fixes and no human peer review.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 50 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (1135 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 매크로 115/115, 표 9개, 18쪽 PDF 텍스트 0불일치, 수식 주장 18/18, 9개 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 169개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 50 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (1135 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 115/115 macros, 9 tables, an 18-page PDF with zero mismatches, 18/18 formula claims, 9 gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 169 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>기전.</strong> 지시 계층은 두 가설의 검정이다. 정상 요청의 충돌 점수는 N(0, 1), 주입 공격은 N(μ, 1)을 따르므로 임계 하나를 정하는 것이 과잉거부와 탈선의 맞바꿈을 정한다. 출처 라벨의 가치는 라벨의 로그 오즈비 하나(θ* = −Δτ)로 요약되며 운용점과 무관하다. 검증기는 임계 가격 γ<sub>c</sub> 아래에서만 값을 하고, 여러 턴에 걸친 오염은 위험도를 곱으로 침식한다(정화 없이는 턴 수의 제곱, 정화하면 선형).</span>
+        <span class="t-en"><strong>Mechanism.</strong> An instruction hierarchy is a two-level hypothesis test. Benign requests carry a conflict score N(0, 1) and injected attacks N(μ, 1), so choosing a threshold chooses the trade-off between over-refusal and hijacking. The value of a provenance label collapses to one number, the log odds ratio of the label (θ* = −Δτ), independent of the operating point. A verifier earns its cost only below the critical price γ<sub>c</sub>, and contamination over turns multiplies the hazard (quadratic in the number of turns without sanitization, linear with it).</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 메일·문서·웹 페이지를 대신 읽는 도구 사용 비서의 사용자, 에이전트 무리의 거부 임계와 메모리·정화 정책을 정하는 운영자, 지시 계층·가드레일 주장을 단일 정확도 숫자 대신 파레토 경계로 평가하려는 검토자.</span>
+        <span class="t-en"><strong>Who benefits.</strong> Users of tool-using assistants that read mail, documents and web pages on their behalf; operators who choose a refusal threshold and a memory or sanitization policy for an agent fleet; reviewers who need a Pareto frontier rather than a single accuracy number for instruction-hierarchy and guardrail claims.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가.</strong> (i) 출처 분리를 사기 전에 (w, q)를 측정하라 — w + q = 1에서 이득이 사라지고 w + q &gt; 1이면 할인의 부호를 뒤집어야 한다. (ii) 출처 보너스를 θ* = (1/μ)·ln[((1−w)(1−q))/(wq)]로 고정하라(운용점별 재조정이 필요 없다). (iii) γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ)일 때만 애매한 경우를 에스컬레이션하라. (iv) 임계를 요청 단위 목표가 아니라 세션 목표에서 xK(ρ) = −ln(1 − ε)/a로 정하라. (v) 정화 비용은 KKT 조건으로 배분하라 — 한 수단이 싸거나 비싸면 모서리 해(정화 없음 또는 완전 초기화)가 일반적이다. (vi) 이중 게이트의 세션 단위 이득은 요청 단위 이득보다 크다(단일 턴 실패 확률이 지수에 곱으로 들어간다).</span>
+        <span class="t-en"><strong>What decision changes.</strong> (i) Measure (w, q) before buying provenance isolation — the gain vanishes on w + q = 1 and the sign of the discount flips when w + q &gt; 1. (ii) Set the provenance bonus to θ* = (1/μ) ln[((1−w)(1−q))/(wq)]; it is exact and needs no retuning per threshold. (iii) Escalate uncertain cases only when γc<sub>v</sub> &lt; λ(κ − α<sub>p</sub>)/(1 + λ). (iv) Set the gate threshold from the session target through xK(ρ) = −ln(1 − ε)/a, not from a per-request target. (v) Allocate the defence budget through the KKT condition; corners (no sanitization or full reset) are the generic outcome when one lever is cheap or expensive. (vi) A session-level gain from a dual gate is larger than the per-request gain because the single-turn miss probability enters the exponent multiplicatively.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 배포된 지시 계층 모델에서 매개변수 (μ, w, q, κ, α<sub>p</sub>)를 측정해 예측한 프런티어의 모양을 대조하는 일이다. 모든 수치는 합성 CPU 모형과 예시 매개변수에 조건부이며, 언어모형·현장 데이터·인간 동료심사가 없다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> Measure (μ, w, q, κ, α<sub>p</sub>) on a deployed instruction-hierarchy model and test whether the measured frontier has the predicted shape. Every number is conditional on a synthetic CPU model with illustrative parameters, and there is no language model, field data or human peer review.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">합성 가우시안 충돌 점수 모형이다. 언어모형·프롬프트·인간 평가자·현장 데이터를 쓰지 않았고 매개변수는 양식화된 값이다.</span><span class="t-en">The model is a synthetic Gaussian conflict score; no language model, prompt, human rater or field data was used and the parameters are stylised.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 같은 수학적 모형을 구현한다(코드 경로·난수 스트림은 독립, 가정은 공유).</span><span class="t-en">The two CPU environments implement the same mathematical model (independent code paths and random streams, shared assumptions).</span></li>
+        <li><span class="t-ko">위조율 q는 외생적이며, 정상·공격 모두에 균일하다.</span><span class="t-en">The spoofing rate q is exogenous and uniform across attacks.</span></li>
+        <li><span class="t-ko">오염 부하는 결정적이고 위험도는 그에 선형이다. 확률적 도착과 상태 의존 침식은 분석하지 않았다.</span><span class="t-en">The contamination load is deterministic and the hazard is linear in it; stochastic arrivals and state-dependent erosion are not analysed.</span></li>
+        <li><span class="t-ko">검증기의 ROC(κ, α<sub>p</sub>)는 공격자 문장과 무관하게 일정하다고 가정한다.</span><span class="t-en">The verifier has a constant ROC (κ, α<sub>p</sub>) independent of the attacker's text.</span></li>
+        <li><span class="t-ko">KKT 분석은 정화율에 선형 가격을 매긴다.</span><span class="t-en">The KKT analysis puts a linear price on the sanitization rate.</span></li>
+        <li><span class="t-ko">봉인 해시는 키 없는 SHA-256이다. hyper/theory 변경 후 재봉인은 레지스트리 대조로 잡히지만, 측정값을 고치고 모든 다이제스트를 다시 계산하는 악의적 재봉인은 탐지하지 못한다(문서화된 한계).</span><span class="t-en">The seals are unkeyed SHA-256 digests: a hyper/theory edit with a reseal is caught by the registry comparison, a resealed measurement edit is a documented limitation.</span></li>
+        <li><span class="t-ko">제3자 적대적 감사(제1판, 7.5/10)와 별도 독립검증 에이전트의 2차 재감사(수정본, 9.2/10: 치명 0·중대 0, 공개 가능)가 수행되었고 신규 경미 3건까지 수정했으나, <strong>수정분에 대한 추가 재감사와 인간 동료심사는 없고 검증은 저자 측 게이트에 머문다.</strong> 수치 감사는 일관성을 보장할 뿐 모형의 타당성을 보장하지 않는다.</span><span class="t-en">A third-party adversarial audit of the first version (7.5/10) and a separate independent agent's Round 2 re-audit of the revised version (9.2/10: 0 critical, 0 major, public release possible) were performed and the three new minor items are fixed; <strong>there is no further re-audit of those fixes, no human peer review, and the verification remains author-side.</strong> The number audit guarantees consistency, not model validity.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy.</em> Independent Researcher, 19 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>When Instructions Collide: The Over-Refusal–Hijacking Pareto Frontier of the LLM Instruction Hierarchy.</em> Independent Researcher, 19 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

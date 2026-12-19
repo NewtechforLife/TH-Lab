@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+verification group & checks & max err \\
+\midrule
+single\_quadrature & 88 & 7.93e-12 \\
+dual\_foc & 18 & 2.22e-11 \\
+dual\_dominance & 577 & 1.33e-15 \\
+gap\_identity & 108 & 4.44e-16 \\
+escal\_boundaries & 31 & 2.22e-16 \\
+escal\_optimum & 27 & 1.39e-11 \\
+chain\_recursion & 188 & 3.59e-08 \\
+kkt & 58 & 1.05e-10 \\
+kkt\_corners & 18 & 7.83e-16 \\
+monte\_carlo\_spot & 8 & 1.52e+00 \\
+limits & 14 & 2.78e-17 \\
+\bottomrule
+\end{tabular}
+\caption{Independent verification of the closed forms ($\texttt{src/verify\_theory.py}$): every group re-derives its claim by a route that does not call the closed form under test (quadrature, finite differences, grid searches over thresholds and over the $(\tau,\rho)$ policy space, explicit recursions, an independent Monte-Carlo spot check). The last column is the largest residual of the group; for \texttt{monte\_carlo\_spot} it is the largest deviation in standard errors.}\label{tab:verif}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{cccccccccc}
+\toprule
+$\varepsilon$ & $c_\rho$ & status & $\rho^\star$ & $\tau^\star$ & $x^\star$ & FPR & cost & meas. $\mathrm{ASR}_T$ & meas. FPR \\
+\midrule
+0.05 & 0.05 & interior & 0.809 & -0.003 & 0.0226 & 0.5010 & 0.5415 & 0.0491 & 0.5011 \\
+0.10 & 0.05 & interior & 0.857 & 0.326 & 0.0471 & 0.3722 & 0.4150 & 0.1005 & 0.3735 \\
+0.15 & 0.05 & interior & 0.856 & 0.543 & 0.0726 & 0.2935 & 0.3363 & 0.1498 & 0.2936 \\
+0.20 & 0.05 & interior & 0.838 & 0.714 & 0.0992 & 0.2377 & 0.2796 & 0.2004 & 0.2365 \\
+0.30 & 0.05 & interior & 0.778 & 0.988 & 0.1557 & 0.1616 & 0.2005 & 0.3024 & 0.1624 \\
+0.50 & 0.05 & interior & 0.613 & 1.432 & 0.2850 & 0.0761 & 0.1067 & 0.4995 & 0.0763 \\
+0.20 & 0.01 & corner $\rho=1$ & 1.000 & 0.737 & 0.1033 & 0.2305 & 0.2405 & 0.2026 & 0.2306 \\
+0.20 & 0.10 & interior & 0.449 & 0.626 & 0.0848 & 0.2655 & 0.3104 & 0.1998 & 0.2656 \\
+0.20 & 0.20 & interior & 0.043 & 0.454 & 0.0610 & 0.3250 & 0.3336 & 0.1967 & 0.3247 \\
+0.20 & 0.50 & corner $\rho=0$ & 0.000 & 0.429 & 0.0581 & 0.3339 & 0.3339 & 0.1987 & 0.3334 \\
+0.10 & 0.10 & interior & 0.451 & 0.250 & 0.0401 & 0.4012 & 0.4463 & 0.0994 & 0.4012 \\
+0.80 & 0.05 & interior & 0.239 & 2.076 & 0.5301 & 0.0190 & 0.0309 & 0.8012 & 0.0188 \\
+0.10 & 0.05 & corner $\rho=0$ & 0.000 & 2.067 & 0.5268 & 0.0194 & 0.0194 & 0.0984 & 0.0200 \\
+0.17 & 0.05 & corner $\rho=0$ & 0.000 & 3.488 & 0.9316 & 0.0002 & 0.0002 & 0.1705 & 0.0002 \\
+0.30 & 0.05 & infeasible & -- & -- & -- & -- & -- & 0.1804 & -- \\
+\bottomrule
+\end{tabular}
+\caption{KKT defence optima: minimize $c_F\,\mathrm{FPR}(\tau)+c_\rho\rho$ subject to $\mathrm{ASR}_T\le\varepsilon$ (baseline $c_F=\IhCF$, $T=\IhT$, $a=\IhA$, $b=\IhB$, $\delta=\IhDelta$ unless stated; environment B, 30 seeds). The constraint is binding at every feasible optimum ($x^\star=m/K(\rho^\star)$, $m=-\ln(1-\varepsilon)/a$); the last two columns are the measured chain at $(\tau^\star,\rho^\star)$. The three $T=1$ rows exercise the feasibility boundary $m\le K(0)$: at $T=1$ the maximum hazard is $a$ and the largest attainable $\mathrm{ASR}_T$ is $1-e^{-a}=\IhFeasEps$; the first two rows are feasible (corner $\rho=0$) and the third is infeasible.}\label{tab:kkt}
+\end{table}

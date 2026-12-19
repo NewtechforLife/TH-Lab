@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "repository": "https://github.com/NewtechforLife/TH-Lab-Pickle",
  "site": "https://newtechforlife.github.io/TH-Lab-Pickle/",
  "author": "TechforHuman (@NewtechforLife) · Independent Researcher",
@@ -2499,6 +2499,196 @@
     "studies/2026-12-safetywashing-capability-entanglement/results/public_data/external/external_dataset_b.json"
    ],
    "updated": "2026-12-18"
+  },
+  {
+   "id": "S15",
+   "study_group": "2026-12-instruction-hierarchy-pareto",
+   "title": "When instructions collide: the over-refusal–hijacking Pareto frontier of the LLM instruction hierarchy",
+   "title_ko": "지시가 충돌할 때: LLM 지시 계층의 과잉거부–탈선 파레토 경계 — 닫힌 해 이론과 이중 CPU 시뮬레이션",
+   "folder": "studies/2026-12-instruction-hierarchy-pareto/",
+   "landing_page": "studies/2026-12-instruction-hierarchy-pareto/README.md",
+   "pdf": "studies/2026-12-instruction-hierarchy-pareto/latex/main.pdf",
+   "package": "studies/2026-12-instruction-hierarchy-pareto/instruction_hierarchy_pareto_package.zip",
+   "question": "When the system, developer, user and untrusted-data levels of an instruction hierarchy conflict, where is the optimal boundary — the over-refusal (FPR) versus hijacking (ASR) Pareto frontier — that blocks prompt injection without inflating false refusal, and when do provenance isolation, dynamic escalation and multi-turn sanitization strictly improve on a single threshold gate?",
+   "method": "Closed-form decision theory on a Gaussian conflict score (benign N(0,1), attack N(mu,1)) with a provenance label (benign untrusted with probability w, attack spoofs the user label with probability q). Propositions 1-6: single-threshold frontier ASR_1(alpha)=Phi(-mu-Phi^{-1}(alpha)); Neyman-Pearson provenance-isolated dual gate tau_g=mu/2+ln(ell/Lambda_g)/mu with threshold gap Delta tau=(1/mu) ln[wq/((1-w)(1-q))]; strict dominance iff w+q != 1 (phase line w+q=1, first-order direction derivative phi(tau-mu)(w+q-1)); three-action escalation gate with posterior band [p_lo,p_hi], phase transition gamma c_v < lambda(kappa-alpha_p)/(1+lambda) and closed-form width; multi-turn erosion chain H_T=ax[T+(b delta/rho)(T-(1-(1-rho)^T)/rho)], ASR_T=1-exp(-H_T) (quadratic without sanitization, linear with it); KKT optimum of c_F FPR + c_rho rho subject to ASR_T <= eps with binding constraint, interior FOC, corners, multiplier eta=-dC*/deps and feasibility m<=K(0). Two independent CPU simulators (environment A: request-level Monte Carlo, 68 conditions; environment B: discrete-event agent-turn chain, 52 conditions) over 120 conditions x 30 seeds (40,000 requests per seed; 2,000 sessions per seed; 81.6M request draws and 3.12M session draws), per-part JSON with code_sha256, condition_sha256 and part_sha256 seals, two --force runs byte-identical, 11 independent verification groups (1129+ checks; 1135 after the Round 2 fixes), 18 statement-level formula claims, 9-gate number audit, 49 pytest tests, 25 references verified against arXiv/Crossref. A third-party adversarial audit of the first version (2026-12-19, 7.5/10: 0 critical, 3 major, 17 minor) was answered point by point in audit_response.md; all findings fixed and re-verified. A separate independent verification agent then re-audited the revised version (Round 2, 2026-12-19: 9.2/10, 0 critical, 0 major, 0 unresolved minor, 3 new minor N-01 to N-03, public release possible); N-01 (Prop. 6 wording, from above), N-02 (kkt_solve x=1 feasibility boundary) and N-03 (index count) were fixed after the report; no further re-audit and no human peer review has been performed.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "single-gate frontier at alpha=0.05 (mu=2.0)",
+     "value": "tau=1.6449, ASR_1=0.3612",
+     "grade": "A"
+    },
+    {
+     "label": "provenance-isolated dual gate at the same FPR",
+     "value": "tau_U=2.542, tau_X=1.020, Delta tau=-1.5223, ASR_2=0.2179 (gain 0.1434 = 39.7%)",
+     "grade": "A"
+    },
+    {
+     "label": "hierarchy discount theta*=tau_U-tau_X=(1/mu) ln[((1-w)(1-q))/(wq)]",
+     "value": "1.5223 at baseline (positive iff w+q<1)",
+     "grade": "A"
+    },
+    {
+     "label": "phase line of strict dominance",
+     "value": "w+q != 1; at w=0.30 the boundary is q=0.70; 577 independent dominance checks",
+     "grade": "A"
+    },
+    {
+     "label": "escalation gate phase boundary",
+     "value": "gamma_c=lambda(kappa-alpha_p)/((1+lambda)c_v)=10.0 at baseline",
+     "grade": "A"
+    },
+    {
+     "label": "escalation band at gamma=5 (baseline)",
+     "value": "z_lo=1.994, z_hi=2.853, p_lo=0.2778, p_hi=0.6818, FPR=0.00321, ASR=0.5436, P_esc=0.0351",
+     "grade": "A"
+    },
+    {
+     "label": "escalation loss gain at gamma=5",
+     "value": "L_3=0.03725 vs L_2=0.04046 (7.9% lower); equal above gamma_c",
+     "grade": "A"
+    },
+    {
+     "label": "multi-turn erosion chain at baseline (T=8, rho=0.10)",
+     "value": "K=17.2187 (2.152x T), H_T=1.2440, ASR_T=0.7118",
+     "grade": "A"
+    },
+    {
+     "label": "no-sanitization and full-reset limits",
+     "value": "rho=0: ASR_T=0.7502 (quadratic hazard); rho=1: ASR_T=0.5417",
+     "grade": "A"
+    },
+    {
+     "label": "dual gate inside the chain at alpha=0.05",
+     "value": "x falls 0.3612 -> 0.2179; measured chain deviation 0.0024",
+     "grade": "A"
+    },
+    {
+     "label": "KKT optimum at eps=0.20, c_F=1, c_rho=0.05",
+     "value": "rho*=0.8377, tau*=0.7137, x*=0.0992, FPR=0.2377, cost=0.2796, eta=0.9849",
+     "grade": "A"
+    },
+    {
+     "label": "KKT corners and feasibility boundary",
+     "value": "c_rho=0.50 -> rho*=0 (cost 0.3339); c_rho=0.01 -> rho*=1 (cost 0.2405); T=1 ceiling 1-e^-a=0.1813 (infeasible above)",
+     "grade": "A"
+    },
+    {
+     "label": "conditions / seeds / draws",
+     "value": "120 (68 env A + 52 env B) x 30 seeds; 81.6M request draws; 3.12M session draws",
+     "grade": "A"
+    },
+    {
+     "label": "measured vs closed form",
+     "value": "max abs deviation 0.0065 over all conditions; bootstrap coverage 93.2% (342 of 367 pairs; Figure 6 plots 358 of 367 pairs)",
+     "grade": "A"
+    },
+    {
+     "label": "independent numerical verification",
+     "value": "11 groups, 1129+ checks (1135 after the Round 2 fixes), all pass; MC spot check max 1.52 SE; non-monotone-g counterexample, x=1 feasibility boundary and parameter endpoints covered",
+     "grade": "A"
+    },
+    {
+     "label": "deterministic replay",
+     "value": "two --force runs byte-identical, merged JSON SHA-256 189d122d3e12cca9da00317d372a6a740f79bf3b8acd6e87e0e142a3b52af82e (after the Round 2 fixes; the 120-condition payload is identical to the Round 1 merged JSON 0eade461...9824d1, only code hashes changed)",
+     "grade": "A"
+    },
+    {
+     "label": "number audit / tests / bibliography",
+     "value": "PASS 0 mismatches (115 macros, 9 tables, 18 formula claims, 18-page PDF); 50 pytest tests; 25/25 references matched and cited (19 arXiv, 6 DOI)",
+     "grade": "A"
+    },
+    {
+     "label": "third-party adversarial audit and Round 2 re-audit",
+     "value": "first audit 2026-12-19: 7.5/10, 0 critical, 3 major, 17 minor, all fixed and re-verified; Round 2 re-audit of the revised version by a separate independent agent: 9.2/10, 0 critical, 0 major, 3 new minor (N-01 to N-03) fixed after the report, public release possible; no further re-audit, no human peer review",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Synthetic Gaussian conflict-score model with stylised parameters: no language model, prompt, human rater or field data was used and every number is conditional on the baseline table.",
+    "The two CPU environments implement the same mathematical model (independent code paths, streams and seeds, not independent assumptions); agreement between them is a code check.",
+    "The spoofing rate q is exogenous; a learned provenance channel that depends on the attacker's text is out of scope.",
+    "The contamination load m_t is deterministic and the per-turn hazard is linear in it; stochastic arrivals, state-dependent erosion and heavy-tailed attempts are not analysed.",
+    "The verifier has a constant ROC (kappa, alpha_p) independent of the injection; a learned or gameable verifier is out of scope.",
+    "The KKT analysis puts a linear price c_rho on the sanitization rate and a linear price c_F on false refusal; convex costs move the corners but not the structure.",
+    "No human peer review has been performed. A third-party adversarial audit of the first version (7.5/10) was performed and all its findings were fixed, and a separate independent agent re-audited the revised version (Round 2: 9.2/10, 0 critical, 0 major, 3 new minor N-01 to N-03, public release possible); the three minor items were fixed after the report and have not been re-audited again. The part seals are unkeyed SHA-256 digests: hyper/theory edits with a reseal are caught by the registry comparison, a resealed measurement edit is a documented limitation."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-6, Corollaries 1-2) proved in the appendix and re-derived by 11 independent verification groups (1135 checks after the Round 2 fixes: quadrature, finite differences, grid searches over thresholds and over the (tau,rho) policy space, explicit recursions, envelope multiplier, Monte-Carlo spot check max 1.52 SE, non-monotone g corner counterexample, x=1 feasibility boundary, parameter endpoints)",
+     "environment A: 68 request-level gate conditions x 30 seeds x 40,000 requests; environment B: 52 discrete-event chain conditions x 30 seeds x 2,000 sessions; max abs deviation 0.0065 across all conditions; bootstrap coverage 93.2% (342/367 pairs)",
+     "part provenance: every one of 120 parts carries code_sha256, condition_sha256 and part_sha256; condition hash is re-derived from the part's own hyper/theory/seed and compared with the registry; --check and --merge refuse stale or edited parts; two --force runs byte-identical (merged JSON SHA-256 189d122d... after the Round 2 fixes (120-condition payload identical to the Round 1 JSON 0eade461...))",
+     "number audit PASS with 0 mismatches (9 gates: regeneration, claim resolution, coverage, PDF extraction, control-word typos, 18 formula claims, prose numbers, bibliography gate, part provenance; 115 macros; 9 tables; 18-page PDF)",
+     "bibliography 25/25 matched against the arXiv API and Crossref, 25/25 cited; Tectonic compile with 0 warnings and 0 Overfull boxes; final main.log clean (18-page pass with zero warnings)",
+     "50 pytest tests pass; ZIP package byte-identical to the folder (169 entries, testzip clean)",
+     "third-party adversarial audit of the first version by an independent agent (2026-12-19; 7.5/10, 0 critical, 3 major, 17 minor); every finding addressed and re-verified in audit_response.md; second-round re-audit of the revised version by a separate independent agent (Round 2, 2026-12-19; 9.2/10, 0 critical, 0 major, 0 unresolved minor, 3 new minor N-01 to N-03, public release possible); N-01 to N-03 fixed after the report",
+     "Round 2 minor fixes verified by the author-side gates: pytest 50 passed, verify_theory 1135 checks, check_numbers PASS 0 mismatches (115 macros, 18 formula claims, 9 gates, 18-page PDF), verify_bib 25/25, two --force runs with a byte-identical merged JSON (SHA-256 189d122d...), part provenance PASS, ZIP rebuilt"
+    ],
+    "not_run": [
+     "further re-audit of the Round 2 minor fixes (N-01 to N-03) by an independent agent",
+     "human peer review",
+     "language-model or human-judge experiments and field estimation of (mu, w, q, kappa, alpha_p)"
+    ],
+    "estimate": [
+     "cost coefficients (c_F, c_rho, lambda, gamma, c_v) are illustrative prices, not estimates"
+    ]
+   },
+   "open_gaps": [
+    "measure (mu, w, q, kappa, alpha_p) on a deployed instruction-hierarchy model and test whether the measured FPR-ASR frontier has the predicted shape",
+    "a learned provenance/spoofing channel where q depends on the attacker's text",
+    "stochastic contamination arrivals and state-dependent erosion (hazard nonlinear in m_t)",
+    "a verifier whose detection is learned and correlated with the shortcut or gameable by the injection",
+    "nonlinear escalation cost, multiple verifiers and queueing of escalated requests",
+    "a field trial of the KKT threshold-sanitization rule and of the hierarchy discount theta*",
+    "human expert review (third-party adversarial audit of the first version and the Round 2 re-audit of the revised version are complete, 9.2/10; no human expert review yet)"
+   ],
+   "artefacts": [
+    "studies/2026-12-instruction-hierarchy-pareto/README.md",
+    "studies/2026-12-instruction-hierarchy-pareto/README.ko.md",
+    "studies/2026-12-instruction-hierarchy-pareto/AUDIT_CHECKLIST.md",
+    "studies/2026-12-instruction-hierarchy-pareto/manuscript_kr.md",
+    "studies/2026-12-instruction-hierarchy-pareto/independent_verification_report.md",
+    "studies/2026-12-instruction-hierarchy-pareto/audit_response.md",
+    "studies/2026-12-instruction-hierarchy-pareto/requirements.txt",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/main.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/main.pdf",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/macros.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/refs.bib",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_params.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_frontier.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_phase.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_escal.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_chain.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_kkt.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_dualchain.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_pareto.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/latex/tables/tab_verif.tex",
+    "studies/2026-12-instruction-hierarchy-pareto/src/theory.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/env_analytic.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/env_chain.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/experiments.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/verify_theory.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/formula_claims.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/build_tables.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/check_numbers.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/verify_bib.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/make_figures.py",
+    "studies/2026-12-instruction-hierarchy-pareto/src/build_package.py",
+    "studies/2026-12-instruction-hierarchy-pareto/tests/test_instruction_hierarchy.py",
+    "studies/2026-12-instruction-hierarchy-pareto/tests/test_skeleton.py",
+    "studies/2026-12-instruction-hierarchy-pareto/results/ih_results.json",
+    "studies/2026-12-instruction-hierarchy-pareto/results/theory_verification.json",
+    "studies/2026-12-instruction-hierarchy-pareto/results/bib_verification.json",
+    "studies/2026-12-instruction-hierarchy-pareto/results/macro_claims.json",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig1_frontier.png",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig2_phase.png",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig3_escalation.png",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig4_chain.png",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig5_kkt.png",
+    "studies/2026-12-instruction-hierarchy-pareto/figures/fig6_validation.png",
+    "studies/2026-12-instruction-hierarchy-pareto/instruction_hierarchy_pareto_package.zip"
+   ],
+   "updated": "2026-12-19"
   }
  ]
 }

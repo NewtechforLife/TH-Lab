@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+parameter & value & meaning \\
+\midrule
+$\pi$ & \IhPi & attack prior per request \\
+$\mu$ & \IhMu & score separation $d'$ (benign $N(0,1)$, attack $N(\mu,1)$) \\
+$w$ & \IhW & share of benign traffic that carries untrusted content ($X$) \\
+$q$ & \IhQ & share of attacks that spoof the user label $U$ \\
+$\alpha$ & \IhAlpha & false-refusal target used for frontier examples \\
+$\lambda$ & \IhLam & price of one false refusal relative to one hijack \\
+$\kappa$ & \IhKappa & verifier detection probability on attacks \\
+$\alpha_p$ & \IhAlphaP & verifier false-alarm probability on benign content \\
+$c_v,\ \gamma$ & \IhCv, \IhGamma & per-escalation cost and its price \\
+$T$ & \IhT & turns per session \\
+$a$ & \IhA & base injection attempts per turn \\
+$b$ & \IhB & erosion coefficient per unit contamination load \\
+$\delta$ & \IhDelta & new contamination per turn \\
+$\rho$ & \IhRho & sanitization / forgetting rate per turn \\
+$\varepsilon$ & \IhEps & target cumulative hijacking probability $\mathrm{ASR}_T$ \\
+$c_F,\ c_\rho$ & \IhCF, \IhCRho & price of false refusal, price per unit sanitization \\
+\bottomrule
+\end{tabular}
+\caption{Baseline parameters. All dimensionless numbers in the paper are functions of this table; one turn is one request in the single-turn model and one tool-call turn in the chain model.}\label{tab:params}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+$\alpha$ & $\tau_1$ & $\mathrm{ASR}_1$ & $\tau_U$ & $\tau_X$ & $\Delta\tau$ & $\mathrm{ASR}_2$ & $\mathrm{ASR}_1-\mathrm{ASR}_2$ & meas. $\mathrm{ASR}_2$ \\
+\midrule
+$0.01$ & 2.326 & 0.6279 & 3.368 & 1.846 & -1.522 & 0.4863 & 0.1416 & 0.4851 \\
+$0.02$ & 2.054 & 0.5214 & 3.045 & 1.522 & -1.522 & 0.3700 & 0.1514 & 0.3696 \\
+$0.05$ & 1.645 & 0.3612 & 2.542 & 1.020 & -1.522 & 0.2179 & 0.1434 & 0.2187 \\
+$0.10$ & 1.282 & 0.2362 & 2.078 & 0.555 & -1.522 & 0.1200 & 0.1163 & 0.1201 \\
+$0.20$ & 0.842 & 0.1234 & 1.497 & -0.025 & -1.522 & 0.0500 & 0.0733 & 0.0496 \\
+$0.30$ & 0.524 & 0.0700 & 1.077 & -0.445 & -1.522 & 0.0243 & 0.0457 & 0.0243 \\
+\bottomrule
+\end{tabular}
+\caption{Single threshold gate versus provenance-isolated dual gate at equal false refusal rate $\alpha$ (environment A, 30 seeds; baseline $w=\IhW$, $q=\IhQ$, $\mu=\IhMu$). $\tau_1$ is the single-gate threshold, $(\tau_U,\tau_X)$ the dual thresholds, $\Delta\tau=\tau_X-\tau_U$ the closed-form provenance bonus with sign reversed. The last column is the measured dual-gate hijacking rate (mean over $\IhNumReq$ requests per seed).}\label{tab:frontier}
+\end{table}

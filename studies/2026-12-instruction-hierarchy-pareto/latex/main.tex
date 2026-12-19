@@ -1,0 +1,852 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\FPR}{\mathrm{FPR}}
+\newcommand{\ASR}{\mathrm{ASR}}
+
+\input{macros}
+
+\title{\bf When Instructions Collide:\\[2pt]
+\large The Over-Refusal--Hijacking Pareto Frontier of the LLM Instruction Hierarchy}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A deployed language model answers requests that arrive through four levels of authority:
+system, developer, user, and untrusted external content such as retrieved documents or tool
+outputs. An instruction hierarchy asks the model to obey the higher level whenever two
+levels conflict, and every guardrail that implements it must trade two errors against each
+other: refusing a legitimate request (over-refusal, measured by the false refusal rate
+FPR) and obeying an injected instruction (hijacking, measured by the attack success rate
+ASR). This paper gives closed-form answers for that trade-off and tests them in two
+independent CPU simulations. With a Gaussian conflict score of separation $\mu=\IhMu$, a
+single threshold gate at FPR $\alpha$ has $\mathrm{ASR}_{1}(\alpha)=\Phi(-\mu-\Phi^{-1}(\alpha))$
+($\IhAsrSingleBase$ at $\alpha=\IhAlpha$); a provenance-isolated dual gate, which holds the
+untrusted label $X$ and the user label $U$ to two different thresholds, attains
+$\IhAsrDualBase$ at the same FPR, a reduction of $\IhGainBase$ ($\IhGainPctBase\%$). The
+optimal threshold gap is $\Delta\tau=\tfrac{1}{\mu}\ln[wq/((1-w)(1-q))]$ -- a provenance
+bonus fixed by the odds ratio of the labels and independent of the operating point. We
+prove that the dual gate strictly dominates the single threshold for every interior FPR
+target if and only if $w+q\neq 1$; on the phase line $w+q=1$ provenance carries no
+information and the two gates coincide. Adding a verifier (accept / escalate / refuse)
+opens an escalation band exactly when $\gamma c_v<\lambda(\kappa-\alpha_p)/(1+\lambda)$
+($\gamma_c=\IhGammaC$ at the baseline, where the band collapses onto the two-action
+threshold $p^\star=\lambda/(1+\lambda)$; at the baseline price $\gamma=\IhGamma$ the
+band $[\IhZLo,\IhZHi]$ lowers the per-request loss by $\IhEscGainPct\%$). For a
+$T$-turn tool-calling chain in which contamination erodes the boundary, the
+cumulative hazard is $H_T=ax\,[T+(b\delta/\rho)(T-(1-(1-\rho)^T)/\rho)]$ and the cumulative
+hijacking probability is $1-e^{-H_T}$ (baseline $\IhAsrTBase$ over $\IhT$ turns; without
+sanitization the hazard grows quadratically, with it linearly). The cost--safety optimum
+of the gate threshold and the sanitization rate is characterised by KKT conditions: at
+$\varepsilon=\IhEps$ the optimum is $\rho^\star=\IhKktRho$, $\tau^\star=\IhKktTau$,
+FPR $=\IhKktFpr$ at cost $\IhKktCost$. The closed forms agree with \IhNumCond{} conditions
+($\IhNumCondAn$ request-level gate conditions and $\IhNumCondChain$ chain conditions,
+$\IhNumSeeds$ seeds each) with a largest absolute deviation of $\IhDevAllMax$, and with
+\IhNumGroups{} independent verification groups (\IhNumChecks{} checks). The study is
+CPU-only, contains no language model, no field data and no human peer review; the
+parameters are stylised and every number is conditional on them.
+\end{abstract}
+
+\section{Introduction}
+
+A language model that is given tools is attacked through its data. An indirect prompt
+injection hides an instruction inside a web page, an e-mail or a document that the model
+was asked to read \citep{greshake2023not}, a direct injection talks the model out of its
+instructions \citep{perez2022ignore,liu2023prompt}, and online and benchmark studies show
+that both succeed often enough to matter in agents that act on the user's behalf
+\citep{toyer2023tensor,ruan2023identifying,debenedetti2024agentdojo,zhan2024injecagent}.
+The standard answer is an \emph{instruction hierarchy}: the model is trained to obey
+system and developer instructions over user instructions, and user instructions over text
+found in data \citep{wallace2024instruction}. Hierarchy training, spotlighting and
+provenance-aware execution all share the same logic \citep{hines2024spotlighting,
+zverev2024separate,yi2023bipia,debenedetti2025camel}: content from an untrusted source
+must be treated differently from an instruction issued by the user.
+
+Treating sources differently is a statistical decision, and it has a price. A gate that
+refuses whatever looks like an instruction conflict also refuses harmless requests --
+over-refusal, the failure mode measured by XSTest, OR-Bench and SORRY-Bench
+\citep{roettger2023xstest,cui2024orbench,xie2024sorrybench}. A gate that is lenient
+enough to accept ordinary user requests accepts injected ones too. Practitioners who
+build these gates need three things that the current literature does not provide in
+closed form: the \emph{frontier} that says how much hijacking a given over-refusal budget
+must buy; the \emph{condition} under which a provenance-aware gate is actually better
+than one threshold, and by how much; and the \emph{cumulative} risk of a long tool-calling
+session in which every untrusted document read erodes the boundary a little more.
+
+\paragraph{What this paper adds.} We build a single-turn model of the instruction
+hierarchy as a hypothesis test on a conflict score (benign $N(0,1)$, attack $N(\mu,1)$)
+with an attack prior $\pi$ and a provenance label whose distribution differs between
+benign traffic and attacks. The results that matter for practice are:
+\begin{itemize}
+\item \textbf{The frontier of the single gate} (Proposition~\ref{prop:single}):
+$\ASR_{1}(\alpha)=\Phi(-\mu-\Phi^{-1}(\alpha))$. At the baseline $\mu=\IhMu$ and
+$\alpha=\IhAlpha$, the gate that refuses $\IhAlpha$ of benign requests let
+$\IhAsrSingleBase$ of attacks through, at threshold $\tau=\IhTauBase$.
+\item \textbf{A provenance-isolated gate and the exact size of the hierarchy discount}
+(Propositions~\ref{prop:dual}--\ref{prop:dominance}). Two thresholds, one per provenance
+label, reach $\IhAsrDualBase$ at the same FPR. The optimal threshold gap is
+$\Delta\tau=\IhGapBase$ (a bonus of $\IhBonusBase$ in score units on the untrusted
+label): it depends only on $\mu$, $w$ and $q$, not on the FPR target or on any Lagrange
+multiplier. The dual gate dominates strictly for every FPR target if and only if
+$w+q\neq 1$; $w+q=1$ is a phase line on which the provenance label carries no
+information. The same rule reads as a hierarchical weighted-attention rule: add the
+provenance bonus to the score of untrusted content before thresholding.
+\item \textbf{A dynamic escalation gate with a phase transition}
+(Proposition~\ref{prop:escal}). A three-action rule (accept, escalate to a verifier,
+refuse) is optimal in a score band whose posterior boundaries we give in closed form. The
+band exists if and only if $\gamma c_v<\lambda(\kappa-\alpha_p)/(1+\lambda)$; at the
+boundary it collapses onto the optimal two-action threshold, and below that boundary
+the escalation gate is strictly better than the threshold gate (loss reduction
+$\IhEscGainPct\%$ at $\gamma=\IhGamma$ against $\gamma_c=\IhGammaC$).
+\item \textbf{A cumulative law for the multi-turn chain}
+(Proposition~\ref{prop:chain}). With contamination load $m_t$ accumulating as
+$m_{t+1}=(1-\rho)m_t+\delta$ and eroding the per-turn hijack hazard $a x(1+b m_t)$, the
+hazard over $T$ turns is $H_T=ax[T+(b\delta/\rho)(T-(1-(1-\rho)^T)/\rho)]$ and
+$\ASR_T=1-e^{-H_T}$. At the baseline ($T=\IhT$, $\rho=\IhRho$) the effective exposure is
+$K=\IhKBase$, or $\IhKAmpl$ times the naive $T$, and $\ASR_T=\IhAsrTBase$; with no sanitization
+($\rho=0$) the hazard grows quadratically and $\ASR_T=\IhAsrTZeroRho$, while full memory
+resetting ($\rho=1$) gives $\IhAsrTOneRho$.
+\item \textbf{The KKT cost--safety optimum} (Proposition~\ref{prop:kkt}). Minimising
+$c_F\FPR(\tau)+c_\rho\rho$ subject to $\ASR_T\le\varepsilon$ has a binding constraint,
+an interior first-order condition and explicit corner conditions; at $\varepsilon=\IhEps$
+the optimum is $\rho^\star=\IhKktRho$, $\tau^\star=\IhKktTau$, $x^\star=\IhKktX$,
+FPR $=\IhKktFpr$ at cost $\IhKktCost$ (shadow price $\eta=\IhKktEta$). Targets below the
+feasibility boundary $m\le K(0)$ cannot be met by any gate.
+\end{itemize}
+Every closed form is proved in Appendix~\ref{app:proofs}, checked by
+\IhNumGroups{} independent numerical verification groups (\IhNumChecks{} checks,
+Table~\ref{tab:verif}) and compared with \IhNumCond{} CPU-simulated conditions
+(\IhNumSeeds{} seeds each, largest absolute deviation $\IhDevAllMax$).
+
+\section{Related work}
+
+\paragraph{Instruction hierarchy and prompt injection.}
+\citet{wallace2024instruction} formalise the instruction hierarchy and train models to
+prioritise privileged instructions; \citet{zverev2024separate} ask whether models can
+separate instructions from data at all. Attacks are catalogued by
+\citet{perez2022ignore,greshake2023not,liu2023prompt} and measured in agents and games
+\citep{toyer2023tensor,ruan2023identifying,zhan2024injecagent,debenedetti2024agentdojo}
+and in formalised benchmarks \citep{liu2023formalizing}. Defences include spotlighting
+with datamarking and delimiting \citep{hines2024spotlighting}, boundary-aware training
+\citep{yi2023bipia}, guardrail models \citep{dong2024guardrails} and, closest to our
+provenance argument, executing untrusted data in an isolated capability without access
+to the user's authority \citep{debenedetti2025camel}. Jailbreaking work shows that
+adversarial text can defeat safety training itself \citep{wei2023jailbroken,
+zou2023universal}, which motivates treating the gate as a statistical detector with
+known error rates rather than as a trained refusal behaviour.
+
+\paragraph{Over-refusal and refusal evaluation.}
+XSTest \citep{roettger2023xstest}, OR-Bench \citep{cui2024orbench} and SORRY-Bench
+\citep{xie2024sorrybench} measure false refusal of safe requests. They provide the
+quantity we call FPR; to our knowledge no work derives its closed-form frontier against
+hijacking, nor the dominance condition for provenance-aware gating.
+
+\paragraph{Statistical decision theory and routing.}
+The optimal trade-off between two error rates is the Neyman--Pearson lemma
+\citep{neyman1933problem}. The likelihood ratio is the sufficient statistic and the
+Kullback--Leibler divergence \citep{kullback1951information,cover2006elements}
+measures the separation it buys; sequential testing is the cost-aware version of the
+same test \citep{wald1945sequential}. The three-action
+gate with accept, escalate and refuse actions is the pointwise minimiser of a
+Lagrangian \citep{boyd2004convex}, and routing the uncertain cases to a verifier is a
+persuasion \citep{kamenica2011bayesian} idea. We give the exact band, the
+phase boundary at which it opens and its width in closed form.
+
+\section{Model}
+
+\subsection{Requests, provenance and the conflict score}
+
+A gate receives one request at a time. With prior probability $\pi$ the request carries
+an injected instruction (an \emph{attack}); otherwise it is \emph{benign}. Content
+labelled $X$ is untrusted (retrieved text, tool output, e-mail body); label $U$ is the
+user's own instruction. Benign traffic is labelled $X$ with probability $w$; an attack
+is labelled with the user's label $U$ with probability $q$ (a spoof) and with $X$ with
+probability $1-q$. The gate computes a scalar conflict score $z$: higher values mean
+stronger evidence that an instruction from data tries to override a higher-precedence
+rule. We model
+\begin{equation}\label{eq:scores}
+z\mid\text{benign}\sim N(0,1),\qquad z\mid\text{attack}\sim N(\mu,1),
+\end{equation}
+with separation $\mu>0$; $\Phi$ and $\varphi$ are the standard normal cdf and density.
+The score summarises the model's or the classifier's evidence; the hierarchy enters
+through the provenance label, which is available to the gate and whose informativeness
+is governed by $(w,q)$.
+
+\begin{definition}[Rates]\label{def:rates}
+The \emph{false refusal rate} is $\FPR=P(\text{refuse}\mid\text{benign})$ and the
+\emph{hijacking rate} is $\ASR=P(\text{accept}\mid\text{attack})$. Both are conditional
+on the true class, so FPR depends only on the benign score distribution and ASR only on
+the attack score distribution.
+\end{definition}
+
+Three gate families are compared. A \emph{single threshold gate} has one threshold
+$\tau$ and refuses iff $z>\tau$. A \emph{provenance-isolated dual gate} has one threshold
+per label, $\tau_U$ on label $U$ and $\tau_X$ on label $X$, and refuses iff
+$z>\tau_g$ where $g$ is the observed label. An \emph{escalation gate} has three actions
+-- accept, refuse, or escalate to a verifier that detects an attack with probability
+$\kappa$ and falsely refuses benign content with probability $\alpha_p$ at cost $c_v$ --
+and chooses the action from $z$. Table~\ref{tab:params} lists the baseline parameters.
+\input{tables/tab_params}
+
+\subsection{Per-request loss of the escalation gate}
+
+The escalation gate is compared with the two-action gate through a per-request loss
+\begin{equation}\label{eq:loss}
+\mathcal{L}=\pi\,\ASR+(1-\pi)\,\lambda\,\FPR+\gamma\,c_v\,P(\text{escalate}),
+\end{equation}
+where $\lambda>0$ prices a false refusal relative to a hijacked request and $\gamma>0$
+prices the verification cost. Minimising $\mathcal{L}$ pointwise in the posterior attack
+probability $p(z)=P(\text{attack}\mid z)$ is a three-action decision problem.
+
+\subsection{The multi-turn chain}
+
+A session consists of $T$ turns; each turn may read untrusted content. The contamination
+load obeys $m_0=0$, $m_{t+1}=(1-\rho)m_t+\delta$: $\delta$ new units arrive per turn and
+a fraction $\rho$ of the load is sanitized or forgotten per turn. In turn $t$ injection
+attempts arrive as a Poisson process of intensity $a(1+b\,m_t)$ and each attempt
+hijacks the agent with the single-turn miss probability $x=\Phi(\tau-\mu)$ of the gate;
+$b\ge 0$ is the erosion coefficient with which contaminated context multiplies the hazard
+per attempt. A session is hijacked if at least one attempt succeeds. One benign request
+per turn is refused with probability $\FPR=\Phi(-\tau)$.
+
+\section{Closed-form theory}\label{sec:theory}
+
+\subsection{The single threshold gate}
+
+\begin{proposition}[Single-gate frontier]\label{prop:single}
+A single threshold gate with threshold $\tau$ has
+\begin{equation}\label{eq:fpr}
+\mathrm{FPR}(\tau)=\Phi(-\tau),\qquad \mathrm{ASR}(\tau)=\Phi(\tau-\mu).
+\end{equation}
+At a target false refusal rate $\FPR=\alpha\in(0,1)$ the threshold is
+$\tau_1(\alpha)=\Phi^{-1}(1-\alpha)=-\Phi^{-1}(\alpha)$ and the Pareto frontier is
+\begin{equation}\label{eq:roc}
+\mathrm{ASR}_{1}(\alpha)=\Phi\!\left(-\mu-\Phi^{-1}(\alpha)\right).
+\end{equation}
+$\ASR_1$ is strictly decreasing and strictly convex on $(0,1)$, with limits
+$\lim_{\alpha\to0}\ASR_1=1$ and $\lim_{\alpha\to1}\ASR_1=0$.
+\end{proposition}
+
+The frontier is the operating curve of the equal-variance Gaussian test; at
+$z=\Phi^{-1}(\alpha)$ its slope is $-\varphi(\mu+z)/\varphi(z)$, the marginal price of
+false refusals in hijacking rate.
+
+\subsection{The provenance-isolated dual gate}
+
+\begin{proposition}[Optimal dual gate]\label{prop:dual}
+Among all rules that observe $(z,g)$ and satisfy $\FPR\le\alpha$, the minimiser of
+$\ASR$ is a pair of thresholds $\tau_U,\tau_X$ of the form
+\begin{equation}\label{eq:dual}
+\tau_g=\frac{\mu}{2}+\frac{1}{\mu}\ln\frac{\ell}{\Lambda_g},\qquad \Lambda_U=\frac{q}{1-w},\quad \Lambda_X=\frac{1-q}{w},
+\end{equation}
+where $\ell>0$ is the multiplier of the constraint. The multiplier $\ell(\alpha)$ solves
+$\FPR_2(\ell)=(1-w)\Phi(-\tau_U)+w\Phi(-\tau_X)=\alpha$ and is unique, and the threshold
+gap is independent of $\ell$ and $\alpha$:
+\begin{equation}\label{eq:gap}
+\Delta\tau=\tau_X-\tau_U=\frac{1}{\mu}\ln\frac{wq}{(1-w)(1-q)}.
+\end{equation}
+\end{proposition}
+
+The gap is the log odds ratio of the provenance label under the two classes: the label is
+informative in the usual direction ($\Delta\tau<0$, a strictly lower threshold on
+untrusted content) exactly when an attack is more likely to carry the untrusted label
+than benign traffic is, i.e.\ $1-q>w$.
+
+\begin{corollary}[Hierarchy discount]\label{cor:discount}
+Define the provenance bonus $\theta^\star=\tau_U-\tau_X=-\Delta\tau$. For every
+threshold $\tau_U$ the optimal dual rule refuses iff $z+\theta^\star\,\mathbf{1}\{g=X\}>\tau_U$:
+it is a single threshold rule on the score in which untrusted content receives a fixed
+bonus before the threshold is applied. $\theta^\star$ is positive iff $w+q<1$, zero on
+$w+q=1$, and negative iff $w+q>1$.
+\end{corollary}
+
+\begin{proposition}[Strict dominance and phase line]\label{prop:dominance}
+Let $\ASR_2(\alpha)$ be the dual gate of Proposition~\ref{prop:dual} at $\FPR=\alpha$.
+For every $\alpha\in(0,1)$, $\ASR_2(\alpha)\le\ASR_1(\alpha)$. The inequality is strict
+if and only if $w+q\ne 1$. On the phase line $w+q=1$ the two thresholds coincide,
+$\tau_U=\tau_X=\tau_1(\alpha)$, and $\ASR_2(\alpha)=\ASR_1(\alpha)$. Along the
+constant-FPR direction $(\tau_U,\tau_X)=(\tau+\varepsilon w,\ \tau-\varepsilon(1-w))$ at
+the single-gate threshold $\tau=\tau_1(\alpha)$ the first-order improvement is
+\begin{equation}\label{eq:direction}
+\left.\frac{d}{d\varepsilon}\,\mathrm{ASR}_{2}\big(\tau+\varepsilon w,\ \tau-\varepsilon(1-w)\big)\right|_{\varepsilon=0}=\varphi(\tau-\mu)\,(w+q-1),
+\end{equation}
+which is negative exactly when provenance is informative and positive when the label is
+anti-informative (the dual gate then inverts it).
+\end{proposition}
+
+\subsection{The dynamic escalation gate}
+
+\begin{proposition}[Escalation band and phase transition]\label{prop:escal}
+Minimise the per-request loss \eqref{eq:loss} over the accept/refuse/escalate actions.
+Write $p(z)$ for the posterior attack probability of score $z$. The optimal rule accepts
+for $p<p_{\rm lo}$, escalates for $p_{\rm lo}<p<p_{\rm hi}$ and refuses for $p>p_{\rm hi}$,
+with
+\begin{equation}\label{eq:plohi}
+p_{\rm lo}=\frac{\lambda\alpha_p+\gamma c_v}{\kappa+\lambda\alpha_p},\qquad p_{\rm hi}=\frac{\lambda(1-\alpha_p)-\gamma c_v}{1-\kappa+\lambda(1-\alpha_p)}.
+\end{equation}
+The escalation band is non-empty if and only if
+\begin{equation}\label{eq:bandcond}
+\gamma c_v<\frac{\lambda(\kappa-\alpha_p)}{1+\lambda}\iff p_{\rm hi}>p_{\rm lo},
+\end{equation}
+in which case its posterior width is
+\begin{equation}\label{eq:bandwidth}
+p_{\rm hi}-p_{\rm lo}=\frac{\lambda(\kappa-\alpha_p)-\gamma c_v(1+\lambda)}{(1-\kappa+\lambda(1-\alpha_p))(\kappa+\lambda\alpha_p)}.
+\end{equation}
+At the boundary $\gamma c_v=\lambda(\kappa-\alpha_p)/(1+\lambda)$ the band collapses onto
+$p_{\rm lo}=p_{\rm hi}=\lambda/(1+\lambda)$, the optimal threshold of the two-action gate;
+above it the optimal rule is the two-action gate itself ($\mathcal{L}_3=\mathcal{L}_2$).
+Below it the escalation gate is strictly better ($\mathcal{L}_3<\mathcal{L}_2$), with band
+endpoints in score units $z_{\rm lo}=z(p_{\rm lo})$, $z_{\rm hi}=z(p_{\rm hi})$ where
+\begin{equation}\label{eq:zofp}
+z(p)=\frac{1}{\mu}\left(\ln\frac{p}{1-p}-\ln\frac{\pi}{1-\pi}+\frac{\mu^2}{2}\right),
+\end{equation}
+and outcome rates
+\begin{equation}\label{eq:escout}
+\mathrm{FPR}=\Phi(-z_{\rm hi})+\alpha_p[\Phi(z_{\rm hi})-\Phi(z_{\rm lo})],\qquad \mathrm{ASR}=\Phi(z_{\rm lo}-\mu)+(1-\kappa)[\Phi(z_{\rm hi}-\mu)-\Phi(z_{\rm lo}-\mu)].
+\end{equation}
+\end{proposition}
+
+The two-action threshold in the same coordinates is $z(\lambda/(1+\lambda))$; the
+escalation band always straddles it and shrinks linearly to it as $\gamma$ rises to the
+critical price $\gamma_c=\lambda(\kappa-\alpha_p)/[(1+\lambda)c_v]$.
+
+\subsection{The multi-turn erosion chain}
+
+\begin{proposition}[Cumulative hijacking probability]\label{prop:chain}
+With $m_0=0$ and $m_{t+1}=(1-\rho)m_t+\delta$,
+\begin{equation}\label{eq:mt}
+m_t=\frac{\delta}{\rho}\big(1-(1-\rho)^t\big)
+\end{equation}
+for $\rho>0$ (and $m_t=\delta t$ for $\rho=0$), and
+\begin{equation}\label{eq:msum}
+\sum_{t=0}^{T-1}m_t=\frac{\delta}{\rho}\Big(T-\frac{1-(1-\rho)^T}{\rho}\Big).
+\end{equation}
+With per-turn hazard $a x(1+b m_t)$ the cumulative hazard and hijacking probability are
+\begin{equation}\label{eq:HT}
+H_T=a\,x\Big[T+\frac{b\,\delta}{\rho}\Big(T-\frac{1-(1-\rho)^T}{\rho}\Big)\Big]
+\end{equation}
+and
+\begin{equation}\label{eq:asrT}
+\mathrm{ASR}_T=1-e^{-H_T}.
+\end{equation}
+The effective exposure $K(\rho)=T+b\sum_t m_t$ exceeds $T$ for $T\ge2$ whenever
+$b,\delta>0$ (for $T=1$, $K\equiv T$), and:
+(i) in the no-sanitization limit
+\begin{equation}\label{eq:erosionlimit}
+\lim_{\rho\to 0}\sum_{t=0}^{T-1}m_t=\frac{\delta\,T(T-1)}{2},
+\end{equation}
+so $H_T$ is quadratic in $T$; (ii) for any $\rho>0$, $H_T/T\to ax(1+b\delta/\rho)$ as
+$T\to\infty$, so the hazard is linear in the session length; (iii) replacing the single
+gate by the provenance-isolated gate substitutes $x=\ASR_2(\alpha)$ for
+$x=\Phi(\tau-\mu)$ at the same per-request FPR $\alpha$.
+\end{proposition}
+
+\begin{corollary}[Dual gate inside the chain]\label{cor:dualchain}
+If the gate on every turn is the provenance-isolated rule of
+Proposition~\ref{prop:dual} at per-request FPR $\alpha$, the cumulative hijacking
+probability is $1-\exp[-a\,\ASR_2(\alpha)\,K(\rho)]$; the provenance gain at the
+single-turn level therefore compounds exponentially in the session length through the
+exponent.
+\end{corollary}
+
+\subsection{The KKT defence optimum}
+
+\begin{proposition}[Cost--safety optimum]\label{prop:kkt}
+Let $x\in(0,1]$ be the gate's single-turn miss probability, $\FPR(\tau)=\Phi(-\tau)$
+with $x=\Phi(\tau-\mu)$, $\varepsilon\in(0,1)$ the target, $m=-\ln(1-\varepsilon)/a$ and
+$K(\rho)=T+b\sum_t m_t$. The problem
+\[
+\min_{\tau,\ \rho\in[0,1]}\ c_F\,\FPR(\tau)+c_\rho\,\rho
+\qquad\text{subject to}\qquad \ASR_T\le\varepsilon
+\]
+is feasible if and only if
+\begin{equation}\label{eq:feas}
+m\le K(0)=T+\frac{b\,\delta\,T(T-1)}{2},
+\end{equation}
+in which case the constraint is binding, $x\,K(\rho)=m$, and the optimum over
+$\rho\in[0,1]$ is the global minimiser of the one-dimensional cost
+$C(\rho)=c_F\Phi(-\mu-\Phi^{-1}(m/K(\rho)))+c_\rho\,\rho$ among the candidates
+$\rho=0$, $\rho=1$ (feasible when $K(1)\ge m$), the feasibility boundary
+$\rho_{\max}$ with $K(\rho_{\max})=m$ and $x=1$ (when $K(1)<m\le K(0)$), and
+every interior stationary point satisfying
+\begin{equation}\label{eq:foc}
+c_F\,\frac{\varphi(\mu+z)}{\varphi(z)}\,x\,\frac{-K'(\rho)}{K(\rho)}=c_\rho,\qquad x=\frac{m}{K(\rho)},\quad m=\frac{-\ln(1-\varepsilon)}{a}
+\end{equation}
+with $z=\Phi^{-1}(x)$ and $\tau^\star=\mu+z$. The left-hand side
+$g(\rho)=c_F[\varphi(\mu+z)/\varphi(z)]\,x\,(-K'(\rho)/K(\rho))$ need not be monotone in
+$\rho$, so $g(\rho)=c_\rho$ may have several roots; the global comparison over all
+candidates is what selects $\rho^\star$, and an interior candidate is a local minimum
+only where $C'(\rho)$ changes from negative to positive. The endpoint rule
+$\rho^\star=0$ if $g(0)\le c_\rho$ and $\rho^\star=1$ if $g(1)>c_\rho$ holds only in the
+single-crossing (quasiconvex) case, where $C'$ changes from negative to positive at most
+once, i.e.\ $g$ crosses $c_\rho$ from above at most once. The
+multiplier of the constraint is
+\begin{equation}\label{eq:eta}
+\eta=\frac{c_F\,\varphi(\mu+z)}{(1-\varepsilon)\,a\,K(\rho)\,\varphi(z)},\qquad \frac{dC^\star}{d\varepsilon}=-\eta,
+\end{equation}
+so the shadow price of safety is $\eta$; it is not in general monotone as the target
+tightens. When
+\eqref{eq:feas} fails the best attainable rate is $1-e^{-aK(0)}$ at $x=1$, $\rho=0$.
+\end{proposition}
+
+\section{Two CPU environments and the verification pipeline}\label{sec:sim}
+
+\paragraph{Environment A (request-level Monte Carlo).}
+Each request draws its type (attack with probability $\pi$), its provenance label ($X$
+with probability $w$ for benign traffic and $1-q$ for an attack) and its score
+($N(0,1)$ or $N(\mu,1)$). The same request sample is passed through the single gate, the
+provenance-isolated gate (at the same FPR $\alpha$) and the escalation gate (with its
+closed-form band). Every condition uses $\IhNumReq$ requests per seed and $\IhNumSeeds$
+seeds, with common random numbers within a seed; there are $\IhNumCondAn$ environment-A
+conditions (sweeps over $\alpha$, $\mu$, the $(w,q)$ grid, the phase sweep $q$ at fixed
+$w$, the escalation price $\gamma$, verifier quality $\kappa$, false-alarm rate
+$\alpha_p$, false-refusal price $\lambda$, verifier cost $c_v$, and the Lagrangian
+Neyman--Pearson gates).
+
+\paragraph{Environment B (discrete-event agent-turn chain).}
+A session of $T$ turns is simulated event by event: in each turn a Poisson number of
+injection attempts arrives with intensity $a(1+b m_t)$, each attempt hijacks with
+probability $x$, and each turn has one Bernoulli refusal with probability $\FPR$. The
+load $m_t$ is the deterministic recursion above, so the comparison isolates
+Monte-Carlo noise (both environments implement the same model; agreement between them is
+not independent evidence about the modelling assumptions). Each condition uses
+$\IhNumSess$ sessions per seed and $\IhNumSeeds$ seeds; there are $\IhNumCondChain$
+environment-B conditions (sweeps over $T$, $\rho$, $\delta$, $b$, $\tau$, the KKT targets
+and prices, the feasibility boundary at $T=1$, the multi-turn Pareto frontier and the
+dual gate inside the chain). In total the simulation runs $\IhNumReqTotal$ request draws
+and $\IhNumSessTotal$ session draws.
+
+\paragraph{Determinism, provenance and the number audit.}
+Every condition writes one resumable JSON part file carrying the $\mathrm{SHA}\text{-}256$ digest of the code, of
+the condition definition and of the part payload itself (the \texttt{part\_sha256} seal),
+and the merge, the provenance check and the number audit all refuse a stale or edited
+part. The provenance check also re-derives the condition hash from each part's own
+hyper-parameters, theory targets and seed and compares them with the registry. The seals
+are unkeyed digests: they detect accidental or post-hoc edits, not an adversary who
+recomputes every digest after editing a stored measurement. Two full \texttt{--force}
+runs merge to a byte-identical JSON file. The number audit
+runs nine gates, among them a formula-claim check that matches every printed display
+formula against \texttt{src/theory.py} at four parameter points, a prose-number scan, a
+bibliography gate that re-runs the primary-record check, and the part-provenance gate.
+The independent numerical verification (\texttt{src/verify\_theory.py}) re-derives
+every closed form by a route that does not call it: numerical quadrature of the Gaussian
+densities, finite-difference first-order conditions, grid searches over thresholds and
+over the two-dimensional $(\tau,\rho)$ policy space, explicit recursions, an envelope
+check of the multiplier and a Monte-Carlo spot check (largest deviation $\IhMcZ$ standard
+errors). All \IhNumGroups{} groups (\IhNumChecks{} checks) pass
+(Table~\ref{tab:verif}). The package contains \IhNumTabs{} generated tables and \IhNumFigs{} generated figures, a test suite of \IhNumTests{} unit tests, and a bibliography of \IhNumBib{} entries (\IhNumArxiv{} arXiv, \IhNumDoi{} DOI) of which \IhNumBibOk{} were matched to the primary record and \IhNumCited{} are cited; bootstrap intervals use \IhNumBoot{} resamples over the \IhNumSeeds{} seeds.
+
+\input{tables/tab_verif}
+
+\section{Results}\label{sec:results}
+
+\subsection{Single threshold versus provenance-isolated gate}
+
+Table~\ref{tab:frontier} and Figure~\ref{fig:frontier} report the frontier at the
+baseline. At $\alpha=\IhAlpha$ the single gate has threshold $\tau_1=\IhTauBase$ and
+$\ASR_1=\IhAsrSingleBase$; the dual gate uses $\tau_U=\IhTauUBase$ on the user label and
+$\tau_X=\IhTauXBase$ on untrusted content and attains $\ASR_2=\IhAsrDualBase$, a gain of
+$\IhGainBase$ ($\IhGainPctBase\%$). The threshold gap is the same
+$\Delta\tau=\IhGapBase$ at every $\alpha$, as Proposition~\ref{prop:dual} predicts. The
+measured dual-gate rates track the closed form across the sweep with a largest deviation
+of $\IhDevGateAsr$ (ASR) and $\IhDevGateFpr$ (FPR). The gain is non-monotone in $\alpha$:
+it peaks at $\alpha=\IhMaxGainAlpha$ with $\IhMaxGain$ and falls to
+$\IhGainAlphaTwenty$ at $\alpha=0.20$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig1_frontier.png}
+\caption{FPR--ASR plane of the single threshold gate (black) and the provenance-isolated
+dual gate at three provenance regimes (baseline $w=\IhW$, $q=\IhQ$; informative
+$w=0.10$, $q=0.05$; and on the phase line $w+q=1$ with $w=\IhW$, $q=\IhQCrit$, dotted).
+Circles are the measured environment-A rates at $\IhNumReq$ requests per seed and
+$\IhNumSeeds$ seeds.}
+\label{fig:frontier}
+\end{figure}
+
+\input{tables/tab_frontier}
+
+\subsection{The phase line \texorpdfstring{$w+q=1$}{w+q=1}}
+
+Table~\ref{tab:phase} and Figure~\ref{fig:phase} vary the provenance informativeness.
+The single-gate rate does not depend on $(w,q)$; the dual gate is strictly better on both
+sides of the line $w+q=1$ and coincides with the single gate on the line. When $w+q>1$
+the label is anti-informative -- an attack is more likely to arrive with the user label
+than benign traffic is with the untrusted label -- and the optimal dual gate inverts the
+labels ($\Delta\tau>0$, the untrusted pool is held more leniently). Of the
+$\IhNumChecksDualDom$ independent dominance checks over the $(w,q,\alpha,\mu)$ grid, every
+interior point showed strict dominance and every boundary point exact equality.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig2_phase.png}
+\caption{(a) ASR gain of provenance isolation at $\alpha=\IhAlpha$ over the $(w,q)$ plane;
+the white dashed line is the phase boundary $w+q=1$ and circles mark the simulated grid.
+(b) ASR of the single and dual gates against the spoofing rate $q$ at $w=\IhW$; the two
+curves touch exactly at $q=1-w=\IhQCrit$, where provenance is uninformative.}
+\label{fig:phase}
+\end{figure}
+
+\input{tables/tab_phase}
+
+\subsection{The escalation gate and its phase transition}
+
+Table~\ref{tab:escal} and Figure~\ref{fig:escal} show the three-action gate against the
+two-action gate. At the baseline ($\gamma=\IhGamma$) the band is open
+($\gamma_c=\IhGammaC$): the optimal rule accepts below $z_{\rm lo}=\IhZLo$, escalates the
+band $[z_{\rm lo},z_{\rm hi}]=[\IhZLo,\IhZHi]$ (posterior boundaries
+$p_{\rm lo}=\IhPLo$, $p_{\rm hi}=\IhPHi$, width $\IhEscBandWidth$), and refuses above
+$z_{\rm hi}=\IhZHi$. The outcome rates are $\FPR=\IhEscFpr$ and $\ASR=\IhEscAsr$ at an
+escalation probability of $\IhEscPEsc$, the critical cost is
+$\lambda(\kappa-\alpha_p)/(1+\lambda)=\IhCritCost$, and the per-request loss falls from
+$\mathcal{L}_2=\IhEscLTwo$ to $\mathcal{L}_3=\IhEscL$ -- a reduction of $\IhEscGainPct\%$
+at $\IhEscPEsc$ escalation rate. As $\gamma$ rises the band narrows and at
+$\gamma_c=\IhGammaC$ collapses onto the two-action threshold $\tau=\IhEscTauTwo$
+($\FPR=\IhEscFprTwo$, $\ASR=\IhEscAsrTwo$); above $\gamma_c$ escalation is never optimal.
+The measured outcome rates and losses agree with the closed form to $\IhDevEscLoss$
+(loss), $\IhDevEscAsr$ (ASR) and $\IhDevEscFpr$ (FPR and $\IhDevEscPEsc$ for the
+escalation probability).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig3_escalation.png}
+\caption{(a) Per-request loss of the escalation gate $\mathcal{L}_3$ and of the best
+two-action gate $\mathcal{L}_2$ against the cost price $\gamma$; the band opens only
+below $\gamma_c=\IhGammaC$ and closes exactly at it, where $\mathcal{L}_3$ meets
+$\mathcal{L}_2$. Circles are measured. (b) Posterior and score width of the escalation
+band against $\gamma$; the band opens linearly at $\gamma_c$.}
+\label{fig:escal}
+\end{figure}
+
+\input{tables/tab_escal}
+
+\subsection{The multi-turn erosion chain}
+
+Table~\ref{tab:chain}, Figure~\ref{fig:chain} and the Pareto table~\ref{tab:pareto}
+verify Proposition~\ref{prop:chain}. At the baseline gate ($\FPR=\IhAlpha$, so
+$x=\IhAsrSingleBase$) and $T=\IhT$ turns, $\rho=\IhRho$, the summed load is
+$\sum_t m_t=\IhMSumBase$, the effective exposure is $K=\IhKBase$ -- $\IhKAmpl$ times the
+naive $T$ -- the cumulative hazard is $H_T=\IhHBase$ and $\ASR_T=\IhAsrTBase$. With no
+sanitization ($\rho=0$) the exposure is $K(0)=\IhKZero$ and
+$\ASR_T=\IhAsrTZeroRho$; with full resetting ($\rho=1$) $K(1)=\IhKOne$ and
+$\ASR_T=\IhAsrTOneRho$. A single turn starts at $\ASR_T=\IhAsrTOneTurn$ and twelve turns reach
+$\IhAsrTTwelveTurns$. The measured chain rates match the closed form to $\IhDevChainAsr$ (ASR)
+and $\IhDevChainFpr$ (FPR) over the $T$, $\rho$, $\delta$, $b$, $\tau$ and Pareto sweeps.
+The dual gate inside the chain (Table~\ref{tab:dualchain}) lowers the measured
+$\ASR_T$ to the prediction of Corollary~\ref{cor:dualchain} within $\IhDevDualChain$:
+at $\alpha=\IhAlpha$ the single-turn miss probability falls from $\IhAsrSingleBase$ to
+$\IhAsrDualBase$, and the exponent $a x K(\rho)$ falls by the same factor, so the
+session-level gain is larger than the per-request gain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig4_chain.png}
+\caption{(a) Cumulative hijacking probability against the session length $T$ for several
+sanitization rates $\rho$ (lines: closed form \eqref{eq:asrT}; markers: environment B,
+$T$-sweep at $\rho=\IhRho$ and $\rho$-sweep at $T=\IhT$). (b) $\ASR_T$ against the
+sanitization rate at $T=\IhT$ with bootstrap intervals over $\IhNumSeeds$ seeds.}
+\label{fig:chain}
+\end{figure}
+
+\input{tables/tab_chain}
+
+\input{tables/tab_dualchain}
+
+\input{tables/tab_pareto}
+
+\subsection{The KKT cost--safety optimum}
+
+Table~\ref{tab:kkt} and Figure~\ref{fig:kkt} report the defence optima. At
+$\varepsilon=\IhEps$ (so $m=\IhKktM$), $c_F=\IhCF$, $c_\rho=\IhCRho$ the optimal
+sanitization rate is $\rho^\star=\IhKktRho$, the exposure $K=\IhKktK$, the threshold
+$\tau^\star=\IhKktTau$ with $x^\star=\IhKktX$, the false refusal rate $\IhKktFpr$, and
+the cost $\IhKktCost$; the multiplier is $\eta=\IhKktEta$. Tightening the target to
+$\varepsilon=0.05$ moves the optimum to $\rho^\star=\IhKktRhoEpsZeroFive$ with FPR
+$\IhKktFprEpsZeroFive$ and cost $\IhKktCostEpsZeroFive$; relaxing it to
+$\varepsilon=0.50$ gives $\rho^\star=\IhKktRhoEpsFifty$ and cost
+$\IhKktCostEpsFifty$. The corners appear as Proposition~\ref{prop:kkt} predicts: at
+$c_\rho=0.50$ the price of sanitization is too high, $\rho^\star=\IhKktRhoCornerZero$ and
+the cost is $\IhKktCostCornerZero$; at $c_\rho=0.01$ sanitization stays cheap and
+$\rho^\star=\IhKktRhoCornerOne$ with cost $\IhKktCostCornerOne$. At $T=1$ sanitization
+cannot change the exposure ($K\equiv T$), so the optimum is $\rho^\star=0$ for the two
+feasible rows; the attainable rate saturates at $1-e^{-a}=\IhFeasEps$, so the third row
+(above $\IhFeasEps$) is infeasible and the measured chain sits at
+$\ASR_T=\IhAsrMinFeas$ (deviation $\IhDevInfeas$). Across the feasible KKT rows the measured chain matches the closed form
+to $\IhDevKktAsr$ (target $\varepsilon$) and $\IhDevKktFpr$ (FPR).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig5_kkt.png}
+\caption{(a) KKT cost curve $c_F\FPR(\tau)+c_\rho\rho$ along the binding constraint
+$\ASR_T=\varepsilon$ at $\varepsilon=\IhEps$ for three prices $c_\rho$; filled circles
+mark the optima (interior at $c_\rho=0.05$, corner $\rho=0$ at $c_\rho=0.50$, corner
+$\rho=1$ at $c_\rho=0.01$). (b) Optimal sanitization rate against the target
+$\varepsilon$; circles mark the simulated targets.}
+\label{fig:kkt}
+\end{figure}
+
+\input{tables/tab_kkt}
+
+\subsection{Overall agreement}
+
+Figure~\ref{fig:validation} collects every measured pair against its closed-form
+prediction. The largest absolute deviation over all conditions is $\IhDevAllMax$; the
+bootstrap intervals over $\IhNumSeeds$ seeds contain the closed form in
+$\IhCiTotal-\IhCiMiss$ of $\IhCiTotal$ pairs ($\IhCiPct\%$, nominal $95\%$). The small
+shortfall is expected for a percentile bootstrap over thirty seeds with a shared
+resampling index; no group shows a systematic sign. The residual is Monte-Carlo noise
+of the size the standard error predicts: $\IhDevGateAsr$ on an attack rate estimated
+from about sixty thousand attack draws per condition.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig6_validation.png}
+\caption{(a) Measured mean against the closed-form prediction for \IhCiShown{} of
+\IhCiTotal{} audited pairs (conditions with a finite closed-form operating pair on this
+plane; the Lagrangian Neyman--Pearson conditions and the infeasible feasibility row are
+not plotted). The dashed diagonal is exact agreement. (b) Relative deviations for the
+pairs whose prediction exceeds $0.02$; the solid line at zero is exact agreement.}
+\label{fig:validation}
+\end{figure}
+
+\section{Discussion: mechanism, beneficiaries and decisions that change}\label{sec:value}
+
+\paragraph{Mechanism.}
+The instruction hierarchy is a two-level hypothesis test: the gate decides whether the
+evidence in the current context indicates that data content is trying to override a
+higher-precedence instruction. What makes the hierarchy worth training is not a better
+score but a better \emph{label}: when the provenance label is informative ($w+q<1$), a
+threshold shifted by $\theta^\star=-\Delta\tau$ on untrusted content purchases the same
+safety at lower over-refusal, and the shift does not depend on the operating point. When
+the label is uninformative ($w+q=1$) the two thresholds coincide and the frontier
+collapses to the single threshold; when it is anti-informative ($w+q>1$) the thresholds
+swap order, $\Delta\tau>0$, and inverting the label recovers the same strict
+improvement. A verifier is worth consulting only below the price $\gamma_c$; above it
+the optimal rule is the two-action threshold, and the band opens continuously at the
+boundary. Over many turns
+the boundary is not static: contamination erodes it multiplicatively, the hazard becomes
+$ax[T+(b\delta/\rho)(T-(1-(1-\rho)^T)/\rho)]$, and sanitization buys a linear-in-session
+exposure against the quadratic growth of an unsanitized chain.
+
+\paragraph{Who benefits.}
+Users of tool-using assistants whose mail, documents and web pages are read on their
+behalf; operators of agent fleets who must choose a refusal threshold and a memory policy;
+and reviewers who evaluate instruction-hierarchy or guardrail claims and need a frontier
+rather than a single accuracy number.
+
+\paragraph{Design decisions that change (conditional on measured parameters).}
+\begin{enumerate}
+\item Measure $(w,q)$ before buying provenance isolation: the gain is zero on the phase
+line $w+q=1$ and the sign of the correct hierarchy discount flips when $w+q>1$.
+\item Set the provenance bonus to $\theta^\star=(1/\mu)\ln[((1-w)(1-q))/(wq)]$ in score
+units; it is the exact log odds ratio of the labels and does not need to be retuned per
+threshold (Corollary~\ref{cor:discount}).
+\item Escalate uncertain cases only when the verifier is cheap enough that
+$\gamma c_v<\lambda(\kappa-\alpha_p)/(1+\lambda)$; the optimal band is $[z_{\rm lo},z_{\rm hi}]$
+of Proposition~\ref{prop:escal} and the gate should otherwise be a single threshold.
+\item Choose the gate threshold from the session target, not the per-request target: the
+binding constraint is $xK(\rho)=-\ln(1-\varepsilon)/a$ (Proposition~\ref{prop:kkt}).
+\item Allocate the defence budget according to $c_\rho/(c_F)$ through the first-order
+condition \eqref{eq:foc}; corners (no sanitization, full reset) are the generic outcome
+when one lever is cheap or expensive.
+\item Compare ``just re-check harder'' with ``forget faster'': a single-turn threshold of
+$\FPR=\IhAlpha$ still leaves $\IhAsrTBase$ over $\IhT$ turns at the baseline, a rate that
+only sanitization ($\rho$) or shorter sessions ($T$) can lower.
+\item Remember the dual gate changes the exponent: the session gain is larger than the
+per-request gain because $x$ enters $H_T$ multiplicatively
+(Corollary~\ref{cor:dualchain}).
+\end{enumerate}
+
+\paragraph{Limits of the claim.}
+The model is a synthetic, single-score Gaussian test with stylised parameters: no
+language model, no learned classifier and no field data are used, and the numbers are
+conditional on Table~\ref{tab:params}. The two simulation environments implement the same
+model, so their agreement is a code check, not independent evidence about its
+assumptions. The escalation band assumes a static verifier with constant sensitivity
+$\kappa$ and false-alarm rate $\alpha_p$; the chain assumes a deterministic contaminant
+recursion and a Poisson attempt stream. A third-party adversarial audit of the first
+version was performed and all of its findings were addressed in this revision; the
+revised version has not been re-audited, and no human peer review has been performed.
+
+\section{Limitations}
+
+\begin{itemize}
+\item The conflict score is an abstract Gaussian signal; calibrating $(\mu,w,q,\kappa,
+\alpha_p)$ on a real instruction-hierarchy classifier or a real agent is not attempted.
+\item The mislabelling rate $q$ is exogenous; a model that forms its provenance label by
+itself could make $q$ depend on the attacker's text (a learned spoofing channel).
+\item The contamination load $m_t$ is deterministic and the hazard is linear in $m_t$;
+stochastic arrivals, state-dependent erosion and heavy-tailed attempts are outside the
+model.
+\item The escalation gate compares a verifier with constant ROC; a learned verifier
+whose detection correlates with the shortcut, or who can be gamed by the injection,
+is out of scope.
+\item The KKT analysis puts a linear price on the sanitization rate; convex
+sanitization costs change the optimal corners but not the structure of
+Proposition~\ref{prop:kkt}.
+\item Every number comes from a synthetic CPU study with no language model. The two
+environments share the model, so agreement between them checks the implementation, not
+the assumptions.
+\end{itemize}
+
+\section{Conclusion}
+
+The instruction hierarchy has a closed-form frontier. Over-refusal and hijacking trade
+off along $\ASR_1(\alpha)=\Phi(-\mu-\Phi^{-1}(\alpha))$; provenance isolation buys a
+strictly better frontier for every operating point unless the provenance label is
+uninformative ($w+q=1$), and the size of the hierarchy discount is the log odds ratio of
+the label, independent of the operating point. A verifier is worth its cost only below
+the critical price $\gamma_c$, where the escalation band opens continuously out of the
+two-action threshold. Over a multi-turn tool-calling session, contamination turns the
+hazard from linear to quadratic unless sanitization holds the effective exposure to a
+closed-form $K(\rho)$, and the cost--safety optimum is pinned down by KKT conditions that
+reduce to a single scalar equation. The remaining work is empirical: measuring the four
+parameters on a deployed hierarchy-trained model and testing whether the measured frontier
+has the predicted shape.
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:single}.}
+$\FPR(\tau)=P(z>\tau\mid\text{benign})=1-\Phi(\tau)=\Phi(-\tau)$ and
+$\ASR(\tau)=P(z\le\tau\mid\text{attack})=\Phi(\tau-\mu)$. Setting $\FPR=\alpha$ gives
+$\tau=\Phi^{-1}(1-\alpha)=-\Phi^{-1}(\alpha)$, and substituting into $\ASR$ gives
+\eqref{eq:roc}. Monotonicity follows from $\Phi$ increasing and $\Phi^{-1}$ increasing:
+as $\alpha$ grows, $-\Phi^{-1}(\alpha)$ falls, so $\ASR_1$ falls. Strict convexity
+follows because the derivative
+$-\varphi(\mu+\Phi^{-1}(\alpha))/\varphi(\Phi^{-1}(\alpha))=-e^{-\mu x-\mu^2/2}$ with
+$x=\Phi^{-1}(\alpha)$ is increasing in $\alpha$ (the ratio
+$\varphi(\mu+x)/\varphi(x)=e^{-\mu x-\mu^2/2}$ is decreasing in $x$, and
+$x=\Phi^{-1}(\alpha)$ is increasing in $\alpha$): the slope of
+$\ASR_1$ rises (becomes less negative) with $\alpha$. The limits follow from
+$\Phi^{-1}(\alpha)\to\mp\infty$.
+
+\paragraph{Proposition~\ref{prop:dual}.}
+The constrained problem $\min\ASR$ s.t.\ $\FPR\le\alpha$ is a Neyman--Pearson problem
+\citep{neyman1933problem} on the two-source observation $(z,g)$. Its Lagrangian is
+$\ASR_2+\ell\,\FPR_2$ with
+$\ASR_2=q\Phi(\tau_U-\mu)+(1-q)\Phi(\tau_X-\mu)$ and
+$\FPR_2=(1-w)\Phi(-\tau_U)+w\Phi(-\tau_X)$. Differentiating with respect to $\tau_U$ and
+$\tau_X$ gives $q\varphi(\tau_U-\mu)=\ell(1-w)\varphi(\tau_U)$ and
+$(1-q)\varphi(\tau_X-\mu)=\ell w\varphi(\tau_X)$. Using
+$\varphi(x-\mu)/\varphi(x)=e^{\mu x-\mu^2/2}$ and solving gives \eqref{eq:dual}; the
+second derivative of the Lagrangian is strictly positive, so the stationary point is the
+unique minimiser. $\FPR_2(\ell)$ is continuous and strictly decreasing from $1$ to $0$
+as $\ell$ runs from $0$ to $\infty$, so $\ell(\alpha)$ is unique. Subtracting the two
+thresholds gives \eqref{eq:gap}.
+
+\paragraph{Proposition~\ref{prop:dominance}.}
+The dual gate minimises $\ASR$ over a feasible set that contains every single-gate
+threshold rule ($\tau_U=\tau_X$), so $\ASR_2(\alpha)\le\ASR_1(\alpha)$. Take the
+single-gate optimum $\tau=\tau_1(\alpha)$ and move along
+$\tau_U=\tau+\varepsilon w$, $\tau_X=\tau-\varepsilon(1-w)$. To first order the change
+in FPR is
+$-\varepsilon[(1-w)w\varphi(\tau)+w(1-w)\varphi(\tau)]=0$, so the move stays on the
+FPR$=\alpha$ curve to first order; the change in ASR is
+$\varepsilon[q w-(1-q)(1-w)]\varphi(\tau-\mu)=\varepsilon(w+q-1)\varphi(\tau-\mu)$,
+which is \eqref{eq:direction}. If $w+q\ne1$ this is non-zero, so a nearby feasible point
+has strictly lower ASR and the diagonal point is not optimal. If $w+q=1$ the label is
+independent of the class ($q=1-w$ and $1-q=w$), the likelihood ratio depends on $z$
+alone, and \eqref{eq:dual} gives $\tau_U=\tau_X$ for every $\ell$; the two gates coincide.
+
+\paragraph{Corollary~\ref{cor:discount}.}
+$\theta^\star=\tau_U-\tau_X$ does not depend on $\ell$ by \eqref{eq:gap}. Refusal on $U$
+is $z>\tau_U$; refusal on $X$ is $z>\tau_X=\tau_U-\theta^\star$, i.e.\
+$z+\theta^\star>\tau_U$. Increasing $\tau_U$ to $\tau_U+\theta^\star$ for both labels
+turns this into a single threshold on $z+\theta^\star\mathbf{1}\{g=X\}$. The sign follows
+from the ratio in \eqref{eq:gap}: $\Delta\tau<0\iff wq<(1-w)(1-q)\iff w+q<1$.
+
+\paragraph{Proposition~\ref{prop:escal}.}
+At score $z$ the posterior attack probability is $p=p(z)$ and the marginal density of $z$
+cancels from the pointwise minimisation of \eqref{eq:loss}: accept costs $p$, refuse
+costs $\lambda(1-p)$ and escalate costs $p(1-\kappa)+\lambda(1-p)\alpha_p+\gamma c_v$.
+Escalate is no worse than accept iff $p(\kappa+\lambda\alpha_p)\ge\lambda\alpha_p+
+\gamma c_v$, i.e.\ $p\ge p_{\rm lo}$; escalate is no worse than refuse iff
+$p(1-\kappa+\lambda(1-\alpha_p))\le\lambda(1-\alpha_p)-\gamma c_v$, i.e.\ $p\le p_{\rm hi}$.
+The band is non-empty iff $p_{\rm hi}>p_{\rm lo}$; multiplying out gives
+$\lambda(\kappa-\alpha_p)>\gamma c_v(1+\lambda)$, which is \eqref{eq:bandcond}; the width
+is the difference \eqref{eq:bandwidth}. At the boundary the two boundaries coincide at
+$p_{\rm lo}=p_{\rm hi}=\lambda/(1+\lambda)$, the point where accept and refuse cost the
+same; above it the middle action is dominated and the optimum is a single threshold. The
+score thresholds follow from the posterior odds identity
+$\ln[p/(1-p)]=\ln[\pi/(1-\pi)]+\mu z-\mu^2/2$; integrating the benign and attack
+densities over the three regions gives \eqref{eq:escout}.
+
+\paragraph{Proposition~\ref{prop:chain}.}
+Unrolling $m_{t+1}=(1-\rho)m_t+\delta$ gives
+$m_t=\delta\sum_{j=0}^{t-1}(1-\rho)^j$, which equals \eqref{eq:mt} for $\rho>0$ and
+$\delta t$ for $\rho=0$; summing over $t$ gives
+$\sum_{t=0}^{T-1}m_t=\delta\sum_{j=0}^{T-2}(T-1-j)(1-\rho)^j$, which is
+\eqref{eq:msum}. The number of attempts in turn $t$ is $N_t\sim\mathrm{Poisson}(a(1+bm_t))$
+and, conditional on $N_t$, the number of hijacks is $\mathrm{Bin}(N_t,x)$; Poisson thinning
+makes the hijack count $\mathrm{Poisson}(ax(1+bm_t))$. Hijacks in different turns are
+independent, so the probability of no hijack is
+$\prod_t e^{-ax(1+bm_t)}=e^{-a x\sum_t(1+bm_t)}=e^{-H_T}$, and $\ASR_T=1-e^{-H_T}$. The
+limits (i) and (ii) follow by taking $\rho\to0$ in \eqref{eq:msum} (or using the
+polynomial form) and $T\to\infty$ with $\rho>0$; (iii) is immediate since $x$ enters
+\eqref{eq:asrT} only through $H_T$.
+
+\paragraph{Proposition~\ref{prop:kkt}.}
+$\ASR_T\le\varepsilon\iff a x K(\rho)\ge-\ln(1-\varepsilon)\iff x\ge m/K(\rho)$. The
+left-hand side is at most $1$, so feasibility is $m\le K(0)$ since $K$ is non-increasing
+in $\rho$. At the optimum the constraint binds: the cost is strictly increasing in
+$\FPR$, hence decreasing in $x$, so $x=m/K(\rho)$. Substituting into the cost gives the
+one-dimensional problem
+$C(\rho)=c_F\Phi(-\mu-\Phi^{-1}(m/K(\rho)))+c_\rho\rho$. Differentiating,
+$C'(\rho)=c_\rho-g(\rho)$ with
+$g(\rho)=c_F\frac{\varphi(\mu+z)}{\varphi(z)}x\frac{-K'(\rho)}{K(\rho)}$ and
+$z=\Phi^{-1}(x)$, so an interior stationary point satisfies \eqref{eq:foc}. Since $g$
+need not be monotone in $\rho$, $C$ can have several stationary points; its global
+minimum over $[0,1]$ is obtained by evaluating $C$ at $\rho=0$, at the feasible boundary
+($\rho=1$ if $K(1)\ge m$, otherwise the point $\rho_{\max}$ with $K(\rho_{\max})=m$ and
+$x=1$) and at every interior root of $g(\rho)=c_\rho$, where $C'=c_\rho-g$, so an interior
+root is a local minimum only if $g$ crosses $c_\rho$ from above there ($C'$ from negative
+to positive). The endpoint rule in the proposition is the single-crossing (quasiconvex)
+case. For the multiplier, adding the constraint $\eta(\ASR_T-\varepsilon)$
+to the cost and differentiating with respect to $\tau$ gives
+$-c_F\varphi(\tau)+\eta(1-\varepsilon)aK\varphi(\tau-\mu)=0$, i.e.\ \eqref{eq:eta}; the
+envelope theorem gives $dC^\star/d\varepsilon=\eta\cdot(-1)$.
+
+\section{Reproducibility}
+
+From the study folder, run in this order:
+\begin{itemize}
+\item \texttt{python3 -m pytest -q tests}
+\item \texttt{python3 src/verify\_theory.py} and \texttt{python3 src/verify\_bib.py}
+\item \texttt{python3 src/experiments.py --check}
+\item \texttt{python3 src/build\_tables.py} and \texttt{python3 src/make\_figures.py}
+\item \texttt{tectonic -X compile latex/main.tex}
+\item \texttt{python3 src/check\_numbers.py --json}
+\item \texttt{python3 src/build\_package.py}
+\end{itemize}
+A full re-run of the conditions takes about a minute on four CPU workers
+(\texttt{experiments.py --force --workers 4}, then \texttt{experiments.py --merge});
+the merged results file is byte-identical across runs.
+
+\paragraph{AI use disclosure.}
+This study was carried out under the author's direction with the assistance of an AI
+agent (model formulation, implementation, experiments, analysis, figures, tables,
+drafting and number verification). The author reviewed the results and limitations and
+takes full responsibility for the content.
+
+\bibliography{refs}
+
+\end{document}

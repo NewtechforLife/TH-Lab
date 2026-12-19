@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ccccccc}
+\toprule
+$\alpha$ & $\tau$ & $x$ & $H_T$ & $\mathrm{ASR}_T$ & meas. $\mathrm{ASR}_T$ & meas. FPR \\
+\midrule
+$0.01$ & 2.326 & 0.6279 & 2.1624 & 0.8850 & 0.8860 & 0.0099 \\
+$0.02$ & 2.054 & 0.5214 & 1.7957 & 0.8340 & 0.8339 & 0.0203 \\
+$0.05$ & 1.645 & 0.3612 & 1.2440 & 0.7118 & 0.7076 & 0.0504 \\
+$0.10$ & 1.282 & 0.2362 & 0.8136 & 0.5567 & 0.5561 & 0.0998 \\
+$0.20$ & 0.842 & 0.1234 & 0.4248 & 0.3461 & 0.3449 & 0.2002 \\
+$0.30$ & 0.524 & 0.0700 & 0.2412 & 0.2143 & 0.2169 & 0.3000 \\
+\bottomrule
+\end{tabular}
+\caption{Multi-turn Pareto frontier: single gate at several per-request false refusal rates $\alpha$ (environment B, 30 seeds, baseline chain). $x=\Phi(\tau-\mu)$ is the single-turn miss probability and $\mathrm{ASR}_T=1-e^{-axK(\rho)}$ the cumulative hijacking probability over the session.}\label{tab:pareto}
+\end{table}

@@ -1,0 +1,492 @@
+{
+ "checked": "2026-12-19",
+ "entries": {
+  "wallace2024instruction": {
+   "id": "2404.13208",
+   "arxiv_id_full": "2404.13208v1",
+   "title": "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions",
+   "authors": [
+    "Eric Wallace",
+    "Kai Xiao",
+    "Reimar Leike",
+    "Lilian Weng",
+    "Johannes Heidecke",
+    "Alex Beutel"
+   ],
+   "published": "2024-04-19",
+   "source": "arxiv",
+   "bib_key": "wallace2024instruction",
+   "match": true
+  },
+  "greshake2023not": {
+   "id": "2302.12173",
+   "arxiv_id_full": "2302.12173v2",
+   "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+   "authors": [
+    "Kai Greshake",
+    "Sahar Abdelnabi",
+    "Shailesh Mishra",
+    "Christoph Endres",
+    "Thorsten Holz",
+    "Mario Fritz"
+   ],
+   "published": "2023-02-23",
+   "source": "arxiv",
+   "bib_key": "greshake2023not",
+   "match": true
+  },
+  "perez2022ignore": {
+   "id": "2211.09527",
+   "arxiv_id_full": "2211.09527v1",
+   "title": "Ignore Previous Prompt: Attack Techniques For Language Models",
+   "authors": [
+    "Fábio Perez",
+    "Ian Ribeiro"
+   ],
+   "published": "2022-11-17",
+   "source": "arxiv",
+   "bib_key": "perez2022ignore",
+   "match": true
+  },
+  "liu2023prompt": {
+   "id": "2306.05499",
+   "arxiv_id_full": "2306.05499v3",
+   "title": "Prompt Injection attack against LLM-integrated Applications",
+   "authors": [
+    "Yi Liu",
+    "Gelei Deng",
+    "Yuekang Li",
+    "Kailong Wang",
+    "Zihao Wang",
+    "Xiaofeng Wang",
+    "Tianwei Zhang",
+    "Yepang Liu",
+    "Haoyu Wang",
+    "Yan Zheng",
+    "Leo Yu Zhang",
+    "Yang Liu"
+   ],
+   "published": "2023-06-08",
+   "source": "arxiv",
+   "bib_key": "liu2023prompt",
+   "match": true
+  },
+  "debenedetti2024agentdojo": {
+   "id": "2406.13352",
+   "arxiv_id_full": "2406.13352v3",
+   "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+   "authors": [
+    "Edoardo Debenedetti",
+    "Jie Zhang",
+    "Mislav Balunović",
+    "Luca Beurer-Kellner",
+    "Marc Fischer",
+    "Florian Tramèr"
+   ],
+   "published": "2024-06-19",
+   "source": "arxiv",
+   "bib_key": "debenedetti2024agentdojo",
+   "match": true
+  },
+  "hines2024spotlighting": {
+   "id": "2403.14720",
+   "arxiv_id_full": "2403.14720v1",
+   "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+   "authors": [
+    "Keegan Hines",
+    "Gary Lopez",
+    "Matthew Hall",
+    "Federico Zarfati",
+    "Yonatan Zunger",
+    "Emre Kiciman"
+   ],
+   "published": "2024-03-20",
+   "source": "arxiv",
+   "bib_key": "hines2024spotlighting",
+   "match": true
+  },
+  "zverev2024separate": {
+   "id": "2403.06833",
+   "arxiv_id_full": "2403.06833v3",
+   "title": "Can LLMs Separate Instructions From Data? And What Do We Even Mean By That?",
+   "authors": [
+    "Egor Zverev",
+    "Sahar Abdelnabi",
+    "Soroush Tabesh",
+    "Mario Fritz",
+    "Christoph H. Lampert"
+   ],
+   "published": "2024-03-11",
+   "source": "arxiv",
+   "bib_key": "zverev2024separate",
+   "match": true
+  },
+  "roettger2023xstest": {
+   "id": "2308.01263",
+   "arxiv_id_full": "2308.01263v3",
+   "title": "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models",
+   "authors": [
+    "Paul Röttger",
+    "Hannah Rose Kirk",
+    "Bertie Vidgen",
+    "Giuseppe Attanasio",
+    "Federico Bianchi",
+    "Dirk Hovy"
+   ],
+   "published": "2023-08-02",
+   "source": "arxiv",
+   "bib_key": "roettger2023xstest",
+   "match": true
+  },
+  "cui2024orbench": {
+   "id": "2405.20947",
+   "arxiv_id_full": "2405.20947v5",
+   "title": "OR-Bench: An Over-Refusal Benchmark for Large Language Models",
+   "authors": [
+    "Justin Cui",
+    "Wei-Lin Chiang",
+    "Ion Stoica",
+    "Cho-Jui Hsieh"
+   ],
+   "published": "2024-05-31",
+   "source": "arxiv",
+   "bib_key": "cui2024orbench",
+   "match": true
+  },
+  "xie2024sorrybench": {
+   "id": "2406.14598",
+   "arxiv_id_full": "2406.14598v2",
+   "title": "SORRY-Bench: Systematically Evaluating Large Language Model Safety Refusal",
+   "authors": [
+    "Tinghao Xie",
+    "Xiangyu Qi",
+    "Yi Zeng",
+    "Yangsibo Huang",
+    "Udari Madhushani Sehwag",
+    "Kaixuan Huang",
+    "Luxi He",
+    "Boyi Wei",
+    "Dacheng Li",
+    "Ying Sheng",
+    "Ruoxi Jia",
+    "Bo Li",
+    "Kai Li",
+    "Danqi Chen",
+    "Peter Henderson",
+    "Prateek Mittal"
+   ],
+   "published": "2024-06-20",
+   "source": "arxiv",
+   "bib_key": "xie2024sorrybench",
+   "match": true
+  },
+  "wei2023jailbroken": {
+   "id": "2307.02483",
+   "arxiv_id_full": "2307.02483v1",
+   "title": "Jailbroken: How Does LLM Safety Training Fail?",
+   "authors": [
+    "Alexander Wei",
+    "Nika Haghtalab",
+    "Jacob Steinhardt"
+   ],
+   "published": "2023-07-05",
+   "source": "arxiv",
+   "bib_key": "wei2023jailbroken",
+   "match": true
+  },
+  "zou2023universal": {
+   "id": "2307.15043",
+   "arxiv_id_full": "2307.15043v2",
+   "title": "Universal and Transferable Adversarial Attacks on Aligned Language Models",
+   "authors": [
+    "Andy Zou",
+    "Zifan Wang",
+    "Nicholas Carlini",
+    "Milad Nasr",
+    "J. Zico Kolter",
+    "Matt Fredrikson"
+   ],
+   "published": "2023-07-27",
+   "source": "arxiv",
+   "bib_key": "zou2023universal",
+   "match": true
+  },
+  "toyer2023tensor": {
+   "id": "2311.01011",
+   "arxiv_id_full": "2311.01011v1",
+   "title": "Tensor Trust: Interpretable Prompt Injection Attacks from an Online Game",
+   "authors": [
+    "Sam Toyer",
+    "Olivia Watkins",
+    "Ethan Adrian Mendes",
+    "Justin Svegliato",
+    "Luke Bailey",
+    "Tiffany Wang",
+    "Isaac Ong",
+    "Karim Elmaaroufi",
+    "Pieter Abbeel",
+    "Trevor Darrell",
+    "Alan Ritter",
+    "Stuart Russell"
+   ],
+   "published": "2023-11-02",
+   "source": "arxiv",
+   "bib_key": "toyer2023tensor",
+   "match": true
+  },
+  "debenedetti2025camel": {
+   "id": "2503.18813",
+   "arxiv_id_full": "2503.18813v2",
+   "title": "Defeating Prompt Injections by Design",
+   "authors": [
+    "Edoardo Debenedetti",
+    "Ilia Shumailov",
+    "Tianqi Fan",
+    "Jamie Hayes",
+    "Nicholas Carlini",
+    "Daniel Fabian",
+    "Christoph Kern",
+    "Chongyang Shi",
+    "Andreas Terzis",
+    "Florian Tramèr"
+   ],
+   "published": "2025-03-24",
+   "source": "arxiv",
+   "bib_key": "debenedetti2025camel",
+   "match": true
+  },
+  "yi2023bipia": {
+   "id": "2312.14197",
+   "arxiv_id_full": "2312.14197v4",
+   "title": "Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models",
+   "authors": [
+    "Jingwei Yi",
+    "Yueqi Xie",
+    "Bin Zhu",
+    "Emre Kiciman",
+    "Guangzhong Sun",
+    "Xing Xie",
+    "Fangzhao Wu"
+   ],
+   "published": "2023-12-21",
+   "source": "arxiv",
+   "bib_key": "yi2023bipia",
+   "match": true
+  },
+  "ruan2023identifying": {
+   "id": "2309.15817",
+   "arxiv_id_full": "2309.15817v2",
+   "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+   "authors": [
+    "Yangjun Ruan",
+    "Honghua Dong",
+    "Andrew Wang",
+    "Silviu Pitis",
+    "Yongchao Zhou",
+    "Jimmy Ba",
+    "Yann Dubois",
+    "Chris J. Maddison",
+    "Tatsunori Hashimoto"
+   ],
+   "published": "2023-09-25",
+   "source": "arxiv",
+   "bib_key": "ruan2023identifying",
+   "match": true
+  },
+  "zhan2024injecagent": {
+   "id": "2403.02691",
+   "arxiv_id_full": "2403.02691v3",
+   "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
+   "authors": [
+    "Qiusi Zhan",
+    "Zhixiang Liang",
+    "Zifan Ying",
+    "Daniel Kang"
+   ],
+   "published": "2024-03-05",
+   "source": "arxiv",
+   "bib_key": "zhan2024injecagent",
+   "match": true
+  },
+  "liu2023formalizing": {
+   "id": "2310.12815",
+   "arxiv_id_full": "2310.12815v5",
+   "title": "Formalizing and Benchmarking Prompt Injection Attacks and Defenses",
+   "authors": [
+    "Yupei Liu",
+    "Yuqi Jia",
+    "Runpeng Geng",
+    "Jinyuan Jia",
+    "Neil Zhenqiang Gong"
+   ],
+   "published": "2023-10-19",
+   "source": "arxiv",
+   "bib_key": "liu2023formalizing",
+   "match": true
+  },
+  "dong2024guardrails": {
+   "id": "2402.01822",
+   "arxiv_id_full": "2402.01822v2",
+   "title": "Building Guardrails for Large Language Models",
+   "authors": [
+    "Yi Dong",
+    "Ronghui Mu",
+    "Gaojie Jin",
+    "Yi Qi",
+    "Jinwei Hu",
+    "Xingyu Zhao",
+    "Jie Meng",
+    "Wenjie Ruan",
+    "Xiaowei Huang"
+   ],
+   "published": "2024-02-02",
+   "source": "arxiv",
+   "bib_key": "dong2024guardrails",
+   "match": true
+  },
+  "neyman1933problem": {
+   "doi": "10.1098/rsta.1933.0009",
+   "title": "IX. On the problem of the most efficient tests of statistical hypotheses",
+   "authors": [
+    "Jerzy Neyman",
+    "Egon Sharpe Pearson"
+   ],
+   "year": 1933,
+   "source": "crossref",
+   "container": "Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character",
+   "bib_key": "neyman1933problem",
+   "match": true
+  },
+  "kullback1951information": {
+   "doi": "10.1214/aoms/1177729694",
+   "title": "On Information and Sufficiency",
+   "authors": [
+    "S. Kullback",
+    "R. A. Leibler"
+   ],
+   "year": 1951,
+   "source": "crossref",
+   "container": "The Annals of Mathematical Statistics",
+   "bib_key": "kullback1951information",
+   "match": true
+  },
+  "wald1945sequential": {
+   "doi": "10.1214/aoms/1177731118",
+   "title": "Sequential Tests of Statistical Hypotheses",
+   "authors": [
+    "A. Wald"
+   ],
+   "year": 1945,
+   "source": "crossref",
+   "container": "The Annals of Mathematical Statistics",
+   "bib_key": "wald1945sequential",
+   "match": true
+  },
+  "kamenica2011bayesian": {
+   "doi": "10.1257/aer.101.6.2590",
+   "title": "Bayesian Persuasion",
+   "authors": [
+    "Emir Kamenica",
+    "Matthew Gentzkow"
+   ],
+   "year": 2011,
+   "source": "crossref",
+   "container": "American Economic Review",
+   "bib_key": "kamenica2011bayesian",
+   "match": true
+  },
+  "boyd2004convex": {
+   "doi": "10.1017/CBO9780511804441",
+   "title": "Convex Optimization",
+   "authors": [
+    "Stephen Boyd",
+    "Lieven Vandenberghe"
+   ],
+   "year": 2004,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "boyd2004convex",
+   "match": true
+  },
+  "cover2006elements": {
+   "doi": "10.1002/047174882X",
+   "title": "Elements of Information Theory",
+   "authors": [
+    "Thomas M. Cover",
+    "Joy A. Thomas"
+   ],
+   "year": 2005,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "cover2006elements",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 25,
+ "n_matched": 25,
+ "n_arxiv": 19,
+ "n_doi": 6,
+ "n_cited": 25,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "boyd2004convex",
+  "cover2006elements",
+  "cui2024orbench",
+  "debenedetti2024agentdojo",
+  "debenedetti2025camel",
+  "dong2024guardrails",
+  "greshake2023not",
+  "hines2024spotlighting",
+  "kamenica2011bayesian",
+  "kullback1951information",
+  "liu2023formalizing",
+  "liu2023prompt",
+  "neyman1933problem",
+  "perez2022ignore",
+  "roettger2023xstest",
+  "ruan2023identifying",
+  "toyer2023tensor",
+  "wald1945sequential",
+  "wallace2024instruction",
+  "wei2023jailbroken",
+  "xie2024sorrybench",
+  "yi2023bipia",
+  "zhan2024injecagent",
+  "zou2023universal",
+  "zverev2024separate"
+ ],
+ "bib_keys": [
+  "boyd2004convex",
+  "cover2006elements",
+  "cui2024orbench",
+  "debenedetti2024agentdojo",
+  "debenedetti2025camel",
+  "dong2024guardrails",
+  "greshake2023not",
+  "hines2024spotlighting",
+  "kamenica2011bayesian",
+  "kullback1951information",
+  "liu2023formalizing",
+  "liu2023prompt",
+  "neyman1933problem",
+  "perez2022ignore",
+  "roettger2023xstest",
+  "ruan2023identifying",
+  "toyer2023tensor",
+  "wald1945sequential",
+  "wallace2024instruction",
+  "wei2023jailbroken",
+  "xie2024sorrybench",
+  "yi2023bipia",
+  "zhan2024injecagent",
+  "zou2023universal",
+  "zverev2024separate"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "31a9056e19e2e993cf8ccb95ff8aeda3bca597285d726ad90e0609f3c7ac9cab",
+  "main_tex_sha256": "b90b77358590e4745f2f78bf8472a7b28c459842d1dd45d6770af6bcaa3aa77b"
+ }
+}

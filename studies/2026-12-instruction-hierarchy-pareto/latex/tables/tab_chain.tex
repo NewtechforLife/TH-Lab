@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{cccccccc}
+\toprule
+sweep & $T$ & $\rho$ & $K(\rho)$ & $H_T$ & $\mathrm{ASR}_T$ & meas. $\mathrm{ASR}_T$ & meas. FPR \\
+\midrule
+rho & 8 & 0.00 & 19.200 & 1.3872 & 0.7502 & 0.7495 & 0.0503 \\
+rho & 8 & 0.02 & 18.763 & 1.3556 & 0.7422 & 0.7416 & 0.0506 \\
+rho & 8 & 0.05 & 18.147 & 1.3111 & 0.7305 & 0.7309 & 0.0501 \\
+rho & 8 & 0.10 & 17.219 & 1.2440 & 0.7118 & 0.7101 & 0.0500 \\
+rho & 8 & 0.20 & 15.678 & 1.1327 & 0.6778 & 0.6776 & 0.0499 \\
+rho & 8 & 0.50 & 12.806 & 0.9252 & 0.6036 & 0.6044 & 0.0507 \\
+T & 1 & 0.10 & 1.000 & 0.0722 & 0.0697 & 0.0702 & 0.0486 \\
+T & 2 & 0.10 & 2.400 & 0.1734 & 0.1592 & 0.1582 & 0.0489 \\
+T & 4 & 0.10 & 6.244 & 0.4511 & 0.3631 & 0.3600 & 0.0500 \\
+T & 6 & 0.10 & 11.258 & 0.8133 & 0.5566 & 0.5548 & 0.0505 \\
+T & 8 & 0.10 & 17.219 & 1.2440 & 0.7118 & 0.7128 & 0.0504 \\
+T & 12 & 0.10 & 31.297 & 2.2612 & 0.8958 & 0.8948 & 0.0500 \\
+\bottomrule
+\end{tabular}
+\caption{Multi-turn erosion chain (environment B, $\IhNumSess$ sessions per seed, 30 seeds, $a=\IhA$, $b=\IhB$, $\delta=\IhDelta$; gate fixed at FPR $=\IhAlpha$, $x=\IhAsrSingleBase$). $K(\rho)=T+b\sum_t m_t$ is the effective exposure and $H_T=axK(\rho)$ the cumulative hazard. The $\rho=0$ row is the quadratic-growth limit; the two blocks change one parameter at a time from the baseline ($T=\IhT$, $\rho=\IhRho$).}\label{tab:chain}
+\end{table}

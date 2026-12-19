@@ -1,0 +1,75 @@
+{
+ "groups": {
+  "single_quadrature": {
+   "passed": true,
+   "n": 88,
+   "max_err": 7.930277962087118e-12,
+   "detail": "quadrature of FPR/ASR vs closed form; ROC identity; monotonicity"
+  },
+  "dual_foc": {
+   "passed": true,
+   "n": 18,
+   "max_err": 2.2204460492503128e-11,
+   "detail": "finite-difference FOC of the NP Lagrangian; 13x13 local grid cannot beat it"
+  },
+  "dual_dominance": {
+   "passed": true,
+   "n": 577,
+   "max_err": 1.3322676295501878e-15,
+   "detail": "dominance strict iff w+q!=1; boundary collapse; gap sign; q=0 limit"
+  },
+  "gap_identity": {
+   "passed": true,
+   "n": 108,
+   "max_err": 4.440892098500626e-16,
+   "detail": "threshold gap identity and likelihood-ratio parametrisation"
+  },
+  "escal_boundaries": {
+   "passed": true,
+   "n": 31,
+   "max_err": 2.220446049250313e-16,
+   "detail": "three-action boundaries tie; open-band condition; width; collapse onto lam/(1+lam)"
+  },
+  "escal_optimum": {
+   "passed": true,
+   "n": 27,
+   "max_err": 1.3877787807814457e-11,
+   "detail": "quadrature of FPR/ASR/band mass; 9x9 band grid; two-action FD optimum"
+  },
+  "chain_recursion": {
+   "passed": true,
+   "n": 188,
+   "max_err": 3.5857426153762974e-08,
+   "detail": "explicit m_t/sum/K/H recursions, FD derivative, survival product, asymptotics"
+  },
+  "kkt": {
+   "passed": true,
+   "n": 58,
+   "max_err": 1.0547823972556141e-10,
+   "detail": "active constraint; 201x201 (tau,rho) grid; FD FOC; envelope eta; infeasible branch"
+  },
+  "kkt_corners": {
+   "passed": true,
+   "n": 18,
+   "max_err": 7.825731046935376e-16,
+   "detail": "corner0 / corner1 inequalities; T=1 degenerate sanitization; non-monotone g counterexample; x=1 feasibility boundary"
+  },
+  "monte_carlo_spot": {
+   "passed": true,
+   "n": 8,
+   "max_err": 1.5232693882863784,
+   "detail": "independent numpy MC of gates, escalation band and chain (max z <= 4.5)"
+  },
+  "limits": {
+   "passed": true,
+   "n": 14,
+   "max_err": 2.7755575615628914e-17,
+   "detail": "endpoint limits, provenance boundary limits, weighted decomposition"
+  }
+ },
+ "_summary": {
+  "n_groups": 11,
+  "n_checks": 1135,
+  "all_passed": true
+ }
+}
