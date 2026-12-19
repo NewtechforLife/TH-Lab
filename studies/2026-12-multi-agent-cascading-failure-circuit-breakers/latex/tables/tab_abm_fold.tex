@@ -1,0 +1,39 @@
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{llccc}
+\toprule
+condition & group & closed form & measured [95\% CI] & resid. \\
+\midrule
+b\_fold\_00 & b\_fold & 0.4709 & 0.4708 [0.4706, 0.4710] & -0.0001 \\
+b\_fold\_01 & b\_fold & 0.5914 & 0.5916 [0.5914, 0.5918] & +0.0002 \\
+b\_fold\_02 & b\_fold & 0.7268 & 0.7269 [0.7266, 0.7272] & +0.0001 \\
+b\_fold\_03 & b\_fold & 0.8375 & 0.8378 [0.8375, 0.8382] & +0.0004 \\
+b\_fold\_04 & b\_fold & 0.9532 & 0.9532 [0.9527, 0.9536] & -0.0000 \\
+b\_fold\_05 & b\_fold & 1.0260 & 1.0263 [1.0256, 1.0271] & +0.0003 \\
+b\_fold\_06 & b\_fold & 1.1240 & 1.1239 [1.1228, 1.1248] & -0.0001 \\
+b\_fold\_07 & b\_fold & 4.4000 & 4.3825 [4.3802, 4.3848] & -0.0175 \\
+b\_fold\_08 & b\_fold & 4.6500 & 4.6503 [4.6489, 4.6518] & +0.0003 \\
+b\_fold\_09 & b\_fold & 5.0000 & 5.0001 [4.9983, 5.0018] & +0.0001 \\
+b\_fold\_r\_00 & b\_fold\_r & 0.8284 & 0.8286 [0.8283, 0.8289] & +0.0002 \\
+b\_fold\_r\_01 & b\_fold\_r & 0.8873 & 0.8874 [0.8870, 0.8877] & +0.0001 \\
+b\_fold\_r\_02 & b\_fold\_r & 0.9501 & 0.9505 [0.9500, 0.9509] & +0.0004 \\
+b\_fold\_r\_03 & b\_fold\_r & 0.9881 & 0.9882 [0.9876, 0.9887] & +0.0000 \\
+b\_fold\_r\_04 & b\_fold\_r & 1.0369 & 1.0365 [1.0357, 1.0372] & -0.0004 \\
+b\_fold\_r\_05 & b\_fold\_r & 1.0972 & 1.0976 [1.0961, 1.0991] & +0.0004 \\
+b\_fold\_r\_06 & b\_fold\_r & --- & 26.6265 [26.4959, 26.7477] & --- \\
+b\_fold\_alpha\_00 & b\_fold\_alpha & 1.0431 & 1.0430 [1.0426, 1.0433] & -0.0001 \\
+b\_fold\_alpha\_01 & b\_fold\_alpha & 1.0509 & 1.0509 [1.0505, 1.0512] & +0.0000 \\
+b\_fold\_alpha\_02 & b\_fold\_alpha & 1.0630 & 1.0634 [1.0628, 1.0640] & +0.0004 \\
+b\_fold\_alpha\_03 & b\_fold\_alpha & 1.0866 & 1.0858 [1.0849, 1.0867] & -0.0008 \\
+b\_fold\_alpha\_04 & b\_fold\_alpha & 4.1500 & 4.1461 [4.1450, 4.1472] & -0.0039 \\
+b\_cap\_00 & b\_cap & 0.8900 & 0.8900 [0.8898, 0.8902] & -0.0000 \\
+b\_cap\_01 & b\_cap & 1.1089 & 1.1089 [1.1084, 1.1095] & +0.0001 \\
+b\_cap\_02 & b\_cap & 1.2689 & 1.2707 [1.2694, 1.2721] & +0.0018 \\
+b\_cap\_03 & b\_cap & 2.6273 & 2.6273 [2.6265, 2.6281] & -0.0000 \\
+b\_cap\_04 & b\_cap & 3.7034 & 3.7037 [3.7026, 3.7047] & +0.0003 \\
+b\_cap\_05 & b\_cap & 4.4500 & 4.4435 [4.4419, 4.4451] & -0.0065 \\
+\bottomrule
+\end{tabular}
+\caption{Environment B (agent-level, one-slot retry pipeline): the fold sweeps of environment A repeated on a different code path and random stream. Conditions with an infinite closed form are storms that run away.}\label{tab:abm-fold}
+\end{table*}

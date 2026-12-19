@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+$\rho$ & closed form & measured [95\% CI] & resid. & storm pred./meas. \\
+\midrule
+0.45 & 0.4709 & 0.4710 [0.4708, 0.4713] & +0.0002 & 0 / 0 \\
+0.55 & 0.5914 & 0.5918 [0.5915, 0.5920] & +0.0004 & 0 / 0 \\
+0.65 & 0.7268 & 0.7269 [0.7266, 0.7272] & +0.0001 & 0 / 0 \\
+0.72 & 0.8375 & 0.8368 [0.8364, 0.8371] & -0.0007 & 0 / 0 \\
+0.78 & 0.9532 & 0.9539 [0.9532, 0.9546] & +0.0007 & 0 / 0 \\
+0.81 & 1.0260 & 1.0260 [1.0253, 1.0267] & +0.0000 & 0 / 0 \\
+0.84 & 1.1240 & 1.1277 [1.1264, 1.1288] & +0.0036 & 0 / 0 \\
+0.88 & 4.4000 & 4.3908 [4.3815, 4.3986] & -0.0092 & 1 / 1 \\
+0.93 & 4.6500 & 4.6486 [4.6464, 4.6508] & -0.0014 & 1 / 1 \\
+1.00 & 5.0000 & 4.9997 [4.9973, 5.0022] & -0.0003 & 1 / 1 \\
+\bottomrule
+\end{tabular}
+\caption{Retry-storm fold: base-load sweep (environment A, \CasNumSeeds{} seeds, \CasSlotsA{} slots of \CasCAgg{} capacity units each). Below $\rho_c=\CasRhoC$ the closed form is the stable root $x_-$ of $\rho=x-ux^{\alpha+1}$; above it the load jumps to the saturated equilibrium $x=\rho/(1-r)$. The storm event is the jump.}\label{tab:fold}
+\end{table}

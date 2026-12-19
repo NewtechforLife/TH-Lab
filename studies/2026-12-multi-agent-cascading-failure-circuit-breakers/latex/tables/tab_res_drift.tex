@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{ccccc}
+\toprule
+$s$ & closed form & measured [95\% CI] & resid. & resonance pred./meas. \\
+\midrule
+0.05 & 0.9991 & 0.9992 [0.9990, 0.9994] & +0.0001 & 1 / 1 \\
+0.10 & 0.9044 & 0.9048 [0.9027, 0.9069] & +0.0003 & 1 / 1 \\
+0.15 & 0.7335 & 0.7364 [0.7327, 0.7395] & +0.0029 & 1 / 1 \\
+0.20 & 0.5953 & 0.5931 [0.5890, 0.5972] & -0.0023 & 1 / 1 \\
+0.25 & 0.4950 & 0.4941 [0.4910, 0.4975] & -0.0009 & 0 / 0 \\
+0.30 & 0.4215 & 0.4226 [0.4185, 0.4272] & +0.0011 & 0 / 0 \\
+0.45 & 0.2889 & 0.2870 [0.2832, 0.2909] & -0.0018 & 0 / 0 \\
+0.60 & 0.2188 & 0.2192 [0.2161, 0.2222] & +0.0003 & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\caption{Load resonance: clock-drift sweep at cycle $k=3$ (environment A, cohort $N=\CasNCoh$, capacity $C=\CasCap$). The closed form is the expected fraction $\mathrm{erf}(1/(2\sqrt2\,k s))$ of the cohort that fires in the nominal slot; resonance means a peak above capacity.}\label{tab:res-drift}
+\end{table}

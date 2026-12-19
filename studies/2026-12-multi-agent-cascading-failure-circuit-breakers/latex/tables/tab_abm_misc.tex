@@ -1,0 +1,47 @@
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{llccc}
+\toprule
+condition & group & closed form & measured [95\% CI] & resid. \\
+\midrule
+b\_res\_drift\_00 & b\_res\_drift & 0.9991 & 0.9992 [0.9989, 0.9994] & +0.0000 \\
+b\_res\_drift\_01 & b\_res\_drift & 0.7335 & 0.7352 [0.7320, 0.7384] & +0.0017 \\
+b\_res\_drift\_02 & b\_res\_drift & 0.4215 & 0.4218 [0.4180, 0.4253] & +0.0003 \\
+b\_res\_drift\_03 & b\_res\_drift & 0.2889 & 0.2878 [0.2844, 0.2917] & -0.0011 \\
+b\_res\_drift\_04 & b\_res\_drift & 0.2188 & 0.2209 [0.2177, 0.2243] & +0.0021 \\
+b\_res\_k\_00 & b\_res\_k & 0.9044 & 0.9034 [0.9016, 0.9052] & -0.0010 \\
+b\_res\_k\_01 & b\_res\_k & 0.5953 & 0.5945 [0.5910, 0.5981] & -0.0008 \\
+b\_res\_k\_02 & b\_res\_k & 0.4215 & 0.4234 [0.4198, 0.4271] & +0.0019 \\
+b\_res\_k\_03 & b\_res\_k & 0.2611 & 0.2611 [0.2579, 0.2641] & -0.0000 \\
+b\_res\_k\_04 & b\_res\_k & 0.1650 & 0.1650 [0.1622, 0.1679] & -0.0000 \\
+b\_res\_unif\_00 & b\_res\_unif & 1.0000 & 1.0000 [1.0000, 1.0000] & +0.0000 \\
+b\_res\_unif\_01 & b\_res\_unif & 0.3750 & 0.3751 [0.3723, 0.3781] & +0.0001 \\
+b\_res\_unif\_02 & b\_res\_unif & 0.2593 & 0.2627 [0.2597, 0.2657] & +0.0034 \\
+b\_res\_unif\_03 & b\_res\_unif & 0.1520 & 0.1528 [0.1503, 0.1554] & +0.0008 \\
+b\_res\_unif\_04 & b\_res\_unif & 0.0837 & 0.0848 [0.0826, 0.0869] & +0.0011 \\
+b\_res\_unif\_05 & b\_res\_unif & 0.0469 & 0.0470 [0.0453, 0.0485] & +0.0001 \\
+b\_breaker\_k\_00 & b\_breaker\_k & 1.0000 & 1.0000 [1.0000, 1.0000] & +0.0000 \\
+b\_breaker\_k\_01 & b\_breaker\_k & 0.6321 & 0.6325 [0.6280, 0.6374] & +0.0004 \\
+b\_breaker\_k\_02 & b\_breaker\_k & 0.2642 & 0.2656 [0.2617, 0.2696] & +0.0014 \\
+b\_breaker\_k\_03 & b\_breaker\_k & 0.0803 & 0.0791 [0.0761, 0.0818] & -0.0012 \\
+b\_breaker\_k\_04 & b\_breaker\_k & 0.0190 & 0.0187 [0.0177, 0.0197] & -0.0003 \\
+b\_breaker\_k\_05 & b\_breaker\_k & 0.0006 & 0.0005 [0.0003, 0.0007] & -0.0001 \\
+b\_cooldown\_00 & b\_cooldown & 9.0000 & 9.1583 [8.8606, 9.4745] & +0.1583 \\
+b\_cooldown\_01 & b\_cooldown & 4.0000 & 3.9783 [3.8044, 4.1511] & -0.0217 \\
+b\_cooldown\_02 & b\_cooldown & 2.3333 & 2.3078 [2.1811, 2.4417] & -0.0256 \\
+b\_cooldown\_03 & b\_cooldown & 1.0000 & 0.9928 [0.9183, 1.0661] & -0.0072 \\
+b\_cooldown\_04 & b\_cooldown & 0.2500 & 0.2322 [0.2067, 0.2583] & -0.0178 \\
+b\_cooldown\_05 & b\_cooldown & 0.0000 & 0.0000 [0.0000, 0.0000] & +0.0000 \\
+b\_bulk\_00 & b\_bulk & 0.4300 & 0.4278 [0.4194, 0.4359] & -0.0022 \\
+b\_bulk\_01 & b\_bulk & 0.2020 & 0.2064 [0.2009, 0.2123] & +0.0044 \\
+b\_bulk\_02 & b\_bulk & 0.1108 & 0.1085 [0.1040, 0.1127] & -0.0023 \\
+b\_bulk\_03 & b\_bulk & 0.0743 & 0.0731 [0.0694, 0.0771] & -0.0012 \\
+b\_bulk\_04 & b\_bulk & 0.0597 & 0.0615 [0.0581, 0.0649] & +0.0018 \\
+b\_bulk\_05 & b\_bulk & 0.0539 & 0.0554 [0.0520, 0.0587] & +0.0015 \\
+b\_bulk\_06 & b\_bulk & 0.0506 & 0.0510 [0.0476, 0.0547] & +0.0004 \\
+b\_bulk\_07 & b\_bulk & 0.0501 & 0.0527 [0.0492, 0.0560] & +0.0026 \\
+\bottomrule
+\end{tabular}
+\caption{Environment B: resonance, breaker threshold, cooldown and bulkhead sweeps repeated on the agent/graph code path (breakers for $k$, blocked healthy slots for the cooldown, all-domain failure for the bulkhead).}\label{tab:abm-misc}
+\end{table*}

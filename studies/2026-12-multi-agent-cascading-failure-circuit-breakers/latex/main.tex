@@ -1,0 +1,925 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\Wzero}{W_0}
+\newcommand{\Pois}{\mathrm{Pois}}
+
+\input{macros}
+
+\title{\bf Circuit Breakers for the Agent Swarm:\\[2pt]
+\large Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in
+Simultaneously Deployed Multi-Agent Systems}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Many AI agents are now deployed at once against the same APIs, quota pools, market venues
+and cloud capacity. When that shared dependency degrades, each agent retries, the retries
+add load, the added load causes more failures, and the failure can spread through a web of
+dependencies until the whole fleet is stalled. We model this as a mean-field load equation
+with congestion feedback and derive closed-form thresholds for the three mechanisms that
+drive it, and for the four settings of the circuit breaker that is meant to stop it. A
+retry storm begins at the fold $\rho_c=\CasRhoC$ of $\rho=F(x):=x-u x^{\alpha+1}$
+($x^\star=\CasXStar$, amplification at the fold $\CasAmpFold$), first at the capacity
+ceiling $\rho_{\rm ceil}=\CasRhoCeil$; the fold is unreachable below
+$u=\CasUMin$ and touches the ceiling at the tricritical $u=\CasUTri$; above the threshold
+the load jumps to the saturated branch $\rho/(1-r)$. A synchronised cohort of $N$ agents
+that retry on a periodic clock loses its resonance as a Gaussian clock drift $s$ spreads
+the phase: the peak fraction in the nominal slot is
+$\mathrm{erf}\!\left(\frac{1}{2\sqrt{2}\,k s}\right)$ at cycle $k$ for a persistent
+per-agent drift and $\mathrm{erf}\!\left(\frac{1}{2\sqrt{2 k}\,s}\right)$ for fresh
+per-cycle jitter, so a persistent distinct period dephases faster ($1/k$) than
+re-randomising every cycle ($1/\sqrt{k}$); at the baseline the critical drift is
+$\CasDriftCritFix$ against $\CasDriftCritFresh$. Per-attempt uniform jitter of width $J$
+peaks at $p_n(J)$, whose wave-1 value is $\CasWavePone$ and which never exceeds it for any
+later wave. On a configuration-model dependency graph the cascade is a bond-percolation
+transition with threshold $\theta_c=\CasThetaC$ at breaker coverage $\theta$; the giant
+fraction is the Lambert-$W$ root $\CasGiant$, and protecting the nodes of degree $\ge
+k_0^\star=\CasKzero$ needs coverage only $\CasThetaTgt$ (a $\CasTargetSavingPct\%$ saving
+over random coverage). A breaker that opens when a Poisson window count reaches $k$ has
+likelihood-ratio threshold $k^\star=\CasKStar$ (false-trip rate $\CasAlfStar$, miss rate
+$\CasBetStar$, Bayes risk $\CasRiskStar$), and its cooldown has the interior optimum
+$c^\star=\CasCOpt$ ($T^\star=\CasTOpt$ slots). Capping the number of attempts raises the
+fold load from $\CasRhoC$ to $\CasFoldRtwo$ (cap $2$) and $\CasFoldRthree$ (cap $3$), with
+$\rho_c(2)\propto u^{-1/2}$; and the safety--availability frontier of the threshold is the
+convex likelihood-ratio curve whose slope is $\Lambda(k)$, with cascade leverage
+$\CasLev$ and a bulkhead isolation optimum $B^\star=\CasBstar$
+($B=\CasBint$). Every statement is checked by \CasNumGroups{} independent-route numerical
+groups (\CasNumChecks{} checks, largest residual $\CasWorstErr$) and by two independent
+CPU environments (\CasNumCond{} conditions $\times$ \CasNumSeeds{} seeds;
+\CasNumCondA{} aggregate-load and \CasNumCondB{} agent/graph conditions) with binary event
+agreement \CasEvAgree{} of \CasEvTotal. The study is CPU-only, uses no language model, no
+real production trace and no human subjects. A first round of third-party adversarial
+independent verification scored $7.5/10$ (defects fixed); a second-round independent
+re-audit scored the revision $9.0/10$ with no critical or major defect, its five new
+minor items now closed (\texttt{audit\_response.md}). \textbf{No third-round re-audit of
+those minor fixes, no human peer review and no real multi-agent deployment experiment
+have been performed}; every number is conditional on the stylised model.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A single agent that calls an API, a trading venue or a cloud service is a user. A thousand
+agents released at the same moment are a load. When the shared dependency slows down the
+agents time out; when they time out they retry; when they retry the dependency slows down
+further. Cloud operators have named the resulting self-sustaining failure mode
+\emph{metastable failure} \citep{habibi2023msf,alvaro2025formal}, and the retry dynamics
+that feed it are now studied in their own right \citep{mehan2026retry,tavori2025retryguard}.
+The same three ingredients recur wherever many automated clients share one backend: a
+\textbf{retry storm} (amplification of load by retries), a \textbf{dependency cascade} (a
+failure that propagates along the graph of dependencies), and \textbf{load resonance}
+(clients whose retry clocks are synchronised so that their requests pile up in the same
+slot). Circuit breakers --- open on too many failures, stay open for a cooldown, probe once
+before closing \citep{montesi2016circuit} --- are the standard countermeasure, but their
+threshold, cooldown, backoff and placement are usually tuned by hand.
+
+The AI-agent setting sharpens the problem in three ways. First, agents are deployed in
+\emph{cohorts}: a new model version, a script that fans out over a list of tasks, or a
+market-making bot farm starts many identical clients within seconds, so their first retries
+are aligned in time. Second, agents are \emph{persistent and impatient}: they retry
+aggressively and with their own budgets, and their retry policy is often an afterthought
+\citep{gupta2026reliabilitybench,rabanser2026science}. Third, agents are being used for
+\emph{rate-limited} resources such as model APIs, where the fleet-level scheduling problem is
+already recognised \citep{mortezaagha2026rate}, and even the serving stack of the agents
+themselves shows metastable failure modes \citep{lu2026cache}. Multi-agent frameworks
+\citep{wu2023autogen,park2023generative} multiply the number of clients that share one
+credential and one quota.
+
+This paper asks a single question: \emph{when many agents are deployed at once onto a
+shared dependency, where is the critical point at which the fleet stalls, and how should
+the circuit breaker --- placement, threshold, backoff, isolation --- be set to obtain a
+Pareto-optimal safety--availability balance?} We answer it in the simplest model that keeps
+the three mechanisms, and we derive every threshold in closed form.
+
+\paragraph{What this paper adds.}
+\begin{itemize}
+\item \textbf{A retry-storm fold (Proposition~\ref{prop:fold}).} With congestion feedback
+$q(x)=q_0x^{\alpha}$ the steady-state load solves $\rho=F(x):=x-ux^{\alpha+1}$ with
+$u=rq_0$. The low-load branch folds at $x^\star=\CasXStar$ and $\rho_c=\CasRhoC$; the
+retry amplification at the fold is always $\CasAmpFold$; the stable load reaches capacity
+at $\rho_{\rm ceil}=\CasRhoCeil$; the fold is unreachable below $u=\CasUMin$ and touches the
+ceiling at the tricritical $u=\CasUTri$. Above the threshold the load jumps to the
+saturated branch $\rho/(1-r)$ (or diverges when $r=1$).
+\item \textbf{Load resonance and dephasing (Proposition~\ref{prop:res}).} A cohort with a
+persistent per-agent clock drift $s$ fires a fraction
+$\mathrm{erf}\!\left(\frac{1}{2\sqrt{2}\,k s}\right)$ of its members in the nominal slot of
+cycle $k$, against $\mathrm{erf}\!\left(\frac{1}{2\sqrt{2 k}\,s}\right)$ for fresh
+per-cycle jitter: the critical drift is $\CasDriftCritFix$ versus $\CasDriftCritFresh$ at
+the baseline. Per-attempt uniform jitter of width $J$ peaks at the inclusion--exclusion
+probability $p_n(J)$ with $p_1=p_2=1/(J+1)$ and $p_n\le p_1$ for every $n$.
+\item \textbf{Dependency cascade and breaker placement (Proposition~\ref{prop:perc}).} On a
+configuration-model graph a cascade is a bond-percolation transition at
+$\theta_c=\CasThetaC$; the giant fraction is $\CasGiant$; degree-targeted placement stops
+the cascade at coverage $\CasThetaTgt$ ($k_0^\star=\CasKzero$) instead of $\CasThetaC$; and
+the marginal value of one more protected edge is the leverage $\CasLev$.
+\item \textbf{Breaker threshold and cooldown (Proposition~\ref{prop:breaker}).} A
+Poisson-window detector has likelihood ratio $\Lambda(x)$, the Bayes threshold
+$k^\star=\CasKStar$, false-trip rate $\CasAlfStar$, miss rate $\CasBetStar$ and Bayes risk
+$\CasRiskStar$ (against $\CasRiskPrev$ and $\CasRiskNext$ at the neighbouring thresholds).
+The memoryless cooldown that balances blocked healthy traffic against probes against a sick
+dependency is $c^\star=\CasCOpt$, $T^\star=\CasTOpt$ slots.
+\item \textbf{Retry-cap design (Proposition~\ref{prop:cap}).} Capping attempts at $R$ gives
+$A_R(v)=(1-v^R)/(1-v)$ and the critical cap $R_c(\rho,v)$; with congestion feedback the
+fold load is $\CasFoldRtwo$ at cap $2$ and $\CasFoldRthree$ at cap $3$ (uncapped
+$\CasRhoC$), a $\CasRatioRtwo$ and $\CasRatioRthree$ factor.
+\item \textbf{Safety--availability frontier and isolation (Proposition~\ref{prop:frontier}).}
+The frontier of the trip threshold is the convex likelihood-ratio curve with slope
+$\Lambda(k)$; the bulkhead isolation of the fleet into $B$ independent failure domains has
+the optimum $B^\star=\CasBstar$ ($B=\CasBint$, loss $c_BB+H_bP$ falling by
+$\CasBulkGainPct\%$ from the single-domain value).
+\item \textbf{Two-environment CPU verification.} Every closed form is checked by
+\CasNumGroups{} independent-route numerical groups (\CasNumChecks{} checks) and by
+\CasNumCond{} simulation conditions in two environments with different code paths,
+dimensions and random streams (\CasNumCondA{} aggregate and \CasNumCondB{} agent/graph
+conditions, \CasNumSeeds{} seeds each).
+\end{itemize}
+
+\paragraph{What this paper does not claim.} The model is deliberately stylised: one shared
+dependency, mean-field load, Poisson degrees, a memoryless cooldown. No production trace,
+no LLM agent and no human rater was used. The derivation and number checks reported here
+are author-side; two rounds of third-party adversarial verification by separate agents
+have since scored $7.5/10$ and $9.0/10$ (no critical or major defect in the re-audit; all
+defects fixed, \texttt{audit\_response.md}), but no further re-audit of the minor fixes and
+no peer review have been done, and the parameters are illustrative rather than estimated
+from a real deployment.
+
+\section{Model}\label{sec:model}
+
+\paragraph{Agents, load and failure.} $N$ agents send requests to one shared dependency
+whose capacity is $C$ requests per slot. The base offered load is $N\lambda$ requests per
+slot and is written $\rho=N\lambda/C$. When the total offered load (base requests plus
+retries) is $x$ times capacity, a request fails with probability
+\begin{equation}
+q(x)=q_0\,x^{\alpha},\qquad \alpha>0,
+\end{equation}
+and a failed attempt is retried with probability $r$. Writing $u=r q_0$ for the retry
+intensity at full capacity, the expected number of attempts generated by one base request
+is the geometric series $A(x)=1/(1-rq(x))$ whenever $rq(x)<1$. Two facts make the model
+finite: $q$ saturates at $1$ once $x$ reaches $x_q=q_0^{-1/\alpha}$, and for $r<1$ the
+saturated load can settle at $x=\rho/(1-r)$.
+
+\paragraph{Retry timing.} A retry may be delayed. Two timing models are used.
+(i) A \emph{periodic cohort}: the $N$ agents of a cohort fire at cycle $k$ at time
+$k(T+\xi_i)$ with $\xi_i\sim\mathcal N(0,s^2)$ a persistent per-agent clock drift (or,
+in the \emph{fresh} variant, with an independent draw added every cycle).
+(ii) A \emph{per-attempt uniform jitter}: retry $n$ happens at time
+$n+\sum_{i\le n}U_i$ with $U_i$ iid uniform on $\{0,\dots,J\}$.
+
+\paragraph{Dependency graph.} Agents and services form a configuration-model graph with
+degree distribution $\{p_k\}$, mean $\langle k\rangle$ and branching factor
+$B=\langle k(k-1)\rangle/\langle k\rangle$; for a Poisson graph with mean $\kappa$,
+$B=\kappa$. A failed node transmits the failure to each neighbour independently with
+probability $p$; a fraction $\theta$ of edges is protected by a circuit breaker that
+isolates the neighbour (\emph{random placement}), or, under \emph{targeted placement},
+every node of degree $\ge k_0$ is protected.
+
+\paragraph{Circuit breaker.} A breaker watches the number $X$ of failed requests in a
+window of $W$ slots. In normal operation $X\sim\Pois(\mu_0)$ with $\mu_0=\nu W$; while the
+dependency is in an incident $X\sim\Pois(\mu_1)$ with $\mu_1=\gamma\nu W$, $\gamma>1$. It
+opens when $X\ge k$. A false trip costs $F$, a missed incident costs $H$. Once open, the
+breaker re-probes at rate $c$ per slot (mean cooldown $1/c$); a probe while the incident
+continues fails and the breaker stays open, while an incident that lasts $D$ slots with
+$D$ geometric of mean $1/b$ ends with rate $b$. A blocked healthy slot costs $v$ and a
+probe against a sick dependency costs $c_p$.
+
+\paragraph{Isolation.} The fleet can be split into $B$ independent failure domains (separate
+credentials, quota pools or replicas). Each domain fails independently with probability
+$q$ per epoch; a shared common-mode channel fails with probability $q_c$; the fleet loses
+everything only when every domain fails at once, at harm $H_b$, and each domain costs
+$c_B$ per epoch.
+
+Table~\ref{tab:params} lists the baseline parameters. All numbers are dimensionless.
+Two of them are switching values used in the sweeps rather than parameters of a formula:
+the retry cap in force $R=\CasRcap$ and the trip threshold in force $k=\CasKtrip$.
+
+\input{tables/tab_params}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Cascading failure and percolation.} The theory of cascades on random graphs goes
+back to percolation on configuration models \citep{molloy1995critical,callaway2000network,
+newman2001random}, to intentional attacks on degree-heterogeneous networks
+\citep{cohen2001breakdown}, and to cascades of overload and threshold rules
+\citep{watts2002simple,motter2002cascade,granovetter1978threshold}. Interdependent networks
+cascade further than single-layer ones \citep{buldyrev2010catastrophic}, financial
+contagion has its own centrality measure \citep{battiston2012debtrank}, and
+self-organised criticality \citep{bak1987self} is the classical picture of a system that
+tunes itself to the edge of a collapse. Branching processes with a skewed offspring
+distribution \citep{lloydsmith2005superspreading} are the related epidemic picture: a few
+transmission events dominate the size of an outbreak, which is the heterogeneity that
+degree-targeted placement exploits. Our Proposition~\ref{prop:perc} uses only the
+standard bond-percolation threshold and the Lambert-$W$ giant component, but translates
+$\theta$ into a circuit-breaker coverage and adds the degree-targeted comparison.
+
+\paragraph{Metastable failures and retry storms.} ``Metastable failure'' names a failure
+that is triggered by a perturbation and sustained by a feedback loop after the trigger is
+gone \citep{habibi2023msf}; formal analyses now model it as a switched system
+\citep{alvaro2025formal}. Retry amplification is the classic feedback: a survey of retry
+policies and their role in cascading failures \citep{mehan2026retry} and a system that
+detects self-inflicted and attack-driven retry storms \citep{tavori2025retryguard} both
+document the phenomenon. Tail latency at scale \citep{dean2013tail} and the design of
+backoff \citep{bender2014backoff} supply the timing side. Our fold in
+Proposition~\ref{prop:fold} is a minimal mean-field version of the same loop, with the
+saturation branch made explicit.
+
+\paragraph{Circuit breakers and microservices.} The circuit-breaker pattern and its
+placement in a microservice architecture are described by \citet{montesi2016circuit};
+failure diagnosis in microservice systems is surveyed by \citet{zhang2024failure}. We do
+not model message-level protocol details; the breaker enters only through a count
+threshold, a cooldown and a coverage parameter.
+
+\paragraph{AI agents at scale.} Evaluations of LLM-agent reliability under production-like
+stress \citep{gupta2026reliabilitybench} and proposals for a science of agent reliability
+\citep{rabanser2026science} show that agents fail in deployment; scheduling agent fleets
+under rate limits is already a constrained-optimisation problem \citep{mortezaagha2026rate};
+metastability has been observed in agent serving \citep{lu2026cache}; and multi-agent
+frameworks \citep{wu2023autogen,park2023generative} create the cohorts that motivate the
+synchronisation model of Proposition~\ref{prop:res}. To our knowledge no study gives
+closed-form thresholds for the fleet-level failure of simultaneously deployed agents.
+
+\section{Closed-form theory}\label{sec:theory}
+
+\subsection{Retry storm: the fold of the load equation}\label{sec:fold}
+
+In a steady state the total offered load equals the base load plus the retries it
+generates. Writing the retry amplification at load $x$ as $A(x)$ and taking expectations
+over the Poisson base load, the steady-state load $x$ solves
+\begin{equation}
+x=\frac{\rho}{1-rq(x)}\qquad\Longleftrightarrow\qquad \rho=F(x):=x-u\,x^{\alpha+1},
+\qquad u:=rq_0.
+\label{eq:foldmap}
+\end{equation}
+$F$ vanishes at $0$, rises to a unique maximum and then falls to $-\infty$.
+
+\begin{proposition}[Retry-storm fold]\label{prop:fold}
+Let $\alpha>0$, $u=rq_0\in(0,1]$, and suppose the failure probability is not saturated at
+the fold, $x^\star<x_q=q_0^{-1/\alpha}$ (equivalently $r>1/(\alpha+1)$). Then
+\begin{enumerate}
+\item[(i)] $F$ is strictly increasing on $[0,x^\star]$ and strictly decreasing on
+$[x^\star,\infty)$, with the fold at
+\begin{equation}
+x^\star=\left((\alpha+1)u\right)^{-1/\alpha},\qquad
+\rho_c=\frac{\alpha}{\alpha+1}\,x^\star .
+\label{eq:foldx}
+\end{equation}
+For $\rho<\rho_c$ the equation $\rho=F(x)$ has exactly two positive roots
+$0<x_-<x^\star<x_+$; the lower root is the stable steady state of the iteration
+$x\mapsto\rho/(1-u x^{\alpha})$ and the upper root is unstable. For $\rho=\rho_c$ the two
+roots merge; for $\rho>\rho_c$ no equilibrium with $rq(x)<1$ exists and the load runs away
+from the low branch.
+\item[(ii)] The retry amplification at the fold is independent of all parameters,
+\begin{equation}
+A(x^\star)=\frac{\alpha+1}{\alpha}.
+\label{eq:ampfold}
+\end{equation}
+\item[(iii)] Along the stable branch the load reaches capacity ($x_-=1$) at
+\begin{equation}
+\rho_{\rm ceil}=1-u .
+\label{eq:ceiling}
+\end{equation}
+The fold lies inside the capacity ceiling ($x^\star<1$) iff $u>u_{\rm tc}=1/(\alpha+1)$,
+and the fold is reachable from a feasible base load $\rho\in(0,1]$ iff
+$\rho_c<1\iff u>\alpha^{\alpha}/(\alpha+1)^{\alpha+1}$.
+\item[(iv)] The critical retry intensity at a fixed base load $\rho$ is
+\begin{equation}
+u_c(\rho)=\frac{\alpha^{\alpha}}{(\alpha+1)^{\alpha+1}\rho^{\alpha}} ,
+\label{eq:ucrit}
+\end{equation}
+provided the fold at $u_c$ is unsaturated, $\rho(\alpha+1)/\alpha<q_0^{-1/\alpha}$;
+otherwise the maximum of $F$ on $(0,x_q]$ is at the saturation boundary and the critical
+retry probability is $r_c=1-\rho/x_q$ (with $u_c=r_cq_0$). At the baseline the condition
+holds for every $\rho\le1$ because $\rho(\alpha+1)/\alpha\le3/2<2=q_0^{-1/2}$.
+\item[(v)] Because $q$ saturates at $1$ for $x\ge x_q$, the dynamics above $\rho_c$ does not
+diverge to infinity when $r<1$: the load jumps from the low branch to the \emph{saturated
+branch} $x_{\rm sat}=\rho/(1-r)$ if $x_{\rm sat}\ge x_q$, and diverges only if $r=1$ (or
+if no saturated equilibrium exists). If $r\le1/(\alpha+1)$ the fold lies beyond
+saturation and the low branch ends continuously at $x_q$ when
+$\rho=\rho_{\rm sat}:=(1-r)x_q$; more generally the threshold is
+$\rho_{\rm thr}=\max_{0<x\le x_q}F(x)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof]
+$F'(x)=1-(\alpha+1)u x^{\alpha}$ vanishes only at $x^\star$ and changes sign from $+$ to
+$-$, so $x^\star$ is the unique maximiser; $F(x^\star)=\frac{\alpha}{\alpha+1}x^\star$.
+At a positive root $x$ of $F(x)=\rho$ we have $1-u x^{\alpha}=\rho/x>0$, hence
+$rq(x)=u x^{\alpha}<1$ and the geometric series converges. The map
+$G(x)=\rho/(1-ux^{\alpha})$ has fixed points at the roots and derivative
+$G'(x)=\alpha u x^{\alpha}/(1-u x^{\alpha})>0$ at a fixed point (since $1-ux^{\alpha}=\rho/x>0$),
+and $G'(x)<1\iff ux^{\alpha}<1/(\alpha+1)\iff x<x^\star$, so $|G'|<1$ exactly for $x<x^\star$.
+Part (ii) follows from $u(x^\star)^{\alpha}=1/(\alpha+1)$.
+Part (iii): $x_-=1\iff\rho=F(1)=1-u$, and $1\le x^\star\iff(\alpha+1)u\le1$; setting
+$\rho_c=1$ in \eqref{eq:foldx} gives $u=\alpha^{\alpha}/(\alpha+1)^{\alpha+1}$. Part (iv)
+solves \eqref{eq:foldx} for $u$: the fold at $u_c$ is at $x^\star=\rho(\alpha+1)/\alpha$, which
+is below $x_q$ exactly under the stated condition; when $\rho(\alpha+1)/\alpha\ge x_q$ the
+maximum of $F$ on $(0,x_q]$ is at the boundary and $\rho=F(x_q)=(1-r)x_q$ gives
+$r_c=1-\rho/x_q$. Part (v): once $x>x_q$ the failure probability is $1$, the
+retry amplification is $1/(1-r)$ and the iteration has the fixed point $\rho/(1-r)$, which
+lies in the saturated region iff $\rho/(1-r)\ge x_q$; at the boundary $r=1/(\alpha+1)$ one
+has $x^\star=x_q$ and $F(x_q)=(1-r)x_q$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:fold} is a mean-field statement about expected load. In a finite
+system with capacity $C$ the base load $\rho$ itself fluctuates, so conditions within about
+one standard deviation $\sqrt{\rho/C}$ of $\rho_c$ are smeared by noise-induced
+transitions; the simulations below keep every grid point away from that window. For
+$\rho_{\rm sat}<\rho<\rho_c$ the saturated branch is also a stable equilibrium, so the jump
+above $\rho_c$ describes a system that follows the low branch until it disappears
+(bistability); noise can trigger an earlier transition.
+\end{remark}
+
+At the baseline ($\alpha=\CasAlpha$, $q_0=\CasQZero$, $r=\CasR$, $\rho=\CasRho$) one has
+$u=\CasU$, fold load $\rho_c=\CasRhoC$, fold position $x^\star=\CasXStar$ and
+amplification $\CasAmpFold$; the capacity ceiling is $\rho_{\rm ceil}=\CasRhoCeil$, the
+tricritical intensity is $u_{\rm tc}=\CasUTri$, the reachability bound is $\CasUMin$ and the
+critical retry probability at $\rho$ is $r_c(\rho)=\CasRCRho>1$, so the baseline sits on the
+safe branch at load $x_-=\CasXStable$. With $u=\CasU$ the saturation boundary is
+$\rho_{\rm sat}=\CasRhoSat$; at $\rho=0.88$ the saturated load is $\CasXsatPhiEight$, at
+$\rho=0.93$ it is $\CasXsatNineThree$, and at $\rho=1$ it is $\CasXsatOne$.
+
+\subsection{Load resonance and dephasing}\label{sec:res}
+
+Consider a cohort of $N$ agents that fail together (a simultaneous deployment, a shared
+outage, or a common upstream reset) and retry on a clock of period $T$. Agent $i$ has
+period $T+\xi_i$, $\xi_i\sim\mathcal N(0,s^2)$ drawn once and kept. At cycle $k$ its
+firing time is $k(T+\xi_i)=kT+k\xi_i$, so the offset from the nominal slot $kT$ is
+$k\xi_i$; the number of agents whose firing falls in the unit slot $[kT-\tfrac12,kT+\tfrac12)$
+is Binomial$(N,\pi_k)$ with $\pi_k=P(|k\xi_i|\le\tfrac12)$.
+
+\begin{proposition}[Load resonance]\label{prop:res}
+Let $N>C$ (otherwise no jitter is needed).
+\begin{enumerate}
+\item[(i)] With a persistent per-agent drift $s$ the expected peak fraction in the nominal
+slot of cycle $k$ is
+\begin{equation}
+\pi_k^{\rm fix}=\mathrm{erf}\!\left(\frac{1}{2\sqrt{2}\,k s}\right),
+\qquad\text{and with fresh per-cycle jitter}\qquad
+\pi_k^{\rm fresh}=\mathrm{erf}\!\left(\frac{1}{2\sqrt{2 k}\,s}\right).
+\label{eq:dephase}
+\end{equation}
+\item[(ii)] Resonance (a peak above capacity) occurs iff $N\pi_k>C$. The critical drift is
+\begin{equation}
+s_c^{\rm fix}(k)=\frac{1}{2k\sqrt{2}\,\mathrm{erf}^{-1}(C/N)},\qquad
+s_c^{\rm fresh}(k)=\frac{1}{2\sqrt{2k}\,\mathrm{erf}^{-1}(C/N)}.
+\label{eq:driftcrit}
+\end{equation}
+A persistent drift therefore dephases as $1/k$, while fresh jitter dephases only as
+$1/\sqrt{k}$: giving each agent a distinct permanent period is $\sqrt{k}$ times more tolerant
+of drift at cycle $k$ than re-randomising every cycle (twice as tolerant at $k=4$), for the
+same single-cycle spread.
+\item[(iii)] \emph{Uniform per-attempt jitter.} If retry $n$ occurs at
+$n+\sum_{i\le n}U_i$, $U_i$ iid uniform on $\{0,\dots,J\}$, the distribution of $S_n=\sum_{i\le n}U_i$
+is the convolution of $n$ discrete uniforms, with exact probabilities
+\begin{equation}
+P(S_n=s)=\frac{1}{(J+1)^n}\sum_{j=0}^{\lfloor s/(J+1)\rfloor}(-1)^j\binom{n}{j}\binom{s-j(J+1)+n-1}{n-1}
+\label{eq:wavepeaks}
+\end{equation}
+and mode at $s=\lfloor nJ/2\rfloor$. The peak $p_n(J)=P(S_n=\lfloor nJ/2\rfloor)$ is
+unimodal, satisfies $p_1(J)=p_2(J)=1/(J+1)$ and $p_n(J)\le p_1(J)$ for every $n$, and
+for large $n$ (within $3\%$ for $n\ge6$ and $J\ge4$, but poor for $n\le2$) obeys the
+local central-limit form
+\begin{equation}
+p_n(J)\approx\sqrt{\frac{6}{\pi n J(J+2)}} .
+\label{eq:waveclt}
+\end{equation}
+The first wave is therefore the worst one; the critical jitter for wave 1 is
+$J_c=\lceil N/C\rceil-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof]
+(i) is the Gaussian window probability $P(|Z|\le 1/(2k s))$ with $Z\sim\mathcal N(0,1)$,
+and for fresh jitter the offsets $\sum_{j\le k}\epsilon_j$ have variance $k s^2$.
+(ii) solves $\pi_k=C/N$ for $s$. (iii) is inclusion--exclusion for bounded compositions;
+the mode and the comparison $p_n\le p_1$ follow from log-concavity of the uniform
+distribution (its convolution is symmetric unimodal) and from the second convolution
+having $J+1$ compositions at $s=J$; the local CLT uses the variance $J(J+2)/12$ of one
+uniform draw.
+\end{proof}
+
+At the baseline ($N=\CasNCoh$, $C=\CasCap$, $s=\CasDrift$, $k=\CasWave$) the fixed-drift
+fraction is $\CasDephFix$ (peak $\CasPeakFix$ agents) against the fresh fraction
+$\CasDephFresh$ (peak $\CasPeakFresh$), a ratio of $\CasDriftRatio$; the critical drift is
+$\CasDriftCritFix$ against $\CasDriftCritFresh$, a ratio of $\CasDriftCritRatio$
+($1/\sqrt{k}$ at $k=\CasWave$). For uniform jitter $J=\CasJit$ the wave
+$n=\CasWave$ peak is $\CasWavePeak$ against the wave-1 value $\CasWavePone$ (local CLT
+$\CasWaveClt$), and the critical jitter is $\CasJcWave$ (CLT approximation $\CasJcClt$).
+
+\subsection{Dependency cascade and breaker placement}\label{sec:perc}
+
+\begin{proposition}[Cascade threshold and targeted placement]\label{prop:perc}
+Let the dependency graph be a configuration model with branching factor $B=\langle k(k-1)\rangle/\langle k\rangle$,
+transmission probability $p$ along an unprotected edge and breaker coverage $\theta$
+(random placement). Write $\lambda=Bp(1-\theta)$.
+\begin{enumerate}
+\item[(i)] A giant cascade exists iff $\lambda>1$. The critical coverage is
+\begin{equation}
+\theta_c=\max\left\{0,\;1-\frac{1}{pB}\right\}.
+\label{eq:thetac}
+\end{equation}
+\item[(ii)] For a Poisson graph ($B=\kappa$) the giant cascade fraction is
+\begin{equation}
+S=1+\frac{\Wzero(-\lambda e^{-\lambda})}{\lambda},\qquad \lambda>1,
+\label{eq:giant}
+\end{equation}
+the smaller solution of $S=1-e^{-\lambda S}$; for general degree distribution
+$S=1-G_0(1-p(1-\theta)s)$ where $s=1-G_1(1-p(1-\theta)s)$ and $G_0,G_1$ are the degree
+and excess-degree generating functions.
+\item[(iii)] \emph{Degree-targeted placement.} Protect every node of degree $\ge k_0$. The
+residual reproduction number is
+\begin{equation}
+\kappa_{k_0}=p\kappa\,P\!\left(\Pois(\kappa)\le k_0-3\right),
+\label{eq:target}
+\end{equation}
+so the cascade is stopped iff $\kappa_{k_0}\le1$; the largest sufficient cutoff is
+$k_0^\star=\max\{k_0:\kappa_{k_0}\le1\}$ and its coverage is
+$\theta_{\rm tgt}=P(K\ge k_0^\star)\le\theta_c$.
+\item[(iv)] The marginal value of one more unit of coverage is the leverage
+\begin{equation}
+\left|\frac{dS}{d\theta}\right|=\frac{p\kappa\,S(1-S)}{1-\lambda(1-S)},
+\label{eq:leverage}
+\end{equation}
+which diverges as $\lambda\downarrow1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof]
+(i)--(ii) are the standard bond-percolation results on configuration models
+\citep{molloy1995critical,newman2001random}: the branching process of failures has mean
+$\lambda$, and the extinction probability $s$ of the cascade starting from an edge solves
+$s=G_1(1-p(1-\theta)s)$; for Poisson degrees $G_0=G_1$ and $s=1-e^{-\lambda s}$, whose
+non-trivial solution gives \eqref{eq:giant}. (iii): removing the protected nodes leaves a
+random subgraph of the configuration model. A stub of an unprotected node ($k<k_0$) meets
+another unprotected node with probability
+$a=\sum_{k<k_0}k p_k/\kappa=P(K\le k_0-2)$ (for Poisson degrees $kp_k/\kappa=p_{k-1}$),
+and conditional on this the neighbour's excess degree has mean
+$\sum_{k<k_0}k(k-1)p_k/(a\kappa)$; the dilution factor $a$ cancels, and with
+$K\sim\Pois(\kappa)$, $\sum_{k<k_0}k(k-1)p_k=\kappa^2P(K\le k_0-3)$ (set $m=k-2$), so
+dividing by $\langle k\rangle=\kappa$ and multiplying by $p$ gives \eqref{eq:target}. (iv):
+differentiate $S=1-e^{-\lambda S}$ with $\lambda=\kappa p(1-\theta)$.
+\end{proof}
+
+At the baseline ($\kappa=\CasKappa$, $p=\CasPEdge$, $\theta=\CasTheta$) the reproduction
+number is $\lambda=\CasLam$, the critical coverage is $\theta_c=\CasThetaC$, the giant
+fraction is $\CasGiant$ and the leverage is $\CasLev$. Protecting the nodes of degree
+$\ge k_0^\star=\CasKzero$ (coverage $\CasThetaTgt$, a saving of $\CasTargetSaving$ or
+$\CasTargetSavingPct\%$) reduces the reproduction number to $\CasBranchTgt$; one step
+further, at $k_0^\star+1$ (protecting fewer nodes, coverage $\CasThetaTgtNext$), the
+branching factor is already $\CasKzeroNext>1$.
+
+\subsection{Circuit-breaker threshold and cooldown}\label{sec:breaker}
+
+\begin{proposition}[Poisson-window threshold and memoryless cooldown]\label{prop:breaker}
+\begin{enumerate}
+\item[(i)] With $X\sim\Pois(\mu_0)$ in normal windows and $X\sim\Pois(\mu_1)$,
+$\mu_1=\gamma\mu_0$, in incident windows, the trip rule $X\ge k$ has false-trip rate
+$\alpha_F(k)=P_0(X\ge k)$ and miss rate $\beta(k)=P_1(X<k)$. The likelihood ratio
+\begin{equation}
+\Lambda(x)=\gamma^x e^{-(\gamma-1)\nu W}
+\label{eq:likelihood}
+\end{equation}
+is increasing in $x$, and the Bayes-optimal threshold is the smallest integer $k\ge0$ with
+$\Lambda(k)\ge F/H$,
+\begin{equation}
+k^\star=\left\lceil\frac{\ln(F/H)+(\gamma-1)\nu W}{\ln\gamma}\right\rceil .
+\label{eq:kstar}
+\end{equation}
+\item[(ii)] The discrete derivative of the risk $R(k)=F\alpha_F(k)+H\beta(k)$ is
+\begin{equation}
+R(k+1)-R(k)=P_0(k)\left(H\Lambda(k)-F\right),
+\label{eq:riskdiff}
+\end{equation}
+so $R$ decreases for $\Lambda(k)<F/H$ and increases afterwards, and $k^\star$ is a
+(global) minimiser; the frontier slope is the likelihood ratio,
+\begin{equation}
+\frac{\beta(k+1)-\beta(k)}{\alpha_F(k)-\alpha_F(k+1)}=\Lambda(k),
+\label{eq:slope}
+\end{equation}
+which is increasing in $k$ (the frontier slope $d\beta/d\alpha_F=-\Lambda(k)$ becomes
+less negative as $\alpha_F$ grows): the safety--availability frontier $\beta(\alpha_F)$ is
+convex. $k^\star=0$
+(always trip) iff $\Lambda(0)\ge F/H$.
+\item[(iii)] A breaker that re-probes a still-sick dependency at rate $c$ per slot blocks
+$(1-c)/c$ healthy slots per incident in expectation and makes $c/b$ probes during an
+incident of mean length $1/b$, so its loss per incident is
+\begin{equation}
+L(c)=\frac{v(1-c)}{c}+\frac{c_p\,c}{b},
+\label{eq:cooldownloss}
+\end{equation}
+minimised at
+\begin{equation}
+c^\star=\sqrt{\frac{v b}{c_p}},\qquad T^\star=\frac{1}{c^\star},
+\label{eq:copt}
+\end{equation}
+with interior optimum when $\sqrt{vb/c_p}\le1$ and the boundary $c^\star=1$ (probe every
+slot) otherwise.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof]
+(i) $\Lambda(x)=P_1(x)/P_0(x)$ for Poisson means $\gamma\mu_0$ and $\mu_0$; $k^\star$ is
+the smallest integer with $\gamma^k e^{-(\gamma-1)\mu_0}\ge F/H$. (ii) expand
+$R(k+1)-R(k)=-F P_0(k)+H P_1(k)$, divide by the positive $\alpha_F(k)-\alpha_F(k+1)=P_0(k)$ and
+note $\Lambda$ is increasing. (iii) While healthy, each slot closes the breaker with
+probability $c$; the number of blocked slots before that success is geometric with mean
+$(1-c)/c$. While in an incident (geometric length, mean $1/b$) every slot probes with
+probability $c$, giving $c/b$ probes in expectation. Differentiate \eqref{eq:cooldownloss}.
+\end{proof}
+
+At the baseline ($\mu_0=\CasMuZero$, $\mu_1=\CasMuOne$, $F=\CasF$, $H=\CasH$) the threshold
+is $k^\star=\CasKStar$ with $\Lambda(k^\star)=\CasLRStar$, false-trip rate
+$\CasAlfStar$, miss rate $\CasBetStar$ and risk $\CasRiskStar$ against $\CasRiskPrev$ at
+$k^\star-1$ and $\CasRiskNext$ at $k^\star+1$; the neighbouring rates are
+$\alpha_F(k^\star-1)=\CasAlfPrev$ and $\beta(k^\star+1)=\CasBetNext$. The cooldown optimum
+is $c^\star=\CasCOpt$ ($T^\star=\CasTOpt$ slots) with loss $\CasLossOpt$ against
+$\CasCoolLossHalf$ at $c=1/2$ and $\CasCoolLossOne$ at $c=1$; boundary case $c^\star=1$
+arises when $vb\ge c_p$.
+
+\subsection{Retry cap and backoff}\label{sec:cap}
+
+\begin{proposition}[Capped retries]\label{prop:cap}
+Let a request be attempted at most $R$ times, with retry probability $r$ and failure
+probability $q$ ($v=rq$). Then
+\begin{enumerate}
+\item[(i)] the expected number of attempts is
+\begin{equation}
+A_R(v)=\frac{1-v^R}{1-v}
+\label{eq:ampcap}
+\end{equation}
+($A_R(1)=R$), and the uncongested offered load $\rho A_R(v)$ stays within capacity iff
+$R\le R_c(\rho,v)$ where
+$R_c=\infty$ if $\rho\le1-v$, $R_c=\lfloor\ln(1-(1-v)/\rho)/\ln v\rfloor$ if
+$1-v<\rho\le1$, and $R_c=0$ if $\rho>1$ (no cap helps).
+\item[(ii)] With congestion feedback $q(x)=q_0x^{\alpha}$ the low-load equilibrium solves
+$\rho=F_R(x):=x/A_R(ux^{\alpha})$ and the threshold is $\max_{0<x\le x_q}F_R(x)$.
+$R=1$ gives $F_1(x)=x$ and never storms. For $R=2$ and $\alpha>1$,
+\begin{equation}
+\rho_c(2)=\frac{\alpha-1}{\alpha}\left(\frac{1}{u(\alpha-1)}\right)^{1/\alpha},
+\label{eq:rhoc2}
+\end{equation}
+while $\alpha=1$ gives the asymptote $1/u$ and $\alpha<1$ removes the fold; for $R=3$
+and $\alpha=2$,
+\begin{equation}
+\rho_c(3)=\frac{\sqrt{y^\star}}{1+y^\star+(y^\star)^2}\,u^{-1/2},\qquad
+y^\star=\frac{\sqrt{13}-1}{6}.
+\label{eq:rhoc3}
+\end{equation}
+$\rho_c(R)$ is non-increasing in $R$ and tends to the uncapped fold load.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof]
+(i) is the finite geometric sum; solving $\rho A_R(v)\le1$ for $R$ gives the displayed
+branches ($v^R\ge1-(1-v)/\rho$ and $v<1$). (ii) maximise $F_R$: for $R=2$,
+$F_2=x/(1+ux^\alpha)$ has derivative zero at $ux^\alpha=1/(\alpha-1)$; for $R=3$,
+$\alpha=2$, the derivative of $x/(1+ux^2+u^2x^4)$ vanishes at the positive root $y^\star$
+of $1-y-3y^2=0$. Monotonicity follows from $A_R\le A_{R+1}$.
+\end{proof}
+
+At the baseline threshold load of cap 2 is $\CasFoldRtwo$ (the unsaturated fold value is
+$\CasFoldRtwoU$), cap 3 gives $\CasFoldRthree$ (its unsaturated value is
+$\CasFoldRthreeUnsat$), cap 4 gives $\CasThrRfour$ and cap 8 gives $\CasThrReight$; cap
+1 has no fold at all ($F_1(x)=x$). At $r=1$ the threshold load is $\CasThrRone$ at
+$\rho=0.80$ and no saturated equilibrium exists, so the load runs away rather than
+settling. The factors over the uncapped $\CasRhoC$ are $\CasRatioRtwo$ and $\CasRatioRthree$. With cap 4 at $\rho=0.89$ the load settles at the saturated value
+$\CasXsatRfour$, and with cap 2 the stable low branch at $\rho=0.89$ is $\CasXsatRtwo$.
+
+\subsection{Safety--availability frontier, leverage and isolation}\label{sec:frontier}
+
+Proposition~\ref{prop:breaker} already gives the frontier: the efficient policies of the
+trip threshold are the likelihood-ratio thresholds $k=0,1,2,\dots$, each optimal for the
+cost ratio interval $\Lambda(k-1)<F/H\le\Lambda(k)$ (with $k=0$ for $F/H\le\Lambda(0)$),
+and the magnitude \eqref{eq:slope} of the frontier slope is the shadow price of safety in
+units of availability (the slope $d\beta/d\alpha_F$ itself is $-\Lambda(k)$). The marginal value of coverage is the leverage \eqref{eq:leverage}. The
+last design lever is isolation.
+
+\begin{proposition}[Bulkhead isolation]\label{prop:frontier}
+Let the fleet be split into $B\ge1$ independent failure domains with per-epoch failure
+probability $q\in(0,1)$, common-mode probability $q_c<1$, cost $c_B$ per domain and harm
+$H_b$ when every domain fails. The expected loss is
+\begin{equation}
+L(B)=c_B B+H_b\left(q_c+(1-q_c)\,q^{B}\right),\qquad
+P_{\rm fail}(B)=q_c+(1-q_c)\,q^{B}.
+\label{eq:bulkp}
+\end{equation}
+$L$ is strictly convex in $B$ and its continuous minimiser is
+\begin{equation}
+B^\star=\frac{\ln\left(H_b(1-q_c)\ln(1/q)/c_B\right)}{\ln(1/q)}
+\label{eq:bulkB}
+\end{equation}
+when the argument of the logarithm exceeds $1$; otherwise $B^\star=0$ and the integer
+optimum is $B=1$. A common-mode channel lowers $B^\star$ and caps the gain from
+isolation; at $q_c\to1$ isolation is worthless.
+\end{proposition}
+
+\begin{proof}[Proof]
+$L''(B)=H_b(1-q_c)q^B(\ln q)^2>0$; $L'(B)=c_B+H_b(1-q_c)q^B\ln q=0$ gives
+\eqref{eq:bulkB}. Since $L$ is convex the integer optimum is one of
+$\lfloor B^\star\rfloor,\lceil B^\star\rceil$ (or $1$ when $B^\star\le1$).
+\end{proof}
+
+At the baseline ($q=\CasQdom$, $c_B=\CasCB$, $H_b=\CasHB$, $q_c=\CasQcom$) one has
+$B^\star=\CasBstar$, integer optimum $B=\CasBint$, failure probability
+$\CasBulkPfail$ against $\CasBulkPfailOne$ for a single domain, and loss $\CasBulkLoss$
+against $\CasBulkLossOne$ (a $\CasBulkGainPct\%$ reduction); without the common-mode
+channel the optimum would be $\CasBulkNoComB$.
+
+\input{tables/tab_thresholds}
+
+\section{Two CPU environments and verification design}\label{sec:sim}
+
+\paragraph{Environment A (aggregate load, PCG64).} The dependency is represented by its
+offered load alone: a slot draws $A\sim\Pois(\rho C)$ base requests with $C=\CasCAgg$,
+and the within-slot retry equilibrium is found by \CasKIter{} noisy fixed-point iterates
+(the retry tree is drawn generation by generation from the load of the previous iterate).
+A slot is a runaway if the retry probability reaches $1$ or the load exceeds capacity by
+a factor $40$. Each of \CasSlotsA{} slots is recorded after a short burn-in; the other
+tasks draw Poisson window counts, geometric incidents and cooldown probes, and Bernoulli
+failure domains directly.
+
+\paragraph{Environment B (agents and graph, MT19937).} A different code path and random
+stream: $N_{\rm ag}=\CasNAg$ explicit agents whose retries are scheduled for the next
+slot (a one-slot pipeline, so the equilibrium is the same but the dynamics differ);
+agents that fire on a clock with a drift; Erd\H{o}s--R\'enyi graphs with $N_G=\CasNG$
+nodes for bond percolation and targeted removal; \CasMAg{} monitoring agents for the
+breaker threshold; a slot-by-slot breaker state machine for the cooldown; domains drawn one
+by one for the bulkhead. Environment A runs \CasSlotsA{} slots per replication and environment B
+\CasSlotsB{} slots, each with \CasNumSeeds{} seeds per condition.
+
+\paragraph{Conditions.} The registry in \texttt{src/experiments.py} defines
+\CasNumCond{} conditions (\CasNumCondA{} in environment A, \CasNumCondB{} in environment
+B). Each has one explicit seed, one resumable JSON part and SHA-$256$ seals of the code, the condition
+definition, the run constants and the payload. Every measurement is a bootstrap mean over
+the \CasNumSeeds{} seeds (\CasNumBoot{} resampling repetitions).
+
+\paragraph{Verification.} \texttt{src/verify\_theory.py} re-derives every closed form by a
+route that does not call it: fixed-point iteration and bisection on the derivative,
+brute-force convolution, quadrature, exhaustive search over integer thresholds, direct
+Poisson sums, dense-grid and golden-section maxima, and a Monte-Carlo spot check. The
+\texttt{src/check\_numbers.py} audit re-generates all \CasNumTabs{} tables and
+\CasNumFigs{} figures from the stored results, resolves every macro claim, extracts the
+text of the compiled PDF, and refuses unused or undefined macros, control-word/digit
+typos, macro values absent from the PDF, prose numbers that are not macros, and a stale
+bibliography or provenance record.
+
+\section{Results}\label{sec:results}
+
+Table~\ref{tab:verif} lists the \CasNumGroups{} verification groups (\CasNumChecks{}
+checks, all passed; the largest residual is $\CasWorstErr$ and the Monte-Carlo spot check
+is within $\CasMcZ\times100$ standard errors). Tables~\ref{tab:fold}--\ref{tab:abm-misc}
+report the simulations against the closed forms. The largest deviations by family are:
+fold load $\CasDevFold$, resonance peak $\CasDevRes$, breaker rates $\CasDevBreak$,
+cooldown blocked slots $\CasDevCoolB$ and probes $\CasDevCoolP$, bulkhead probability
+$\CasDevBulk$, percolation giant fraction $\CasDevPerc$ and targeted branching factor
+$\CasDevTarget$; binary events agree in $\CasEvAgree$ of $\CasEvTotal$ cases. The
+unit-test suite has \CasNumTests{} test functions, and the bibliography contains
+\CasNumBib{} entries (\CasNumArxiv{} arXiv eprints and \CasNumDoi{} DOI records), of
+which \CasNumBibOk{} matched the primary record and \CasNumCited{} are cited. The
+maximal residuals of the verification groups are $\CasErrResPeaks$ (resonance peaks),
+$\CasErrFoldSat$, $\CasErrFoldFP$, $\CasErrTarget$, $\CasErrBreaker$, $\CasErrCap$,
+$\CasErrPerc$, $\CasErrCooldown$, $\CasErrBulk$, $\CasErrFoldThr$, $\CasErrResDeph$
+and $\CasErrFrontier$ (frontier identity, exact).
+
+\input{tables/tab_verif}
+
+\paragraph{Retry storm.} Table~\ref{tab:fold} sweeps the base load. Below
+$\rho_c=\CasRhoC$ the measured load follows the stable root (for example $x_-=\CasXStable$
+at $\rho=\CasRho$), crosses capacity at $\rho_{\rm ceil}=\CasRhoCeil$ and jumps to the
+saturated branch above $\rho_c$: the storm is a discontinuity, not a slow drift. Above the
+threshold every seed of both environments lands on $\rho/(1-r)$. Table~\ref{tab:fold-r}
+sweeps the retry probability at $\rho=0.80$: the threshold crosses the base load at
+$r_c=\CasRCRhoEight$; at $r=0.78$ the load is $\CasXRsevenEight$ (threshold
+$\CasThrRsevenEight$), at $r=0.85$ it is $\CasXRzeroEightFive$, at $r=0.90$ it is
+$\CasXRzeroNine$, and at $r=1$ every slot runs away because no saturated equilibrium
+exists. Table~\ref{tab:fold-alpha} sweeps the congestion exponent at $\rho=0.83$: the fold
+threshold of $\alpha=3$ is $\CasThrAlphaThree$ (below the base load, giving the saturated
+load $\CasXAlphaThree$), while for $\alpha=2$ it is $\CasThrAlphaTwo$. Table~\ref{tab:cap}
+shows the retry cap: cap 1 gives $x=\rho$, cap 2 keeps the load at $\CasXsatRtwo$, cap 3 at
+the stable root (threshold $\CasThrRthree$), cap 4 raises the threshold only to
+$\CasThrRfour$ and jumps to $\CasXsatRfour$, and cap 8 to $\CasThrReight$.
+
+\input{tables/tab_fold}
+\input{tables/tab_fold_r}
+\input{tables/tab_fold_alpha}
+\input{tables/tab_cap}
+
+\paragraph{Load resonance.} Table~\ref{tab:res-drift} sweeps the drift $s$ at cycle $k=3$:
+the measured peak fraction follows $\mathrm{erf}(1/(2\sqrt2\,k s))$ and crosses capacity at
+$s_c=\CasDriftCritFix$. Table~\ref{tab:res-k} compares the persistent and the fresh
+jitter: at $k=12$ the fixed-drift peak has fallen to about one ninth of the cohort while
+the fresh-jitter peak is still above one third, confirming the $1/k$ versus
+$1/\sqrt{k}$ decay. Table~\ref{tab:res-unif} shows the per-attempt uniform jitter: the
+exact peak $p_3(J)$ is matched to four digits, while the local-CLT column overstates it
+by about $6$--$9\%$ at $n=3$, $J\ge2$ (and by $23\%$ at $J=1$).
+
+\input{tables/tab_res_drift}
+\input{tables/tab_res_k}
+\input{tables/tab_res_unif}
+
+\paragraph{Circuit breaker.} Table~\ref{tab:breaker} gives the false-trip and miss rates of
+the window detector: both match the Poisson tails, the measured risk is minimised at
+$k^\star=\CasKStar$, and the frontier is convex. Table~\ref{tab:cooldown} confirms the
+cooldown optimum: the loss is lowest near $c^\star=\CasCOpt$ and the boundary $c=1$ gives
+$\CasCoolLossOne$. Table~\ref{tab:bulk} confirms the bulkhead optimum $B=\CasBint$ with
+loss $\CasBulkLoss$ against $\CasBulkLossOne$ at $B=1$.
+
+\input{tables/tab_breaker}
+\input{tables/tab_cooldown}
+\input{tables/tab_bulk}
+
+\paragraph{Dependency cascade.} Table~\ref{tab:perc-theta} finds the percolation threshold
+at $\theta_c=\CasThetaC$: above it the giant fraction follows the Lambert-$W$ curve, below
+it only a finite-size largest component remains --- about one to two per cent of the graph
+away from the threshold and up to $\CasSubcritMax\%$ near it ($\lambda=0.9$). Near the
+threshold (for instance $\theta=0.60$) finite-size corrections are visible in the fifth
+hundredth. Table~\ref{tab:perc-kappa} finds the same threshold in the mean degree at
+$\kappa_c=2$. Table~\ref{tab:perc-target} confirms the degree-targeted placement: the
+residual branching factor matches $p\kappa P(\Pois(\kappa)\le k_0-3)$, the cascade stops
+for $k_0\le k_0^\star=\CasKzero$ (coverage $\CasThetaTgt$) and reappears at
+$k_0^\star+1$ (branching factor $\CasKzeroNext>1$).
+
+\input{tables/tab_perc_theta}
+\input{tables/tab_perc_kappa}
+\input{tables/tab_perc_target}
+
+\paragraph{Second environment.} Tables~\ref{tab:abm-fold} and \ref{tab:abm-misc} repeat
+the sweeps on the agent/graph code path: the residuals are of the same size as in
+environment A, so the closed forms do not depend on the particular discretisation. The two
+environments share the mathematical model; their agreement is not independent evidence
+about the assumptions of the model.
+
+\input{tables/tab_abm_fold}
+\input{tables/tab_abm_misc}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_fold.png}
+\caption{Retry-storm fold. (a) Offered load against base load: the closed-form low branch
+$x_-$ (solid), the saturated branch $\rho/(1-r)$ (dashed), the fold $\rho_c$ (dotted) and
+capacity $x=1$; both environments sit on the closed-form branches. (b) Retry-probability
+sweep at $\rho=0.80$: the low branch ends where the threshold crosses the base load.}
+\label{fig:fold}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_resonance.png}
+\caption{Load resonance. (a) Peak fraction of the cohort in the nominal slot against
+cycle $k$: a persistent per-agent drift dephases as $1/k$ (solid), fresh per-cycle jitter
+as $1/\sqrt{k}$ (dashed), against capacity $C/N$. (b) Drift sweep at $k=3$; the critical
+drift $s_c$ is where the closed form meets capacity.}
+\label{fig:res}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_cascade.png}
+\caption{Dependency cascade. (a) Giant cascade fraction against breaker edge coverage
+$\theta$: the Lambert-$W$ closed form and environment B; the threshold is $\theta_c$.
+(b) Degree-targeted placement: the residual branching factor against the degree cutoff
+$k_0$; protecting the nodes of degree $\ge k_0^\star$ brings it below $1/p$.}
+\label{fig:perc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig4_frontier.png}
+\caption{(a) Safety--availability frontier of the trip threshold: the likelihood-ratio
+curve $\beta(k)$ against $\alpha_F(k)$, the Bayes point $k^\star$ and the measured points.
+(b) Cooldown loss against probe rate $c$ with the interior optimum $c^\star$.}
+\label{fig:frontier}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the threshold formulas change.} The resistance of a fleet to a retry storm
+is summarised by one number, the retry intensity $u=rq_0$ relative to the base load
+$\rho$: the fleet is safe while $\rho<\min\{\rho_c,\rho_{\rm ceil}\}$ and storms above
+$\rho_c$. The decision rule that follows is to measure $q_0$ (the failure rate at
+capacity) and $r$ (the retry probability of the clients) and to keep
+$\rho<\rho_c=\frac{\alpha}{\alpha+1}((\alpha+1)rq_0)^{-1/\alpha}$; the formula also says
+which lever helps how much: halving $r$ multiplies the fold load by $2^{1/\alpha}$, while
+the retry cap of Proposition~\ref{prop:cap} has a strong first step (cap 1 to cap 2 raises
+the threshold by the factor $\CasRatioRtwo$) and diminishing returns after that. Because
+$q$ saturates, allowing the load to exceed the threshold does not merely degrade the
+service: it moves the fleet to the saturated state $x=\rho/(1-r)$, which is a different
+equilibrium from which it does not return on its own.
+
+\paragraph{Where the breaker should sit and how it should be set.} Three closed forms
+answer the placement question. Random breaker coverage must reach
+$\theta_c=1-1/(p\kappa)$ ($\CasThetaCAsym$ at the baseline); degree-targeted placement stops the same cascade at coverage
+$\CasThetaTgt$ (a saving of $\CasTargetSavingPct\%$) because each protected hub removes
+$\kappa^2$ path pairs, and the leverage \eqref{eq:leverage} says the marginal value is
+largest just above the threshold. The trip threshold is the likelihood-ratio rule
+$k^\star$: it responds to the cost ratio $F/H$, not to the failure rate alone, and the
+frontier slope \eqref{eq:slope} prices one unit of availability in units of safety. The
+cooldown optimum $T^\star=\sqrt{c_p/(vb)}$ balances blocked healthy traffic against the
+load of probes on a sick dependency; probing more often is worse, not better, once the
+dependency is slow to recover.
+
+\paragraph{Jitter and resonance.} A cohort that retries on a common clock is a resonance
+risk; the fix is not only to add jitter but to make the jitter \emph{persistent}: a fixed
+distinct period per agent dephases as $1/k$ while fresh randomness per cycle dephases as
+$1/\sqrt{k}$. Per-attempt uniform jitter makes the first two waves equally bad
+($p_1=p_2=1/(J+1)$) and every later wave smaller, so the jitter width is set by the first
+retry, $J\ge\lceil N/C\rceil-1$.
+
+\paragraph{Isolation.} Splitting the fleet into independent failure domains pays until the
+marginal domain costs more than it saves ($B^\star=\CasBstar$ at the baseline, a
+$\CasBulkGainPct\%$ loss reduction); a common-mode channel (the same API key, the same
+region, the same model weight) caps that gain and lowers the optimum toward a single
+domain.
+
+\paragraph{Limitations.} The model is mean-field: one shared dependency, a Poisson
+degree distribution, a lossless capacity and a failure law $q(x)=q_0x^{\alpha}$ whose
+parameters are illustrative. The two simulation environments share the same mathematical
+model. The detector is memoryless, the cooldown is memoryless, and the frontier analysis
+holds the two window distributions fixed. No production trace, LLM agent or human rater
+was used. The verification reported in this paper is author-side; two rounds of third-party
+adversarial independent verification were performed afterwards ($7.5/10$, defects fixed;
+re-audit $9.0/10$, no critical or major defect, five new minor items closed), but a further
+re-audit of those minor fixes, peer review and deployment tests remain open. The numerical
+thresholds are exact functions of the baseline parameters, not estimates of any real system.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We derived closed-form thresholds for the three ways a simultaneously deployed fleet of
+agents stalls a shared dependency --- a retry storm, a synchronised load resonance and a
+dependency cascade --- and for the four settings of the circuit breaker that prevent it.
+The thresholds turn the design questions into arithmetic: the retry intensity and load
+that make the fold reachable, the drift and jitter that break the resonance, the coverage
+and the degree cutoff that stop the cascade, the likelihood-ratio threshold and cooldown
+that put the breaker on the safety--availability frontier, and the retry cap and bulkhead
+count that bound the damage. Every threshold was checked by independent numerical routes
+and by two CPU simulation environments. The next step is to measure $q_0$, $r$, $\alpha$,
+$\kappa$, $p$, $\nu$, $\gamma$ and $b$ on a real multi-agent deployment and to test the
+thresholds there.
+
+\bibliography{refs}
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+The proofs of Propositions~\ref{prop:fold}--\ref{prop:frontier} are given with the
+statements. We record here the two algebraic steps used repeatedly.
+\begin{lemma}[Fixed-point derivative]\label{lem:deriv}
+Let $G(x)=\rho/(1-ux^{\alpha})$ and let $x>0$ be a fixed point with $1-ux^{\alpha}=\rho/x$.
+Then $G'(x)=\alpha u x^{\alpha}/(1-ux^{\alpha})>0$, and
+$G'(x)<1\iff ux^{\alpha}<1/(\alpha+1)\iff x<x^\star$, so $|G'(x)|<1\iff x<x^\star$.
+\end{lemma}
+\begin{proof}
+$G'(x)=\rho\,\alpha u x^{\alpha-1}/(1-ux^{\alpha})^2$; substituting
+$\rho=x(1-ux^{\alpha})$ gives $G'(x)=\alpha u x^{\alpha}/(1-ux^{\alpha})$, which is positive
+because $1-ux^{\alpha}=\rho/x>0$. Moreover $G'(x)<1\iff(\alpha+1)ux^{\alpha}<1
+\iff x^{\alpha}<((\alpha+1)u)^{-1}\iff x<x^\star$.
+\end{proof}
+\begin{lemma}[Capped fold algebra]\label{lem:cap}
+With $F_R(x)=x/A_R(ux^{\alpha})$: for $R=2$, $F_2'(x)=0$ at $ux^{\alpha}=1/(\alpha-1)$
+($\alpha>1$); for $R=3$ and $\alpha=2$, $F_3'(x)=0$ at $y=ux^2$ equal to the positive
+root $(\sqrt{13}-1)/6$ of $1-y-3y^2=0$.
+\end{lemma}
+\begin{proof}
+$F_2=x/(1+ux^{\alpha})$, so $F_2'=[1+ux^{\alpha}-\alpha ux^{\alpha}]/(1+ux^\alpha)^2$,
+which vanishes at $ux^\alpha=1/(\alpha-1)$. For $F_3=x/(1+ux^2+u^2x^4)$ the derivative
+condition is $1+ux^2+u^2x^4-x(2ux+4u^2x^3)=0$; setting $y=ux^2$ gives
+$1+y+y^2-2y-4y^2=1-y-3y^2=0$, whose positive root is $(\sqrt{13}-1)/6$.
+\end{proof}
+
+\section{Reproducibility}\label{app:repro}
+
+All code is standard-library Python with numpy, scipy, matplotlib and pytest. From the
+study folder:
+\begin{enumerate}
+\item \texttt{python3 -m pytest -q tests}
+\item \texttt{python3 src/verify\_theory.py} and \texttt{python3 src/verify\_bib.py}
+\item \texttt{python3 src/experiments.py --check} (then \texttt{--merge} after a re-run)
+\item \texttt{python3 src/build\_tables.py} and \texttt{python3 src/make\_figures.py}
+\item \texttt{tectonic -X compile latex/main.tex}
+\item \texttt{python3 src/check\_numbers.py --json}
+\item \texttt{python3 src/build\_package.py}
+\end{enumerate}
+A full forced re-run of the \CasNumCond{} conditions on four workers takes about ten
+seconds; the merged JSON is byte-identical on re-run and its SHA-$256$ is recorded in the
+README.
+
+\end{document}

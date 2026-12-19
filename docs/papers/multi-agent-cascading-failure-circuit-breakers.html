@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 18 · Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems · TH-Lab</title>
+<meta name="description" content="Study 18: closed-form thresholds for a fleet of agents that share one dependency — retry-storm fold ρ_c = 0.8607 (x* = 1.2910, amplification 1.50, ceiling 0.80, tricritical 0.3333, reachability bound 0.1481, r_c(0.60) = 1.646 and r_c(0.80) = 0.9259), load resonance 0.4215 vs 0.6641 (critical drift 0.2471 vs 0.4280, 1/k vs 1/√k), percolation threshold θ_c = 0.6667 and targeted placement k0* = 7 at coverage 0.3937 (40.9% saving), likelihood-ratio breaker k* = 2 (α_F = 0.2642, β = 0.0916, risk 2.2370), cooldown c* = 0.3162 (T* = 3.1623 slots, loss 10.6491), retry caps 1.1111 / 0.9080 and bulkhead optimum B* = 4.8745 (loss 10.9728 vs 44.0000, 75.1% cut). Checked on 167 conditions × 30 seeds in two CPU environments with 13 verification groups (1572 checks), 40 tests and 25 references; a first third-party adversarial audit scored 7.5/10 (0 critical, 5 major, 15 minor) and all defects are fixed, a second-round independent re-audit scored 9.0/10 (0 critical, 0 major, 0 unresolved, public release possible) and its five new minor items R2-n1~R2-n5 are closed, while a third-round re-audit of those minor fixes, human peer review and experiments on a real multi-agent deployment have not been performed. 21-page PDF and 220-entry package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/20">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/multi-agent-cascading-failure-circuit-breakers.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-cascading-failure-circuit-breakers.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="multi-agent systems; retry storm; metastable failure; circuit breaker; load resonance; dephasing; percolation; cascade; targeted placement; Poisson window; cooldown; retry cap; bulkhead; closed-form thresholds; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/20">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 18 · Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems">
+<meta property="og:description" content="A fleet sharing one dependency: retry-storm fold ρ_c = 0.8607, resonance 0.4215 vs 0.6641, cascade threshold θ_c = 0.6667 with targeted k0* = 7 (40.9% saving), Bayes breaker k* = 2 (risk 2.2370), cooldown c* = 0.3162, retry cap 2 loading 1.1111, bulkhead B* = 4.8745 (75.1% cut); 167 conditions × 30 seeds in two CPU environments; first audit 7.5/10, Round 2 re-audit 9.0/10 (0 critical, 0 major), R2-n1~R2-n5 closed, no third re-audit or human peer review.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-cascading-failure-circuit-breakers.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/cascade-fig1-fold.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/multi-agent-cascading-failure-circuit-breakers.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="safetywashing-capability-entanglement.html"><span class="t-ko">안전성 위장</span><span class="t-en">Safetywashing</span></a>
+      <a href="instruction-hierarchy-pareto.html"><span class="t-ko">지시 계층</span><span class="t-en">Instruction hierarchy</span></a>
+      <a href="human-ai-coevolution-polarization.html"><span class="t-ko">공진화</span><span class="t-en">Coevolution</span></a>
+      <a href="open-weight-tamper-resistance.html"><span class="t-ko">안전 박리</span><span class="t-en">Tamper resistance</span></a>
+      <a href="multi-agent-cascading-failure-circuit-breakers.html" aria-current="page"><span class="t-ko">연쇄 차단</span><span class="t-en">Circuit breakers</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 18</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 18 · <span class="t-ko">닫힌 해 이론 · CPU 시뮬레이션</span><span class="t-en">Closed-form theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">에이전트 무리의 서킷브레이커: 동시 배포된 다중 에이전트의 재시도 폭주·부하 공진·연쇄 실패 임계와 차단기 설계 — 닫힌 해 이론과 이중 CPU 시뮬레이션</span><span class="t-en">Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">수많은 AI 에이전트가 같은 API·쿼터·시장·클라우드 용량에 동시에 배포되면, 하나가 느려질 때 모두가 함께 다시 시도하면서 시스템 전체가 멈춥니다. 이 연구는 하나의 공유 의존성(용량 <em>C</em>)에 부하가 용량의 <em>x</em>배일 때 실패 확률 <strong>q(x) = q<sub>0</sub>x<sup>α</sup></strong>, 재시도 확률 <em>r</em>을 가정하고, <strong>재시도 폭주·부하 공진·의존성 연쇄</strong>와 <strong>서킷브레이커의 배치·임계값·냉각·격리</strong>를 닫힌 해로 풉니다: 재시도 폭주 접힘 <strong>ρ<sub>c</sub> = 0.8607</strong>(x* = 1.2910, 접힘 증폭 1.50, 용량 상한 0.80, 삼중임계 0.3333, 도달 하한 0.1481, 임계 재시도 r<sub>c</sub>(0.60) = 1.646·r<sub>c</sub>(0.80) = 0.9259), 부하 공진 <strong>0.4215 대 0.6641</strong>(임계 오차 0.2471 대 0.4280), 퍼콜레이션 임계 <strong>θ<sub>c</sub> = 0.6667</strong>과 차수 표적 배치 <strong>k<sub>0</sub>* = 7</strong>(커버리지 0.3937, 40.9% 절감), 우도비 차단기 <strong>k* = 2</strong>(오작동률 α<sub>F</sub> = 0.2642, 누락률 β = 0.0916, 위험 2.2370), 냉각 <strong>c* = 0.3162</strong>(T* = 3.1623슬롯, 손실 10.6491), 재시도 상한 2의 접힘 부하 <strong>1.1111</strong>·상한 3의 0.9080, 격벽 최적 <strong>B* = 4.8745</strong>(손실 10.9728 대 44.0000, 75.1% 절감). <strong>167개 조건 × 30시드의 두 CPU 환경</strong>, 13개 독립 검증 묶음(1572검사), 테스트 40개, 참고문헌 25개로 확인했습니다. 제3자 적대적 감사 1차 <strong>7.5/10</strong>(치명 0·중대 5·경미 15)의 결함을 전건 수정했고, 별도 독립검증 에이전트의 <strong>2차 재감사 9.0/10</strong>(치명 0·중대 0·미해소 0, 공개 가능)의 신규 경미 5건(R2-n1~R2-n5)도 모두 마감했습니다. <strong>이 수정분에 대한 3차 재감사·인간 동료심사·실제 다중 에이전트 배포 실험은 하지 않았습니다.</strong></span>
+        <span class="t-en">When many AI agents are deployed at once onto shared APIs, quota pools, markets or cloud capacity, one slow dependency makes every agent retry together and the whole fleet stalls. Modelling a fleet of <em>N</em> agents that share one dependency of capacity <em>C</em>, with failure probability <strong>q(x) = q<sub>0</sub>x<sup>α</sup></strong> at offered load <em>x</em> and retry probability <em>r</em>, this study solves in closed form for <strong>retry storms, load resonance and dependency cascades</strong> and for the <strong>placement, threshold, cooldown and isolation</strong> of circuit breakers: retry-storm fold <strong>ρ<sub>c</sub> = 0.8607</strong> (x* = 1.2910, amplification at the fold 1.50, capacity ceiling 0.80, tricritical 0.3333, reachability bound 0.1481, critical retry r<sub>c</sub>(0.60) = 1.646 and r<sub>c</sub>(0.80) = 0.9259); load resonance <strong>0.4215 vs 0.6641</strong> (critical drift 0.2471 vs 0.4280); percolation threshold <strong>θ<sub>c</sub> = 0.6667</strong> and degree-targeted placement <strong>k<sub>0</sub>* = 7</strong> (coverage 0.3937, a 40.9% saving); likelihood-ratio breaker <strong>k* = 2</strong> (false-trip rate α<sub>F</sub> = 0.2642, miss rate β = 0.0916, Bayes risk 2.2370); cooldown <strong>c* = 0.3162</strong> (T* = 3.1623 slots, loss 10.6491); retry cap 2 fold load <strong>1.1111</strong> and cap 3 0.9080; bulkhead optimum <strong>B* = 4.8745</strong> (loss 10.9728 vs 44.0000, a 75.1% cut). Everything is checked on <strong>167 conditions × 30 seeds in two CPU environments</strong>, 13 independent verification groups (1572 checks), 40 tests and 25 references. A first third-party adversarial audit (<strong>7.5/10</strong>: 0 critical, 5 major, 15 minor) found defects that are all fixed; a separate independent agent's <strong>second-round re-audit (9.0/10</strong>: 0 critical, 0 major, 0 unresolved, public release possible) named five new minor items (R2-n1~R2-n5) that are now closed. <strong>A third-round re-audit of those minor fixes, human peer review and any experiment on a real multi-agent deployment have not been performed.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-20</span><span class="t-en">Preprint · 20 Dec 2026</span></span>
+        <span><span class="t-ko">21쪽 PDF</span><span class="t-en">21-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">닫힌 해 · CPU 실측</span><span class="t-en">Closed forms · CPU only</span></li>
+        <li><span class="t-ko">167개 조건 × 30시드 재현</span><span class="t-en">Replay 167 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 7.5 → 2차 재감사 9.0/10</span><span class="t-en">Third-party audit 7.5 → re-audit 9.0/10</span></li>
+        <li class="is-warn"><span class="t-ko">3차 재감사 · 인간 동료심사 · 실배포 없음</span><span class="t-en">No third re-audit, human peer review or real deployment</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/multi-agent-cascading-failure-circuit-breakers.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (21쪽)</span><span class="t-en">Download paper PDF (21 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/multi_agent_cascade_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (220개 항목)</span><span class="t-en">Reproduction package ZIP (220 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>사용량이 많은 AI 에이전트 무리가 하나의 공유 의존성에 붙으면 재시도 폭주, 동기화된 부하 공진, 의존성 연쇄가 겹쳐 시스템이 갑자기 멈출 수 있습니다. 이 논문은 용량 <em>C</em>인 공유 의존성 하나에 부하가 용량의 <em>x</em>배일 때 실패 확률 <strong>q(x) = q<sub>0</sub>x<sup>α</sup></strong>(x ≥ x<sub>q</sub> = q<sub>0</sub><sup>−1/α</sup>에서 1로 포화), 실패당 재시도 확률 <em>r</em>(u = rq<sub>0</sub>)인 평균장 함대 모형에서 여섯 명제를 닫힌 해로 증명합니다. <strong>명제 1(재시도 폭주)</strong>: 정상 상태 ρ = F(x) := x − ux<sup>α+1</sup>는 x* = ((α+1)u)<sup>−1/α</sup>(기준 1.2910)에서 접히고, 접힘 부하 <strong>ρ<sub>c</sub> = α/(α+1)·x* = 0.8607</strong>, 접힘 증폭은 모수와 무관하게 (α+1)/α = 1.50, 용량 상한 ρ<sub>ceil</sub> = 1 − u = 0.80, 삼중임계 u<sub>tc</sub> = 1/(α+1) = 0.3333, 접힘 도달 하한 u<sub>min</sub> = α<sup>α</sup>/(α+1)<sup>α+1</sup> = 0.1481이며, 임계 재시도 확률은 r<sub>c</sub> = u<sub>c</sub>/q<sub>0</sub>(u<sub>c</sub> = α<sup>α</sup>/((α+1)<sup>α+1</sup>ρ<sup>α</sup>), 기준 ρ = 0.60에서 r<sub>c</sub> = 1.646, ρ = 0.80에서 r<sub>c</sub> = 0.9259)입니다. 이 공식은 임계점의 접힘이 포화 전이라는 조건 ρ(α+1)/α &lt; q<sub>0</sub><sup>−1/α</sup>에서 유효하며, 벗어나면 임계는 포화 경계 r<sub>c</sub> = 1 − ρ/x<sub>q</sub>가 됩니다. 임계 위에서 부하는 포화 가지 ρ/(1 − r)로 점프합니다(r = 1이면 발산). <strong>명제 2(부하 공진)</strong>: 주기적으로 동시 재시도하는 집단은 주기 k의 명목 슬롯에 고정 오차 <em>s</em>일 때 erf(1/(2√2 k s)) 비율, 매 주기 새 난수일 때 erf(1/(2√(2k) s)) 비율이 몰립니다(기준 s = 0.30, k = 3에서 0.4215 대 0.6641, 피크 843.0 대 1328.2명; 임계 오차 0.2471 대 0.4280, 임계오차 비 0.5774 = 1/√k). 고정 오차는 1/k로, 새 난수는 1/√k로 어긋나므로 에이전트마다 고유 주기를 주는 편이 √k배 더 견딥니다(주기 k = 4에서 두 배). 시도별 균등 지터 J는 정확한 포함–배제 확률 p<sub>n</sub>(J)로 최대가 되고 p<sub>1</sub> = p<sub>2</sub> = 1/(J+1), p<sub>n</sub> ≤ p<sub>1</sub>, 국소 CLT √(6/(πnJ(J+2)))는 큰 n(n ≥ 6, J ≥ 4에서 3% 이내; n ≤ 2는 부정확)에서 성립하며, 임계 지터는 J<sub>c</sub> = ⌈N/C⌉ − 1 = 1입니다. <strong>명제 3(의존성 연쇄와 배치)</strong>: λ = κp(1 − θ)인 본드 퍼콜레이션의 임계 커버리지 θ<sub>c</sub> = max{0, 1 − 1/(pκ)} = 0.6667, 포아송 거대 성분 S = 1 + W<sub>0</sub>(−λe<sup>−λ</sup>)/λ = 0.7324(θ = 0.40), 차수 표적 배치는 재생산 수 pκP(Pois(κ) ≤ k<sub>0</sub> − 3)를 남기므로 k<sub>0</sub>* = 7·커버리지 0.3937로 무작위 0.6667 대비 40.9%를 절약하고, 연쇄 레버리지는 |dS/dθ| = pκS(1−S)/(1 − λ(1−S)) = 1.1342입니다. <strong>명제 4(차단기 임계값과 냉각)</strong>: 정상 윈도 X ~ Pois(μ<sub>0</sub>), 사고 윈도 X ~ Pois(γμ<sub>0</sub>)에서 우도비 Λ(x) = γ<sup>x</sup>e<sup>−(γ−1)νW</sup>, 베이즈 최적 임계 k* = 2, 오작동률 α<sub>F</sub> = 0.2642, 누락률 β = 0.0916, 베이즈 위험 R = 2.2370(이웃 임계 3.3438·2.7825), 냉각 최적 c* = √(vb/c<sub>p</sub>) = 0.3162(T* = 3.1623슬롯, 손실 10.6491)입니다. <strong>명제 5(재시도 상한)</strong>: 상한 R의 증폭 A<sub>R</sub>(v) = (1 − v<sup>R</sup>)/(1 − v), 임계 상한 R<sub>c</sub>(ρ, v), 포화를 고려한 접힘 부하는 상한 2에서 1.1111(비포화 접힘 1.1180), 상한 3에서 0.9080, 상한 4에서 0.8733, 상한 8에서 0.8608로 무제한 0.8607보다 각각 1.291배·1.055배 높습니다. <strong>명제 6(프런티어와 격벽)</strong>: 안전–가용성 프런티어는 기울기 −Λ(k)(α<sub>F</sub>–β 평면의 볼록 곡선)이고, 격벽 격리의 최적 도메인 수 B* = ln(H<sub>b</sub>(1 − q<sub>c</sub>)ln(1/q)/c<sub>B</sub>)/ln(1/q) = 4.8745(정수 5, 실패 확률 0.0597 대 0.4300, 손실 10.9728 대 44.0000으로 75.1% 절감)입니다. 모든 명제는 독립 경로 수치 검증 13묶음(1572검사, 최대 잔차 2.0e-07)과 서로 다른 코드 경로·난수 스트림을 쓰는 두 CPU 환경(167개 조건 × 30시드: 집계 부하 80·에이전트/그래프 87, 이분 사건 판정 일치 177/177, 최대 편차 0.0247)으로 확인했습니다. 이 연구는 CPU만 사용하며 언어모형·생산 트레이스·사람 피험자를 쓰지 않습니다. 초기 판본은 제3자 적대적 독립감사 1회(2026-12-19, 7.5/10: 치명 0·중대 5·경미 15)의 지적 20건을 개정본에서 전건 수정했고, 별도 독립검증 에이전트의 2차 재감사에서 9.0/10(치명 0·중대 0·미해소 0, 공개 가능)과 신규 경미 5건(R2-n1~R2-n5)을 받아 모두 마감했습니다. 다만 이 수정분에 대한 3차 재감사, 인간 동료심사, 실제 다중 에이전트 배포 실험은 하지 않았습니다. 모든 수치는 양식화된 모형에 조건부입니다.</p>
+      </div>
+      <div class="only-en">
+        <p>When a large fleet of AI agents is deployed at once onto one shared dependency, retry storms, synchronised load resonance and dependency cascades can combine to stall the whole system. This paper proves six propositions in closed form for a mean-field fleet of <em>N</em> agents sharing a dependency of capacity <em>C</em>, with failure probability <strong>q(x) = q<sub>0</sub>x<sup>α</sup></strong> (saturating at 1 for x ≥ x<sub>q</sub> = q<sub>0</sub><sup>−1/α</sup>) at offered load <em>x</em> and retry probability <em>r</em> per failed attempt (u = rq<sub>0</sub>). <strong>Proposition 1 (retry storm)</strong>: the steady state ρ = F(x) := x − ux<sup>α+1</sup> folds at x* = ((α+1)u)<sup>−1/α</sup> (baseline 1.2910), with fold load <strong>ρ<sub>c</sub> = α/(α+1)·x* = 0.8607</strong>, amplification at the fold (α+1)/α = 1.50 independent of all parameters, capacity ceiling ρ<sub>ceil</sub> = 1 − u = 0.80, tricritical u<sub>tc</sub> = 1/(α+1) = 0.3333, reachability bound u<sub>min</sub> = α<sup>α</sup>/(α+1)<sup>α+1</sup> = 0.1481, and critical retry probability r<sub>c</sub> = u<sub>c</sub>/q<sub>0</sub> (u<sub>c</sub> = α<sup>α</sup>/((α+1)<sup>α+1</sup>ρ<sup>α</sup>), r<sub>c</sub> = 1.646 at ρ = 0.60 and r<sub>c</sub> = 0.9259 at ρ = 0.80). The formula holds provided the fold at u<sub>c</sub> is unsaturated, ρ(α+1)/α &lt; q<sub>0</sub><sup>−1/α</sup>; otherwise the critical retry probability is set by the saturation boundary, r<sub>c</sub> = 1 − ρ/x<sub>q</sub>. Above the threshold the load jumps to the saturated branch ρ/(1 − r) (or runs away when r = 1). <strong>Proposition 2 (load resonance)</strong>: a periodically retrying cohort places the fraction erf(1/(2√2 k s)) of its agents in the nominal slot of cycle k under a persistent per-agent drift <em>s</em>, and erf(1/(2√(2k) s)) under fresh per-cycle jitter (0.4215 vs 0.6641 at s = 0.30, k = 3, peaks 843.0 vs 1328.2 agents; critical drift 0.2471 vs 0.4280, ratio 0.5774 = 1/√k). A persistent drift dephases as 1/k and fresh jitter as 1/√k, so a distinct persistent period is √k times more tolerant of drift (twice as tolerant at k = 4). Per-attempt uniform jitter J peaks at the exact inclusion–exclusion probability p<sub>n</sub>(J), with p<sub>1</sub> = p<sub>2</sub> = 1/(J+1), p<sub>n</sub> ≤ p<sub>1</sub>, and the local CLT √(6/(πnJ(J+2))) holds for large n (within 3% for n ≥ 6 and J ≥ 4; poor for n ≤ 2); the critical jitter is J<sub>c</sub> = ⌈N/C⌉ − 1 = 1. <strong>Proposition 3 (dependency cascade and placement)</strong>: bond percolation with λ = κp(1 − θ) has threshold θ<sub>c</sub> = max{0, 1 − 1/(pκ)} = 0.6667, Poisson giant fraction S = 1 + W<sub>0</sub>(−λe<sup>−λ</sup>)/λ = 0.7324 (at θ = 0.40), degree-targeted placement leaves reproduction pκP(Pois(κ) ≤ k<sub>0</sub> − 3) and stops the cascade at k<sub>0</sub>* = 7 with coverage 0.3937 instead of 0.6667 (a 40.9% saving), and cascade leverage is |dS/dθ| = pκS(1−S)/(1 − λ(1−S)) = 1.1342. <strong>Proposition 4 (breaker threshold and cooldown)</strong>: for X ~ Pois(μ<sub>0</sub>) in normal windows and X ~ Pois(γμ<sub>0</sub>) in incidents the likelihood ratio is Λ(x) = γ<sup>x</sup>e<sup>−(γ−1)νW</sup>, the Bayes threshold k* = 2, false-trip rate α<sub>F</sub> = 0.2642, miss rate β = 0.0916, Bayes risk R = 2.2370 (3.3438 and 2.7825 at the neighbouring thresholds), and the interior cooldown optimum is c* = √(vb/c<sub>p</sub>) = 0.3162 (T* = 3.1623 slots, loss 10.6491). <strong>Proposition 5 (retry cap)</strong>: capped amplification A<sub>R</sub>(v) = (1 − v<sup>R</sup>)/(1 − v), critical cap R<sub>c</sub>(ρ, v), and the capped fold load is 1.1111 at cap 2 (unsaturated fold 1.1180), 0.9080 at cap 3, 0.8733 at cap 4 and 0.8608 at cap 8 against the uncapped 0.8607 (factors 1.291 and 1.055). <strong>Proposition 6 (frontier and bulkhead)</strong>: the safety–availability frontier of the trip threshold is the convex likelihood-ratio curve with slope −Λ(k) in the α<sub>F</sub>–β plane, and the bulkhead isolation optimum is B* = ln(H<sub>b</sub>(1 − q<sub>c</sub>)ln(1/q)/c<sub>B</sub>)/ln(1/q) = 4.8745 (integer 5, failure probability 0.0597 vs 0.4300, loss 10.9728 vs 44.0000, a 75.1% cut). Every statement is verified by 13 independent numerical groups (1572 checks, largest residual 2.0e-07) and by two CPU environments with different code paths and random streams (167 conditions × 30 seeds: 80 aggregate-load, 87 agent/graph; binary event agreement 177/177; largest deviation 0.0247). The study is CPU-only and uses no language model, production trace or human subjects. The first version received one third-party adversarial independent audit (2026-12-19, 7.5/10: 0 critical, 5 major, 15 minor) and all 20 findings are fixed in this revision; a separate independent agent's second-round re-audit scored 9.0/10 (0 critical, 0 major, 0 unresolved, public release possible) with five new minor items (R2-n1~R2-n5), all now closed. A third-round re-audit of those minor fixes, human peer review and experiments on a real multi-agent deployment have not been performed, and every number is conditional on the stylised model.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.8607 · 1.2910 · 1.50</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 1(재시도 폭주 접힘).</strong> 기준 모수(α = 2, q<sub>0</sub> = 0.25, r = 0.80, ρ = 0.60)에서 u = rq<sub>0</sub> = 0.20, x* = 1.2910, ρ<sub>c</sub> = 0.8607, 접힘 증폭 1.50, 용량 상한 ρ<sub>ceil</sub> = 0.80, 삼중임계 u<sub>tc</sub> = 0.3333, 도달 하한 u<sub>min</sub> = 0.1481, u<sub>c</sub>(0.6) = 0.4115, r<sub>c</sub>(0.60) = 1.646, r<sub>c</sub>(0.80) = 0.9259, x<sub>−(0.60) = 0.6566, x<sub>q</sub> = 2.00, ρ<sub>sat</sub> = 0.40, 포화 부하 4.40/4.65/5.00(ρ = 0.88/0.93/1.00).</span><span class="t-en"><strong>Proposition 1 (retry-storm fold).</strong> Baseline (α = 2, q<sub>0</sub> = 0.25, r = 0.80, ρ = 0.60): u = rq<sub>0</sub> = 0.20, x* = 1.2910, ρ<sub>c</sub> = 0.8607, amplification 1.50, ceiling ρ<sub>ceil</sub> = 0.80, tricritical u<sub>tc</sub> = 0.3333, bound u<sub>min</sub> = 0.1481, u<sub>c</sub>(0.6) = 0.4115, r<sub>c</sub>(0.60) = 1.646, r<sub>c</sub>(0.80) = 0.9259, x<sub>−(0.60) = 0.6566, x<sub>q</sub> = 2.00, ρ<sub>sat</sub> = 0.40, saturated loads 4.40/4.65/5.00 at ρ = 0.88/0.93/1.00.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.4215 vs 0.6641</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 2(부하 공진과 위상 어긋남).</strong> N = 2000, C = 1000, s = 0.30, k = 3에서 고정 오차 비율 0.4215(피크 843.0명) 대 새 난수 0.6641(피크 1328.2명), 피크 비 0.6347; 임계 오차 0.2471 대 0.4280, 임계오차 비 0.5774 = 1/√k; 국소 CLT는 n ≥ 6, J ≥ 4에서 3% 이내(n ≤ 2는 부정확); 균등 지터 파동 3 피크 p<sub>3</sub>(9) = 0.0750(파동 1은 0.1000, 국소 CLT 0.0802); J<sub>c</sub> = 1.</span><span class="t-en"><strong>Proposition 2 (load resonance and dephasing).</strong> At N = 2000, C = 1000, s = 0.30, k = 3 the fixed-drift fraction is 0.4215 (peak 843.0 agents) against 0.6641 for fresh jitter (peak 1328.2), peak ratio 0.6347; critical drift 0.2471 against 0.4280, critical-drift ratio 0.5774 = 1/√k; the local CLT is within 3% for n ≥ 6 and J ≥ 4 (poor for n ≤ 2); wave-3 peak p<sub>3</sub>(9) = 0.0750 (wave 1: 0.1000; local CLT 0.0802); J<sub>c</sub> = 1.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.6667 · 0.3937 · 40.9%</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 3(의존성 연쇄와 표적 배치).</strong> λ = κp(1 − θ)의 임계 θ<sub>c</sub> = 0.6667, 포아송 거대 성분 S(θ = 0.40) = 0.7324, 레버리지 1.1342, 차수 표적 배치 k<sub>0</sub>* = 7·커버리지 0.3937(절감 0.2730 = 40.9%), 잔여 재생산 수 0.8552, 다음 컷오프(k<sub>0</sub> = 8) 분기 인자 1.3370(커버리지 0.2560); 아임계 최대 성분 0.8–5.3%(λ = 0.9에서 최대 5.3%).</span><span class="t-en"><strong>Proposition 3 (dependency cascade and targeted placement).</strong> Threshold θ<sub>c</sub> = 0.6667 for λ = κp(1 − θ), Poisson giant fraction S(θ = 0.40) = 0.7324, leverage 1.1342, degree-targeted cutoff k<sub>0</sub>* = 7 at coverage 0.3937 (saving 0.2730 = 40.9%), residual reproduction 0.8552, next cutoff (k<sub>0</sub> = 8) branching factor 1.3370 (coverage 0.2560); subcritical largest component 0.8–5.3% (maximum 5.3% at λ = 0.9).</span></span>
+        </li>
+        <li>
+          <span class="stat-value">k* = 2 · 0.2642 · 2.2370</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 4(차단기 임계값과 냉각).</strong> μ<sub>0</sub> = 1.00, μ<sub>1</sub> = 4.00, k* = 2, 오작동률 α<sub>F</sub> = 0.2642, 누락률 β = 0.0916, 베이즈 위험 2.2370(k = 1에서 3.3438, k = 3에서 2.7825), Λ(k*) = 0.7966; 냉각 최적 c* = 0.3162, T* = 3.1623슬롯, 손실 10.6491(c = 0.5에서 12.0000, c = 1에서 20.0000).</span><span class="t-en"><strong>Proposition 4 (breaker threshold and cooldown).</strong> μ<sub>0</sub> = 1.00, μ<sub>1</sub> = 4.00, k* = 2, false-trip rate α<sub>F</sub> = 0.2642, miss rate β = 0.0916, Bayes risk 2.2370 (3.3438 at k = 1, 2.7825 at k = 3), Λ(k*) = 0.7966; cooldown optimum c* = 0.3162, T* = 3.1623 slots, loss 10.6491 (12.0000 at c = 0.5, 20.0000 at c = 1).</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1.1111 · 0.9080 · 0.8607</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 5(재시도 상한).</strong> 상한 2의 접힘 부하 1.1111(비포화 접힘 1.1180), 상한 3은 0.9080, 상한 4는 0.8733, 상한 8은 0.8608, 무제한 0.8607; 배수 1.291·1.055; ρ = 0.89에서 상한 2의 안정 부하 1.1089; 상한 4의 포화 부하 2.6273.</span><span class="t-en"><strong>Proposition 5 (retry cap).</strong> Fold load at cap 2 = 1.1111 (unsaturated fold 1.1180), cap 3 = 0.9080, cap 4 = 0.8733, cap 8 = 0.8608, uncapped 0.8607; factors 1.291 and 1.055; cap 2 stable load 1.1089 at ρ = 0.89; cap 4 saturated load 2.6273.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">4.8745 · 10.9728 vs 44.0000</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 6(격벽 격리).</strong> B* = 4.8745(정수 최적 5), 실패 확률 0.0597 대 단일 도메인(B = 1) 0.4300, 손실 10.9728 대 44.0000(75.1% 절감), 공통 원인이 없을 때 B* = 4.9305.</span><span class="t-en"><strong>Proposition 6 (bulkhead isolation).</strong> B* = 4.8745 (integer optimum 5), failure probability 0.0597 vs 0.4300 for a single domain (B = 1), loss 10.9728 vs 44.0000 (75.1% cut), B* = 4.9305 without a common-mode channel.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">167 · 30 · 177/177</span>
+          <span class="stat-note"><span class="t-ko"><strong>167개 조건 × 30시드, 두 CPU 환경.</strong> 집계 부하 80개 조건(환경 A, numpy PCG64)과 에이전트/그래프 87개 조건(환경 B, MT19937 RandomState), 부트스트랩 2000회, 이분 사건 판정 일치 177/177. 가족별 최대 편차: 접힘 부하 0.0247(임계 근처 상한 조건), 공진 0.0034, 차단기 0.0044, 냉각 0.1583/0.2368, 격벽 0.0044, 퍼콜레이션 거대 성분 0.0521(임계 근처), 표적 분기 0.0194.</span><span class="t-en"><strong>167 conditions × 30 seeds, two CPU environments.</strong> 80 aggregate-load conditions (environment A, numpy PCG64) and 87 agent/graph conditions (environment B, MT19937 RandomState), 2000 bootstrap repetitions, binary event agreement 177/177. Largest deviations by family: fold load 0.0247 (near-threshold capped condition), resonance 0.0034, breaker 0.0044, cooldown 0.1583/0.2368, bulkhead 0.0044, percolation giant fraction 0.0521 (near threshold), targeted branching 0.0194.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1572 · 40 · 220</span>
+          <span class="stat-note"><span class="t-ko"><strong>검증·감사·패키지.</strong> 이론 독립 검증 13개 묶음 1572검사 통과(최대 잔차 2.0e-07, 구적법), pytest 40개 통과, 수치 감사 PASS(불일치 0, 매크로 158·표 18·수식 주장 28·21쪽 PDF), 서지 25/25(arXiv 13·DOI 12), part 167개 출처 해시 PASS, 병합 JSON SHA-256 388c08f2…ca29975(4워커 강제 재실행 2회 바이트 동일), ZIP 220항목·<code>testzip()</code> None.</span><span class="t-en"><strong>Verification, audit and package.</strong> 13 independent-route theory groups, 1572 checks pass (largest residual 2.0e-07, quadrature); 40 pytest tests pass; number audit PASS with 0 mismatches (158 macros, 18 tables, 28 formula claims, 21-page PDF); bibliography 25/25 (13 arXiv, 12 DOI); all 167 parts carry provenance hashes; merged JSON SHA-256 388c08f2…ca29975 (byte-identical on two forced 4-worker re-runs); ZIP of 220 entries with <code>testzip()</code> None.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">7.5 → 9.0 / 10</span>
+          <span class="stat-note"><span class="t-ko"><strong>제3자 적대적 독립검증 2회.</strong> 1차(2026-12-19, 별도 독립검증 에이전트): <strong>7.5/10</strong>, 치명 0·중대 5(M-1~M-5)·경미 15(m-1~m-15) → 전건 수정. 2차 재감사(2026-12-19, 다시 분리된 독립검증 에이전트): <strong>9.0/10</strong>, 치명 0·중대 0·미해소 0, <strong>공개 가능</strong>, 신규 경미 5건(R2-n1~R2-n5) → 전건 마감. <strong>3차 재감사·인간 동료심사·실제 다중 에이전트 배포 실험은 미수행.</strong></span><span class="t-en"><strong>Two third-party adversarial independent verifications.</strong> First round (2026-12-19, separate independent verification agent): <strong>7.5/10</strong>, 0 critical, 5 major (M-1~M-5), 15 minor (m-1~m-15) → all fixed. Round 2 re-audit (2026-12-19, another separate independent agent): <strong>9.0/10</strong>, 0 critical, 0 major, 0 unresolved, <strong>public release possible</strong>, 5 new minor items (R2-n1~R2-n5) → all closed. <strong>A third-round re-audit, human peer review and any experiment on a real multi-agent deployment have not been performed.</strong></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/cascade-fig1-fold.png">
+          <img src="../assets/figures/cascade-fig1-fold.png" width="1767" height="662" loading="lazy"
+             alt="(a) 제공 부하 x에 대한 기본 부하 ρ: 닫힌 해 저부하 가지 x_−, 포화 가지 ρ/(1−r), 접힘 ρ_c, 용량 x = 1과 두 환경 측정값; (b) ρ = 0.80에서의 재시도 확률 스위프와 r_c(0.80) = 0.9259. / (a) Offered load against base load: closed-form low branch x_−, saturated branch ρ/(1−r), fold ρ_c, capacity x = 1 and both environments; (b) retry-probability sweep at ρ = 0.80 with r_c(0.80) = 0.9259.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 재시도 폭주 접힘(명제 1). (a) 제공 부하 <em>x</em>에 대한 기본 부하 ρ: 닫힌 해 저부하 가지(실선), 포화 가지 ρ/(1 − r)(파선), 접힘 ρ<sub>c</sub> = 0.8607(점선), 용량 x = 1; 두 환경(A·B)의 측정값이 닫힌 해 가지 위에 놓입니다. (b) ρ = 0.80에서 재시도 확률 <em>r</em> 스위프: 저부하 가지는 임계가 기본 부하를 가로지르는 r<sub>c</sub>(0.80) = 0.9259에서 끝나고, r = 0.90까지는 과부하 저부하 가지(x = 1.0972)이며 r = 1.00에서 폭주합니다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> Retry-storm fold (Proposition 1). (a) Offered load <em>x</em> against base load ρ: closed-form low branch (solid), saturated branch ρ/(1 − r) (dashed), fold ρ<sub>c</sub> = 0.8607 (dotted) and capacity x = 1; measurements of both environments (A and B) sit on the closed-form branches. (b) Retry-probability sweep at ρ = 0.80: the low branch ends where the threshold crosses the base load, r<sub>c</sub>(0.80) = 0.9259; grid points up to r = 0.90 remain on the overloaded low branch (x = 1.0972) and r = 1.00 runs away.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/cascade-fig2-resonance.png">
+          <img src="../assets/figures/cascade-fig2-resonance.png" width="1767" height="663" loading="lazy"
+             alt="(a) 주기 k에 대한 명목 슬롯의 집단 비율: 고정 오차 1/k(실선), 새 난수 1/√k(파선), 용량 C/N; (b) k = 3에서의 오차 스위프와 임계 오차 s_c. / (a) Peak fraction of the cohort in the nominal slot against cycle k: persistent drift 1/k (solid), fresh jitter 1/√k (dashed), capacity C/N; (b) drift sweep at k = 3 with the critical drift s_c.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 부하 공진(명제 2). (a) 주기 <em>k</em>에 대한 명목 슬롯의 집단 비율: 에이전트별 고정 오차는 1/k(실선), 매 주기 새 난수는 1/√k(파선)로 어긋나며, 수평선은 용량 C/N입니다. (b) k = 3에서 오차 <em>s</em> 스위프: 닫힌 해가 용량과 만나는 곳이 임계 오차 s<sub>c</sub> = 0.2471(고정)·0.4280(새 난수)입니다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> Load resonance (Proposition 2). (a) Peak fraction of the cohort in the nominal slot against cycle <em>k</em>: a persistent per-agent drift dephases as 1/k (solid) and fresh per-cycle jitter as 1/√k (dashed); the horizontal line is the capacity C/N. (b) Drift sweep at k = 3: the closed form meets capacity at the critical drift s<sub>c</sub> = 0.2471 (fixed) and 0.4280 (fresh).</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/cascade-fig3-cascade.png">
+          <img src="../assets/figures/cascade-fig3-cascade.png" width="1767" height="663" loading="lazy"
+             alt="(a) 차단기 커버리지 θ에 대한 거대 연쇄 비율: 람베르트 W 닫힌 해와 환경 B, 임계 θ_c = 0.6667; (b) 차수 컷오프 k_0에 대한 잔여 분기 인자와 k_0* = 7. / (a) Giant cascade fraction against breaker edge coverage θ: Lambert-W closed form and environment B with threshold θ_c = 0.6667; (b) residual branching factor against degree cutoff k_0 with k_0* = 7.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 의존성 연쇄(명제 3). (a) 차단기 엣지 커버리지 θ에 대한 거대 연쇄 비율: 람베르트 W 닫힌 해(실선)와 환경 B 측정값, 임계 θ<sub>c</sub> = 0.6667(점선). (b) 차수 표적 배치: 차수 컷오프 k<sub>0</sub>에 대한 잔여 분기 인자; 차수 ≥ k<sub>0</sub>* = 7인 노드를 보호하면 분기 인자가 1/p 아래로 내려가고, 커버리지는 0.3937로 무작위 0.6667보다 40.9% 적습니다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> Dependency cascade (Proposition 3). (a) Giant cascade fraction against breaker edge coverage θ: the Lambert-W closed form (solid) and environment B measurements, with threshold θ<sub>c</sub> = 0.6667 (dotted). (b) Degree-targeted placement: residual branching factor against the degree cutoff k<sub>0</sub>; protecting the nodes of degree ≥ k<sub>0</sub>* = 7 brings it below 1/p, at coverage 0.3937, a 40.9% saving over random coverage 0.6667.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/cascade-fig4-frontier.png">
+          <img src="../assets/figures/cascade-fig4-frontier.png" width="1768" height="662" loading="lazy"
+             alt="(a) 임계 k의 안전–가용성 프런티어: 오작동률 α_F(k)에 대한 누락률 β(k)의 우도비 곡선, 베이즈 점 k* = 2와 측정값; (b) 탐침률 c에 대한 냉각 손실과 내부 최적 c* = 0.3162. / (a) Safety–availability frontier of the trip threshold: likelihood-ratio curve β(k) against α_F(k), Bayes point k* = 2 and measured points; (b) cooldown loss against probe rate c with the interior optimum c* = 0.3162.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 프런티어와 냉각(명제 4·6). (a) 임계 k의 안전–가용성 프런티어: 오작동률 α<sub>F</sub>(k)에 대한 누락률 β(k)의 우도비 곡선(실선), 베이즈 점 k* = 2, 측정값(원). 곡선은 볼록하고 기울기는 −Λ(k)입니다. (b) 탐침률 <em>c</em>에 대한 냉각 손실: 내부 최적 c* = 0.3162(T* = 3.1623슬롯, 손실 10.6491), 경계 c = 1에서는 20.0000입니다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> Frontier and cooldown (Propositions 4 and 6). (a) Safety–availability frontier of the trip threshold: the likelihood-ratio curve of miss rate β(k) against false-trip rate α<sub>F</sub>(k) (line), the Bayes point k* = 2 and the measured points (circles); the curve is convex with slope −Λ(k). (b) Cooldown loss against probe rate <em>c</em>: interior optimum c* = 0.3162 (T* = 3.1623 slots, loss 10.6491); the boundary c = 1 gives 20.0000.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">핵심 실험 167개 조건 × 30시드</span><span class="t-en">core simulation, 167 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 A 집계 부하 80개 조건(numpy PCG64), 환경 B 에이전트/그래프 87개 조건(MT19937 RandomState), 시드 기저 2026121918, 부트스트랩 2000회, part 167개 각각 코드·조건·페이로드 SHA-256.</span><span class="t-en">Measured (CPU). Environment A aggregate load, 80 conditions (numpy PCG64); environment B agents and Erdos–Renyi graphs, 87 conditions (MT19937 RandomState); seed base 2026121918; 2000 bootstrap repetitions; each of the 167 parts carries code, condition and payload SHA-256.</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">이분 사건 판정 일치 177/177(폭주 56, 용량 초과 55, 공진 초과 43, 거대 성분 16, 표적 거대 성분 7). 가족별 최대 편차: 접힘 부하 0.0247, 공진 0.0034, 차단기 0.0044, 냉각 0.1583/0.2368, 격벽 0.0044, 퍼콜레이션 거대 성분 0.0521, 표적 분기 0.0194.</span><span class="t-en">Binary event agreement 177/177 (storm 56, over capacity 55, resonance over 43, giant flag 16, targeted giant flag 7). Largest deviations by family: fold load 0.0247, resonance 0.0034, breaker 0.0044, cooldown 0.1583/0.2368, bulkhead 0.0044, percolation giant fraction 0.0521, targeted branching 0.0194.</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">13개 묶음 1572개 검사 전부 통과(<code>src/verify_theory.py</code>), 최대 잔차 2.0e-07(구적법), 몬테카를로 점검 0.014×100 SE. 고정점 반복·미분 이분법·브루트포스 합성곱·구적법·전수 탐색·직접 포아송 합·유한차분 포함.</span><span class="t-en">13 groups, 1572 checks, all pass (<code>src/verify_theory.py</code>), largest residual 2.0e-07 (quadrature), Monte-Carlo spot check 0.014×100 SE; includes fixed-point iteration, bisection on the derivative, brute-force convolution, quadrature, exhaustive search, direct Poisson sums and finite differences.</span></td></tr>
+          <tr><td><span class="t-ko">단위 테스트</span><span class="t-en">unit tests</span></td><td><span class="t-ko">40개 통과(<code>python3 -m pytest -q tests</code>), 닫힌 해·경계(포화 경계 r<sub>c</sub>, 상한 R<sub>c</sub>, 표적 배치 k<sub>0</sub>* 등)·두 환경·결정론·part 출처 게이트·저장 결과·패키지 포함.</span><span class="t-en">40 passed (<code>python3 -m pytest -q tests</code>), covering closed forms, boundaries (saturated r<sub>c</sub>, cap R<sub>c</sub>, targeted k<sub>0</sub>* and others), both environments, determinism, the part-provenance gate, stored results and the package.</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force --workers 4</code> 재실행으로 167조건 재생성, 병합 JSON 바이트 동일(SHA-256 388c08f2…ca29975), <code>--check</code> PASS(0 problems), 변조 탐지 작동; 워커 1·4 모두 동일.</span><span class="t-en">Full <code>--force --workers 4</code> re-run regenerated all 167 conditions; merged JSON byte-identical (SHA-256 388c08f2…ca29975); <code>--check</code> PASS (0 problems); tamper detection works; 4-worker and 1-worker runs identical.</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 158 · 표 18 · 수식 주장 28개 · 21쪽 PDF, 불일치 0(PASS). Tectonic 컴파일 exit 0·경고 0·Overfull/Underfull 0·미정의 참조 0·BibTeX 경고 0.</span><span class="t-en">158 macros, 18 tables, 28 formula claims, 21-page PDF, 0 mismatches (PASS). Tectonic compile exit 0, 0 warnings, 0 overfull/underfull boxes, 0 undefined references, 0 BibTeX warnings.</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 25/25(arXiv 13 · DOI 12), 25편 모두 인용.</span><span class="t-en">25/25 matched against arXiv and Crossref primary records (13 arXiv, 12 DOI), all 25 cited.</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 220개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(제3자 검증 보고서를 빼고는 폴더와 전부 일치).</span><span class="t-en">220 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (the third-party verification report is deliberately outside the package).</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사 1차</span><span class="t-en">first third-party AI adversarial audit</span></td><td><span class="t-ko">2026-12-19 <strong>7.5/10</strong>, 치명 0·중대 5(M-1~M-5)·경미 15(m-1~m-15), 보류(수정 후 공개). 결함 20건은 전건 수정·재검증(<code>audit_response.md</code>).</span><span class="t-en">2026-12-19, <strong>7.5/10</strong>: 0 critical, 5 major (M-1~M-5), 15 minor (m-1~m-15), release held pending revision. All 20 findings fixed and re-checked (<code>audit_response.md</code>).</span></td></tr>
+          <tr><td><span class="t-ko">2차 독립 재감사(Round 2)</span><span class="t-en">second-round independent re-audit (Round 2)</span></td><td><span class="t-ko">2026-12-19 <strong>9.0/10</strong>, 치명 0·중대 0·미해소 0, <strong>공개 가능</strong>. 1차 결함 전건 해소 확인, 신규 경미 5건(R2-n1~R2-n5) 지적 → <code>main.tex</code> 이론·표 문구, <code>manuscript_kr.md</code>, <code>RESEARCH_INDEX.json</code>, <code>build_tables.py</code>, 보고서 성명 토큰 중립화로 전건 마감(<code>audit_response.md</code> §8).</span><span class="t-en">2026-12-19, <strong>9.0/10</strong>: 0 critical, 0 major, 0 unresolved, <strong>public release possible</strong>. All first-round findings confirmed fixed; five new minor items (R2-n1~R2-n5) named and closed — <code>main.tex</code> proof and table wording, <code>manuscript_kr.md</code>, <code>RESEARCH_INDEX.json</code>, <code>build_tables.py</code>, and neutralising a name token in the report (<code>audit_response.md</code> §8).</span></td></tr>
+          <tr><td><span class="t-ko">3차 재감사 · 인간 동료심사 · 실제 다중 에이전트 배포</span><span class="t-en">third-round re-audit · human peer review · real multi-agent deployment</span></td><td><span class="t-ko"><strong>미수행.</strong> R2-n1~R2-n5 수정분에 대한 추가 독립 재감사, 인간 동료심사, 실제 다중 에이전트 배포·생산 트레이스·LLM 에이전트·사람 평가자가 없다. 실측은 합성 CPU 모형의 시뮬레이션입니다.</span><span class="t-en"><strong>Not run.</strong> No further independent re-audit of the R2-n1~R2-n5 fixes, no human peer review, and no real multi-agent deployment, production trace, LLM agent or human rater; measurements are simulations of a synthetic CPU model.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 양식화된 평균장 모형(공유 의존성 1개, 포아송 차수, 예시 모수 α = 2, q<sub>0</sub> = 0.25, r = 0.80, ρ = 0.60, N = 2000, C = 1000, s = 0.30, k = 3, J = 9, κ = 6, p = 0.50, θ = 0.40, ν = 0.05, γ = 4.0, W = 20, F = 5, H = 10, b = 0.05, v = 2.0, c<sub>p</sub> = 1.0, q = 0.40, q<sub>c</sub> = 0.05, c<sub>B</sub> = 1, H<sub>b</sub> = 100) 안의 값이며 실제 시스템의 추정치가 아닙니다.</span><span class="t-en">Scope warning: every number is a value of a stylised mean-field model (one shared dependency, Poisson degrees, illustrative parameters α = 2, q<sub>0</sub> = 0.25, r = 0.80, ρ = 0.60, N = 2000, C = 1000, s = 0.30, k = 3, J = 9, κ = 6, p = 0.50, θ = 0.40, ν = 0.05, γ = 4.0, W = 20, F = 5, H = 10, b = 0.05, v = 2.0, c<sub>p</sub> = 1.0, q = 0.40, q<sub>c</sub> = 0.05, c<sub>B</sub> = 1, H<sub>b</sub> = 100) and not an estimate of any real system.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">1차 감사(7.5/10)와 2차 재감사(9.0/10)에서 찾아 고친 것</span><span class="t-en">What the first audit (7.5/10) and the Round 2 re-audit (9.0/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-19에 격리 사본에서 초기 판본을 감사해 <strong>7.5/10</strong>, 치명 0건·중대 5건·경미 15건, 보류(수정 후 공개)로 판정했습니다. 중대 5건은 거짓 도함수 항등식(M-1), ρ = 0.80 스위프에 r<sub>c</sub>(0.60) = 1.646을 잘못 붙인 본문·캡션(M-2), 임계오차 비 자리에 피크 비 0.6347을 붙인 문장(M-3), 표 2의 신선 지터 공식 √k 누락과 N 대 비율 혼동(M-4), 명제 1(iv) u<sub>c</sub>(ρ)의 숨은 정의역 누락(M-5)이었고, 모두 수정했습니다(1차 20건 전건 수정, <code>audit_response.md</code> §1~3). 다시 분리된 제3자 AI 검증 에이전트의 <strong>2차 재감사</strong>는 2026-12-19에 1차 결함 전건 해소를 확인하고 <strong>9.0/10</strong>, 치명 0·중대 0·미해소 0, <strong>공개 가능</strong>으로 판정했습니다. 2차에서 새로 나온 경미 5건(R2-n1~R2-n5: 신선 지터 오프셋 문구, 국문 요약·색인의 α 표기, 색인의 구버전 '제3자 검증 없음' 구문, 국소 CLT 7–9% → 6–9%, 검증 보고서의 성명 토큰)은 모두 마감하고 <code>audit_response.md</code> §8에 기록했습니다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the first version in an isolated copy on 2026-12-19 and scored it <strong>7.5/10</strong>: 0 critical, 5 major, 15 minor, release held pending revision. The five major findings were a false derivative identity in a proof (M-1), r<sub>c</sub>(0.60) = 1.646 attached to the ρ = 0.80 sweep (M-2), the peak ratio 0.6347 printed as the critical-drift ratio (M-3), the fresh-jitter formula in Table 2 missing √k and mixing N with a ratio (M-4), and a missing domain condition in Proposition 1(iv) (M-5); all were fixed (all 20 first-round findings, <code>audit_response.md</code> §1–3). A second, separate third-party AI verification agent re-audited the revision on 2026-12-19, confirmed every first-round defect fixed and scored it <strong>9.0/10</strong>: 0 critical, 0 major, 0 unresolved, <strong>public release possible</strong>. Its five new minor items (R2-n1~R2-n5: the fresh-jitter offset sentence, an α symbol in the Korean summary and index, a stale "no third-party verification" phrase in the index, the local-CLT 7–9% → 6–9% overstatement, and a name token in the verification report) are all closed and recorded in <code>audit_response.md</code> §8.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 CPU 환경은 코드 경로·시드·난수 스트림이 독립이지만 같은 수학적 모형(하나의 공유 의존성, 평균장 부하, 포아송 차수, 양식화된 모수)을 구현하므로, 둘의 일치는 산술·구현의 확인이지 모형 가정의 독립적 증거가 아닙니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생입니다. 기계적 감사는 13개 검증 묶음(1572검사), 167개 조건 × 30시드, 177/177 사건 일치, 40개 테스트, 수치 감사 0불일치, 서지 25/25입니다. 확인하지 못한 것은 R2-n1~R2-n5 수정분에 대한 3차 독립 재감사, 인간 동료심사, 그리고 실제 다중 에이전트 배포에서의 실패율·재시도 확률·연결 구조 측정입니다.</span>
+          <span class="t-en">The two CPU environments are independent in code path, seeds and random streams but both implement the same mathematical model (one shared dependency, mean-field load, Poisson degrees, stylised parameters), so their agreement confirms arithmetic and implementation, not the modelling assumptions. What is observed is reproducibility, arithmetic, internal consistency and package hygiene: 13 verification groups (1572 checks), 167 conditions × 30 seeds, 177/177 event agreement, 40 tests, number audit with 0 mismatches, and 25/25 bibliography matches. What is not observed is a third-round independent re-audit of the R2-n1~R2-n5 fixes, human peer review, and measurements of the failure rate, retry probability and connectivity on a real multi-agent deployment.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 40 passed · <code>python3 src/verify_theory.py</code> 13/13 PASS (1572 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 매크로 158/158, 표 18개, 21쪽 PDF 텍스트 0불일치, 수식 주장 28/28, 게이트 PASS · <code>python3 src/experiments.py --check</code> PASS (0 problems) · Tectonic 경고 0 · ZIP 220항목 <code>testzip()</code> None.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 40 passed · <code>python3 src/verify_theory.py</code> 13/13 PASS (1572 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 158/158 macros, 18 tables, a 21-page PDF with zero mismatches, 28/28 formula claims, gates PASS · <code>python3 src/experiments.py --check</code> PASS (0 problems) · 0 Tectonic warnings · 220-entry ZIP with <code>testzip()</code> None.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>기전.</strong> 함대의 재시도 폭주 저항력은 재시도 강도 u = rq<sub>0</sub>와 기본 부하 ρ의 비로 요약됩니다. ρ &lt; min{ρ<sub>c</sub>, ρ<sub>ceil</sub>}이면 안전하고 ρ<sub>c</sub> 위에서 포화 평형으로 점프합니다. 차단기는 커버리지 θ·임계값 k·냉각 T로, 지터와 재시도 상한은 타이밍으로 작동합니다. 닫힌 임계 공식이 이 측정값들을 설계 결정으로 바꿉니다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> A fleet's resistance to a retry storm is summarised by the retry intensity u = rq<sub>0</sub> relative to the base load ρ: the fleet is safe while ρ &lt; min{ρ<sub>c</sub>, ρ<sub>ceil</sub>} and jumps to the saturated equilibrium above ρ<sub>c</sub>. Circuit breakers act on coverage θ, trip threshold k and cooldown T; jitter and retry caps act on the timing. The closed-form thresholds turn those measurements into design decisions.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 공유 API·쿼터 풀에 자동 클라이언트 무리(AI 에이전트 배포 포함)를 운영하는 플랫폼·신뢰성 엔지니어, 다중 에이전트 프레임워크 개발자, 요청 한도와 차단기 기본값을 정하는 클라우드·AI 서비스 운영자.</span>
+        <span class="t-en"><strong>Who benefits.</strong> Platform and reliability engineers who operate fleets of automated clients (including AI-agent deployments) against shared APIs and quota pools; developers of multi-agent frameworks that fan out many clients; and cloud and AI-service operators who set rate limits and breaker defaults.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가(측정된 모수 조건부).</strong> (i) <em>함대 규모</em>: q<sub>0</sub>와 r을 측정해 ρ &lt; ρ<sub>c</sub> = α/(α+1)·((α+1)rq<sub>0</sub>)<sup>−1/α</sup>를 유지하라; r을 절반으로 줄이면 접힘 부하가 2<sup>1/α</sup>배 오른다. (ii) <em>재시도 상한</em>: 상한 1은 폭주하지 않고, 무제한에서 상한 2로 옮기면 임계가 1.291배, 상한 3은 1.055배, 상한 8은 1.002배 오른다. (iii) <em>지터</em>: 매 주기 새 난수(1/√k)보다 에이전트마다 고유한 주기(1/k)를 주고, 시도별 지터는 J<sub>c</sub> = ⌈N/C⌉ − 1슬롯 이상으로 잡아 첫 두 파동을 같게 만들라. (iv) <em>배치</em>: 무작위 커버리지는 θ<sub>c</sub> = 1 − 1/(pκ)까지 필요하지만, 차수가 가장 높은 노드를 보호(k<sub>0</sub>* = 7, 커버리지 0.3937)하면 같은 차단을 40.9% 적은 비용으로 얻는다. (v) <em>임계값</em>: 우도비 규칙 k*를 쓰고, 프런티어 기울기 −Λ(k)를 가용성 1단위의 안전 가격으로 읽어라. (vi) <em>냉각</em>: c* = √(vb/c<sub>p</sub>)로 찔러보라. (vii) <em>격리</em>: B* = ln(H<sub>b</sub>(1 − q<sub>c</sub>)ln(1/q)/c<sub>B</sub>)/ln(1/q)개의 독립 실패 도메인으로 나누어라(기준 5개, 손실 75.1% 절감); 같은 키·지역·가중치 같은 공통 원인 채널은 이득을 제한하고 B*를 낮춘다.</span>
+        <span class="t-en"><strong>What decision changes (conditional on measured parameters).</strong> (i) <em>Fleet sizing</em>: measure q<sub>0</sub> and r, then keep ρ &lt; ρ<sub>c</sub> = α/(α+1)·((α+1)rq<sub>0</sub>)<sup>−1/α</sup>; halving r multiplies the fold load by 2<sup>1/α</sup>. (ii) <em>Retry cap</em>: cap 1 never storms, and moving from unlimited retries to cap 2 raises the threshold by the factor 1.291, cap 3 by 1.055 and cap 8 by only 1.002. (iii) <em>Jitter</em>: give each agent a persistent distinct period (1/k) rather than fresh per-cycle noise (1/√k), and make the per-attempt jitter at least J<sub>c</sub> = ⌈N/C⌉ − 1 slots so that the first two waves are equal. (iv) <em>Placement</em>: random coverage must reach θ<sub>c</sub> = 1 − 1/(pκ), while protecting the highest-degree hubs (k<sub>0</sub>* = 7, coverage 0.3937) stops the cascade at a 40.9% saving at the baseline. (v) <em>Trip threshold</em>: use the likelihood-ratio rule k* and read the frontier slope −Λ(k) as the price of one more unit of availability in units of safety. (vi) <em>Cooldown</em>: probe at rate c* = √(vb/c<sub>p</sub>). (vii) <em>Isolation</em>: split the fleet into B* = ln(H<sub>b</sub>(1 − q<sub>c</sub>)ln(1/q)/c<sub>B</sub>)/ln(1/q) independent failure domains (5 at the baseline, a 75.1% loss cut); a common-mode channel (same key, region or weight) caps the gain and lowers B*.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 다중 에이전트 배포(공유 API·쿼터 풀·모델 서빙)에서 q<sub>0</sub>, r, α, κ, p, ν, γ, b를 측정해 이 임계 공식들이 맞는지 대조하는 일입니다. 모든 수치는 합성 CPU 모형과 양식화된 모수에 조건부이며, 언어모형·생산 트레이스·사람 평가자·인간 동료심사·3차 재감사가 없습니다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> Measure q<sub>0</sub>, r, α, κ, p, ν, γ and b on a real multi-agent deployment (a shared API, quota pool or model serving) and test whether the threshold formulas hold. Every number is conditional on a synthetic CPU model with stylised parameters, and there is no language model, production trace, human rater, human peer review or third-round re-audit.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">양식화된 평균장 모형이다. 공유 의존성 하나, 포아송 차수 분포, 예시 모수, 무기억 윈도 검출기와 무기억 냉각을 쓰며, 생산 트레이스·LLM 에이전트·사람 평가자가 없다.</span><span class="t-en">A stylised mean-field model: one shared dependency, a Poisson degree distribution, illustrative parameters, a memoryless window detector and a memoryless cooldown; no production trace, LLM agent or human rater enters.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 같은 수학적 모형을 구현한다(코드 경로·난수 스트림은 독립, 가정은 공유).</span><span class="t-en">The two CPU environments implement the same mathematical model (independent code paths and random streams, shared assumptions).</span></li>
+        <li><span class="t-ko">접힘과 퍼콜레이션 임계 근처에서는 유한 크기 잡음이 전이를 번지게 한다. 격자점은 그 창을 피해 배치했고, 아임계 그래프도 임계에서 멀면 1–2%, 가까우면(λ = 0.9) 최대 5.3%의 유한 크기 최대 성분을 보인다.</span><span class="t-en">Near the fold and the percolation threshold finite-size noise smears the transition; grid points are kept outside that window, and subcritical graphs still show a largest component of about 1–2% away from the threshold and up to 5.3% near it (λ = 0.9).</span></li>
+        <li><span class="t-ko">실패 법칙 q(x)는 x<sub>q</sub> 위에서 1로 포화한다. 포화 가지 ρ/(1 − r)는 실제 의존성이 무한정 감당하지 못할 모형의 특징이며, 접힘 닫힌 해는 접힘이 x<sub>q</sub> 아래에 있을 때만 임계이고, u<sub>c</sub>(ρ) 공식은 임계점의 접힘이 포화 전(ρ(α+1)/α &lt; q<sub>0</sub><sup>−1/α</sup>)일 때만 성립한다(벗어나면 r<sub>c</sub> = 1 − ρ/x<sub>q</sub>).</span><span class="t-en">The failure law q(x) saturates at 1 above x<sub>q</sub>: the saturated branch ρ/(1 − r) is a model feature a real dependency would not sustain indefinitely; the fold closed form is the threshold only when it lies below x<sub>q</sub>, and the inverted formula u<sub>c</sub>(ρ) holds only when the fold at u<sub>c</sub> is unsaturated, ρ(α+1)/α &lt; q<sub>0</sub><sup>−1/α</sup> (otherwise r<sub>c</sub> = 1 − ρ/x<sub>q</sub>).</span></li>
+        <li><span class="t-ko">프런티어·임계 분석은 두 포아송 윈도 분포와 비용 비를 고정한다; 적응적 검출기와 적응적 사고는 모형화하지 않았다.</span><span class="t-en">The frontier and threshold analysis holds the two Poisson window distributions and their cost ratio fixed; adaptive detectors and adaptive incidents are not modelled.</span></li>
+        <li><span class="t-ko">초기 판본은 제3자 적대적 독립감사 1회(7.5/10; 치명 0·중대 5·경미 15, 전건 수정)와 2차 독립 재감사(9.0/10; 치명 0·중대 0·미해소 0, 신규 경미 5건 R2-n1~R2-n5 마감)를 받았으나, 이 수정분에 대한 3차 재감사·인간 동료심사·실제 다중 에이전트 배포 실험은 받지 않았다.</span><span class="t-en">The first version received a third-party adversarial independent audit (7.5/10; 0 critical, 5 major, 15 minor, all fixed) and a second-round independent re-audit (9.0/10; 0 critical, 0 major, 0 unresolved; five new minor items R2-n1~R2-n5 closed), but this revision has had no third-round re-audit, no human peer review and no experiment on a real multi-agent deployment.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems.</em> Independent Researcher, 20 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Circuit Breakers for the Agent Swarm: Closed-Form Thresholds for Retry Storms, Load Resonance and Cascading Failure in Simultaneously Deployed Multi-Agent Systems.</em> Independent Researcher, 20 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the results and takes responsibility for the content.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

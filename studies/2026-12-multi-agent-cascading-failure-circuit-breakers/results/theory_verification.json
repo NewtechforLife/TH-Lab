@@ -1,0 +1,88 @@
+{
+ "groups": {
+  "fold_fixed_point": {
+   "passed": true,
+   "n": 148,
+   "max_err": 9.454603766556602e-11,
+   "detail": "fixed-point iteration and defining-equation residual at random (alpha,q0,r,rho)"
+  },
+  "fold_thresholds": {
+   "passed": true,
+   "n": 129,
+   "max_err": 2.6645352591003757e-15,
+   "detail": "golden-section maximum of F(x), amplification at the fold, tricritical u, u_min, u_c(rho) and the saturation-boundary r_c"
+  },
+  "fold_saturation": {
+   "passed": true,
+   "n": 54,
+   "max_err": 4.405922993023226e-16,
+   "detail": "max of F on (0, x_q], fold-vs-boundary classification and the saturated equilibrium"
+  },
+  "resonance_peaks": {
+   "passed": true,
+   "n": 206,
+   "max_err": 5.551115123125783e-17,
+   "detail": "inclusion-exclusion pmf vs brute-force convolution, mode, symmetry and p_n <= p_1"
+  },
+  "resonance_dephase": {
+   "passed": true,
+   "n": 79,
+   "max_err": 2.0352193619966114e-07,
+   "detail": "quadrature of the Gaussian window probability, critical drift bisection, jitter threshold, MC z-score"
+  },
+  "percolation_threshold": {
+   "passed": true,
+   "n": 79,
+   "max_err": 3.549548587927163e-11,
+   "detail": "bisection on the branching factor, Lambert-W giant fraction vs fixed point, leverage derivative"
+  },
+  "targeted_placement": {
+   "passed": true,
+   "n": 120,
+   "max_err": 2.4868995751603507e-14,
+   "detail": "direct Poisson sums for branch raw and coverage, boundary property of k0*"
+  },
+  "breaker_threshold": {
+   "passed": true,
+   "n": 518,
+   "max_err": 1.5973221279212452e-12,
+   "detail": "exhaustive threshold search vs k*, likelihood-ratio boundary, discrete derivative identity, frontier slope"
+  },
+  "breaker_cooldown": {
+   "passed": true,
+   "n": 16,
+   "max_err": 2.921588249105156e-09,
+   "detail": "bounded scalar minimisation, first/second derivative at c*, boundary c = 1"
+  },
+  "retry_cap": {
+   "passed": true,
+   "n": 60,
+   "max_err": 1.930067556313688e-10,
+   "detail": "direct sums, critical cap inequalities, exhaustive maximum of F_R, monotonicity and boundaries"
+  },
+  "bulkhead": {
+   "passed": true,
+   "n": 80,
+   "max_err": 6.084599473077162e-09,
+   "detail": "brute-force integer argmin, continuous FOC and convexity, boundary B = 1, common-mode ordering"
+  },
+  "frontier_convexity": {
+   "passed": true,
+   "n": 75,
+   "max_err": 0.0,
+   "detail": "monotone ROC, increasing likelihood ratio, dual cost-ratio intervals, monotone giant fraction"
+  },
+  "monte_carlo_spot": {
+   "passed": true,
+   "n": 8,
+   "max_err": 0.01393107142806108,
+   "detail": "Monte-Carlo z-scores/100 (uniform-jitter mode, bulkhead, Poisson tails) and the mean-field iterate"
+  }
+ },
+ "_summary": {
+  "n_groups": 13,
+  "n_checks": 1572,
+  "n_failed": 0,
+  "verdict": "PASS"
+ }
+}

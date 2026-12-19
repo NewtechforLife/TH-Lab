@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{ccccccc}
+\toprule
+$c$ & blocked closed & blocked meas. & probes closed & probes meas. & loss closed & loss meas. \\
+\midrule
+0.05 & 19.0000 & 18.9947 & 1.000 & 1.035 & 39.000 & 39.024 \\
+0.10 & 9.0000 & 8.9850 & 2.000 & 1.976 & 20.000 & 19.946 \\
+0.20 & 4.0000 & 3.9538 & 4.000 & 4.040 & 12.000 & 11.947 \\
+0.30 & 2.3333 & 2.3613 & 6.000 & 5.986 & 10.667 & 10.708 \\
+0.40 & 1.5000 & 1.4968 & 8.000 & 7.937 & 11.000 & 10.931 \\
+0.60 & 0.6667 & 0.6773 & 12.000 & 11.763 & 13.333 & 13.118 \\
+0.80 & 0.2500 & 0.2492 & 16.000 & 15.964 & 16.500 & 16.463 \\
+1.00 & 0.0000 & 0.0000 & 20.000 & 19.918 & 20.000 & 19.918 \\
+\bottomrule
+\end{tabular}
+\caption{Cooldown probe-rate sweep (environment A): blocked healthy slots per incident $(1-c)/c$ and probes per incident $c/b$. The loss $v(1-c)/c+c_pc/b$ is minimised at $c^\star=\CasCOpt$ ($T^\star=\CasTOpt$ slots, loss \CasLossOpt).}\label{tab:cooldown}
+\end{table}

@@ -1,0 +1,35 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+parameter & value & meaning \\
+\midrule
+$\alpha$ & \CasAlpha & congestion exponent of $q(x)=q_0 x^{\alpha}$ \\
+$q_0$ & \CasQZero & failure probability at offered load $x=1$ \\
+$r$ & \CasR & retry probability of a failed attempt \\
+$\rho$ & \CasRho & base offered load $N\lambda/C$ \\
+$N$ & \CasNCoh & agents in the synchronised retry cohort \\
+$C$ & \CasCap & capacity in requests per slot \\
+$s$ & \CasDrift & standard deviation of the per-period clock drift (slots) \\
+$J$ & \CasJit & width of the per-attempt uniform jitter (slots) \\
+$n$ & \CasWave & retry wave index (cycle) \\
+$\kappa$ & \CasKappa & mean degree (branching factor) of the Poisson graph \\
+$p$ & \CasPEdge & failure transmission probability along an edge \\
+$\theta$ & \CasTheta & fraction of edges protected by a breaker \\
+$\nu$ & \CasNu & normal failure rate per slot \\
+$\gamma$ & \CasGamma & incident failure-rate multiplier \\
+$W$ & \CasW & detector window length (slots) \\
+$F$ & \CasF & cost of one false trip \\
+$H$ & \CasH & harm of one missed incident \\
+$b$ & \CasB & incident recovery rate per slot \\
+$v$ & \CasV & value of service per slot \\
+$c_p$ & \CasCp & cost of one probe against a sick dependency \\
+$q$ & \CasQdom & single-domain failure probability per epoch \\
+$c_B$ & \CasCB & cost per failure domain per epoch \\
+$H_b$ & \CasHB & harm when every failure domain fails \\
+$q_c$ & \CasQcom & common-mode failure probability \\
+\bottomrule
+\end{tabular}
+\caption{Baseline parameters of the retry-storm, resonance, cascade and circuit-breaker model (all dimensionless). The sweep values of each section vary one parameter at a time around this baseline.}\label{tab:params}
+\end{table}

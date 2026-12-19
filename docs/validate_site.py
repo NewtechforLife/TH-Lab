@@ -103,6 +103,10 @@ PAPERS = {
         "pdf": "assets/open-weight-tamper-resistance.pdf",
         "title_fragment": "Peeling the Safeguards Off",
     },
+    "papers/multi-agent-cascading-failure-circuit-breakers.html": {
+        "pdf": "assets/multi-agent-cascading-failure-circuit-breakers.pdf",
+        "title_fragment": "Circuit Breakers for the Agent Swarm",
+    },
 }
 REQUIRED_SCHOLAR = (
     "citation_title",
@@ -338,7 +342,8 @@ def check_assets() -> None:
                 "assets/safetywashing-capability-entanglement.pdf",
                 "assets/instruction-hierarchy-pareto.pdf",
                 "assets/human-ai-coevolution-polarization.pdf",
-                "assets/open-weight-tamper-resistance.pdf"):
+                "assets/open-weight-tamper-resistance.pdf",
+                "assets/multi-agent-cascading-failure-circuit-breakers.pdf"):
         p = SITE / pdf
         if not p.exists():
             err(f"{pdf}: 파일이 없습니다")
@@ -367,7 +372,8 @@ def check_assets() -> None:
                      "safetywashing_capability_entanglement_package.zip",
                      "instruction_hierarchy_pareto_package.zip",
                      "human_ai_coevolution_polarization_package.zip",
-                     "open_weight_tamper_resistance_package.zip"):
+                     "open_weight_tamper_resistance_package.zip",
+                     "multi_agent_cascade_package.zip"):
         zip_path = SITE / "assets" / zip_name
         if not zip_path.exists():
             err(f"assets/{zip_name}: 파일이 없습니다")
@@ -399,7 +405,7 @@ def check_crawl_files() -> None:
         return
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in tree.getroot().findall("sm:url/sm:loc", ns) if e.text]
-    expected_pages = 20  # hub, R1, R3, Study 2–Study 17, kit
+    expected_pages = 21  # hub, R1, R3, Study 2–Study 18, kit
     if len(locs) != expected_pages:
         err(f"sitemap.xml: URL {expected_pages}개여야 하는데 {len(locs)}개입니다")
     for loc in locs:
@@ -430,6 +436,7 @@ def check_citations_consistency() -> None:
         "papers/instruction-hierarchy-pareto.html": ["0.3612", "0.2179", "1.6449", "−1.5223", "2.542", "1.020", "39.7%", "0.1434", "1.5223", "0.1514", "0.0733", "577", "0.70", "10.0", "1.994", "2.853", "0.2778", "0.6818", "0.4040", "0.00321", "0.5436", "0.0351", "0.03725", "0.04046", "7.9%", "2.4722", "0.00671", "0.6816", "9.2187", "17.2187", "2.1523", "1.2440", "0.7118", "19.2", "0.7502", "10.8", "0.5417", "0.0697", "0.8958", "0.0024", "0.8377", "1.1157", "11.2501", "0.7137", "0.0992", "0.2377", "0.2796", "0.9849", "0.8092", "0.5010", "0.5415", "0.6125", "0.1067", "0.3339", "0.2405", "0.1813", "0.0065", "8,160만", "312만", "93.2%", "342", "367", "358", "1.52", "115", "18", "25/25", "169", "1135", "189d122d", "af82e", "7.5", "9.2", "50", "120", "68", "52", "30"],
         "papers/human-ai-coevolution-polarization.html": ["0.8861", "0.1139", "0.6927", "0.5967", "0.8346", "0.4157", "0.4189", "0.00923", "90.4", "0.0616", "0.1078", "0.1347", "0.1713", "0.0741", "0.1000", "0.0667", "0.0539", "3.3164", "3.1499", "5.3%", "2.7528", "0.3227", "0.4930", "0.7523", "0.1921", "10.219", "0.2963", "0.0803", "0.9815", "3.9636", "0.7692", "0.3197", "0.0023", "0.0157", "72/108", "0/89", "4.2e-15", "4.0e-4", "1.9e-4", "2412", "45", "260", "22", "106", "25/25", "6c43767d", "076c946", "8.5", "16.7", "210", "161", "49", "30", "1/3"],
         "papers/open-weight-tamper-resistance.html": ["0.4167", "65.4", "0.7357", "14.34", "0.4918", "0.5152", "0.6159", "0.6547", "1.0000", "0.1250", "0.6325", "0.9200", "1.4852", "0.4852", "1.5285", "0.5285", "0.5718", "0.5892", "0.2777", "0.5000", "0.5824", "0.2828", "2.1515", "0.1972", "0.0097", "0.4590", "0.7249", "0.6326", "0.1293", "0.3424", "0.1546", "0.2963", "0.8109", "0.0799", "0.2262", "42.8%", "0.5510", "4.26", "0.1326", "0.9494", "1.7756", "0.0114", "107/107", "0.0008", "0.0178", "0.0092", "0.0105", "0.0540", "1.42", "1287", "43", "224", "108", "24/24", "0f0c7caa", "dcbb1", "8.0", "23", "22", "1273", "39", "169", "97", "72", "4.3e-05", "2e-08", "1.7e-11", "1.9e-08", "1e-09", "8.0", "19", "16", "24"],
+        "papers/multi-agent-cascading-failure-circuit-breakers.html": ["0.8607", "1.2910", "0.9259", "1.646", "0.3333", "0.1481", "0.6566", "0.4215", "0.6641", "0.6347", "0.2471", "0.4280", "0.5774", "0.0750", "0.6667", "0.7324", "0.3937", "40.9%", "0.8552", "1.3370", "0.2560", "5.3%", "0.2642", "0.0916", "2.2370", "3.3438", "2.7825", "0.7966", "0.3162", "3.1623", "10.6491", "1.1111", "0.9080", "0.8733", "0.8608", "1.291", "1.055", "4.8745", "4.9305", "0.0597", "0.4300", "10.9728", "44.0000", "75.1%", "177/177", "0.0247", "0.0034", "0.0044", "0.0521", "0.0194", "1572", "2.0e-07", "40", "220", "158", "28", "388c08f2", "ca29975", "7.5", "9.0", "R2-n1", "R2-n5", "21", "167", "80", "87", "30"],
         "kit/repro-kit.html": ["18", "7,900", "46.8", "69"],
     }
     for rel, needles in facts.items():

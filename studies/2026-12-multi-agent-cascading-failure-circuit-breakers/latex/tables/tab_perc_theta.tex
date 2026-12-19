@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+$\theta$ & $\lambda$ & $S$ closed form & largest component measured [95\% CI] & resid. & giant pred./meas. \\
+\midrule
+0.00 & 3.00 & 0.9405 & 0.941 [0.938, 0.943] & +0.000 & 1 / 1 \\
+0.20 & 2.40 & 0.8786 & 0.874 [0.869, 0.879] & -0.004 & 1 / 1 \\
+0.40 & 1.80 & 0.7324 & 0.731 [0.722, 0.740] & -0.001 & 1 / 1 \\
+0.50 & 1.50 & 0.5828 & 0.568 [0.547, 0.587] & -0.015 & 1 / 1 \\
+0.60 & 1.20 & 0.3137 & 0.262 [0.229, 0.295] & -0.052 & 1 / 1 \\
+0.65 & 1.05 & 0.0937 & 0.105 [0.087, 0.127] & +0.012 & 1 / 1 \\
+0.75 & 0.75 & 0.0000 & 0.021 [0.019, 0.024] & +0.021 & 0 / 0 \\
+0.85 & 0.45 & 0.0000 & 0.008 [0.007, 0.009] & +0.008 & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\caption{Dependency cascade (environment B, Erdős--Rényi graph, $N_G=\CasNG$ nodes, $\kappa=\CasKappa$, $p=\CasPEdge$): giant component fraction of the bond-percolated graph after a fraction $\theta$ of edges is protected ($\lambda=\kappa p(1-\theta)$, $\theta_c=\CasThetaC$). Subcritical graphs still show a finite-size largest component of about 1--2\% away from the threshold and up to \CasSubcritMax\% near it ($\lambda=0.9$).}\label{tab:perc-theta}
+\end{table}

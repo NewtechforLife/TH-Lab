@@ -1760,6 +1760,12 @@ contract interventions).
   does not reach; run a grep for `or True`/tautological asserts in `tests/` and treat any
   hit as a failure; assert that the formula holds on the whole domain, not just where the
   data happen to live.
+- **Extension (multi-agent-cascading-failure-circuit-breakers, 2026-12-19).** The same
+audit found a self-comparison tautology in a unit test (`assert f(x) == pytest.approx(f(x))`)
+and a dead `hasattr(Q, "rho_sat")` branch whose field does not exist on the frozen dataclass
+(always the else arm). Grep `tests/` for `approx(` with identical operands, for `or True`
+and `if False`, and for `hasattr` guards on dataclass fields that the class definition
+already settles.
 
 ### L-114 · A proposition's stated domain and root interval must be the ones where its own expressions are defined (open-weight-tamper-resistance, 2026-12-19)
 - **Symptom.** Four statement-level domain slips in one manuscript: the discrete collapse
@@ -1790,4 +1796,194 @@ contract interventions).
   list at build time), and treat an orphan generated file as a failure rather than a
   passive leftover.
 
-*Next id: L-116.*
+### L-116 · A saturating failure law turns a closed-form fold into a discontinuous jump, and the unsaturated fold is the threshold only inside its own domain (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The retry-storm fold was derived for the unsaturated law
+  $q(x)=q_0x^\alpha$ ($\rho_c=(\alpha/(\alpha+1))((\alpha+1)u)^{-1/\alpha}=0.8607$), and the
+  first simulator capped $q$ at 1. Above the fold the simulated load did not diverge but
+  settled at $\rho/(1-r)=4.4$; for a retry cap $R=2$ the unsaturated fold load
+  ($1.118$) lies beyond the saturation point $x_q=2$, so the actual threshold was the
+  capacity-corner value $F_2(x_q)=1.111$ instead of the printed fold formula. Both the
+  classification of conditions and the reported threshold were wrong until the threshold
+  was redefined as $\max_{0<x\le x_q}F_R(x)$.
+- **Root cause.** A closed form derived on the domain where its own expressions are
+  defined was applied where the model's probability was clipped (or where no saturated
+  equilibrium exists, e.g. $r=1$), and the proof of a fold says nothing about what happens
+  beyond it when the feedback is bounded.
+- **Defence rule.** For every threshold that comes from a fold or blow-up, state the
+  domain of the function it maximises, define the threshold as the maximum over that
+  domain (including the boundary corner), and describe the post-threshold state explicitly
+  (saturated branch, or divergence when none exists). Test the boundary cases $r=1$,
+  $\alpha\le1$ and small caps against the direct maximum before printing the formula.
+- **Extension (multi-agent-cascading-failure-circuit-breakers, 2026-12-19).** The inverse
+statement has its own domain: $u_c(\rho)=\alpha^\alpha/((\alpha+1)^{\alpha+1}\rho^\alpha)$
+(and $r_c=u_c/q_0$) was printed without a condition, but at $q_0=1$, $\alpha=2$, $\rho=0.9$
+the fold at $u_c$ lies beyond saturation ($\rho(\alpha+1)/\alpha=1.35>x_q=1$) and the true
+threshold is the boundary value $r_c=1-\rho/x_q=0.10$, not 0.1829. Whenever a threshold is
+defined as a maximum over a constrained domain, every closed form obtained by solving
+$\mathrm{threshold}=\rho$ for the control parameter carries the condition that the
+interior maximiser is active; state it ($\rho(\alpha+1)/\alpha<q_0^{-1/\alpha}$) and give the
+boundary branch otherwise, then test a large-$q_0$ instance in the verifier.
+
+### L-117 · A threshold on the control parameter cannot classify the state variable (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The binary "storm" indicator in the results audit compared the measured
+  state (offered load $x$) with the threshold of the control parameter ($\rho_c$), so every
+  condition whose load exceeded $0.86$ was flagged as a storm — 21 of 177 event checks
+  "disagreed" although every measured value matched its closed form to four decimals.
+  Separately, with capacity $C=1000$ the base load itself has standard deviation
+  $\sqrt{\rho/C}$, so grid points within about one such standard deviation of the fold
+  escaped to the saturated branch in 15% of slots.
+- **Root cause.** The threshold partitions the control parameter, not the state: the
+  low-branch load can exceed $\rho_c$ (up to $x^\star$), while the saturated branch sits
+  above $x_q$. And a finite-capacity mean-field transition is smeared over
+  $\mathcal{O}(\sqrt{\rho/C})$, a window invisible in the deterministic algebra.
+- **Defence rule.** Define every event indicator on the state branch it belongs to (here
+  $x>x_q$ or a runaway flag), never by comparing state and threshold. When simulating a
+  mean-field transition, choose the capacity so that grid margins exceed several base-load
+  standard deviations, and report residuals near the threshold separately as finite-size
+  effects.
+
+### L-118 · A degree-truncation sum shifted by two indices is off by one until checked against the direct sum (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** Degree-targeted placement leaves reproduction
+  $p\sum_{k<k_0}k(k-1)p_k/\langle k\rangle$. The closed form was typed as
+  $p\kappa P(\mathrm{Pois}(\kappa)\le k_0-2)$ (value 1.71 at $k_0=6$) while the simulated
+  residual branching factor was 0.90; the direct sum gives
+  $p\kappa P(\mathrm{Pois}(\kappa)\le k_0-3)=0.907$. The cutoff and the coverage claim
+  were therefore off by a whole degree ($k_0^\star=6$ instead of 7).
+- **Root cause.** The substitution $m=k-2$ in $\sum_{k=2}^{k_0-1}k(k-1)\kappa^k e^{-\kappa}/k!$
+  shifts both the lower limit and the upper limit; writing the result as a Poisson CDF from
+  memory loses the second shift. A golden-section maximum in the verification script also
+  cannot beat the $\sqrt{\varepsilon}\lvert x\rvert\approx10^{-8}$ float floor, so a
+  $10^{-9}$ tolerance failed even when the formula was right.
+- **Defence rule.** Every truncated moment or CDF identity must be tested against a direct
+  summation over the support at the boundary indices before it is used; check the limit
+  $\sum_{k<k_0}k(k-1)p_k$ at $k_0=2$ (must be 0) explicitly. For a numeric maximiser in
+  a verifier, bisect on the analytic derivative rather than trusting golden section below
+  $10^{-8}$.
+- **Extension (multi-agent-cascading-failure-circuit-breakers, 2026-12-19).** The proof of
+the same formula deleted the protected nodes (degree $\ge k_0$) and wrote only "dividing by
+$\langle k\rangle=\kappa$". Removing nodes dilutes the surviving stubs by
+$a=\sum_{k<k_0}kp_k/\kappa=P(K\le k_0-2)$, which cancels between the landing probability and
+the size-biased excess degree; write the conditional probability and the cancellation in
+the proof so the reader need not re-derive them.
+
+### L-119 · A frontier "slope" reported as a positive price and its derivative differ by a sign (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The ROC frontier $\beta(\alpha)$ is decreasing: $d\beta/d\alpha=-\Lambda(k)$.
+  The printed identity $(\beta(k)-\beta(k+1))/(\alpha(k)-\alpha(k+1))=\Lambda(k)$ and its
+  literal transcription both had the sign reversed (the formula gives $-\Lambda(k)$), and
+  the statement-level formula check caught a $(-0.199, +0.199)$ mismatch only because the
+  literal was evaluated at the printed index order.
+- **Root cause.** The shadow price was named "slope" as a positive quantity and the
+  difference quotient was written in the order that happens to give the unintended sign;
+  both the prose and the literal inherited the same mistake.
+- **Defence rule.** For any ratio called a slope or price, write the numerator and
+  denominator in the same index order as the data decrease/increase and state the sign of
+  the derivative explicitly ("$d\beta/d\alpha=-\Lambda(k)$"); check the literal
+  difference quotient against the named function at several indices so a sign flip fails.
+
+### L-120 · A false intermediate identity in a proof passes every check that only evaluates the final formula (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** Proposition 1's proof and Lemma 1 printed
+  $G'(x)=\alpha u x^{\alpha}/(1-u x^{\alpha})=(\alpha+1)ux^{\alpha}-1$; the second equality
+  is false (at the fold it gives 0 instead of 1; at $x_-=0.6566$ it gives $-0.741$ against
+  $0.189$). The conclusion $|G'|<1\iff x<x^\star$ was true, so every numeric check of the
+  conclusion passed. Lemma 2's proof also garbled the $y=ux^2$ substitution ("multiply by
+  $u$ ... $u-y-3y^2=0$ after multiplying by $u$").
+- **Root cause.** Intermediate algebra was written by rearranging expressions in prose and
+  never evaluated; the formula claims and unit tests checked only closed-form values and
+  final statements.
+- **Defence rule.** Evaluate every displayed intermediate identity in a proof or lemma
+  (derivative, substitution step, sign claim) numerically at a generic point and register
+  it as a formula claim; check the fixed-point derivative against a finite-difference
+  derivative of the map in the independent verifier. A true final result does not validate
+  the printed path to it.
+
+### L-121 · A value macro names a number at one parameter point and cannot be reused at another, and ratios need the same binding (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The $\rho=0.80$ retry-probability sweep said the threshold crosses the base
+  load at $r_c=\CasRCRho=1.646$, but 1.646 is the baseline $\rho=0.60$ value; the true
+  crossing is $r_c(0.80)=0.9259$. Separately the critical clock drifts (0.2471 vs 0.4280)
+  were given "a ratio of $\CasDriftRatio=0.6347$", which is the peak-fraction ratio
+  $0.4215/0.6641$; the critical-drift ratio is $0.5774=1/\sqrt{k}$.
+- **Root cause.** Macros were reused by the look of their name rather than the parameter
+  point they are evaluated at, and the statement-level formula gate checks snippet presence
+  plus a literal against theory, not that a sentence's number is computed at the parameters
+  the sentence names.
+- **Defence rule.** Give a quantity evaluated at a non-baseline parameter point its own
+  macro computed at that point (e.g. `\CasRCRhoEight`) and never reuse a baseline macro in
+  another sweep's sentence; compute every ratio in `derived()` from its own two macros and
+  name both quantities in the prose. Read each sentence that binds a macro to a parameter
+  value and check the parameter in the macro's derivation.
+
+### L-122 · Closed-form formulas printed inside generated table cells are outside the formula gate until queried (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The "fresh jitter" row of the headline table printed the fixed-drift formula
+  $N\,\mathrm{erf}(1/(2\sqrt2\,ks))$ (missing $\sqrt{k}$) beside the fresh fraction 0.6641,
+  and the prefactor $N$ did not match the fraction scale of the value column; a duplicated
+  row repeated the fold load with the same formula and macro as the row above. The 26-claim
+  formula gate checked display equations in `main.tex` only.
+- **Root cause.** Table cells are free text generated beside values; no check evaluates a
+  cell's formula against the number in the same row, and copy-pasting the neighbouring row
+  copied its formula.
+- **Defence rule.** For every table row whose closed-form cell is a formula, keep the
+  formula and an evaluator together (snippet + literal transcription + theory function) so
+  the value column is checked for dimension and parameter dependence; fail duplicate
+  (formula, value) rows; derive a new row's formula from the same expression as its value.
+
+### L-123 · A clamp that restores feasibility silently turns most verification cases into skips (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** The tricritical check needs $u=rq_0=1/(\alpha+1)$; for $\alpha=0.5,1,2$ this
+  needs $r>1$ at the baseline $q_0=0.25$, so the code clamped $r=\min(1,u_{\mathrm{tc}}/q_0)$
+  and guarded the check with `if abs(r*q0 - u_tc) < 1e-12`: three of four exponents never
+  ran. The $u_{\min}$ check skipped $\alpha=0.5$ the same way, and `if False` dead
+  expressions sat in the verifier and the macro generator. The test file had a
+  self-comparison `assert f(x) == pytest.approx(f(x))` and a `hasattr` branch on a `Params`
+  field that does not exist.
+- **Root cause.** Feasibility was patched by clamping a parameter instead of
+  re-parameterising the auxiliary instance, and a guarded check without an executed-count
+  assertion looks the same as a passing one.
+- **Defence rule.** Build auxiliary instances inside the feasible region (e.g.
+  $q_0=u_{\mathrm{tc}}/0.8$, $r=0.8$) so every case executes, and assert that the executed
+  count equals the intended count, so a silent skip becomes a failure. Delete `if False`
+  branches and `hasattr` guards on dataclass fields known at import time.
+
+### L-124 · An asymptotic approximation's range and a "times more" phrase are part of its claim (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** Proposition 2(iii) said the local CLT holds "for $J\ge1$" with no range for
+  the asymptotic variable $n$: the relative error is +59.6% at $(n,J)=(1,1)$, +38.9% at
+  $(1,9)$, +22.8% at $(3,1)$, +6.9% at $(3,9)$, and below 3% only for $n\ge6$, $J\ge4$. The
+  same proposition said a permanent distinct period is "twice as good at cycle $k$"; the
+  tolerance ratio is $s_c^{\rm fix}/s_c^{\rm fresh}=\sqrt{k}$ (1.73 at $k=3$, 2 only at
+  $k=4$).
+- **Root cause.** The asymptotic regime (large $n$) was dropped because the approximation
+  was checked at $n=3$ where it is only mildly off at $J=9$; the factor 2 was written from
+  intuition instead of evaluating the formula at the stated $k$.
+- **Defence rule.** State the region where an approximation's error is bounded from a sweep
+  across the variable (including its small values), not from the regime where it was
+  derived. Every "X times more/less/faster" sentence must quote the ratio formula and its
+  value at the parameter named in the same sentence.
+
+### L-125 · A checklist box about build state is not a check, and a stale figure survives a late parameter change (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** After one sweep point changed from $r=0.80$ to $r=0.78$, the stored
+  `fig1_fold.png` still showed the old marker (424 of 1,169,754 pixels differed, about
+  2 px), while `AUDIT_CHECKLIST.md` ticked "[x] Figures regenerated after the last results
+  change". The research index also carried two hand-typed numbers that disagreed with the
+  generated macros (155 vs 154 macros; cap-2 load 1.0800 vs 1.1089), and a checklist typo
+  remained.
+- **Root cause.** Tables and macros were regenerated and compared byte for byte by the
+  number audit, but figures were only regenerated by hand, and the checklist was written
+  from intention; index numbers were typed a second time instead of copied.
+- **Defence rule.** Make the number audit regenerate every figure from the current results
+  and fail on any byte difference (with a fixed plotting script and Agg backend the PNGs
+  are deterministic), so a checked box about build state is backed by a command that exits
+  non-zero. Copy every metadata number that also exists as a macro from the macro output,
+  never retype it.
+
+### L-126 · One symbol used for two unrelated quantities in one manuscript (multi-agent-cascading-failure-circuit-breakers, 2026-12-19)
+- **Symptom.** $\alpha$ was the congestion exponent in Propositions 1, 2 and 5 and also
+  the breaker's false-trip rate $\alpha(k)=P_0(X\ge k)$ in Proposition 4, its proof, the
+  frontier section, Table 2 and Figure 4.
+- **Root cause.** Notations from two separate derivations were merged without a symbol
+  table; each section read consistently on its own, so a local review could not see the
+  clash.
+- **Defence rule.** Keep a symbol table per manuscript and grep each symbol's uses after
+  drafting; when two derivations meet, rename the secondary quantity with a subscript
+  ($\alpha_F(k)$) in statement, proof, tables, figure labels and formula claims together,
+  and re-run the formula claims and figure script so no stale symbol survives.
+
+*Next id: L-127.*
+

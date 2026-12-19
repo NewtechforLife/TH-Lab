@@ -1,0 +1,448 @@
+{
+ "checked": "2026-12-19",
+ "entries": {
+  "mehan2026retry": {
+   "id": "2608.25403",
+   "arxiv_id_full": "2608.25403v1",
+   "title": "Retry Amplification in Distributed Systems: A Systematic Analysis of Retry Policies and Their Role in Cascading Failures",
+   "authors": [
+    "Rishabh Mehan",
+    "Jasmit Kaur Saluja"
+   ],
+   "published": "2026-08-26",
+   "source": "arxiv",
+   "bib_key": "mehan2026retry",
+   "match": true
+  },
+  "tavori2025retryguard": {
+   "id": "2511.23278",
+   "arxiv_id_full": "2511.23278v2",
+   "title": "RetryGuard: Preventing Self-Inflicted and Attack-Driven Retry Storms in Cloud Applications",
+   "authors": [
+    "Jhonatan Tavori",
+    "Anat Bremler-Barr",
+    "Hanoch Levy",
+    "Ofek Lavi"
+   ],
+   "published": "2025-11-28",
+   "source": "arxiv",
+   "bib_key": "tavori2025retryguard",
+   "match": true
+  },
+  "habibi2023msf": {
+   "id": "2309.16181",
+   "arxiv_id_full": "2309.16181v2",
+   "title": "MSF-Model: Queuing-Based Analysis and Prediction of Metastable Failures in Replicated Storage Systems",
+   "authors": [
+    "Farzad Habibi",
+    "Tania Lorido-Botran",
+    "Ahmad Showail",
+    "Daniel C. Sturman",
+    "Faisal Nawab"
+   ],
+   "published": "2023-09-28",
+   "source": "arxiv",
+   "bib_key": "habibi2023msf",
+   "match": true
+  },
+  "alvaro2025formal": {
+   "id": "2510.03551",
+   "arxiv_id_full": "2510.03551v2",
+   "title": "Formal Analysis of Metastable Failures in Software Systems",
+   "authors": [
+    "Peter Alvaro",
+    "Rebecca Isaacs",
+    "Rupak Majumdar",
+    "Kiran-Kumar Muniswamy-Reddy",
+    "Mahmoud Salamati",
+    "Sadegh Soudjani"
+   ],
+   "published": "2025-10-03",
+   "source": "arxiv",
+   "bib_key": "alvaro2025formal",
+   "match": true
+  },
+  "montesi2016circuit": {
+   "id": "1609.05830",
+   "arxiv_id_full": "1609.05830v2",
+   "title": "Circuit Breakers, Discovery, and API Gateways in Microservices",
+   "authors": [
+    "Fabrizio Montesi",
+    "Janine Weber"
+   ],
+   "published": "2016-09-19",
+   "source": "arxiv",
+   "bib_key": "montesi2016circuit",
+   "match": true
+  },
+  "lu2026cache": {
+   "id": "2611.02543",
+   "arxiv_id_full": "2611.02543v1",
+   "title": "When Cache Pressure Becomes a Trap: Metastability in Agent Serving",
+   "authors": [
+    "Chengzhi Lu",
+    "Boxi Zhou",
+    "Yanying Lin",
+    "Dmitrii Ustiugov"
+   ],
+   "published": "2026-11-02",
+   "source": "arxiv",
+   "bib_key": "lu2026cache",
+   "match": true
+  },
+  "rabanser2026science": {
+   "id": "2602.16666",
+   "arxiv_id_full": "2602.16666v3",
+   "title": "Towards a Science of AI Agent Reliability",
+   "authors": [
+    "Stephan Rabanser",
+    "Sayash Kapoor",
+    "Peter Kirgis",
+    "Kangheng Liu",
+    "Saiteja Utpala",
+    "Arvind Narayanan"
+   ],
+   "published": "2026-02-18",
+   "source": "arxiv",
+   "bib_key": "rabanser2026science",
+   "match": true
+  },
+  "gupta2026reliabilitybench": {
+   "id": "2601.06112",
+   "arxiv_id_full": "2601.06112v1",
+   "title": "ReliabilityBench: Evaluating LLM Agent Reliability Under Production-Like Stress Conditions",
+   "authors": [
+    "Aayush Gupta"
+   ],
+   "published": "2026-01-03",
+   "source": "arxiv",
+   "bib_key": "gupta2026reliabilitybench",
+   "match": true
+  },
+  "mortezaagha2026rate": {
+   "id": "2611.40366",
+   "arxiv_id_full": "2611.40366v1",
+   "title": "Planning Ahead Under Rate Limits: Rolling-Horizon CP-SAT Scheduling for Heterogeneous LLM Agent Fleets",
+   "authors": [
+    "Pouria Mortezaagha",
+    "Arya Rahgozar"
+   ],
+   "published": "2026-11-30",
+   "source": "arxiv",
+   "bib_key": "mortezaagha2026rate",
+   "match": true
+  },
+  "park2023generative": {
+   "id": "2304.03442",
+   "arxiv_id_full": "2304.03442v2",
+   "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+   "authors": [
+    "Joon Sung Park",
+    "Joseph C. O'Brien",
+    "Carrie J. Cai",
+    "Meredith Ringel Morris",
+    "Percy Liang",
+    "Michael S. Bernstein"
+   ],
+   "published": "2023-04-07",
+   "source": "arxiv",
+   "bib_key": "park2023generative",
+   "match": true
+  },
+  "wu2023autogen": {
+   "id": "2308.08155",
+   "arxiv_id_full": "2308.08155v2",
+   "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+   "authors": [
+    "Qingyun Wu",
+    "Gagan Bansal",
+    "Jieyu Zhang",
+    "Yiran Wu",
+    "Beibin Li",
+    "Erkang Zhu",
+    "Li Jiang",
+    "Xiaoyun Zhang",
+    "Shaokun Zhang",
+    "Jiale Liu",
+    "Ahmed Hassan Awadallah",
+    "Ryen W White",
+    "Doug Burger",
+    "Chi Wang"
+   ],
+   "published": "2023-08-16",
+   "source": "arxiv",
+   "bib_key": "wu2023autogen",
+   "match": true
+  },
+  "bender2014backoff": {
+   "id": "1402.5207",
+   "arxiv_id_full": "1402.5207v4",
+   "title": "How to Scale Exponential Backoff",
+   "authors": [
+    "Michael A. Bender",
+    "Jeremy T. Fineman",
+    "Seth Gilbert",
+    "Maxwell Young"
+   ],
+   "published": "2014-02-21",
+   "source": "arxiv",
+   "bib_key": "bender2014backoff",
+   "match": true
+  },
+  "buldyrev2010catastrophic": {
+   "doi": "10.1038/nature08932",
+   "title": "Catastrophic cascade of failures in interdependent networks",
+   "authors": [
+    "Sergey V. Buldyrev",
+    "Roni Parshani",
+    "Gerald Paul",
+    "H. Eugene Stanley",
+    "Shlomo Havlin"
+   ],
+   "year": 2010,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "buldyrev2010catastrophic",
+   "match": true
+  },
+  "motter2002cascade": {
+   "doi": "10.1103/PhysRevE.66.065102",
+   "title": "Cascade-based attacks on complex networks",
+   "authors": [
+    "Adilson E. Motter",
+    "Ying-Cheng Lai"
+   ],
+   "year": 2002,
+   "source": "crossref",
+   "container": "Physical Review E",
+   "bib_key": "motter2002cascade",
+   "match": true
+  },
+  "watts2002simple": {
+   "doi": "10.1073/pnas.082090499",
+   "title": "A simple model of global cascades on random networks",
+   "authors": [
+    "Duncan J. Watts"
+   ],
+   "year": 2002,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "watts2002simple",
+   "match": true
+  },
+  "molloy1995critical": {
+   "doi": "10.1002/rsa.3240060204",
+   "title": "A critical point for random graphs with a given degree sequence",
+   "authors": [
+    "Michael Molloy",
+    "Bruce Reed"
+   ],
+   "year": 1995,
+   "source": "crossref",
+   "container": "Random Structures &amp; Algorithms",
+   "bib_key": "molloy1995critical",
+   "match": true
+  },
+  "newman2001random": {
+   "doi": "10.1103/PhysRevE.64.026118",
+   "title": "Random graphs with arbitrary degree distributions and their applications",
+   "authors": [
+    "M. E. J. Newman",
+    "S. H. Strogatz",
+    "D. J. Watts"
+   ],
+   "year": 2001,
+   "source": "crossref",
+   "container": "Physical Review E",
+   "bib_key": "newman2001random",
+   "match": true
+  },
+  "callaway2000network": {
+   "doi": "10.1103/PhysRevLett.85.5468",
+   "title": "Network Robustness and Fragility: Percolation on Random Graphs",
+   "authors": [
+    "Duncan S. Callaway",
+    "M. E. J. Newman",
+    "Steven H. Strogatz",
+    "Duncan J. Watts"
+   ],
+   "year": 2000,
+   "source": "crossref",
+   "container": "Physical Review Letters",
+   "bib_key": "callaway2000network",
+   "match": true
+  },
+  "cohen2001breakdown": {
+   "doi": "10.1103/PhysRevLett.86.3682",
+   "title": "Breakdown of the Internet under Intentional Attack",
+   "authors": [
+    "Reuven Cohen",
+    "Keren Erez",
+    "Daniel ben-Avraham",
+    "Shlomo Havlin"
+   ],
+   "year": 2001,
+   "source": "crossref",
+   "container": "Physical Review Letters",
+   "bib_key": "cohen2001breakdown",
+   "match": true
+  },
+  "dean2013tail": {
+   "doi": "10.1145/2408776.2408794",
+   "title": "The tail at scale",
+   "authors": [
+    "Jeffrey Dean",
+    "Luiz André Barroso"
+   ],
+   "year": 2013,
+   "source": "crossref",
+   "container": "Communications of the ACM",
+   "bib_key": "dean2013tail",
+   "match": true
+  },
+  "bak1987self": {
+   "doi": "10.1103/PhysRevLett.59.381",
+   "title": "Self-organized criticality: An explanation of the 1/\n                    <i>f</i>\n                    noise",
+   "authors": [
+    "Per Bak",
+    "Chao Tang",
+    "Kurt Wiesenfeld"
+   ],
+   "year": 1987,
+   "source": "crossref",
+   "container": "Physical Review Letters",
+   "bib_key": "bak1987self",
+   "match": true
+  },
+  "granovetter1978threshold": {
+   "doi": "10.1086/226707",
+   "title": "Threshold Models of Collective Behavior",
+   "authors": [
+    "Mark Granovetter"
+   ],
+   "year": 1978,
+   "source": "crossref",
+   "container": "American Journal of Sociology",
+   "bib_key": "granovetter1978threshold",
+   "match": true
+  },
+  "lloydsmith2005superspreading": {
+   "doi": "10.1038/nature04153",
+   "title": "Superspreading and the effect of individual variation on disease emergence",
+   "authors": [
+    "J. O. Lloyd-Smith",
+    "S. J. Schreiber",
+    "P. E. Kopp",
+    "W. M. Getz"
+   ],
+   "year": 2005,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "lloydsmith2005superspreading",
+   "match": true
+  },
+  "battiston2012debtrank": {
+   "doi": "10.1038/srep00541",
+   "title": "DebtRank: Too Central to Fail? Financial Networks, the FED and Systemic Risk",
+   "authors": [
+    "Stefano Battiston",
+    "Michelangelo Puliga",
+    "Rahul Kaushik",
+    "Paolo Tasca",
+    "Guido Caldarelli"
+   ],
+   "year": 2012,
+   "source": "crossref",
+   "container": "Scientific Reports",
+   "bib_key": "battiston2012debtrank",
+   "match": true
+  },
+  "zhang2024failure": {
+   "id": "2407.01710",
+   "arxiv_id_full": "2407.01710v2",
+   "title": "Failure Diagnosis in Microservice Systems: A Comprehensive Survey and Analysis",
+   "authors": [
+    "Shenglin Zhang",
+    "Sibo Xia",
+    "Wenzhao Fan",
+    "Binpeng Shi",
+    "Xiao Xiong",
+    "Zhenyu Zhong",
+    "Minghua Ma",
+    "Yongqian Sun",
+    "Dan Pei"
+   ],
+   "published": "2024-06-27",
+   "source": "arxiv",
+   "bib_key": "zhang2024failure",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 25,
+ "n_matched": 25,
+ "n_arxiv": 13,
+ "n_doi": 12,
+ "n_cited": 25,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "alvaro2025formal",
+  "bak1987self",
+  "battiston2012debtrank",
+  "bender2014backoff",
+  "buldyrev2010catastrophic",
+  "callaway2000network",
+  "cohen2001breakdown",
+  "dean2013tail",
+  "granovetter1978threshold",
+  "gupta2026reliabilitybench",
+  "habibi2023msf",
+  "lloydsmith2005superspreading",
+  "lu2026cache",
+  "mehan2026retry",
+  "molloy1995critical",
+  "montesi2016circuit",
+  "mortezaagha2026rate",
+  "motter2002cascade",
+  "newman2001random",
+  "park2023generative",
+  "rabanser2026science",
+  "tavori2025retryguard",
+  "watts2002simple",
+  "wu2023autogen",
+  "zhang2024failure"
+ ],
+ "bib_keys": [
+  "alvaro2025formal",
+  "bak1987self",
+  "battiston2012debtrank",
+  "bender2014backoff",
+  "buldyrev2010catastrophic",
+  "callaway2000network",
+  "cohen2001breakdown",
+  "dean2013tail",
+  "granovetter1978threshold",
+  "gupta2026reliabilitybench",
+  "habibi2023msf",
+  "lloydsmith2005superspreading",
+  "lu2026cache",
+  "mehan2026retry",
+  "molloy1995critical",
+  "montesi2016circuit",
+  "mortezaagha2026rate",
+  "motter2002cascade",
+  "newman2001random",
+  "park2023generative",
+  "rabanser2026science",
+  "tavori2025retryguard",
+  "watts2002simple",
+  "wu2023autogen",
+  "zhang2024failure"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "0c3a48110d51b5ca167d0c335ed3b8852d40c1039053a10e5197262e378499be",
+  "main_tex_sha256": "96951bf6aa0254c77ae8742033b1926151c1ea01641aedc9c6ab91e2193f1e89"
+ }
+}

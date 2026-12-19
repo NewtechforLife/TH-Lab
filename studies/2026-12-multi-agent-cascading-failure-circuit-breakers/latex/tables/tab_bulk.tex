@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{ccccc}
+\toprule
+$B$ & $P(\text{all domains fail})$ closed & measured & loss closed & loss measured \\
+\midrule
+1 & 0.4300 & 0.4303 & 44.000 & 44.030 \\
+2 & 0.2020 & 0.2010 & 22.200 & 22.100 \\
+3 & 0.1108 & 0.1106 & 14.080 & 14.058 \\
+4 & 0.0743 & 0.0741 & 11.432 & 11.415 \\
+5 & 0.0597 & 0.0586 & 10.973 & 10.860 \\
+6 & 0.0539 & 0.0555 & 11.389 & 11.552 \\
+7 & 0.0516 & 0.0523 & 12.156 & 12.232 \\
+8 & 0.0506 & 0.0524 & 13.062 & 13.240 \\
+10 & 0.0501 & 0.0505 & 15.010 & 15.048 \\
+\bottomrule
+\end{tabular}
+\caption{Bulkhead isolation sweep (environment A): probability that every one of $B$ independent failure domains fails, $q_c+(1-q_c)q^B$, and the loss $c_BB+H_bP$. The integer optimum is $B=\CasBint$ (continuous $B^\star=\CasBstar$), where the loss falls by \CasBulkGainPct\% against a single shared domain (\CasBulkLossOne{} to \CasBulkLossOpt).}\label{tab:bulk}
+\end{table}

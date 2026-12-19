@@ -1,0 +1,52 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+quantity & closed form & baseline value \\
+\midrule
+retry intensity $u$ & $r q_0$ & \CasU \\
+fold load $\rho_c$ (Prop.~\ref{prop:fold}) & $\frac{\alpha}{\alpha+1}\left((\alpha+1)u\right)^{-1/\alpha}$ & \CasRhoC \\
+fold position $x^\star$ & $\left((\alpha+1)u\right)^{-1/\alpha}$ & \CasXStar \\
+amplification at fold & $(\alpha+1)/\alpha$ & \CasAmpFold \\
+capacity ceiling $\rho_{\rm ceil}$ & $1-u$ & \CasRhoCeil \\
+tricritical $u_{\rm tc}$ & $1/(\alpha+1)$ & \CasUTri \\
+fold reachable iff $u>$ & $\alpha^{\alpha}/(\alpha+1)^{\alpha+1}$ & \CasUMin \\
+$u_c(\rho)$ at $\rho=$\CasRho & $\alpha^{\alpha}/\left((\alpha+1)^{\alpha+1}\rho^{\alpha}\right)$ & \CasUCRho \\
+$r_c(\rho)$ at $\rho=$\CasRho & $u_c/q_0$ & \CasRCRho \\
+stable load $x_-(\rho)$ & root of $\rho=x-u x^{\alpha+1}$ & \CasXStable \\
+saturation load $x_q$ & $q_0^{-1/\alpha}$ & \CasXq \\
+saturation boundary $\rho_{\rm sat}$ & $(1-r)q_0^{-1/\alpha}$ & \CasRhoSat \\
+resonance peak, fixed drift & $\mathrm{erf}\!\left(\frac{1}{2\sqrt2\,k s}\right)$ & \CasDephFix \\
+resonance peak, fresh jitter & $\mathrm{erf}\!\left(\frac{1}{2\sqrt{2k}\,s}\right)$ & \CasDephFresh \\
+critical drift, fixed & $\left(2k\sqrt2\,\mathrm{erf}^{-1}(C/N)\right)^{-1}$ & \CasDriftCritFix \\
+critical drift, fresh & $\left(2\sqrt{2k}\,\mathrm{erf}^{-1}(C/N)\right)^{-1}$ & \CasDriftCritFresh \\
+wave-$n$ peak $p_n(J)$ & $P\!\left(\sum_{i\le n}U_i=\lfloor nJ/2\rfloor\right)$ & \CasWavePeak \\
+wave-1 peak & $1/(J+1)$ & \CasWavePone \\
+local-CLT peak & $\sqrt{6/(\pi n J(J+2))}$ & \CasWaveClt \\
+critical jitter $J_c$ (wave 1) & $\lceil N/C\rceil-1$ & \CasJcWave \\
+reproduction $\lambda$ & $\kappa p(1-\theta)$ & \CasLam \\
+critical coverage $\theta_c$ & $\max\{0,\,1-1/(p\kappa)\}$ & \CasThetaC \\
+giant fraction $S$ & $1+W_0(-\lambda e^{-\lambda})/\lambda$ & \CasGiant \\
+cascade leverage & $p\kappa S(1-S)/(1-\lambda(1-S))$ & \CasLev \\
+targeted cutoff $k_0^\star$ & $\max\{k_0: p\kappa\,P(\mathrm{Pois}(\kappa)\le k_0-3)\le1\}$ & \CasKzero \\
+targeted coverage & $P(K\ge k_0^\star)$ & \CasThetaTgt \\
+targeted branching & $p\kappa\,P(\mathrm{Pois}(\kappa)\le k_0^\star-3)$ & \CasBranchTgt \\
+$\mu_0,\mu_1$ & $\nu W,\ \gamma\nu W$ & \CasMuZero, \CasMuOne \\
+Bayes threshold $k^\star$ & $\lceil(\ln(F/H)+(\gamma-1)\mu_0)/\ln\gamma\rceil$ & \CasKStar \\
+false-trip rate $\alpha_F(k^\star)$ & $P(\mathrm{Pois}(\mu_0)\ge k^\star)$ & \CasAlfStar \\
+miss rate $\beta(k^\star)$ & $P(\mathrm{Pois}(\mu_1)<k^\star)$ & \CasBetStar \\
+Bayes risk $R(k^\star)$ & $F\alpha_F+H\beta$ & \CasRiskStar \\
+likelihood ratio $\Lambda(k^\star)$ & $\gamma^{k^\star}e^{-(\gamma-1)\mu_0}$ & \CasLRStar \\
+cooldown rate $c^\star$ & $\sqrt{vb/c_p}$ & \CasCOpt \\
+mean cooldown $T^\star$ & $\sqrt{c_p/(vb)}$ & \CasTOpt \\
+cooldown loss at $c^\star$ & $v(1-c)/c+c_pc/b$ & \CasLossOpt \\
+capped fold load ($R=2$) & $\max_{x\le x_q} x/A_2(ux^{\alpha})$ & \CasFoldRtwo \\
+capped fold load ($R=3$) & $\max_{x\le x_q} x/A_3(ux^{\alpha})$ & \CasFoldRthree \\
+bulkhead optimum $B^\star$ & $\ln\!\left(H_b(1-q_c)\ln(1/q)/c_B\right)/\ln(1/q)$ & \CasBstar \\
+bulkhead integer optimum & $\arg\min_B\,c_BB+H_b(q_c+(1-q_c)q^B)$ & \CasBint \\
+bulkhead failure probability & $q_c+(1-q_c)q^{B}$ & \CasBulkPfail \\
+\bottomrule
+\end{tabular}
+\caption{Headline closed-form thresholds at the baseline parameters (Table~\ref{tab:params}); the propositions are numbered as in the text. All values are generated macros.}\label{tab:thresholds}
+\end{table}

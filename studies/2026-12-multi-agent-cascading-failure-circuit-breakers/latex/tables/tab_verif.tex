@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+verification group & checks & max residual \\
+\midrule
+fold\_fixed\_point & 148 & 9.45e-11 \\
+fold\_thresholds & 129 & 2.66e-15 \\
+fold\_saturation & 54 & 4.41e-16 \\
+resonance\_peaks & 206 & 5.55e-17 \\
+resonance\_dephase & 79 & 2.04e-07 \\
+percolation\_threshold & 79 & 3.55e-11 \\
+targeted\_placement & 120 & 2.49e-14 \\
+breaker\_threshold & 518 & 1.60e-12 \\
+breaker\_cooldown & 16 & 2.92e-09 \\
+retry\_cap & 60 & 1.93e-10 \\
+bulkhead & 80 & 6.08e-09 \\
+frontier\_convexity & 75 & 0.00e+00 \\
+monte\_carlo\_spot & 8 & 1.39e-02 \\
+\bottomrule
+\end{tabular}
+\caption{Independent-route numerical verification of every closed form ($\texttt{src/verify\_theory.py}$). Each group re-derives its claim by a route that does not call the closed form under test: fixed-point iteration, bisection on the derivative, brute-force convolution, quadrature, exhaustive threshold search, direct Poisson sums, dense grid and golden-section search, and a Monte-Carlo spot check (its residual is in units of 100 standard errors).}\label{tab:verif}
+\end{table}

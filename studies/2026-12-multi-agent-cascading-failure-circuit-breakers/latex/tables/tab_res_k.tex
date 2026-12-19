@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{ccccc}
+\toprule
+$k$ & fixed: closed form & fixed: measured & fresh: closed form & fresh: measured \\
+\midrule
+1 & 0.9044 & 0.9036 [0.9016, 0.9055] & 0.9044 & 0.9055 [0.9033, 0.9075] \\
+2 & 0.5953 & 0.5947 [0.5908, 0.5988] & 0.7614 & 0.7622 [0.7592, 0.7654] \\
+3 & 0.4215 & 0.4197 [0.4159, 0.4239] & 0.6641 & 0.6631 [0.6599, 0.6665] \\
+5 & 0.2611 & 0.2586 [0.2553, 0.2620] & 0.5439 & 0.5419 [0.5385, 0.5454] \\
+8 & 0.1650 & 0.1624 [0.1596, 0.1651] & 0.4443 & 0.4471 [0.4443, 0.4501] \\
+12 & 0.1105 & 0.1135 [0.1110, 0.1163] & 0.3696 & 0.3696 [0.3647, 0.3745] \\
+\bottomrule
+\end{tabular}
+\caption{Load resonance: cycle-index sweep at drift $s=0.30$ (environment A). A fixed per-agent clock offset spreads the phase linearly in $k$ (peak $\propto1/k$); fresh i.i.d. jitter each cycle spreads it as $\sqrt{k}$ (peak $\propto1/\sqrt{k}$), so a persistent distinct period dephases faster than re-randomising every cycle.}\label{tab:res-k}
+\end{table}

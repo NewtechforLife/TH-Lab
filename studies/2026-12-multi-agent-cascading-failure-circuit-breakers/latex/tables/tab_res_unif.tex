@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+$J$ & exact $p_3(J)$ & CLT & measured [95\% CI] & resid. & overload pred./meas. \\
+\midrule
+0 & 1.0000 & 1.0000 & 1.0000 [1.0000, 1.0000] & +0.0000 & 1 / 1 \\
+1 & 0.3750 & 0.4607 & 0.3729 [0.3682, 0.3775] & -0.0021 & 0 / 0 \\
+2 & 0.2593 & 0.2821 & 0.2608 [0.2573, 0.2642] & +0.0016 & 0 / 0 \\
+4 & 0.1520 & 0.1629 & 0.1535 [0.1509, 0.1564] & +0.0015 & 0 / 0 \\
+8 & 0.0837 & 0.0892 & 0.0845 [0.0826, 0.0864] & +0.0008 & 0 / 0 \\
+15 & 0.0469 & 0.0500 & 0.0467 [0.0453, 0.0481] & -0.0002 & 0 / 0 \\
+30 & 0.0242 & 0.0258 & 0.0243 [0.0229, 0.0257] & +0.0001 & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\caption{Load resonance: per-attempt uniform jitter at wave $n=3$ (environment A). The exact peak is the inclusion--exclusion probability of the mode $\lfloor nJ/2\rfloor$; the local-CLT column is $\sqrt{6/(\pi nJ(J+2))}$ and is shown for comparison only: at $n=3$ it overstates the exact peak by about $6$--$9\%$ for $J\ge2$ and by $23\%$ for $J=1$.}\label{tab:res-unif}
+\end{table}

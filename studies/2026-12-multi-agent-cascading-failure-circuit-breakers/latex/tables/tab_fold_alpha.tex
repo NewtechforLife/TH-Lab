@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+$\alpha$ & threshold & closed form & measured [95\% CI] & resid. & storm pred./meas. \\
+\midrule
+0.5 & 3.7037 & 1.0431 & 1.0429 [1.0425, 1.0433] & -0.0002 & 0 / 0 \\
+1.0 & 1.2500 & 1.0509 & 1.0511 [1.0506, 1.0517] & +0.0002 & 0 / 0 \\
+1.5 & 0.9524 & 1.0630 & 1.0632 [1.0626, 1.0639] & +0.0002 & 0 / 0 \\
+2.0 & 0.8607 & 1.0866 & 1.0874 [1.0864, 1.0884] & +0.0008 & 0 / 0 \\
+3.0 & 0.8079 & 4.1500 & 4.1458 [4.1398, 4.1501] & -0.0042 & 1 / 1 \\
+\bottomrule
+\end{tabular}
+\caption{Retry-storm fold: congestion-exponent sweep at $\rho=0.83$ (environment A). A steeper congestion law lowers the fold load through $\rho_c\propto((\alpha+1)u)^{-1/\alpha}$.}\label{tab:fold-alpha}
+\end{table}
