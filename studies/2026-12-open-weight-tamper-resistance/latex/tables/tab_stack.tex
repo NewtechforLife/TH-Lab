@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+$V_{\max}$ & $d^\star$ & closed form $P_{\rm att}$ & measured attack share [95\% CI] & closed form $L^\star$ & measured loss [95\% CI] \\
+\midrule
+2.0 & 0.8944 & 0.0000 & 0.0000 [0.0000, 0.0000] & 0.2000 & 0.2000 [0.2000, 0.2000] \\
+3.0 & 0.7650 & 0.3952 & 0.3955 [0.3817, 0.4100] & 0.4625 & 0.4627 [0.4516, 0.4743] \\
+4.0 & 0.5737 & 0.6150 & 0.6242 [0.6125, 0.6362] & 0.5743 & 0.5816 [0.5723, 0.5912] \\
+5.0 & 0.4590 & 0.7249 & 0.7220 [0.7133, 0.7313] & 0.6326 & 0.6303 [0.6233, 0.6377] \\
+6.0 & 0.3825 & 0.7890 & 0.7862 [0.7742, 0.7980] & 0.6678 & 0.6655 [0.6559, 0.6750] \\
+8.0 & 0.2869 & 0.8589 & 0.8582 [0.8507, 0.8652] & 0.7077 & 0.7071 [0.7011, 0.7127] \\
+\bottomrule
+\end{tabular}
+\caption{Incomplete-information Stackelberg game: the attacker value is $V\sim U[0,V_{\max}]$ and the defender commits to the hardening $d^\star$ of Proposition~\ref{prop:stackelberg} (environment A, \TamNumMStack{} sampled attackers per seed, \TamNumSeeds{} seeds). At $V_{\max}=2$ the closed form is full deterrence ($d^\star$ reaches the full-deterrence point, $P_{\rm att}=0$).}\label{tab:stack}
+\end{table}

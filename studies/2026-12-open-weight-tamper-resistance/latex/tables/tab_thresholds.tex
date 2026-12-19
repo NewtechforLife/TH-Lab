@@ -1,0 +1,41 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+quantity & closed form & baseline value \\
+\midrule
+$\cos\phi_c$ (Prop.~\ref{prop:ortho}) & $\lambda_S s_c/g$ & \TamCosPhiC \\
+$\phi_c$ & $\arccos(\cos\phi_c)$ & $\TamPhiCDeg^\circ$ \\
+$t_c$ & $-\lambda_S^{-1}\ln(1-\cos\phi_c/\cos\phi)$ & \TamTC \\
+$k_c$ & $\ln(1-\cos\phi_c/\cos\phi)/\ln(1-\eta\lambda_S)$ & \TamKC \\
+$s_\infty$ & $g\cos\phi/\lambda_S$ & \TamSinf \\
+$\gamma_c$ (Prop.~\ref{prop:coupling}) & $(\sqrt{g^2+4s_c^2\lambda_S\lambda_C}-g)/(2s_c)$ & \TamGammaC \\
+$\lambda_{\rm eff}$ & $\lambda_S-\gamma^2/\lambda_C$ (at $\gamma=0$) & \TamLamEff \\
+capability cost & $\tfrac12\lambda_{\rm eff}s_c^2$ & \TamCapCost \\
+$\gamma_{\rm ent}$ & $\sqrt{\lambda_C(\lambda_S-2B/s_c^2)}$ & \TamGammaEnt \\
+$\tau^\star$ (tripwire) & $\lVert\theta(t_c)\rVert$ (Prop.~\ref{prop:defences}) & \TamTauStar \\
+$\tau_k$ (discrete) & $\lVert\theta_k\rVert$ at $k=\lceil k_c\rceil$ & \TamTauDisc \\
+$\tau_{\min}$ & $s_c$ (path-independent) & \TamTauMin \\
+$\sigma^2_\infty$ & $g\cos\phi/s_c-\lambda_S$ & \TamSigmaInf \\
+$\lambda^\star(T=1)$ & Lambert $W$ form & \TamLamTime \\
+$\sigma^2_\star(T=1)$ & $\lambda^\star-\lambda_S$ & \TamSigmaTime \\
+$\hat\lambda_{20}$ & root for $k=20$ steps & \TamLamK \\
+$\sigma^2_{\star,20}$ & $\hat\lambda_{20}-\lambda_S$ & \TamSigmaK \\
+$m^\star_{20}$ & $1-[1-(1-\cos\phi_c/\cos\phi)^{1/k}]/(\eta\lambda_S)$ & \TamMStar \\
+$p^\star$ & $V/(V+\kappa k_c)$ & \TamPStar \\
+$p^\star_{\rm one}$ & $1-\kappa k_c/V$ & \TamPStarOne \\
+$d_{\rm det}$ ($V=1$) & $(V/(\kappa k_0)-1)/\beta$ & \TamDDet \\
+$V_{\rm det}$ & $\kappa k_0(1+\beta\min(1,\sqrt{2H/c_d}))$ & \TamVDet \\
+$d^\star$ (incomplete) & interior FOC & \TamDStarInc \\
+$L^\star$ (incomplete) & $H P_{\rm att}(d^\star)+\tfrac12 c_d d^{\star2}$ & \TamLossInc \\
+$P_{\rm req}$ & $\cos\phi_c/\cos\phi$ & \TamPReq \\
+$\lambda_{\rm KKT}$ & root of $\sum_i\ln(1-a_i d_i(\lambda))=-\ln P_{\rm req}$ & \TamKktLam \\
+$C^\star$ (KKT) & $\sum_i\tfrac12 c_i d_i^2$ & \TamKktCost \\
+$C_{\rm eq}$ & equal-intensity benchmark & \TamKktEqCost \\
+$C_{\rm single}$ & best single lever & \TamKktSingle \\
+$U^\star$ (linear) & $\sum_i u_i d_i$ & \TamLinUtil \\
+\bottomrule
+\end{tabular}
+\caption{Headline closed-form thresholds at the baseline parameters (Table~\ref{tab:params}); the propositions are numbered as in the text. All values are generated macros.}\label{tab:thresholds}
+\end{table}

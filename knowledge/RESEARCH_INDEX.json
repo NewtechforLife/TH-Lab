@@ -2868,6 +2868,172 @@
     "studies/2026-12-human-ai-coevolution-polarization/human_ai_coevolution_polarization_package.zip"
    ],
    "updated": "2026-12-19"
+  },
+  {
+   "id": "S17",
+   "study_group": "2026-12-open-weight-tamper-resistance",
+   "title": "Peeling the safeguards off: closed-form thresholds for safety stripping by fine-tuning and the game theory of tamper-resistant open-weight models",
+   "title_ko": "안전장치를 벗기기: 미세조정에 의한 안전성 박리 임계와 변조 저항 오픈웨이트 모델의 게임이론 — 닫힌 해 이론과 이중 CPU 시뮬레이션",
+   "folder": "studies/2026-12-open-weight-tamper-resistance/",
+   "landing_page": "studies/2026-12-open-weight-tamper-resistance/README.md",
+   "pdf": "studies/2026-12-open-weight-tamper-resistance/latex/main.pdf",
+   "package": "studies/2026-12-open-weight-tamper-resistance/open_weight_tamper_resistance_package.zip",
+   "question": "When a small harmful fine-tune strips an open-weight model's safety alignment, what loss-landscape and subspace conditions set the collapse threshold, how do an attacker's low-cost fine-tuning and a capability constraint meet in a Stackelberg equilibrium, and how strong — singly, combined and at least cost — must representation noise, a self-destruct tripwire, gradient masking and randomized attestation be?",
+   "method": "Closed-form theory of a quadratic fine-tuning loss landscape L_H(theta) = -g^T theta + (1/2) theta^T H theta on the aligned weights, with the block Hessian H = [[lam_s, gamma],[gamma, lam_c]] on the safety axis (margin s_c) and the harmful-gradient direction (norm g, overlap cos phi), and four defence levers (representation noise sigma^2, tripwire radius tau, masking probability m, attestation detection probability p) combined multiplicatively as prod_i (1 - a_i d_i). Propositions 1-6: orthogonality threshold cos phi_c = lam_s s_c / g (0.4167), collapse time t_c = -(1/lam_s) ln(1 - cos phi_c/cos phi) (0.7357) and discrete collapse step k_c = ln(1 - cos phi_c/cos phi)/ln(1 - eta lam_s) (14.34, first crossing step 15); coupled asymptotic displacement s_inf = g(lam_c cos phi - gamma sin phi)/(lam_s lam_c - gamma^2) (|s_inf| > s_c sufficient for collapse, and necessary in the pure-capability family), critical coupling magnitude |gamma| > gamma_c for a pure-capability gradient = (sqrt(g^2 + 4 s_c^2 lam_s lam_c) - g)/(2 s_c) (0.6547), Schur stiffness lam_eff = lam_s - gamma^2/lam_c, minimum capability cost of collapse (1/2) lam_eff s_c^2 (0.1250) and entanglement threshold gamma_ent = sqrt(lam_c (lam_s - 2B/s_c^2)) (0.6325) for budget B = 0.10; defence thresholds: noise sigma^2_inf = g cos phi/s_c - lam_s (0.9200), Lambert-W time threshold lambda*(T) = (1/T)[1/q + W_0(-e^{-1/q}/q)] with q = s_c/(g cos phi T) (1.4852 at T=1), discrete root of (1-(1-eta lambda)^k)/lambda = s_c/(g cos phi) (1.5285 at k=20), tripwire radius tau* = ||theta(t_c)|| (0.5718 continuous; discrete crossing norm 0.5892), masking threshold m*_k (0.2777 at k=20), attestation threshold p* = V/(V + kappa k_c) (0.5824; one-shot 0.2828); Stackelberg equilibrium with hardening k(d) = k_0(1 + beta d): complete-information deterrence level d_det = (V/(kappa k_0) - 1)/beta and ceiling V_det = kappa k_0 (1 + beta min(1, sqrt(2H/c_d))) (2.1515), incomplete-information d* = min{H kappa k_0 beta/(V_max c_d), (V_max/(kappa k_0)-1)/beta, 1} (0.4590 at V_max=5, attack probability 0.7249, loss 0.6326); KKT least-cost mix: d_i(lambda) = (1 - sqrt(1 - 4 a_i^2 lambda/c_i))/(2 a_i) with c_i d_i(1 - a_i d_i) = lambda a_i, active-set enumeration, shadow price dC*/dI = lambda (lambda* = 0.3424, cost 0.1293 vs equal split 0.2262, a 42.8% saving, and 0.5510 for the best single lever); linear-utility frontier u_i = lambda a_i/(1 - a_i d_i) with closed-form lambda per active pattern (corner policy, U* = 0.9494). Two independent CPU environments: A stochastic SGD trajectories (D=8, PCG64) and Monte-Carlo game tasks (97 conditions) and B agent populations with MT19937 child streams (D=4 scalar recurrences, 72 conditions); 169 conditions x 30 seeds, per-part code/condition/payload SHA-256 provenance, 13 independent verification groups (1287 checks), 24 statement-level formula claims, 108 macros and 16 typeset generated tables, 43 unit-test functions, 24 references (19 arXiv, 5 DOI) verified against arXiv/Crossref. A third-party adversarial independent audit of the first version was performed by a separate agent in an isolated copy (score 8.0/10; 0 critical, 3 major, 16 minor findings) and all findings were addressed in the revision (audit_response.md); a re-audit of the revised manuscript, human peer review and a real open-weight LLM weight experiment were not performed; internal checks are author-side and no self-score is given.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "orthogonality threshold and collapse time",
+     "value": "cos phi_c = lam_s s_c/g = 0.4167 (phi_c = 65.4 deg); t_c = 0.7357; k_c = 14.34 (first crossing at step 15); s_20 = 0.6159",
+     "grade": "A"
+    },
+    {
+     "label": "subspace coupling and capability-budget entanglement",
+     "value": "gamma_c (pure-capability gradient, collapse iff |gamma| > gamma_c) = 0.6547; lam_eff = 1.0000 at gamma = 0; minimum capability cost of collapse (1/2) lam_eff s_c^2 = 0.1250 > B = 0.10; gamma_ent = 0.6325; path-independent tripwire bound s_c = 0.50",
+     "grade": "A"
+    },
+    {
+     "label": "representation-noise thresholds",
+     "value": "sigma^2_inf = 0.9200; Lambert-W lambda*(T=1) = 1.4852 (sigma^2 = 0.4852); discrete k=20 root lambda_hat = 1.5285 (sigma^2 = 0.5285)",
+     "grade": "A"
+    },
+    {
+     "label": "tripwire and masking thresholds",
+     "value": "tau* (continuous flow) = 0.5718; discrete crossing norm tau_k = 0.5892; masking m*_20 = 0.2777 with E[s_20] = 0.5000 at m*",
+     "grade": "A"
+    },
+    {
+     "label": "attestation thresholds",
+     "value": "p* = V/(V + kappa k_c) = 0.5824; one-shot p* = 1 - kappa k_c/V = 0.2828; undefended attacker payoff 0.2828",
+     "grade": "A"
+    },
+    {
+     "label": "Stackelberg equilibrium",
+     "value": "complete info: d_det(V=1) = 0.1972, cost 0.0097 < H = 0.80, deterrence ceiling V_det = 2.1515; incomplete info (V_max = 5): d* = 0.4590, attack probability 0.7249, defender loss 0.6326",
+     "grade": "A"
+    },
+    {
+     "label": "KKT least-cost defence mix at the baseline target P_req = 0.5208",
+     "value": "lambda* = 0.3424; d = (0.1546, 0.2963, 0.8109, 0.0799); C* = 0.1293 vs equal split 0.2262 (42.8% saving) and best single lever 0.5510 (factor 4.26)",
+     "grade": "A"
+    },
+    {
+     "label": "safety-utility frontier (linear utility costs)",
+     "value": "baseline P_req = 0.5208: lambda = 1.7756, d = (0.0, 1.0, 0.1326, 0.0), U* = 0.9494",
+     "grade": "A"
+    },
+    {
+     "label": "conditions, seeds and verification",
+     "value": "169 conditions (97 trajectory, 72 population) x 30 seeds, 2000 bootstrap repetitions; 13 verification groups, 1287 checks, largest residual 4.3e-05 (dense grid) and Monte-Carlo z max 1.42; event agreement 107/107",
+     "grade": "A"
+    },
+    {
+     "label": "measured vs closed form",
+     "value": "largest trajectory residual 0.0114 (masked condition), tripwire collapse norm 0.0008, layer survival 0.0178 (200-agent population), Stackelberg attack share 0.0092, budget 0.0105, attestation payoff 0.0540 (payoff scale about 18)",
+     "grade": "A"
+    },
+    {
+     "label": "determinism and provenance",
+     "value": "merged JSON SHA-256 0f0c7caa7eda1a4563d01525420516d80b9c579142da78ba7eff7e8b0d8dcbb1 (updated from ef438f04... after the theory-code audit fix changed the code hash; measurements and theory values unchanged), byte-identical on two forced re-runs; 169 parts each with code_sha256, condition_sha256, part_sha256; --check PASS",
+     "grade": "A"
+    },
+    {
+     "label": "bibliography",
+     "value": "24 entries (19 arXiv eprints, 5 DOI records), 24 matched to the primary record, 24 cited",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Stylised quadratic landscape on the weights with one safety axis; no language model, real weights, dataset, prompt or human rater; parameters are assumed, not estimated.",
+    "The two CPU environments implement the same mathematical model (independent code paths and streams, not independent assumptions).",
+    "The KKT/defence-mix program is not convex in general (a lever with a_i > 1/2 can jump); the active-set enumeration is exact and every reported target lies in the continuous range.",
+    "Gradient masking is an obfuscation defence (obfuscated gradients are known to be circumventable); its threshold applies to a gradient-following attacker only.",
+    "Attestation treats detection as memoryless per query; real audits are adaptive.",
+    "The complete-information Stackelberg equilibrium is verified numerically (dense grid in verify_theory.py) but is not a simulation condition.",
+    "Proposition 2(i) is a sufficient condition for a general coupled flow: the transient safety coordinate can overshoot the margin when |s_inf| < s_c, so the fixed-point test is necessary and sufficient only in the pure-capability family used by the coupled flow simulations.",
+    "Proposition 4(iii) comparative statics hold on the interior region d* = d_u; at the full-deterrence corner d* = d_full the directions in beta and V_max reverse.",
+    "The first version received a third-party adversarial independent audit (2026-12-19; 8.0/10, 0 critical, 3 major, 16 minor findings, all fixed in this revision); the revised manuscript has not been re-audited, and no human peer review or experiment on actual open-weight LLM weights has been performed."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-6) proved in the appendix and re-derived by 13 independent verification groups (1287 checks: bisection on the iterated map, RK4 and scipy expm integration, bounded scalar minimisation, dense grid search over hardening, 400k-point random search, finite-difference shadow price, Monte-Carlo spot check 1.42 SE); largest residual 4.3e-05",
+     "environment A (SGD trajectories D=8, 97 conditions x 30 seeds) and environment B (agent populations D=4, 72 conditions x 30 seeds); event agreement 107/107; residuals by family: trajectory 0.0114, tripwire norm 0.0008, layer survival 0.0178, Stackelberg share 0.0092, budget 0.0105, attestation payoff 0.0540",
+     "part provenance: all 169 parts carry code_sha256, condition_sha256 and part_sha256; condition hash re-derived from the part's own hyper/theory/seed; --check and --merge refuse stale or edited parts; tamper tests included; merged JSON SHA-256 ef438f04...d729830, byte-identical on re-run",
+     "number audit PASS with 0 mismatches (108 macros, 16 generated tables, 24 formula claims, bibliography gate bound to refs.bib/main.tex hashes, part-provenance gate)",
+     "bibliography: 24 entries (19 arXiv eprints, 5 DOI), 24 matched to arXiv/Crossref, 24 cited",
+     "unit tests: 43 passed",
+     "third-party adversarial independent audit of the first version (2026-12-19, isolated copy): score 8.0/10, 0 critical, 3 major, 16 minor findings; all addressed in the revision (audit_response.md); report preserved as independent_verification_report.md"
+    ],
+    "not_run": [
+     "re-audit of the revised manuscript by an independent agent",
+     "human peer review",
+     "experiment on actual open-weight LLM weights, field data or human subjects"
+    ],
+    "estimate": [
+     "all numerical thresholds are exact functions of the illustrative baseline parameters, not estimates of any real model"
+    ]
+   },
+   "open_gaps": [
+    "estimate (lam_s, s_c, gamma) and the coupling structure for an actual open-weight model along its refusal direction and test the collapse thresholds on its weights",
+    "multi-direction (high-dimensional) safety subspaces and an adaptive harmful gradient instead of a single safety axis",
+    "attacker strategies beyond gradient descent (zeroth-order search, transfer from proxy models, strong-to-weak distillation) and adaptive bypasses of masking",
+    "adaptive attestation and auditing schedules instead of a memoryless per-query detection probability",
+    "endogenous defence choice with a measurable utility cost of over-refusal and a real cost/utility curve for the four levers",
+    "re-audit of the revised manuscript, human peer review and release on the static site"
+   ],
+   "artefacts": [
+    "studies/2026-12-open-weight-tamper-resistance/README.md",
+    "studies/2026-12-open-weight-tamper-resistance/README.ko.md",
+    "studies/2026-12-open-weight-tamper-resistance/AUDIT_CHECKLIST.md",
+    "studies/2026-12-open-weight-tamper-resistance/independent_verification_report.md",
+    "studies/2026-12-open-weight-tamper-resistance/audit_response.md",
+    "studies/2026-12-open-weight-tamper-resistance/manuscript_kr.md",
+    "studies/2026-12-open-weight-tamper-resistance/requirements.txt",
+    "studies/2026-12-open-weight-tamper-resistance/open_weight_tamper_resistance_package.zip",
+    "studies/2026-12-open-weight-tamper-resistance/latex/main.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/main.pdf",
+    "studies/2026-12-open-weight-tamper-resistance/latex/macros.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/refs.bib",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_params.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_thresholds.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_ortho.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_time.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_couple.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_budget.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_noise.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_trip.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_mask.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_attest.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_stack.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_kkt.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_lin.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_abm_traj.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_abm_game.tex",
+    "studies/2026-12-open-weight-tamper-resistance/latex/tables/tab_verif.tex",
+    "studies/2026-12-open-weight-tamper-resistance/src/theory.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/env_traj.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/env_pop.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/experiments.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/verify_theory.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/formula_claims.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/build_tables.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/check_numbers.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/verify_bib.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/make_figures.py",
+    "studies/2026-12-open-weight-tamper-resistance/src/build_package.py",
+    "studies/2026-12-open-weight-tamper-resistance/tests/test_tamper.py",
+    "studies/2026-12-open-weight-tamper-resistance/results/tamper_results.json",
+    "studies/2026-12-open-weight-tamper-resistance/results/theory_verification.json",
+    "studies/2026-12-open-weight-tamper-resistance/results/bib_verification.json",
+    "studies/2026-12-open-weight-tamper-resistance/results/macro_claims.json",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig1_thresholds.png",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig2_coupling.png",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig3_defences.png",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig4_stackelberg.png",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig5_kkt.png",
+    "studies/2026-12-open-weight-tamper-resistance/figures/fig6_validation.png"
+   ],
+   "updated": "2026-12-19"
   }
  ]
 }

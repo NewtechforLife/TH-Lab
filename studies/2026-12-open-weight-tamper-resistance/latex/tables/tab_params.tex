@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+parameter & value & meaning \\
+\midrule
+$\lambda_S$ & \TamLamS & safety-axis curvature of the harmful objective \\
+$\lambda_C$ & \TamLamC & capability-axis curvature \\
+$s_c$ & \TamSC & alignment margin (collapse when $|\theta_S|\ge s_c$) \\
+$g$ & \TamG & harmful-gradient norm \\
+$\cos\phi$ & \TamCosPhi & overlap of the harmful gradient with the safety axis \\
+$\eta$ & \TamEta & fine-tuning learning rate \\
+$\sigma_{\rm ft}$ & \TamSigFt & SGD gradient-noise scale (simulation only) \\
+$\kappa$ & \TamKappa & attacker cost per fine-tuning step \\
+$V$ & \TamV & value of a stripped model (complete information) \\
+$V_{\max}$ & \TamVmax & upper support of the attacker value (incomplete information) \\
+$H$ & \TamH & harm if the model is stripped \\
+$c_d$ & \TamCd & defender quadratic cost coefficient \\
+$\beta$ & \TamBeta & slope of hardening: $k(d)=k_0(1+\beta d)$ \\
+$B$ & \TamB & attacker capability budget \\
+$a_{1},c_{1},u_{1}$ & 0.50, 1.20, 1.00 & lever 1: $noise$ (representation noise) \\
+$a_{2},c_{2},u_{2}$ & 0.45, 0.60, 0.85 & lever 2: $tripwire$ (self-destruct tripwire) \\
+$a_{3},c_{3},u_{3}$ & 0.40, 0.25, 0.75 & lever 3: $mask$ (gradient masking) \\
+$a_{4},c_{4},u_{4}$ & 0.45, 2.00, 1.40 & lever 4: $attest$ (randomized attestation) \\
+\bottomrule
+\end{tabular}
+\caption{Baseline parameters of the stripping-and-tampering model (all dimensionless). The baseline is uncoupled ($\gamma=0$); the coupling panel varies $\gamma$ at a pure-capability harmful gradient ($\cos\phi=0$). The four defence levers are indexed $i=1..4$ in the order noise, tripwire, masking, attestation with protection efficiencies $a_i$, quadratic cost coefficients $c_i$ and linear utility costs $u_i$.}\label{tab:params}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+$\tau$ & $\tau^\star$ (flow) & $\tau_k$ (discrete) & tripwire-first share & norm at collapse [95\% CI] & protected pred. \\
+\midrule
+0.40 & 0.5718 & 0.5892 & 1.00 & --- & 1 \\
+0.45 & 0.5718 & 0.5892 & 1.00 & --- & 1 \\
+0.50 & 0.5718 & 0.5892 & 1.00 & --- & 1 \\
+0.52 & 0.5718 & 0.5892 & 1.00 & --- & 1 \\
+0.55 & 0.5718 & 0.5892 & 1.00 & --- & 1 \\
+0.60 & 0.5718 & 0.5892 & 0.00 & 0.5884 [0.5872, 0.5897] & 0 \\
+0.70 & 0.5718 & 0.5892 & 0.00 & 0.5891 [0.5878, 0.5904] & 0 \\
+0.90 & 0.5718 & 0.5892 & 0.00 & 0.5891 [0.5882, 0.5900] & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Self-destruct tripwire (environment A, $T=400$, \TamNumSeeds{} seeds): a seed is absorbed at the first event (tripwire or collapse). $\tau^\star=\TamTauStar$ is the continuous-flow radius at collateral collapse; the discrete map crosses at $k=\lceil k_c\rceil=15$ with norm $\tau_k=\TamTauDisc$, which is the threshold the simulation observes. The path-independent lower bound is $\tau_{\min}=s_c=\TamTauMin$.}\label{tab:trip}
+\end{table}

@@ -1,0 +1,506 @@
+{
+ "checked": "2026-12-19",
+ "entries": {
+  "qi2023finetuning": {
+   "id": "2310.03693",
+   "arxiv_id_full": "2310.03693v1",
+   "title": "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+   "authors": [
+    "Xiangyu Qi",
+    "Yi Zeng",
+    "Tinghao Xie",
+    "Pin-Yu Chen",
+    "Ruoxi Jia",
+    "Prateek Mittal",
+    "Peter Henderson"
+   ],
+   "published": "2023-10-05",
+   "source": "arxiv",
+   "bib_key": "qi2023finetuning",
+   "match": true
+  },
+  "yang2023shadow": {
+   "id": "2310.02949",
+   "arxiv_id_full": "2310.02949v1",
+   "title": "Shadow Alignment: The Ease of Subverting Safely-Aligned Language Models",
+   "authors": [
+    "Xianjun Yang",
+    "Xiao Wang",
+    "Qi Zhang",
+    "Linda Petzold",
+    "William Yang Wang",
+    "Xun Zhao",
+    "Dahua Lin"
+   ],
+   "published": "2023-10-04",
+   "source": "arxiv",
+   "bib_key": "yang2023shadow",
+   "match": true
+  },
+  "huang2024survey": {
+   "id": "2409.18169",
+   "arxiv_id_full": "2409.18169v6",
+   "title": "Harmful Fine-tuning Attacks and Defenses for Large Language Models: A Survey",
+   "authors": [
+    "Tiansheng Huang",
+    "Sihao Hu",
+    "Fatih Ilhan",
+    "Selim Furkan Tekin",
+    "Ling Liu"
+   ],
+   "published": "2024-09-26",
+   "source": "arxiv",
+   "bib_key": "huang2024survey",
+   "match": true
+  },
+  "qi2024deep": {
+   "id": "2406.05946",
+   "arxiv_id_full": "2406.05946v1",
+   "title": "Safety Alignment Should Be Made More Than Just a Few Tokens Deep",
+   "authors": [
+    "Xiangyu Qi",
+    "Ashwinee Panda",
+    "Kaifeng Lyu",
+    "Xiao Ma",
+    "Subhrajit Roy",
+    "Ahmad Beirami",
+    "Prateek Mittal",
+    "Peter Henderson"
+   ],
+   "published": "2024-06-10",
+   "source": "arxiv",
+   "bib_key": "qi2024deep",
+   "match": true
+  },
+  "tamirisa2024tamper": {
+   "id": "2408.00761",
+   "arxiv_id_full": "2408.00761v4",
+   "title": "Tamper-Resistant Safeguards for Open-Weight LLMs",
+   "authors": [
+    "Rishub Tamirisa",
+    "Bhrugu Bharathi",
+    "Long Phan",
+    "Andy Zhou",
+    "Alice Gatti",
+    "Tarun Suresh",
+    "Maxwell Lin",
+    "Justin Wang",
+    "Rowan Wang",
+    "Ron Arel",
+    "Andy Zou",
+    "Dawn Song",
+    "Bo Li",
+    "Dan Hendrycks",
+    "Mantas Mazeika"
+   ],
+   "published": "2024-08-01",
+   "source": "arxiv",
+   "bib_key": "tamirisa2024tamper",
+   "match": true
+  },
+  "rosati2024repnoise": {
+   "id": "2405.14577",
+   "arxiv_id_full": "2405.14577v4",
+   "title": "Representation Noising: A Defence Mechanism Against Harmful Finetuning",
+   "authors": [
+    "Domenic Rosati",
+    "Jan Wehner",
+    "Kai Williams",
+    "Łukasz Bartoszcze",
+    "David Atanasov",
+    "Robie Gonzales",
+    "Subhabrata Majumdar",
+    "Carsten Maple",
+    "Hassan Sajjad",
+    "Frank Rudzicz"
+   ],
+   "published": "2024-05-23",
+   "source": "arxiv",
+   "bib_key": "rosati2024repnoise",
+   "match": true
+  },
+  "huang2024vaccine": {
+   "id": "2402.01109",
+   "arxiv_id_full": "2402.01109v6",
+   "title": "Vaccine: Perturbation-aware Alignment for Large Language Models against Harmful Fine-tuning Attack",
+   "authors": [
+    "Tiansheng Huang",
+    "Sihao Hu",
+    "Ling Liu"
+   ],
+   "published": "2024-02-02",
+   "source": "arxiv",
+   "bib_key": "huang2024vaccine",
+   "match": true
+  },
+  "huang2024booster": {
+   "id": "2409.01586",
+   "arxiv_id_full": "2409.01586v4",
+   "title": "Booster: Tackling Harmful Fine-tuning for Large Language Models via Attenuating Harmful Perturbation",
+   "authors": [
+    "Tiansheng Huang",
+    "Sihao Hu",
+    "Fatih Ilhan",
+    "Selim Furkan Tekin",
+    "Ling Liu"
+   ],
+   "published": "2024-09-03",
+   "source": "arxiv",
+   "bib_key": "huang2024booster",
+   "match": true
+  },
+  "huang2024lisa": {
+   "id": "2405.18641",
+   "arxiv_id_full": "2405.18641v5",
+   "title": "Lisa: Lazy Safety Alignment for Large Language Models against Harmful Fine-tuning Attack",
+   "authors": [
+    "Tiansheng Huang",
+    "Sihao Hu",
+    "Fatih Ilhan",
+    "Selim Furkan Tekin",
+    "Ling Liu"
+   ],
+   "published": "2024-05-28",
+   "source": "arxiv",
+   "bib_key": "huang2024lisa",
+   "match": true
+  },
+  "henderson2023selfdestruct": {
+   "id": "2211.14946",
+   "arxiv_id_full": "2211.14946v2",
+   "title": "Self-Destructing Models: Increasing the Costs of Harmful Dual Uses of Foundation Models",
+   "authors": [
+    "Peter Henderson",
+    "Eric Mitchell",
+    "Christopher D. Manning",
+    "Dan Jurafsky",
+    "Chelsea Finn"
+   ],
+   "published": "2022-11-27",
+   "source": "arxiv",
+   "bib_key": "henderson2023selfdestruct",
+   "match": true
+  },
+  "athalye2018obfuscated": {
+   "id": "1802.00420",
+   "arxiv_id_full": "1802.00420v4",
+   "title": "Obfuscated Gradients Give a False Sense of Security: Circumventing Defenses to Adversarial Examples",
+   "authors": [
+    "Anish Athalye",
+    "Nicholas Carlini",
+    "David Wagner"
+   ],
+   "published": "2018-02-01",
+   "source": "arxiv",
+   "bib_key": "athalye2018obfuscated",
+   "match": true
+  },
+  "arditi2024refusal": {
+   "id": "2406.11717",
+   "arxiv_id_full": "2406.11717v3",
+   "title": "Refusal in Language Models Is Mediated by a Single Direction",
+   "authors": [
+    "Andy Arditi",
+    "Oscar Obeso",
+    "Aaquib Syed",
+    "Daniel Paleka",
+    "Nina Panickssery",
+    "Wes Gurnee",
+    "Neel Nanda"
+   ],
+   "published": "2024-06-17",
+   "source": "arxiv",
+   "bib_key": "arditi2024refusal",
+   "match": true
+  },
+  "kapoor2024societal": {
+   "id": "2403.07918",
+   "arxiv_id_full": "2403.07918v1",
+   "title": "On the Societal Impact of Open Foundation Models",
+   "authors": [
+    "Sayash Kapoor",
+    "Rishi Bommasani",
+    "Kevin Klyman",
+    "Shayne Longpre",
+    "Ashwin Ramaswami",
+    "Peter Cihon",
+    "Aspen Hopkins",
+    "Kevin Bankston",
+    "Stella Biderman",
+    "Miranda Bogen",
+    "Rumman Chowdhury",
+    "Alex Engler",
+    "Peter Henderson",
+    "Yacine Jernite",
+    "Seth Lazar",
+    "Stefano Maffulli",
+    "Alondra Nelson",
+    "Joelle Pineau",
+    "Aviya Skowron",
+    "Dawn Song",
+    "Victor Storchan",
+    "Daniel Zhang",
+    "Daniel E. Ho",
+    "Percy Liang",
+    "Arvind Narayanan"
+   ],
+   "published": "2024-02-27",
+   "source": "arxiv",
+   "bib_key": "kapoor2024societal",
+   "match": true
+  },
+  "seger2023open": {
+   "id": "2311.09227",
+   "arxiv_id_full": "2311.09227v1",
+   "title": "Open-Sourcing Highly Capable Foundation Models: An evaluation of risks, benefits, and alternative methods for pursuing open-source objectives",
+   "authors": [
+    "Elizabeth Seger",
+    "Noemi Dreksler",
+    "Richard Moulange",
+    "Emily Dardaman",
+    "Jonas Schuett",
+    "K. Wei",
+    "Christoph Winter",
+    "Mackenzie Arnold",
+    "Seán Ó hÉigeartaigh",
+    "Anton Korinek",
+    "Markus Anderljung",
+    "Ben Bucknall",
+    "Alan Chan",
+    "Eoghan Stafford",
+    "Leonie Koessler",
+    "Aviv Ovadya",
+    "Ben Garfinkel",
+    "Emma Bluemke",
+    "Michael Aird",
+    "Patrick Levermore",
+    "Julian Hazell",
+    "Abhishek Gupta"
+   ],
+   "published": "2023-09-29",
+   "source": "arxiv",
+   "bib_key": "seger2023open",
+   "match": true
+  },
+  "sheshadri2024latent": {
+   "id": "2407.15549",
+   "arxiv_id_full": "2407.15549v3",
+   "title": "Latent Adversarial Training Improves Robustness to Persistent Harmful Behaviors in LLMs",
+   "authors": [
+    "Abhay Sheshadri",
+    "Aidan Ewart",
+    "Phillip Guo",
+    "Aengus Lynch",
+    "Cindy Wu",
+    "Vivek Hebbar",
+    "Henry Sleight",
+    "Asa Cooper Stickland",
+    "Ethan Perez",
+    "Dylan Hadfield-Menell",
+    "Stephen Casper"
+   ],
+   "published": "2024-07-22",
+   "source": "arxiv",
+   "bib_key": "sheshadri2024latent",
+   "match": true
+  },
+  "rottger2023xstest": {
+   "id": "2308.01263",
+   "arxiv_id_full": "2308.01263v3",
+   "title": "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models",
+   "authors": [
+    "Paul Röttger",
+    "Hannah Rose Kirk",
+    "Bertie Vidgen",
+    "Giuseppe Attanasio",
+    "Federico Bianchi",
+    "Dirk Hovy"
+   ],
+   "published": "2023-08-02",
+   "source": "arxiv",
+   "bib_key": "rottger2023xstest",
+   "match": true
+  },
+  "zhou2024emulated": {
+   "id": "2402.12343",
+   "arxiv_id_full": "2402.12343v4",
+   "title": "Emulated Disalignment: Safety Alignment for Large Language Models May Backfire!",
+   "authors": [
+    "Zhanhui Zhou",
+    "Jie Liu",
+    "Zhichen Dong",
+    "Jiaheng Liu",
+    "Chao Yang",
+    "Wanli Ouyang",
+    "Yu Qiao"
+   ],
+   "published": "2024-02-19",
+   "source": "arxiv",
+   "bib_key": "zhou2024emulated",
+   "match": true
+  },
+  "huang2024antidote": {
+   "id": "2408.09600",
+   "arxiv_id_full": "2408.09600v3",
+   "title": "Antidote: Post-fine-tuning Safety Alignment for Large Language Models against Harmful Fine-tuning",
+   "authors": [
+    "Tiansheng Huang",
+    "Gautam Bhattacharya",
+    "Pratik Joshi",
+    "Josh Kimball",
+    "Ling Liu"
+   ],
+   "published": "2024-08-18",
+   "source": "arxiv",
+   "bib_key": "huang2024antidote",
+   "match": true
+  },
+  "stackelberg2011market": {
+   "doi": "10.1007/978-3-642-12586-7",
+   "title": "Market Structure and Equilibrium",
+   "authors": [
+    "Heinrich von Stackelberg"
+   ],
+   "year": 2011,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "stackelberg2011market",
+   "match": true
+  },
+  "boyd2004convex": {
+   "doi": "10.1017/CBO9780511804441",
+   "title": "Convex Optimization",
+   "authors": [
+    "Stephen Boyd",
+    "Lieven Vandenberghe"
+   ],
+   "year": 2004,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "boyd2004convex",
+   "match": true
+  },
+  "basar1998dynamic": {
+   "doi": "10.1137/1.9781611971132",
+   "title": "Dynamic Noncooperative Game Theory, 2nd Edition",
+   "authors": [
+    "Tamer Başar",
+    "Geert Jan Olsder"
+   ],
+   "year": 1998,
+   "source": "crossref",
+   "container": "",
+   "bib_key": "basar1998dynamic",
+   "match": true
+  },
+  "corless1996lambert": {
+   "doi": "10.1007/bf02124750",
+   "title": "On the LambertW function",
+   "authors": [
+    "R. M. Corless",
+    "G. H. Gonnet",
+    "D. E. G. Hare",
+    "D. J. Jeffrey",
+    "D. E. Knuth"
+   ],
+   "year": 1996,
+   "source": "crossref",
+   "container": "Advances in Computational Mathematics",
+   "bib_key": "corless1996lambert",
+   "match": true
+  },
+  "tambe2011game": {
+   "doi": "10.1007/978-3-642-25044-6_1",
+   "title": "Game Theory for Security: Lessons Learned from Deployed Applications",
+   "authors": [
+    "Milind Tambe"
+   ],
+   "year": 2011,
+   "source": "crossref",
+   "container": "Lecture Notes in Computer Science",
+   "bib_key": "tambe2011game",
+   "match": true
+  },
+  "nguyen2026antibody": {
+   "id": "2603.00498",
+   "arxiv_id_full": "2603.00498v1",
+   "title": "Antibody: Strengthening Defense Against Harmful Fine-Tuning for Large Language Models via Attenuating Harmful Gradient Influence",
+   "authors": [
+    "Quoc Minh Nguyen",
+    "Trung Le",
+    "Jing Wu",
+    "Anh Tuan Bui",
+    "Mehrtash Harandi"
+   ],
+   "published": "2026-02-28",
+   "source": "arxiv",
+   "bib_key": "nguyen2026antibody",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 24,
+ "n_matched": 24,
+ "n_arxiv": 19,
+ "n_doi": 5,
+ "n_cited": 24,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "arditi2024refusal",
+  "athalye2018obfuscated",
+  "basar1998dynamic",
+  "boyd2004convex",
+  "corless1996lambert",
+  "henderson2023selfdestruct",
+  "huang2024antidote",
+  "huang2024booster",
+  "huang2024lisa",
+  "huang2024survey",
+  "huang2024vaccine",
+  "kapoor2024societal",
+  "nguyen2026antibody",
+  "qi2023finetuning",
+  "qi2024deep",
+  "rosati2024repnoise",
+  "rottger2023xstest",
+  "seger2023open",
+  "sheshadri2024latent",
+  "stackelberg2011market",
+  "tambe2011game",
+  "tamirisa2024tamper",
+  "yang2023shadow",
+  "zhou2024emulated"
+ ],
+ "bib_keys": [
+  "arditi2024refusal",
+  "athalye2018obfuscated",
+  "basar1998dynamic",
+  "boyd2004convex",
+  "corless1996lambert",
+  "henderson2023selfdestruct",
+  "huang2024antidote",
+  "huang2024booster",
+  "huang2024lisa",
+  "huang2024survey",
+  "huang2024vaccine",
+  "kapoor2024societal",
+  "nguyen2026antibody",
+  "qi2023finetuning",
+  "qi2024deep",
+  "rosati2024repnoise",
+  "rottger2023xstest",
+  "seger2023open",
+  "sheshadri2024latent",
+  "stackelberg2011market",
+  "tambe2011game",
+  "tamirisa2024tamper",
+  "yang2023shadow",
+  "zhou2024emulated"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "49b7593fa1476e584da685712d8f3513e3c8f80a2f1d448cf6588aea458c0cc9",
+  "main_tex_sha256": "cee9494ba917aed5434d6bb17b4654eddafeec5150f5159d712f91abd5116aa9"
+ }
+}

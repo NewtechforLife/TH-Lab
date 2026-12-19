@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+$\gamma$ & closed form $s_\infty$ & measured $s_\infty$ [95\% CI] & resid. & collapsed pred./meas. \\
+\midrule
+0.00 & 0.0000 & 0.0001 [-0.0011, 0.0011] & +0.0001 & 0 / 0.00 \\
+0.20 & -0.1224 & -0.1222 [-0.1234, -0.1210] & +0.0002 & 0 / 0.00 \\
+0.40 & -0.2609 & -0.2599 [-0.2609, -0.2588] & +0.0010 & 0 / 0.00 \\
+0.55 & -0.3888 & -0.3889 [-0.3904, -0.3874] & -0.0001 & 0 / 0.00 \\
+0.60 & -0.4390 & -0.4378 [-0.4392, -0.4364] & +0.0012 & 0 / 0.00 \\
+0.70 & -0.5563 & -0.5555 [-0.5566, -0.5543] & +0.0008 & 1 / 1.00 \\
+0.80 & -0.7059 & -0.7062 [-0.7076, -0.7049] & -0.0003 & 1 / 1.00 \\
+1.00 & -1.2000 & -1.2003 [-1.2018, -1.1988] & -0.0003 & 1 / 1.00 \\
+1.20 & -2.5714 & -2.5718 [-2.5740, -2.5694] & -0.0003 & 1 / 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{Subspace coupling with a pure-capability harmful gradient ($\cos\phi=0$, $\sin\phi=1$; environment A, $T=800$ steps, \TamNumSeeds{} seeds). A gradient orthogonal to the safety axis still strips safety through the coupling once $\gamma$ exceeds $\gamma_c=\TamGammaC$; the asymptotic displacement is $s_\infty=g(\lambda_C\cos\phi-\gamma\sin\phi)/\det H$, negative here because the safety coordinate is dragged in the opposite direction.}\label{tab:couple}
+\end{table}

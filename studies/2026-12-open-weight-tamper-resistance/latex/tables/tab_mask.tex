@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+$m$ & closed form $\mathbb{E}[s_{20}]$ & measured [95\% CI] & resid. & collapsed pred./meas. \\
+\midrule
+0.00 & 0.6159 & 0.6162 [0.6153, 0.6172] & +0.0003 & 1 / 1.00 \\
+0.05 & 0.5973 & 0.5951 [0.5881, 0.6021] & -0.0022 & 1 / 1.00 \\
+0.10 & 0.5778 & 0.5766 [0.5680, 0.5849] & -0.0012 & 1 / 1.00 \\
+0.15 & 0.5572 & 0.5556 [0.5448, 0.5666] & -0.0016 & 1 / 0.97 \\
+0.20 & 0.5357 & 0.5432 [0.5297, 0.5564] & +0.0076 & 1 / 0.83 \\
+0.25 & 0.5130 & 0.5084 [0.4948, 0.5208] & -0.0046 & 1 / 0.60 \\
+0.30 & 0.4892 & 0.4778 [0.4610, 0.4945] & -0.0114 & 0 / 0.30 \\
+0.40 & 0.4380 & 0.4341 [0.4130, 0.4545] & -0.0038 & 0 / 0.10 \\
+0.60 & 0.3191 & 0.3263 [0.3070, 0.3477] & +0.0072 & 0 / 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Gradient masking with attacker budget $k=20$ steps (environment A, \TamNumSeeds{} seeds): at each step the safety-axis update is zeroed with probability $m$. The exact mean obeys $s_k=(g\cos\phi/\lambda_S)(1-(1-\eta\lambda_S(1-m))^k)$; the threshold is $m^\star=\TamMStar$. Near the threshold individual seeds straddle it (the measured collapse share moves smoothly through 1/2), while the mean crosses $s_c$ exactly at $m^\star$.}\label{tab:mask}
+\end{table}

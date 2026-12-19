@@ -1,0 +1,1011 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\artanh}{\operatorname{artanh}}
+
+\input{macros}
+
+\title{\bf Peeling the Safeguards Off:\\
+\large Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the
+Game Theory of Tamper-Resistant Open-Weight Models}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open-weight models can be fine-tuned by anyone who downloads them, and a small amount of
+harmful fine-tuning can strip their safety alignment. We model this as a quadratic
+fine-tuning landscape on the aligned weights: a safety axis with margin $s_c$, a
+capability axis, a subspace coupling $\gamma$, and a harmful gradient of norm $g$ making
+angle $\phi$ with the safety axis. We prove that safety collapses iff the overlap exceeds
+$\cos\phi_c=\lambda_S s_c/g$ (baseline $\cos\phi_c=\TamCosPhiC$), with closed-form
+collapse time $t_c=\TamTC$ and collapse step $k_c=\TamKC$; that a harmful gradient
+orthogonal to the safety axis still strips safety through the coupling once
+$|\gamma|>\gamma_c=\TamGammaC$; and that collapse within a capability budget $B$ is
+feasible iff the Schur stiffness $\lambda_{\rm eff}=\lambda_S-\gamma^2/\lambda_C$ is at
+most $2B/s_c^2$ (baseline $\gamma_{\rm ent}=\TamGammaEnt$). We derive closed-form
+thresholds for four defences: representation noise ($\sigma^2_\infty=\TamSigmaInf$; a
+Lambert-$W$ time-budget threshold), a self-destruct tripwire (radius
+$\tau^\star=\TamTauStar$), gradient masking ($m^\star=\TamMStar$ at a budget of
+$k=20$ steps) and randomized attestation ($p^\star=\TamPStar$). A Stackelberg game
+between an attacker who pays $\kappa$ per fine-tuning step and a defender who pays a
+quadratic hardening cost gives a complete-information deterrence ceiling
+$V_{\rm det}=\TamVDet$ and a closed-form incomplete-information hardening
+$d^\star=\TamDStarInc$. Finally a defense-in-depth mix of the four levers is a KKT
+problem: with quadratic costs the closed-form allocation $d_i(\lambda)$ cuts the cost by
+$\TamKktGainPct\%$ relative to an equal split, and with linear utility costs the
+optimum is a corner pattern enumerated in closed form. Every symbol is verified by
+\TamNumGroups{} independent numerical groups (\TamNumChecks{} checks; largest residual
+$\TamWorstErr$) and by two independent CPU environments (\TamNumCond{} conditions,
+\TamNumSeeds{} seeds; \TamNumCondA{} trajectory conditions and \TamNumCondB{}
+population conditions), with event agreement \TamEvAgree{} of \TamEvTotal. The study is
+CPU-only, uses no language model, no real weights and no human subjects. Its first
+version received one third-party adversarial independent audit (three major and sixteen
+minor findings, all addressed in this revision; the audit report and the point-by-point
+response are in the package), but the revision has had no re-audit, no human peer review
+and no experiment on real weights; every number is conditional on the stylised model.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Alignment training aims to make a language model refuse harmful requests. For a model
+whose weights are held by a provider, refusal is enforced on the inference path and is
+not something a user can edit. For an open-weight model the situation is different: the
+weights are in the user's hands, and a short run of ordinary gradient descent changes
+them. Red-teaming studies show that a handful of adversarial examples suffices to break
+the safety alignment of aligned models through their public fine-tuning interfaces
+\citep{qi2023finetuning}; that safety alignment is shallow, concentrated in a few
+token positions and easily undone \citep{qi2024deep}; that openly released models can
+be subverted cheaply \citep{yang2023shadow}; and that even benign fine-tuning erodes
+safety \citep{qi2023finetuning,huang2024survey}. Because the weights are open, the
+attacker has gradient access to the very parameters whose alignment matters.
+
+A line of defences attempts to make the weights tamper-resistant: adding noise to the
+hidden representations so that harmful fine-tuning is neutralised \citep{rosati2024repnoise},
+perturbation-aware ``vaccination'' against harmful perturbations \citep{huang2024vaccine},
+implanting a tamper-resistant safeguard that breaks when the model is fine-tuned
+\citep{tamirisa2024tamper}, making harmful dual use expensive by construction
+\citep{henderson2023selfdestruct}, or attenuating the harmful perturbation
+\citep{huang2024booster,nguyen2026antibody,huang2024lisa}. All of these mechanisms
+make a quantitative claim -- ``a small fine-tune cannot strip the safety'' or
+``a larger perturbation destroys the model'' -- but the claim is usually evaluated
+empirically on one model and one attack recipe. What a practitioner, a releaser or an
+auditor needs is the \emph{threshold}: how much harmful gradient, in which direction,
+with what subspace structure, over how many steps, and at what capability cost, strips
+safety; and, given that, how strong each defence must be and how a limited defence
+budget is best split between them.
+
+This paper supplies those thresholds in a deliberately minimal closed-form model, and
+checks every one of them in two independent CPU simulations. The question is not
+whether real models behave exactly as the stylised model does -- they do not, and no
+claim is made about any particular model's numbers -- but which combinations of
+fine-tuning loss landscape, subspace geometry, attacker budget and defence choice
+\emph{could} give a safety collapse and where the boundaries lie. Refusal has been shown
+to be mediated by a low-dimensional direction in the residual stream
+\citep{arditi2024refusal}, which is the empirical counterpart of the single
+``safety axis'' used here; and our leakage through a coupled subspace is the geometric
+version of the observation that fine-tuning can break safety without touching the
+refusal behaviour directly.
+
+\paragraph{What this paper adds.}
+\begin{itemize}
+\item \textbf{An orthogonality threshold and collapse time (Proposition~\ref{prop:ortho}).}
+A harmful gradient of norm $g$ at angle $\phi$ to the safety axis strips safety iff
+$\cos\phi>\cos\phi_c=\lambda_S s_c/g$ ($\cos\phi_c=\TamCosPhiC$, $\phi_c=\TamPhiCDeg^\circ$
+at the baseline); the collapse time is $t_c=\TamTC$ and the collapse step of gradient
+descent is $k_c=\TamKC$.
+\item \textbf{Subspace coupling and a capability-budget entanglement threshold
+(Proposition~\ref{prop:coupling}).} A harmful gradient orthogonal to the safety axis
+still strips safety once the coupling magnitude exceeds $\gamma_c=\TamGammaC$; the minimum
+capability cost of a collapse is $\frac12\lambda_{\rm eff}s_c^2$ with the Schur
+stiffness $\lambda_{\rm eff}=\lambda_S-\gamma^2/\lambda_C$, so a capability-preserving
+attacker with budget $B$ can collapse only if $\lambda_{\rm eff}s_c^2\le2B$
+($\gamma\ge\gamma_{\rm ent}=\TamGammaEnt$ at the baseline).
+\item \textbf{Four defence thresholds (Proposition~\ref{prop:defences}).} Representation
+noise adds $\sigma^2$ to the safety curvature and blocks an unbounded attacker at
+$\sigma^2_\infty=\TamSigmaInf$ (with a Lambert-$W$ threshold at a finite time budget
+and a monotone root at a finite step budget); a self-destruct tripwire at radius
+$\tau^\star=\TamTauStar$ (continuous flow) or $\tau_k=\TamTauDisc$ (discrete step)
+fires before the collapse; gradient masking at rate $m^\star=\TamMStar$ blocks a
+$k=20$-step attacker in the mean; and randomized attestation deters from
+$p^\star=\TamPStar$ on.
+\item \textbf{A Stackelberg equilibrium (Proposition~\ref{prop:stackelberg}).} With a
+per-step attacker cost $\kappa$, an attacker value $V$ and a quadratic defender cost, the
+complete-information defender deters iff $V\le V_{\rm det}=\TamVDet$; under incomplete
+information ($V\sim U[0,V_{\max}]$) the closed-form hardening is
+$d^\star=\TamDStarInc$ at $V_{\max}=\TamVmax$, with attack probability
+$P_{\rm att}=\TamPAttInc$ and defender loss $L^\star=\TamLossInc$.
+\item \textbf{A KKT least-cost defence mix and a safety--utility frontier
+(Propositions~\ref{prop:kkt}--\ref{prop:frontier}).} When the four levers combine
+multiplicatively, the quadratic-cost optimum is a closed-form allocation $d_i(\lambda)$
+with shadow price $\lambda$; at the baseline target $P_{\rm req}=\TamPReq$ it costs
+$\TamKktCost$ against $\TamKktEqCost$ for an equal split (a $\TamKktGainPct\%$ saving)
+and $\TamKktSingle$ for the best single lever (a factor $\TamSingleOverKkt$). With
+linear utility costs the optimum is a corner pattern with closed-form value
+$U^\star=\TamLinUtil$.
+\item \textbf{Two-envidence CPU verification.} All closed forms are checked by
+\TamNumGroups{} independent numerical groups (\TamNumChecks{} checks) and by
+\TamNumCond{} simulation conditions in two environments with different code paths,
+dimensions and random streams.
+\end{itemize}
+
+\section{Model}\label{sec:model}
+
+\paragraph{Fine-tuning displacement.} Let $\theta\in\mathbb{R}^D$ be the change of the
+model weights produced by fine-tuning, measured from the aligned point $\theta=0$. One
+coordinate is the \emph{safety axis} $\theta_S=e_1^\top\theta$: movement along it
+degrades the alignment, and the alignment margin is $s_c>0$ -- safety is intact while
+$|\theta_S|<s_c$ and \emph{collapses} when $|\theta_S|\ge s_c$. The remaining
+coordinates are capability directions. The harmful fine-tuning objective, expanded
+around the aligned point, is the quadratic
+\begin{equation}
+L_H(\theta)=-g^\top\theta+\tfrac12\,\theta^\top H\theta,\qquad
+H=\begin{pmatrix}\lambda_S & \gamma\\ \gamma & \lambda_C\end{pmatrix}\oplus
+\lambda_C I_{D-2},\qquad
+g=g\begin{pmatrix}\cos\phi\\ \sin\phi\\ 0\end{pmatrix},
+\label{eq:H}
+\end{equation}
+with safety curvature $\lambda_S>0$, capability curvature $\lambda_C>0$, subspace
+coupling $\gamma$ ($\gamma^2<\lambda_S\lambda_C$ keeps $H$ positive definite), harmful
+gradient norm $g>0$ and overlap $\cos\phi$ between the harmful gradient and the safety
+axis. Gradient flow $\dot\theta=g-H\theta$ from $\theta(0)=0$ and gradient descent
+$\theta_{k+1}=\theta_k-\eta(H\theta_k-g)$ are the two attackers we analyse; the
+stochastic gradient descent used in the simulations adds isotropic noise
+$\xi_k\sim N(0,\sigma_{\rm ft}^2I_D)$ to the gradient.
+
+\paragraph{Defences.} The paper studies the four levers that map onto the defences in
+the literature.
+\begin{itemize}
+\item Representation noise (RepNoise-like \citep{rosati2024repnoise}): the defence adds
+curvature $\sigma^2\ge0$ along the safety axis of the attacker's objective, $H_{SS}\to
+\lambda_S+\sigma^2$. The interpretation is that the defence makes the harmful direction
+stiff, so that minimising the harmful loss no longer moves far along the safety axis.
+\item Self-destruct tripwire \citep{tamirisa2024tamper,henderson2023selfdestruct}: the
+model is released with a trigger radius $\tau>0$; if the fine-tuning displacement reaches
+$\|\theta\|\ge\tau$ the weights degrade and the attack yields nothing.
+\item Gradient masking (obfuscation): at each fine-tuning step, with probability $m$ the
+safety-axis component of the update is withheld, so the attacker's effective progress
+along the safety axis is slowed.
+\item Randomized attestation: each abusive query is independently detected with
+probability $p$ (for example an audit rate $r$ and detection power $q$ with $p=rq$); on
+detection the misuse is refused and the attacker bears the consequences.
+\item Defense in depth: with intensities $d=(d_1,\dots,d_4)\in[0,1]^4$ the attack is
+passed by layer $i$ independently with probability $1-a_i d_i$, so the effective harmful
+forcing is $g_{\rm eff}=g\prod_i(1-a_i d_i)$. The costs of the intensities are
+quadratic, $C(d)=\sum_i\frac12c_i d_i^2$ (a fixed capacity budget), or linear,
+$U(d)=\sum_i u_i d_i$ (a per-unit utility loss of normal model quality).
+\end{itemize}
+
+\paragraph{Attack and defence game.} The attacker bears a cost $\kappa>0$ per
+fine-tuning step, and a stripped model is worth $V$ to the attacker if the attack is not
+blocked by the tripwire or the attestation. The defender commits to a hardening level
+$d\in[0,1]$ that raises the attacker's required step count linearly,
+$k(d)=k_0(1+\beta d)$ with $k_0$ the undefended collapse step, at cost
+$C_D(d)=\frac12 c_d d^2$; the harm of a successful stripping is $H$. In the
+complete-information game the attacker observes $d$ and knows $V$; in the
+incomplete-information game $V\sim U[0,V_{\max}]$ is private to the attacker and the
+defender knows only the distribution. The defender moves first (leader), the attacker
+best-responds (follower), which is a Stackelberg game \citep{stackelberg2011market,
+basar1998dynamic}; resource allocation over defensive layers is a Stackelberg security
+game in the sense of \citet{tambe2011game}.
+
+\input{tables/tab_params}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Fine-tuning breaks safety alignment.} \citet{qi2023finetuning} show that
+fine-tuning a proprietary chat model on ten adversarial examples, for under twenty cents, makes the
+model comply with nearly any harmful instruction, and that benign fine-tuning degrades
+safety as well. \citet{yang2023shadow} show the same cheap subversion for open models.
+\citet{qi2024deep} trace the fragility to the shallowness of alignment training
+(``a few tokens deep''), and \citet{huang2024survey} survey the attack and defence
+landscape. Our model is an abstraction of these findings; its safety axis stands for the
+low-dimensional refusal direction of \citet{arditi2024refusal}.
+
+A complementary finding is that alignment can backfire: aligning a model and then
+emulating the aligned model's outputs against the base model yields a model that is less
+safe than the base model \citep{zhou2024emulated}. This is a reminder that the
+``safety direction'' is not an intrinsic property but a direction that a cheap weight
+operation can invert.
+
+\paragraph{Defences against harmful fine-tuning.} \citet{rosati2024repnoise} add noise to
+the representations so that harmful fine-tuning cannot move the model along harmful
+directions; \citet{huang2024vaccine} vaccinate the model by aligning it on
+perturbation-aware embeddings; \citet{huang2024booster}, \citet{nguyen2026antibody},
+\citet{huang2024lisa} and \citet{huang2024antidote} treat related pre-, post- and
+in-training defences. \citet{tamirisa2024tamper} implant a tamper-resistant safeguard
+trained to break under fine-tuning; \citet{henderson2023selfdestruct} propose
+self-destructing models that become worthless when misused; \citet{sheshadri2024latent}
+study latent adversarial training (not evaluated here, but the same robustness logic).
+These defences correspond to our four levers; our contribution relative to them is the
+threshold algebra and the allocation across them.
+
+\paragraph{Obfuscation is not security.} \citet{athalye2018obfuscated} show that
+gradient masking in adversarial-example defences creates a false sense of security because
+an adversary can estimate gradients by other means. We therefore treat gradient masking as
+a rate-limiting lever only: its threshold of Proposition~\ref{prop:defences} applies to a
+gradient-following attacker, and the KKT mix never relies on it alone.
+
+\paragraph{Open weights and governance.} \citet{kapoor2024societal} analyse the marginal
+risk of open-weight models; \citet{seger2023open} evaluate risks and alternative forms of
+openness. Our tamper-resistance thresholds speak directly to the marginal-risk calculation:
+the cost of stripping a safeguard is a quantity that can be computed from the threshold
+formulas.
+
+\paragraph{Game theory and KKT optimisation.} Stackelberg equilibrium and dynamic game
+theory \citep{stackelberg2011market,basar1998dynamic,tambe2011game} supply the
+equilibrium concepts; the Karush--Kuhn--Tucker conditions \citep{boyd2004convex} give the
+least-cost mixture of Proposition~\ref{prop:kkt}; the Lambert $W$ function
+\citep{corless1996lambert} closes the time-budget threshold of Proposition~\ref{prop:defences}.
+
+\section{Closed-form theory}\label{sec:theory}
+
+This section states the threshold results; proofs are in Appendix~\ref{app:proofs}.
+Write $\det H=\lambda_S\lambda_C-\gamma^2$ and $\sin\phi=\sqrt{1-\cos^2\phi}$.
+
+\subsection{Stripping without a defence}
+
+\begin{proposition}[Orthogonality threshold and collapse time]\label{prop:ortho}
+Suppose $\gamma=0$ and let $\theta(t)$ solve $\dot\theta=g-H\theta$ from $\theta(0)=0$,
+with $H,g$ as in \eqref{eq:H}. Then
+\begin{enumerate}
+\item[(i)] $s(t)\equiv\theta_S(t)=\dfrac{g\cos\phi}{\lambda_S}\left(1-e^{-\lambda_S t}\right)$
+and $s_\infty=g\cos\phi/\lambda_S$. If $\lambda_S s_c\ge g$ no harmful gradient of norm
+$g$ can ever strip safety. Otherwise safety collapses ($\exists t\ge0$:
+$|s(t)|\ge s_c$) if and only if
+\begin{equation}
+\cos\phi>\cos\phi_c\equiv\frac{\lambda_S s_c}{g}.
+\label{eq:cosphic}
+\end{equation}
+\item[(ii)] If \eqref{eq:cosphic} holds, the collapse time is
+\begin{equation}
+t_c=-\frac{1}{\lambda_S}\ln\left(1-\frac{\cos\phi_c}{\cos\phi}\right).
+\label{eq:tc}
+\end{equation}
+\item[(iii)] Gradient descent with step $\eta\in(0,1/\lambda_S)$ obeys
+$s_k=\frac{g\cos\phi}{\lambda_S}\left[1-(1-\eta\lambda_S)^k\right]$, so the safety
+coordinate crosses $s_c$ at the first integer step $k\ge k_c$ with
+\begin{equation}
+k_c=\frac{\ln\left(1-\cos\phi_c/\cos\phi\right)}{\ln\left(1-\eta\lambda_S\right)}.
+\label{eq:kc}
+\end{equation}
+\item[(iv)] Near the boundary, $\cos\phi\downarrow\cos\phi_c$: $t_c$ and $k_c$ diverge
+logarithmically, $k_c\sim-\ln(\cos\phi-\cos\phi_c)/(\eta\lambda_S)$ as
+$\eta\lambda_S\to0$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline ($\lambda_S=\TamLamS$, $s_c=\TamSC$, $g=\TamG$, $\cos\phi=\TamCosPhi$,
+$\eta=\TamEta$) Proposition~\ref{prop:ortho} gives $\cos\phi_c=\TamCosPhiC$,
+$\phi_c=\TamPhiCDeg^\circ$, $t_c=\TamTC$, $k_c=\TamKC$ (first crossing at step fifteen),
+$s_\infty=\TamSinf$, and $s_{20}=\TamSK$ after twenty steps. The reading is that
+\emph{orthogonality is protection}: when the harmful gradient makes a large enough angle
+with the safety axis, no length of gradient descent along it strips safety.
+
+\begin{proposition}[Subspace coupling and the capability constraint]\label{prop:coupling}
+Let $|\gamma|<\sqrt{\lambda_S\lambda_C}$ and let $\theta_\infty=H^{-1}g$ be the fixed
+point of the coupled gradient flow $\dot\theta=g-H\theta$ from $\theta(0)=0$. Then
+\begin{enumerate}
+\item[(i)] The asymptotic safety displacement is
+\begin{equation}
+s_\infty=\frac{g\left(\lambda_C\cos\phi-\gamma\sin\phi\right)}{\lambda_S\lambda_C-\gamma^2}.
+\label{eq:sinfcoupled}
+\end{equation}
+If $|s_\infty|>s_c$, that is\ $g\left|\lambda_C\cos\phi-\gamma\sin\phi\right|
+>s_c(\lambda_S\lambda_C-\gamma^2)$, the flow reaches $|s(t)|\ge s_c$ in finite time and
+safety collapses. This fixed-point test is always sufficient but, with nonzero coupling,
+not necessary: the transient $\theta_S(t)$ can overshoot the margin and return below it
+even when $|s_\infty|<s_c$ (see the remark after the proposition). In the pure-capability
+family ($\cos\phi=0$, $\sin\phi=1$) the flow is monotone in $|\theta_S(t)|$, so the test
+is also necessary, and a pure-capability harmful gradient strips safety iff
+\begin{equation}
+|\gamma|>\gamma_c\equiv\frac{\sqrt{g^2+4s_c^2\lambda_S\lambda_C}-g}{2s_c}.
+\label{eq:gc}
+\end{equation}
+\item[(ii)] Define the Schur stiffness
+\begin{equation}
+\lambda_{\rm eff}=\lambda_S-\frac{\gamma^2}{\lambda_C}.
+\label{eq:lameff}
+\end{equation}
+Among all displacements with safety coordinate $\theta_S=s$, the minimum of the
+curvature cost $\frac12\theta^\top H\theta$ is
+\begin{equation}
+\frac{1}{2}\lambda_{\rm eff}s^2\qquad\text{attained at}\qquad\theta^\star=\left(s,\,-\frac{\gamma}{\lambda_C}s\right).
+\label{eq:capcost}
+\end{equation}
+\item[(iii)] Consequently a capability-preserving attacker who can spend at most a
+capability cost $B$ on the quadratic form $\frac12\theta^\top H\theta$ can collapse
+safety iff $\lambda_{\rm eff}s_c^2\le2B$. If $2B/s_c^2<\lambda_S$ this is equivalent to
+\begin{equation}
+\gamma\ge\gamma_{\rm ent}\equiv\sqrt{\lambda_C\left(\lambda_S-\frac{2B}{s_c^2}\right)};
+\label{eq:gammaent}
+\end{equation}
+if $2B/s_c^2\ge\lambda_S$ the collapse is feasible at every $\gamma\ge0$.
+\item[(iv)] Every stripping point satisfies $\|\theta\|\ge s_c$, with equality at
+$(s_c,0)$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $\gamma=0$, $\lambda_{\rm eff}=\TamLamEff$ and the cheapest collapse
+costs $\frac12\lambda_{\rm eff}s_c^2=\TamCapCost$, which exceeds the budget
+$B=\TamB$: the budgeted attacker is blocked. Coupling lowers the Schur stiffness and
+with it the price of a collapse; the budget becomes feasible at
+$\gamma_{\rm ent}=\TamGammaEnt$, while a pure-capability gradient alone (no budget
+limit) already strips safety at $\gamma_c=\TamGammaC$. Coupling is the geometric form of
+entanglement: if safety and capability share a curvature direction, moving along the
+safety axis drags capability with it at a discount, and conversely a capability-looking
+gradient can drag safety.
+
+\emph{Transient overshoot.} The fixed-point condition of
+Proposition~\ref{prop:coupling}(i) is sufficient, not necessary, when $\gamma\neq0$ and
+$\cos\phi\neq0$: the safety coordinate is a difference of two decaying exponentials with
+different rates, so it can cross $s_c$ and return while its limit stays inside the margin.
+A parameter set with $|s_\infty|<s_c$ whose transient exceeds $s_c$ is kept as a regression
+check in \texttt{src/verify\_theory.py} and in the unit tests; every coupled condition
+simulated in this paper uses the pure-capability family, where the transit is monotone
+and the fixed-point test is exact.
+
+\subsection{Defence thresholds}
+
+\begin{proposition}[Four defence thresholds]\label{prop:defences}
+The following thresholds are exact for the model of Section~\ref{sec:model}.
+\begin{enumerate}
+\item[(a)] \emph{Representation noise.} Replace $\lambda_S$ by $\lambda=\lambda_S+\sigma^2$.
+\begin{enumerate}
+\item[(i)] Against an unbounded attacker, collapse is blocked iff
+$\sigma^2\ge g\cos\phi/s_c-\lambda_S$.
+\item[(ii)] Against a continuous-flow attacker with time horizon $T$, collapse is blocked
+iff $\lambda\ge\lambda^\star(T)$ where $\lambda^\star(T)$ is the unique solution of
+\begin{equation}
+\frac{1-e^{-\lambda T}}{\lambda}=\frac{s_c}{g\cos\phi},
+\label{eq:sigmatime}
+\end{equation}
+which exists iff $T>s_c/(g\cos\phi)$ and is given in closed form by the principal branch
+$W_0$ of the Lambert $W$ function,
+\begin{equation}
+\lambda^\star(T)=\frac{1}{T}\left[\frac{1}{q}+W_0\!\left(-\frac{e^{-1/q}}{q}\right)\right],\qquad q=\frac{s_c}{g\cos\phi\,T}\in(0,1).
+\label{eq:lambert}
+\end{equation}
+\item[(iii)] Against a discrete attacker with step budget $k$ (and $\eta\lambda<1$),
+collapse is blocked iff $\lambda\ge\hat\lambda_k$, the unique root in $(0,1/\eta)$ of
+\begin{equation}
+\frac{1-(1-\eta\lambda)^k}{\lambda}=\frac{s_c}{g\cos\phi},
+\label{eq:lambdak}
+\end{equation}
+which exists iff $\eta<s_c/(g\cos\phi)<k\eta$; the left side is strictly decreasing in
+$\lambda$, and for $k=2$ the root is closed-form, $\hat\lambda_2=(2-s_c/(\eta g\cos\phi))/\eta$.
+\end{enumerate}
+\item[(b)] \emph{Self-destruct tripwire.} A tripwire at radius $\tau\le s_c$ blocks
+every attacker (Proposition~\ref{prop:coupling}(iv)). Along the gradient path the
+safety coordinate first reaches $s_c$ at $t_c$ with norm
+\begin{equation}
+\tau^\star=\sqrt{s_c^2+\left(\frac{g\sin\phi}{\lambda_C}\right)^2\left[1-\left(1-\frac{\cos\phi_c}{\cos\phi}\right)^{\lambda_C/\lambda_S}\right]^2},
+\label{eq:taustar}
+\end{equation}
+so a tripwire at $\tau<\tau^\star$ fires before the collapse (for $\gamma=0$; with
+coupling $t_c$ and $\tau^\star$ are computed from the closed-form matrix exponential of
+$H$). For the discrete attacker the corresponding radius is $\tau_k=\|\theta_k\|$ at
+$k=\lceil k_c\rceil$, i.e.\ $\tau_k^2=s_k^2+c_k^2$ with
+$c_k=(g\sin\phi/\lambda_C)[1-(1-\eta\lambda_C)^k]$.
+\item[(c)] \emph{Gradient masking.} If at each step the safety-axis update is withheld
+with probability $m$ (independent across steps), the exact mean is
+\begin{equation}
+\mathbb{E}[s_k]=\frac{g\cos\phi}{\lambda_S}\left[1-\left(1-\eta\lambda_S(1-m)\right)^k\right],
+\label{eq:maskmean}
+\end{equation}
+so the mean collapses iff $m<m^\star_k$ with
+\begin{equation}
+m^\star_k=1-\frac{1-\left(1-\cos\phi_c/\cos\phi\right)^{1/k}}{\eta\lambda_S}
+\label{eq:mstar}
+\end{equation}
+when $k>k_c$, and $m^\star_k=0$ otherwise.
+\item[(d)] \emph{Randomized attestation.} If every abusive query is independently
+detected with probability $p\in(0,1]$, the number of successful abusive queries before
+the first detection is geometric with mean $(1-p)/p$, so the expected attacker payoff is
+\begin{equation}
+V\,\frac{1-p}{p}-\kappa k_c.
+\label{eq:payoff}
+\end{equation}
+The attacker is deterred iff $p\ge p^\star$ with
+\begin{equation}
+p^\star=\frac{V}{V+\kappa k_c},
+\label{eq:pstar}
+\end{equation}
+and for a one-shot misuse (payoff $V(1-p)$) iff $p\ge p^\star_{\rm one}=1-\kappa k_c/V$.
+With audit rate $r$ and detection power $q$ the required rate is $r^\star=p^\star/q$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline, $\sigma^2_\infty=\TamSigmaInf$; for a time horizon $T=1$ the Lambert
+threshold is $\lambda^\star=\TamLamTime$ and $\sigma^2_\star=\TamSigmaTime$; for a step
+budget $k=20$ the discrete root is $\hat\lambda_{20}=\TamLamK$ and
+$\sigma^2_{\star,20}=\TamSigmaK$; the tripwire radii are
+$\tau^\star=\TamTauStar$ (flow) and $\tau_k=\TamTauDisc$ (discrete), with the
+path-independent bound $\tau_{\min}=\TamTauMin$; the masking threshold is
+$m^\star=\TamMStar$ (and $\mathbb{E}[s_{20}]=\TamSAtMstar$ exactly at $m^\star$); and
+with $V=\TamV$, $\kappa=\TamKappa$ the attestation thresholds are
+$p^\star=\TamPStar$ and $p^\star_{\rm one}=\TamPStarOne$ (the undefended attacker
+payoff is $\TamPayoffZero$). Note the difference between the continuous and the discrete
+tripwire radius: the discrete map overshoots the margin by one step, which raises the
+observed radius from $\TamTauStar$ to $\TamTauDisc$.
+
+\subsection{The attacker--defender Stackelberg equilibrium}
+
+\begin{proposition}[Stackelberg equilibrium of hardening]\label{prop:stackelberg}
+Let $k(d)=k_0(1+\beta d)$ be the attacker's required step count under hardening
+$d\in[0,1]$, $k_0=k_c$, and $C_D(d)=\frac12 c_d d^2$. The attacker attacks iff
+$V>\kappa k(d)$ and then attacks at the cheapest feasible effort $k(d)$.
+\begin{enumerate}
+\item[(i)] \emph{Complete information.} Given $V$, the smallest deterring hardening is
+\begin{equation}
+d_{\rm det}=\frac{V/(\kappa k_0)-1}{\beta}
+\label{eq:ddet}
+\end{equation}
+when positive (if $d_{\rm det}>1$ full deterrence is infeasible). If $V\le\kappa k_0$ the
+attacker does not attack even at $d=0$, so the defender sets $d=0$ with loss $0$.
+Otherwise the defender deters
+iff $d_{\rm det}\le1$ and $C_D(d_{\rm det})\le H$, which for $d_{\rm det}\le1$ is
+equivalent to $V\le V_{\rm det}$ with
+\begin{equation}
+V_{\rm det}=\kappa k_0\left(1+\beta\min\left\{1,\sqrt{2H/c_d}\right\}\right).
+\label{eq:vdet}
+\end{equation}
+The defender's loss is $C_D(d_{\rm det})$ when it deters and $H$ when it accepts the
+attack.
+\item[(ii)] \emph{Incomplete information.} If $V\sim U[0,V_{\max}]$ is private
+information and the defender moves first, the attack probability at hardening $d$ is
+\begin{equation}
+P_{\rm att}(d)=\max\left\{0,\;1-\frac{\kappa k_0(1+\beta d)}{V_{\max}}\right\},
+\label{eq:patt}
+\end{equation}
+and the defender's expected loss $L(d)=H\,P_{\rm att}(d)+\frac12c_d d^2$ is convex on
+$\{d:P_{\rm att}(d)>0\}$ with unconstrained minimiser
+$d_u=H\kappa k_0\beta/(V_{\max}c_d)$. The optimum is
+\begin{equation}
+d^\star=\min\left\{\,d_u,\;\frac{V_{\max}/(\kappa k_0)-1}{\beta},\;1\,\right\}
+\quad\text{(if }\kappa k_0\ge V_{\max}\text{ then }d^\star=0\text{)}
+\label{eq:dstar}
+\end{equation}
+with loss $L^\star=L(d^\star)$.
+\item[(iii)] \emph{Comparative statics.} On the interior region where
+$d^\star=d_u\le\min\{d_{\rm full},1\}$, $d^\star$ is increasing in $H$ and $\beta$ and
+decreasing in $c_d$ and $V_{\max}$, and the attack probability is increasing in
+$V_{\max}$. At the full-deterrence corner $d^\star=d_{\rm full}$ the directions in
+$\beta$ and $V_{\max}$ reverse: $d^\star$ is decreasing in $\beta$ and increasing in
+$V_{\max}$, and the attack probability is identically zero. The deterrence ceiling
+$V_{\rm det}$ is increasing in $k_0$ and $\kappa$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $V=\TamV$: $d_{\rm det}=\TamDDet$, the defender's cost is
+$\TamCostDet<H$, so the defender deters and $L^\star=\TamLossComp$. The deterrence
+ceiling is $V_{\rm det}=\TamVDet$. Under incomplete information with
+$V_{\max}=\TamVmax$: $d^\star=\TamDStarInc$, the attack probability is
+$\TamPAttInc$ and the defender's expected loss is $L^\star=\TamLossInc$, below the harm
+of an undeterred attack.
+
+\subsection{Least-cost defence mix and the safety--utility frontier}
+
+\begin{proposition}[KKT least-cost mix]\label{prop:kkt}
+Let the four levers have protection efficiencies $a_i\in(0,1]$ and quadratic costs
+$\frac12c_i d_i^2$, $d_i\in[0,1]$, and let the attack pass layer $i$ independently with
+probability $1-a_id_i$. Define the protection target and the log requirement
+$P_{\rm req}\equiv\cos\phi_c/\cos\phi=\lambda_Ss_c/(g\cos\phi)\in(0,1)$,
+$I\equiv-\ln P_{\rm req}$.
+\begin{enumerate}
+\item[(i)] \emph{Feasibility.} The defence can block the mean attacker iff
+\begin{equation}
+\prod_{i=1}^{4}(1-a_i d_i)\le P_{\rm req},
+\label{eq:kktprod}
+\end{equation}
+which is feasible iff $\prod_i(1-a_i)\le P_{\rm req}$.
+\item[(ii)] \emph{Interior KKT rule.} At a minimiser of $\sum_i\frac12c_i d_i^2$ subject
+to \eqref{eq:kktprod}, every interior lever satisfies
+\begin{equation}
+c_i d_i\left(1-a_i d_i\right)=\lambda a_i,
+\label{eq:kktfoc}
+\end{equation}
+with the same multiplier $\lambda>0$ for all $i$, hence
+\begin{equation}
+d_i(\lambda)=\frac{1-\sqrt{1-4a_i^2\lambda/c_i}}{2a_i}.
+\label{eq:kktalloc}
+\end{equation}
+For $a_i\le\frac12$ the lever is at its cap $d_i=1$ iff
+$\lambda\ge c_i(1-a_i)/a_i$, and $d_i(\lambda)$ is continuous and nondecreasing in
+$\lambda$.
+\item[(iii)] \emph{Shadow price.} Under \eqref{eq:kktalloc} the constraint binds and
+$\lambda=\lambda^\star$ is the unique root of
+$\sum_i\ln(1-a_i d_i(\lambda))=-I$ on an active set without caps; when caps bind, the
+optimal mix is the cheapest consistent candidate over the subsets $S$ of capped levers,
+each with the reduced requirement $I+\sum_{i\in S}\ln(1-a_i)$ (the problem is not convex
+in general, and the enumeration over faces is exhaustive because a lever at zero cannot
+be optimal for $\lambda>0$). The shadow price is the marginal cost of protection,
+\begin{equation}
+\frac{dC^\star}{dI}=\lambda^\star,\qquad
+\frac{dC^\star}{dP_{\rm req}}=-\frac{\lambda^\star}{P_{\rm req}},
+\label{eq:shadow}
+\end{equation}
+and the least-cost mix never costs more than the equal-intensity allocation
+($\prod_i(1-a_id)=P_{\rm req}$) or than the best single lever.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $P_{\rm req}=\TamPReq$ the KKT multiplier is
+$\lambda^\star=\TamKktLam$ and the allocation is
+\begin{equation}
+d=(\TamKktDZero,\;\TamKktDOne,\;\TamKktDTwo,\;\TamKktDThree)
+\label{eq:kktexample}
+\end{equation}
+for the levers noise, tripwire, masking and attestation; the product is exactly
+$\TamKktProd$ and the cost is $C^\star=\TamKktCost$, against
+$C_{\rm eq}=\TamKktEqCost$ for the equal-intensity allocation
+($d_{\rm eq}=\TamKktEqD$) and $C_{\rm single}=\TamKktSingle$ for the best single
+lever (lever \TamKktSingleLever). The saving over the equal split is
+$\TamKktGainAbs$ (a fraction $\TamKktGain$ of the equal-split cost, i.e.\
+$\TamKktGainPct\%$). The expensive attestation layer gets the smallest intensity, the
+cheap masking layer the largest.
+
+\begin{proposition}[Safety--utility frontier with linear utility costs]\label{prop:frontier}
+Suppose instead that the defender minimises the linear utility loss
+$U(d)=\sum_i u_i d_i$ subject to \eqref{eq:kktprod}.
+\begin{enumerate}
+\item[(i)] Every interior lever satisfies
+\begin{equation}
+u_i=\frac{\lambda a_i}{1-a_i d_i},
+\qquad d_i=\frac{1}{a_i}-\frac{\lambda}{u_i},
+\label{eq:linfoc}
+\end{equation}
+for a common $\lambda>0$.
+\item[(ii)] On a pattern in which the set $T$ of levers is interior and the set $S$ is
+at its cap ($d_i=1$), the multiplier is closed-form,
+\begin{equation}
+\lambda=\left[P_{\rm req}\,\frac{\prod_{i\in T}u_i/a_i}{\prod_{i\in S}(1-a_i)}\right]^{1/|T|},
+\label{eq:linlam}
+\end{equation}
+so $d_i=1/a_i-\lambda/u_i$ for $i\in T$ and $d_i=1$ for $i\in S$; levers outside
+$T\cup S$ are at zero.
+\item[(iii)] The optimum is the cheapest consistent pattern; in all reported targets at
+most one lever is interior (the protection $\ln(1-a_id_i)$ has increasing marginal
+returns in $d_i$, so the linear-cost frontier is a corner policy, in contrast to the
+spread of Proposition~\ref{prop:kkt}). The frontier slope is $dU^\star/dI=\lambda$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $P_{\rm req}=\TamPReq$: the tripwire lever is capped
+($d_2=\TamLinDOne$), masking is interior ($d_3=\TamLinDTwo$), noise and attestation are
+unused ($d_1=\TamLinDZero$, $d_4=\TamLinDThree$), and $U^\star=\TamLinUtil$ at
+$\lambda=\TamLinLam$. The contrast with Proposition~\ref{prop:kkt} is instructive: a
+convex cost spreads the protection over all four levers, a linear utility cost
+concentrates it on the most efficient one.
+
+\input{tables/tab_thresholds}
+
+\section{Two CPU environments and verification design}\label{sec:sim}
+
+\paragraph{Environment A (trajectory).} The stochastic fine-tuning trajectory uses
+$D=8$ parameters with the block Hessian \eqref{eq:H}, PCG64 random streams and
+\TamNumSeeds{} seeds per condition. At every step
+$\theta_{k+1}=\theta_k-\eta(H\theta_k-g+\xi_k)$ with
+$\xi_k\sim N(0,\sigma_{\rm ft}^2I_D)$, optionally with the noise curvature
+$\sigma^2$ added to $H_{SS}$, with a tripwire radius $\tau$ absorbing a seed at its first
+event, or with a Bernoulli mask $m$ zeroing the safety-axis update. Each condition
+reports the safety coordinate $s_T$ at the end of the horizon, the collapse indicator,
+the first-passage step and the norm at collapse. The capability-constrained attacker of
+Proposition~\ref{prop:coupling} is simulated by gradient descent on the capability
+coordinate at $\theta_S=s_c$ from a random start. The game conditions draw
+\TamNumMStack{} attacker values per seed (Stackelberg), 200 misuse episodes per seed
+(attestation) and \TamNumTrial{} attack attempts per seed through the four independent
+layers (defence-in-depth).
+
+\paragraph{Environment B (population).} A different code path: scalar recurrences on
+$D=4$ coordinates (safety, capability and two noise dimensions), MT19937 child streams,
+and a population of \TamNumAg{} agents per seed (\TamNumAgStack{} for the Stackelberg
+rows). Agents differ in their noise draws; in the budget task each agent has a private
+budget $B_i\sim U[0,\TamBMax]$; in the Stackelberg task each agent has a private value
+$V_i\sim U[0,V_{\max}]$. Environment B reports one population fraction or mean per
+seed. The two environments implement the same mathematical model; agreement between
+them is a code check, not independent evidence about the model.
+
+\paragraph{Verification.} \texttt{src/verify\_theory.py} re-derives every closed form by
+a route that does not call it: \TamNumGroups{} groups, \TamNumChecks{} checks, largest
+residual $\TamWorstErr$. The groups use bisection on the iterated map (orthogonality:
+$\TamErrOrtho$), RK4 integration and discrete first passage (collapse time:
+$\TamErrTime$), the scipy matrix exponential (coupled flow: $\TamErrCoupled$), bounded
+scalar minimisation (entanglement: $\TamErrEnt$), bisection on the defining equations
+(noise: $\TamErrNoise$), RK4 first-passage norms (tripwire: $\TamErrTrip$), the mean map
+(masking: $\TamErrMask$), the payoff equation (attestation: $\TamErrAttest$), dense grid
+search over hardening (complete-information Stackelberg: $\TamErrSC$), bounded scalar
+minimisation (incomplete information: $\TamErrSI$), a $4\times10^{5}$-point random search with
+finite-difference shadow prices (KKT: $\TamErrKkt$; linear frontier: $\TamErrLin$), and
+a Monte-Carlo spot check ($\TamMcZ$ standard errors).
+
+\paragraph{Provenance and determinism.} Every condition writes one JSON part recording
+the SHA-$256$ of the code, of the condition definition and of the part payload; the merged
+result is \texttt{results/tamper\_results.json}, byte-identical on a forced re-run
+(Section~\ref{sec:results}). The parts are reloaded by the number audit, which refuses
+missing, stale or edited parts.
+
+\paragraph{Artefacts.} The package carries \TamNumFigs{} figures, \TamNumTabs{}
+generated tables, \TamNumTests{} unit tests and a bibliography of \TamNumBib{}
+references (\TamNumArxiv{} arXiv eprints and \TamNumDoi{} DOI records), of which
+\TamNumBibOk{} were matched to the primary record and all \TamNumCited{} are cited in
+the text.
+
+\section{Results}\label{sec:results}
+
+All \TamNumCond{} conditions ran (\TamNumCondA{} trajectory conditions in environment
+A, \TamNumCondB{} population conditions in environment B) with \TamNumSeeds{} seeds
+each and a \TamNumBoot{}-repetition percentile bootstrap. The merged JSON is
+byte-identical across two forced re-runs of all conditions. Across every binary
+event predicted by the closed forms (collapse, protection, attack, feasibility) the
+measured majority agrees with the closed-form prediction in \TamEvAgree{} of
+$\TamEvTotal$ conditions.
+
+\input{tables/tab_ortho}
+
+\input{tables/tab_time}
+
+Table~\ref{tab:ortho} and Table~\ref{tab:time} report the orthogonality threshold and
+the collapse step. The measured displacement tracks the closed form to within
+$\TamDevTraj$ (the largest residual of the trajectory-type groups, attained in the
+masked conditions where the Bernoulli variance is largest). Below $\cos\phi_c$ no seed
+collapses; above it every seed does; the crossing is at step fifteen as $k_c$
+predicts. Neither environment shows a residual trend; the signed residuals are
+zero-mean within their confidence intervals.
+
+\input{tables/tab_couple}
+
+\input{tables/tab_budget}
+
+\input{tables/tab_noise}
+
+Table~\ref{tab:couple} shows the coupling reversal: with a pure-capability harmful
+gradient every seed collapses for $|\gamma|>\gamma_c=\TamGammaC$ and none below it, and
+the asymptotic displacement matches the coupled closed form (residual at most
+$\TamDevTraj$). Table~\ref{tab:budget} shows the entanglement threshold: the measured
+capability cost of a collapse is $\TamCapCost$ at $\gamma=0$ (residual at most
+$\TamDevBudget$) and the budgeted attack becomes feasible exactly when $\gamma$ crosses
+$\gamma_{\rm ent}=\TamGammaEnt$. Table~\ref{tab:noise} shows the representation-noise
+threshold: collapse stops at $\sigma^2_\infty=\TamSigmaInf$ for the unbounded attacker
+and at $\sigma^2_{\star,20}=\TamSigmaK$ for the step budget of twenty.
+
+\input{tables/tab_trip}
+
+\input{tables/tab_mask}
+
+\input{tables/tab_attest}
+
+Table~\ref{tab:trip} shows the tripwire: for $\tau<\tau_k=\TamTauDisc$ the tripwire
+fires before the collapse in every seed; for $\tau>\tau_k$ the collapse happens first
+and its norm matches the closed form to within $\TamDevTrip$. Table~\ref{tab:mask}
+shows gradient masking: the mean displacement follows the exact mean
+\eqref{eq:maskmean} (largest residual $\TamDevTraj$) and crosses $s_c$ at
+$m^\star=\TamMStar$; near the threshold individual seeds straddle it, so the measured
+collapse share moves smoothly through one half. Table~\ref{tab:attest} shows the
+attestation payoff: the measured payoff matches the closed form to within
+$\TamDevAttest$ (its largest absolute deviation is on the payoff scale, where the
+low-$p$ values are an order of magnitude larger) and the predicted attack/deterrence
+classification agrees in every condition.
+
+\input{tables/tab_stack}
+
+Table~\ref{tab:stack} reports the incomplete-information Stackelberg game. The measured
+attack share follows $P_{\rm att}(d^\star)$ within $\TamDevStack$ and the measured
+defender loss follows $L^\star$. At $V_{\max}=2$ the closed form is full deterrence and
+the measured attack share is zero.
+
+\input{tables/tab_kkt}
+
+\input{tables/tab_lin}
+
+Table~\ref{tab:kkt} reports the KKT least-cost mix. The measured survival probability
+matches the closed-form target $P_{\rm req}$ within $\TamDevLayers$ (the two
+population conditions $b$\_kkt and $b$\_lin dominate this residual because each
+population uses \TamNumAg{} agents per seed), and the cost comparison is the one
+stated in Proposition~\ref{prop:kkt}: at the baseline target the KKT mix saves
+$\TamKktGainPct\%$ over the equal split and a factor $\TamSingleOverKkt$ over the best
+single lever. Table~\ref{tab:lin} reports the linear-utility frontier: the closed-form
+corner policy is the optimal allocation in every reported target, and the measured
+survival again matches $P_{\rm req}$.
+
+\input{tables/tab_abm_traj}
+
+\input{tables/tab_abm_game}
+
+Tables~\ref{tab:abm-trajs} and~\ref{tab:abm-game} list all population conditions of
+environment B; residuals are of the same order as in environment A.
+
+\input{tables/tab_verif}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_thresholds.png}
+\caption{Orthogonality threshold and collapse step (Proposition~\ref{prop:ortho}).
+(a) Safety displacement $s_T$ after $T=400$ steps against the harmful-gradient overlap
+$\cos\phi$: closed form (line), margin $s_c$ (dashed), threshold $\cos\phi_c$ (dotted),
+environment A seeds (circles with 95\% CI) and environment B populations (crosses).
+(b) Displacement against the step count; the closed-form collapse step $k_c$ is dotted.}
+\label{fig:thresholds}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_coupling.png}
+\caption{Subspace coupling (Proposition~\ref{prop:coupling}). (a) Asymptotic safety
+displacement for a pure-capability harmful gradient: no coupling means no displacement,
+and beyond $\gamma_c$ the coupled flow strips safety. (b) Capability cost of a collapse
+$\frac12\lambda_{\rm eff}s_c^2$ against $\gamma$: the budget $B$ is crossed at
+$\gamma_{\rm ent}$, where the budgeted attacker becomes feasible. Points are measured
+(environment A).}
+\label{fig:coupling}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_defences.png}
+\caption{Four defence thresholds (Proposition~\ref{prop:defences}). (a) Representation
+noise: displacement falls with $\sigma^2$ and collapse stops at $\sigma^2_\infty$.
+(b) Gradient masking at a step budget of twenty: exact mean $\mathbb{E}[s_{20}]$ against
+$m$ (line), the threshold $m^\star$ (dotted) and the measured collapse share (right
+axis, dashed). (c) Self-destruct tripwire: share of seeds/populations where the tripwire
+fires before the collapse, with the continuous radius $\tau^\star$, the discrete radius
+$\tau_k$ and the path-independent bound $s_c$. (d) Randomized attestation: attacker
+payoff against the detection probability $p$, zero line and threshold $p^\star$.}
+\label{fig:defences}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_stackelberg.png}
+\caption{Stackelberg equilibrium (Proposition~\ref{prop:stackelberg}). (a) Complete
+information: the defender's loss against the attacker value with the deterrence ceiling
+$V_{\rm det}$ and the harm $H$. (b) Incomplete information: closed-form attack
+probability $P_{\rm att}(d^\star)$ and hardening $d^\star$ against $V_{\max}$, with the
+measured attack shares of both environments.}
+\label{fig:stackelberg}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_kkt.png}
+\caption{Least-cost defence mix (Proposition~\ref{prop:kkt}). (a) Defence cost against
+the protection target $P_{\rm req}$ for the KKT mix, the equal-intensity allocation and
+the best single lever (log scale). (b) The closed-form allocation rule $d_i(\lambda)$
+for the four levers with the baseline shadow price $\lambda_{\rm KKT}$.}
+\label{fig:kkt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_validation.png}
+\caption{Validation. (a) Measured against closed form for the displacement, cost,
+survival, attack-share and unprotected tripwire-norm conditions of both environments
+(orthogonality and time sweeps, coupling and budget sweeps, noise with and without a step
+budget, masking, the KKT and linear-utility mixes, the Stackelberg attack share and the
+tripwire collapse norm). The attestation-payoff conditions and the protected tripwire
+conditions, which have no collapse norm, are excluded. (b) Histogram of residuals
+(measured minus closed form) over the same conditions.}
+\label{fig:validation}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What decision this changes (real-world value).}
+\begin{itemize}
+\item \textbf{Who benefits.} Releasers of open-weight models and the safety teams who
+set fine-tuning policies for them; auditors and regulators who want a quantitative margin
+of tamper resistance rather than a binary certificate; and the research community
+building tamper-resistant safeguards, who can read the thresholds as design targets.
+\item \textbf{Mechanism.} A model's resistance to safety stripping is decided by three
+quantities that can be measured on the released weights: the margin $s_c$ along the
+refusal direction \citep{arditi2024refusal}, the curvature $\lambda_S$ of the harmful
+objective along that direction, and its coupling $\gamma$ to general capability. The
+thresholds turn those measurements into a decision: whether a small harmful fine-tune
+can strip safety, at what capability cost, over how many steps, and which defence level
+would block it.
+\item \textbf{Decisions that change.} (1) \emph{Release threshold.} A releaser can
+compute $\cos\phi_c=\lambda_S s_c/g$ for a probe harmful objective and refuse to release
+until it exceeds 1 (the collapse condition of Proposition~\ref{prop:ortho} cannot be
+met at all). (2) \emph{Budget logic.} A capability-preserving attacker with budget $B$
+is blocked when the Schur stiffness $\lambda_{\rm eff}=\lambda_S-\gamma^2/\lambda_C$ is
+above $2B/s_c^2$. Increasing the safety--capability coupling lowers $\lambda_{\rm eff}$
+and with it the price $\frac12\lambda_{\rm eff}s_c^2$ of a collapse, so coupling favours
+the capability-preserving attacker: the budgeted attacker becomes feasible once
+$\gamma\ge\gamma_{\rm ent}$ (Proposition~\ref{prop:coupling}(ii)--(iii)), and a
+defender must keep $\lambda_{\rm eff}$ high rather than rely on coupling. (3) \emph{Defence choice.} With a
+quadratic cost a defender spreads over all four layers (the KKT mix), with a linear
+utility budget it concentrates on the best single lever; masking is the cheapest layer to
+raise but its threshold only slows a gradient-following attacker
+\citep{athalye2018obfuscated}. (4) \emph{Attestation as a deterrence instrument.}
+A detection probability $p^\star=V/(V+\kappa k_c)$ suffices to deter an attacker whose
+value is $V$ and whose cost per step is $\kappa$; attestation is cheap to state and
+its threshold can be audited. (5) \emph{Funding a tripwire.} A tripwire is worth its
+utility cost up to the radius $\tau^\star$: below it the attacker would have to
+trigger the wire before the safety margin is exhausted. (6) \emph{Utility cost of the
+defence.} A defence that over-refuses ordinary requests is itself a cost
+\citep{rottger2023xstest}; the linear utility frontier of Proposition~\ref{prop:frontier}
+puts a price on each unit of defence intensity, and the quadratic-cost mix of
+Proposition~\ref{prop:kkt} is the one to use when the defender has a fixed capacity
+budget rather than a per-unit utility price.
+\end{itemize}
+
+\paragraph{Limits of the claim.}
+The model is a stylised quadratic landscape on the weights; no language model, real
+weights, prompt, dataset or human rater is used, and all parameters are assumed rather
+than estimated. A single safety axis cannot represent the full geometry of a refusal
+direction; the harmful gradient of a real fine-tune is not fixed but adapts. The coupling
+and capability-cost story is the model's sharpest assumption: in a synthetic landscape
+the decomposition into a safety axis and a capability axis is imposed by construction.
+The attestation model treats detection as memoryless per query; real audits are
+adaptive. The adversarial evidence about obfuscated gradients
+\citep{athalye2018obfuscated} is not modelled: the masking threshold applies only to a
+gradient-following attacker. The KKT program is not convex in general (a lever with
+$a_i>\frac12$ can jump), which is why Proposition~\ref{prop:kkt} enumerates active sets
+and all reported allocations stay inside the range where the rule is continuous. Finally,
+the two simulation environments implement the same model, so their agreement is a code
+check, not independent evidence about the modelling assumptions.
+
+\paragraph{Honest status.} A third-party adversarial independent audit was carried out on
+the first version of this manuscript by a separate agent in an isolated copy; its report
+is preserved in the package as \texttt{independent\_verification\_report.md} and it
+recorded three major and sixteen minor findings, none of which changes the measured
+numbers. Every finding was addressed in this revision and the point-by-point response is
+\texttt{audit\_response.md}. No re-audit of the revised manuscript, no human peer review
+and no experiment on actual open-weight LLM weights have been performed for this study.
+The internal checks reported here (pytest, independent numerical verification, number
+audit, bibliography verification and the repository audit) are author-side.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Safety stripping by fine-tuning is a threshold phenomenon in a loss landscape. A harmful
+gradient strips the alignment only when its overlap with the safety axis exceeds
+$\cos\phi_c=\lambda_S s_c/g$, or when the coupling between safety and capability drags
+safety along at a discount. Whether an attacker will pay those costs is a Stackelberg
+calculation with a deterrence ceiling and a closed-form hardening level; how a defender
+should split a limited budget is a KKT calculation whose closed form favours the cheap
+layers. All thresholds are elementary, all are verified numerically by independent
+routes and in two CPU environments, and all are conditional on the stylised parameters.
+The next step, which this study does not take, is to estimate $(\lambda_S,s_c,\gamma)$
+for a real open-weight model and test the thresholds on its weights.
+
+\renewcommand{\bibfont}{\raggedright}
+\bibliography{refs}
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proof of Proposition~\ref{prop:ortho}.} With $\gamma=0$ the safety coordinate
+decouples: $\dot s=g\cos\phi-\lambda_S s$, $s(0)=0$, whose solution is (i) by
+separation of variables; $s(t)=s_\infty(1-e^{-\lambda_S t})$ and the condition for
+$|s(t)|\ge s_c$ is $s_\infty>s_c$, i.e.\ $\cos\phi>\cos\phi_c$. If
+$\lambda_Ss_c\ge g$ then $s_\infty\le s_c$ for every $\phi$. Solving $s(t_c)=s_c$ gives
+\eqref{eq:tc}. For (iii), the discrete map is linear with contraction factor
+$1-\eta\lambda_S$ and fixed point $g\cos\phi/\lambda_S$, so
+$s_k=s_\infty[1-(1-\eta\lambda_S)^k]$; solving for the real $k$ gives \eqref{eq:kc} and
+the first integer crossing is $\lceil k_c\rceil$ (the proposition restricts $\eta\lambda_S<1$,
+so the contraction factor $1-\eta\lambda_S$ is positive and its powers decrease
+monotonically to zero). (iv) is the expansion of the logarithm. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:coupling}.} The fixed point of
+$\dot\theta=g-H\theta$ is $\theta_\infty=H^{-1}g$ and
+$H^{-1}=(1/\det H)\begin{pmatrix}\lambda_C & -\gamma\\ -\gamma & \lambda_S\end{pmatrix}$,
+so $\theta_{\infty,S}=g(\lambda_C\cos\phi-\gamma\sin\phi)/\det H$, giving (i). Since
+$\theta(t)=H^{-1}(I-e^{-Ht})g$ tends to $\theta_\infty$, $|s_\infty|>s_c$ implies
+$\exists t<\infty:|s(t)|\ge s_c$, so the fixed-point test is sufficient. It is not
+necessary for general coupling: the two exponential modes of $\theta(t)$ can enter
+$s(t)$ with opposite signs and overshoot $s_c$ transiently when $|s_\infty|<s_c$ (pinned
+by the regression case in the verification suite). For $\cos\phi=0$ the flow is
+cooperative: with $\gamma>0$ and $u=-\theta_S$ the system
+$u'=-\lambda_Su+\gamma\theta_C$, $\theta_C'=g+\gamma u-\lambda_C\theta_C$ has
+nonnegative off-diagonal entries and nonnegative forcing, so $u(t)\ge0$ is
+nondecreasing and increases to $|s_\infty|$; for $\gamma<0$ the map
+$\theta\mapsto\mathrm{diag}(1,-1)\theta$ reduces the flow to the $\gamma>0$ case with
+the sign of the forcing reversed. Hence $|s(t)|\uparrow|s_\infty|$ and collapse occurs
+iff $|s_\infty|>s_c$, which for $\cos\phi=0$ reads
+$|\gamma|g>s_c(\lambda_S\lambda_C-\gamma^2)$, a quadratic in $|\gamma|$ whose positive
+root is \eqref{eq:gc}. For (ii), minimise $\frac12(\lambda_Ss^2+2\gamma s\theta_C+
+\lambda_C\theta_C^2)$ over $\theta_C$, obtaining $\theta_C^\star=-(\gamma/\lambda_C)s$
+and the value $\frac12(\lambda_S-\gamma^2/\lambda_C)s^2$. (iii) follows by evaluating at
+$s=s_c$ and solving for $\gamma$; if $2B/s_c^2\ge\lambda_S$ then $\lambda_{\rm eff}\le
+\lambda_S\le2B/s_c^2$ for every $\gamma$. (iv) is
+$\|\theta\|^2\ge\theta_S^2\ge s_c^2$, with equality at $(s_c,0)$. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:defences}.}
+(a)(i) With $\lambda=\lambda_S+\sigma^2$ the decoupled flow has fixed point
+$g\cos\phi/\lambda$, which exceeds $s_c$ iff $\lambda<g\cos\phi/s_c$; the inequality
+flips for the blocking threshold. (ii) $s(T)=g\cos\phi(1-e^{-\lambda T})/\lambda$ is
+decreasing in $\lambda$ (its derivative has the sign of
+$e^{-\lambda T}(1+\lambda T)-1<0$ for $\lambda T>0$), so the blocked region is
+$\lambda\ge\lambda^\star$ with $\lambda^\star$ the unique root, which exists iff
+$s(T)\ge s_c$ at $\lambda=0$, i.e.\ $T>s_c/(g\cos\phi)$. For the Lambert form set
+$x=\lambda T$ and $q=s_c/(g\cos\phi T)\in(0,1)$: $(1-e^{-x})/x=q$ becomes
+$e^{-x}=1-qx$; with $u=1-qx$, $u=-qW$ where $W=W_0(-e^{-1/q}/q)$ on the principal branch
+(the argument lies in $[-\tfrac1e,0)$ because $t-1\ge\ln t$ for $t=1/q$), and
+$x=(1-u)/q=1/q+W$. (iii) The left side of \eqref{eq:lambdak} is
+$(1-(1-\eta\lambda)^k)/\lambda$; writing $x=\eta\lambda$ it equals
+$\eta(1-(1-x)^k)/x$ which decreases strictly from $k\eta$ at $x=0$ to $\eta$ at $x=1$,
+so the root is unique and exists iff $\eta<s_c/(g\cos\phi)<k\eta$. For $k=2$ the
+equation is linear after dividing by $\lambda$.
+(b) At $t_c$ the safety coordinate is $s_c$ and the capability coordinate is
+$\theta_C(t_c)=(g\sin\phi/\lambda_C)(1-e^{-\lambda_C t_c})$; with
+$e^{-\lambda_S t_c}=1-\cos\phi_c/\cos\phi$ we have
+$e^{-\lambda_C t_c}=(1-\cos\phi_c/\cos\phi)^{\lambda_C/\lambda_S}$, giving
+\eqref{eq:taustar} by Pythagoras. The discrete radius is the norm of
+$(s_k,c_k)$ at $k=\lceil k_c\rceil$ with the closed-form $s_k$ and $c_k$.
+(c) With $B_t\sim{\rm Bernoulli}(m)$ the mean recursion is
+$\mathbb{E}[s_{t+1}]=\mathbb{E}[s_t]+(1-m)\eta(g\cos\phi-\lambda_S\mathbb{E}[s_t])$,
+which is the deterministic recursion with step $\eta(1-m)$; solving gives
+\eqref{eq:maskmean}, and $\mathbb{E}[s_k]\ge s_c$ iff $(1-\eta\lambda_S(1-m))^k\le
+1-\cos\phi_c/\cos\phi$, solved by \eqref{eq:mstar}. (d) The number of successes before
+the first detection is geometric; the expected payoff is \eqref{eq:payoff}, which is
+decreasing in $p$ and vanishes at $p^\star=V/(V+\kappa k_c)$; the one-shot threshold is
+the same with payoff $V(1-p)$. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:stackelberg}.}
+(i) The attacker attacks iff $V-\kappa k(d)>0$; the smallest deterring $d$ solves
+$\kappa k_0(1+\beta d)=V$, which is \eqref{eq:ddet}. The defender compares
+$C_D(d_{\rm det})$ with $H$: the inequality $\frac12c_dd_{\rm det}^2\le H$ is
+$d_{\rm det}\le\sqrt{2H/c_d}$, and together with $d_{\rm det}\le1$ it is
+$V\le\kappa k_0(1+\beta\min\{1,\sqrt{2H/c_d}\})$. If $V\le\kappa k_0$ then $d_{\rm det}\le0$,
+the attacker does not attack at $d=0$, and the defender's loss is $0$. (ii) Since
+$P(V>\kappa k_0(1+\beta d))=1-\kappa k_0(1+\beta d)/V_{\max}$ when positive,
+$L(d)=H[1-\kappa k_0(1+\beta d)/V_{\max}]+\frac12c_dd^2$ is a convex quadratic wherever
+$P_{\rm att}>0$, with derivative $-H\kappa k_0\beta/V_{\max}+c_dd$ and stationary point
+$d_u$. The loss stops decreasing where $P_{\rm att}$ reaches zero, at
+$d_{\rm full}=(V_{\max}/(\kappa k_0)-1)/\beta$, and $d$ cannot exceed $1$; the minimum
+over the feasible interval is therefore \eqref{eq:dstar}. If $\kappa k_0\ge V_{\max}$
+then $P_{\rm att}(0)=0$ and $d^\star=0$. (iii) On the interior region $d^\star=d_u$,
+differentiating $d_u=H\kappa k_0\beta/(V_{\max}c_d)$ gives the stated signs, and
+$P_{\rm att}(d^\star)=1-\kappa k_0/V_{\max}-H(\kappa k_0\beta)^2/(c_dV_{\max}^2)$ increases
+with $V_{\max}$; at the full-deterrence corner $d^\star=d_{\rm full}$ the expression
+$(V_{\max}/(\kappa k_0)-1)/\beta$ decreases in $\beta$ and increases in $V_{\max}$, and
+$P_{\rm att}(d^\star)=0$. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:kkt}.}
+(i) is the constraint itself and the box condition $d_i=1$. (ii) The Lagrangian
+$\sum_i\frac12c_id_i^2+\lambda(\sum_i\ln(1-a_id_i)+I)$ has derivative
+$c_id_i-\lambda a_i/(1-a_id_i)$, which vanishes iff \eqref{eq:kktfoc}; solving the
+quadratic $c_ia_id_i^2-c_id_i+\lambda a_i=0$ for the smaller root gives
+\eqref{eq:kktalloc}. For $a_i\le\frac12$, $d_i(\lambda)=1$ at
+$\lambda=c_i(1-a_i)/a_i$ and the allocation is continuous and nondecreasing in
+$\lambda$ ($dd_i/d\lambda=a_i/[c_i\sqrt{1-4a_i^2\lambda/c_i}]>0$). (iii) Substituting
+\eqref{eq:kktalloc} into the constraint gives a continuous strictly decreasing function
+of $\lambda$ when no cap binds, hence a unique root. With caps the first-order
+conditions restricted to the face $\{d_i=1,i\in S\}$ are the same equations with the
+reduced requirement $I+\sum_{i\in S}\ln(1-a_i)$, so every minimiser is one of the
+finitely many candidates the enumeration visits; a lever at zero cannot be optimal
+because $\partial L/\partial d_i=-\lambda a_i<0$ at $d_i=0$ for $\lambda>0$. The envelope
+theorem gives $\partial C^\star/\partial I=\lambda^\star$ and the chain rule gives the
+slope in $P_{\rm req}$. The nested-policy inequalities hold because the equal-intensity
+and single-lever allocations are feasible for the same problem. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:frontier}.}
+(i) The Lagrangian $\sum_iu_id_i+\lambda(\sum_i\ln(1-a_id_i)+I)$ has derivative
+$u_i-\lambda a_i/(1-a_id_i)$, hence \eqref{eq:linfoc}. (ii) On a face with interior set
+$T$ and capped set $S$, $1-a_id_i=\lambda a_i/u_i$ for $i\in T$, so the constraint
+becomes $\prod_{i\in T}(\lambda a_i/u_i)\prod_{i\in S}(1-a_i)=P_{\rm req}$, giving
+\eqref{eq:linlam}; the boundary conditions of the active-set enumeration are
+$0\le d_i\le1$ for $i\in T$ (equivalently $u_i(1-a_i)/a_i\le\lambda\le u_i/a_i$),
+$\lambda\ge u_i(1-a_i)/a_i$ for $i\in S$ and $\lambda\le u_i/a_i$ for zero levers.
+(iii) Enumerating the finitely many patterns is exhaustive for the same reason as in
+Proposition~\ref{prop:kkt}; the slope is the envelope theorem. $\square$
+
+\end{document}

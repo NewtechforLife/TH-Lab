@@ -1,0 +1,88 @@
+{
+ "groups": {
+  "orthogonality_threshold": {
+   "passed": true,
+   "n": 81,
+   "max_err": 9.209299989265674e-14,
+   "detail": "bisection on the iterated 2D map (80 random parameter sets + baseline)"
+  },
+  "collapse_time": {
+   "passed": true,
+   "n": 128,
+   "max_err": 1.887379141862766e-15,
+   "detail": "RK4 at t_c (80 random sets) and discrete first-passage step = ceil(k_c)"
+  },
+  "coupled_flow": {
+   "passed": true,
+   "n": 96,
+   "max_err": 1.9317880628477724e-13,
+   "detail": "coupled fixed point (iteration), first passage against the time maximum (scipy expm), gamma_c, overshoot regression and a no-overshoot None case"
+  },
+  "entanglement": {
+   "passed": true,
+   "n": 81,
+   "max_err": 6.38378239159465e-16,
+   "detail": "bounded scalar minimisation of the capability cost; gamma_ent (bisection); 20,000-point norm check"
+  },
+  "noise_threshold": {
+   "passed": true,
+   "n": 237,
+   "max_err": 6.121596285435515e-13,
+   "detail": "bisection on the defining equations (60 random sets, 4 horizons each)"
+  },
+  "tripwire_radius": {
+   "passed": true,
+   "n": 38,
+   "max_err": 3.9968028886505635e-15,
+   "detail": "RK4 first-passage norm (60 sets) and expm check of the coupled radius"
+  },
+  "masking_threshold": {
+   "passed": true,
+   "n": 186,
+   "max_err": 4.6629367034256575e-15,
+   "detail": "bisection on the mean map (60 sets x 3 budgets); Monte-Carlo z max 2.82"
+  },
+  "attestation_threshold": {
+   "passed": true,
+   "n": 105,
+   "max_err": 1e-09,
+   "detail": "bisection on the payoff (60 random sets + V=0.10 corner), formula check on kappa k >= V, and geometric Monte-Carlo z-scores"
+  },
+  "stackelberg_complete": {
+   "passed": true,
+   "n": 107,
+   "max_err": 4.2521339011059034e-05,
+   "detail": "dense 20,001-point grid over d on 120 random parameter sets"
+  },
+  "stackelberg_incomplete": {
+   "passed": true,
+   "n": 103,
+   "max_err": 1.872306482075814e-08,
+   "detail": "bounded scalar minimisation of the defender's expected loss (120 sets)"
+  },
+  "kkt_mix": {
+   "passed": true,
+   "n": 69,
+   "max_err": 1.7433054999571596e-11,
+   "detail": "FOC residuals, 400k-point random search per target, nested domination, shadow price by finite differences"
+  },
+  "linear_utility_frontier": {
+   "passed": true,
+   "n": 52,
+   "max_err": 2.220446049250313e-16,
+   "detail": "KKT conditions, 400k-point random search per target and protection equality"
+  },
+  "monte_carlo_spot": {
+   "passed": true,
+   "n": 4,
+   "max_err": 1.4248141065048747,
+   "detail": "z-scores of layer survival (3 targets) and the Stackelberg attack rate (1)"
+  }
+ },
+ "_summary": {
+  "n_groups": 13,
+  "n_checks": 1287,
+  "n_failed": 0,
+  "verdict": "PASS"
+ }
+}

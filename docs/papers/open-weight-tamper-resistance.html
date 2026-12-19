@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 17 · Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models · TH-Lab</title>
+<meta name="description" content="Study 17: a quadratic fine-tuning landscape L_H(θ) = −gᵀθ + ½θᵀHθ on the aligned weights of an open-weight model — orthogonality threshold cos φ_c = λ_S s_c/g = 0.4167, collapse time t_c = 0.7357 and collapse step k_c = 14.34 (first crossing at step 15), coupling threshold γ_c = 0.6547, minimum capability cost of collapse 0.1250 against a budget B = 0.10 (entanglement threshold γ_ent = 0.6325), closed-form thresholds of four defences (representation noise σ²_∞ = 0.9200, self-destruct tripwire τ* = 0.5718, gradient masking m* = 0.2777, randomized attestation p* = 0.5824), a Stackelberg deterrence ceiling V_det = 2.1515 and incomplete-information hardening d* = 0.4590, and a KKT least-cost defence mix C* = 0.1293 against 0.2262 for an equal split (42.8% saving). Checked on 169 conditions × 30 seeds in two CPU environments with 13 verification groups (1287 checks), 43 tests and 24 references; one third-party adversarial audit scored 8.0/10 (0 critical, 3 major, 16 minor) and all 19 findings are fixed, while a re-audit of the revised version, human peer review and experiments on actual open-weight LLM weights have not been performed. 23-page PDF and 224-entry package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/19">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/open-weight-tamper-resistance.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/open-weight-tamper-resistance.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="open-weight models; safety alignment; fine-tuning attack; tamper resistance; representation noise; self-destruct tripwire; gradient masking; randomized attestation; Stackelberg game; defense in depth; KKT; closed-form thresholds; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/19">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 17 · Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models">
+<meta property="og:description" content="A quadratic fine-tuning landscape on the aligned weights of an open-weight model: collapse iff cos φ &gt; 0.4167 (t_c = 0.7357, k_c = 14.34), coupling threshold γ_c = 0.6547, budget entanglement γ_ent = 0.6325, closed-form thresholds for four defences (noise 0.9200, tripwire 0.5718, masking 0.2777, attestation 0.5824), Stackelberg deterrence ceiling V_det = 2.1515 and hardening d* = 0.4590, KKT least-cost mix C* = 0.1293 (42.8% saving), checked on 169 conditions × 30 seeds in two CPU environments.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/open-weight-tamper-resistance.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/tamper-fig1-thresholds.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/open-weight-tamper-resistance.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="safetywashing-capability-entanglement.html"><span class="t-ko">안전성 위장</span><span class="t-en">Safetywashing</span></a>
+      <a href="instruction-hierarchy-pareto.html"><span class="t-ko">지시 계층</span><span class="t-en">Instruction hierarchy</span></a>
+      <a href="human-ai-coevolution-polarization.html"><span class="t-ko">공진화</span><span class="t-en">Coevolution</span></a>
+      <a href="open-weight-tamper-resistance.html" aria-current="page"><span class="t-ko">안전 박리</span><span class="t-en">Tamper resistance</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 17</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 17 · <span class="t-ko">닫힌 해 이론 · CPU 시뮬레이션</span><span class="t-en">Closed-form theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">안전장치를 벗기기: 미세조정에 의한 안전성 박리 임계와 변조 저항 오픈웨이트 모델의 게임이론 — 닫힌 해 이론과 이중 CPU 시뮬레이션</span><span class="t-en">Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">오픈웨이트 모델을 내려받은 누구나 소량의 유해 미세조정으로 안전 정렬을 벗길 수 있습니다. 이 연구는 정렬된 가중치 위의 이차 경관에서 붕괴 임계를 닫힌 해로 풉니다: 유해 그래디언트 겹침이 <strong>cos φ<sub>c</sub> = 0.4167</strong>을 넘을 때만 붕괴하고(붕괴 시간 <strong>0.7357</strong>, 붕괴 걸음 <strong>14.34</strong>, 첫 통과 15걸음), 안전 축에 직교하는 그래디언트도 부분공간 결합 <strong>|γ| &gt; γ<sub>c</sub> = 0.6547</strong>이면 안전을 끌어내리며, 역량 예산 0.10 안에서의 붕괴는 Schur 강성 λ<sub>eff</sub>가 2B/s<sub>c</sub><sup>2</sup> 이하일 때 가능해집니다(얽힘 임계 <strong>γ<sub>ent</sub> = 0.6325</strong>, 최소 역량 비용 0.1250 &gt; 예산 0.10). 네 가지 변조 방어 — 표현 노이즈 <strong>σ<sup>2</sup><sub>∞</sub> = 0.9200</strong>, 자기파괴 트립와이어 <strong>τ* = 0.5718</strong>, 그래디언트 마스킹 <strong>m* = 0.2777</strong>, 무작위 인증 <strong>p* = 0.5824</strong> — 와 Stackelberg 억제 한계 <strong>V<sub>det</sub> = 2.1515</strong>(불완전정보 강화 <strong>d* = 0.4590</strong>), KKT 최소 비용 배합 <strong>C* = 0.1293</strong>(균등 배분 0.2262보다 42.8% 절감)을 닫힌 해로 유도하고, <strong>169개 조건 × 30시드의 두 CPU 환경</strong>과 13개 독립 검증 묶음(1287검사)으로 확인했습니다. 제3자 적대적 감사 1회(2026-12-19, <strong>8.0/10</strong>: 치명 0·중대 3·경미 16)의 지적 19건은 전건 수정했으며, <strong>수정본 추가 재감사·인간 동료심사·실제 오픈웨이트 LLM 가중치 실험은 하지 않았습니다.</strong></span>
+        <span class="t-en">Anyone who downloads an open-weight model can fine-tune it, and a small amount of harmful fine-tuning can strip its safety alignment. This study models the aligned weights with a quadratic fine-tuning landscape: a safety axis with margin s<sub>c</sub>, a capability axis, a subspace coupling γ and a harmful gradient of norm g at angle φ to the safety axis. Safety collapses iff the overlap exceeds <strong>cos φ<sub>c</sub> = 0.4167</strong> (collapse time <strong>0.7357</strong>, collapse step <strong>14.34</strong>, first crossing at step 15); a harmful gradient orthogonal to the safety axis still strips safety once the coupling exceeds <strong>|γ| &gt; γ<sub>c</sub> = 0.6547</strong>; and collapse within a capability budget B is feasible iff the Schur stiffness λ<sub>eff</sub> is at most 2B/s<sub>c</sub><sup>2</sup> (entanglement threshold <strong>γ<sub>ent</sub> = 0.6325</strong>; minimum capability cost 0.1250 &gt; budget 0.10). Closed-form thresholds are derived for four defences — representation noise <strong>σ<sup>2</sup><sub>∞</sub> = 0.9200</strong>, a self-destruct tripwire <strong>τ* = 0.5718</strong>, gradient masking <strong>m* = 0.2777</strong> at a 20-step budget and randomized attestation <strong>p* = 0.5824</strong> — together with a Stackelberg deterrence ceiling <strong>V<sub>det</sub> = 2.1515</strong> (incomplete-information hardening <strong>d* = 0.4590</strong>) and a KKT least-cost defence mix <strong>C* = 0.1293</strong> (42.8% below the 0.2262 equal split). Everything is checked on <strong>169 conditions × 30 seeds in two CPU environments</strong> and 13 independent verification groups (1287 checks). One third-party adversarial audit (2026-12-19, <strong>8.0/10</strong>: 0 critical, 3 major, 16 minor) found defects that are all fixed; <strong>there is no further re-audit of the revised version, no human peer review and no experiment on real open-weight LLM weights.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-19</span><span class="t-en">Preprint · 19 Dec 2026</span></span>
+        <span><span class="t-ko">23쪽 PDF</span><span class="t-en">23-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">닫힌 해 · CPU 실측</span><span class="t-en">Closed forms · CPU only</span></li>
+        <li><span class="t-ko">169개 조건 × 30시드 재현</span><span class="t-en">Replay 169 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 8.0/10 · 전건 수정</span><span class="t-en">Third-party audit 8.0/10 · all fixed</span></li>
+        <li class="is-warn"><span class="t-ko">추가 재감사 · 인간 동료심사 · 실제 가중치 없음</span><span class="t-en">No re-audit, human peer review or real weights</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/open-weight-tamper-resistance.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (23쪽)</span><span class="t-en">Download paper PDF (23 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/open_weight_tamper_resistance_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (224개 항목)</span><span class="t-en">Reproduction package ZIP (224 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>오픈웨이트 모델은 내려받는 누구나 미세조정할 수 있고, 소량의 유해 미세조정이 안전 정렬을 벗겨낼 수 있습니다. 이 논문은 정렬된 가중치 위의 이차 미세조정 경관을 모형화합니다: 안전 여유 s<sub>c</sub>를 가진 안전 축, 역량 축, 부분공간 결합 γ, 그리고 안전 축과 각 φ를 이루는 크기 g의 유해 그래디언트입니다. 우리는 겹침이 <strong>cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g</strong>(기준값 cos φ<sub>c</sub> = 0.4167, φ<sub>c</sub> = 65.4°)를 넘을 때만 안전이 무너지며 붕괴 시간 <strong>t<sub>c</sub> = 0.7357</strong>, 붕괴 걸음 <strong>k<sub>c</sub> = 14.34</strong>(첫 통과 15걸음)라는 닫힌 해를 증명합니다. 안전 축에 직교하는 유해 그래디언트도 <strong>|γ| &gt; γ<sub>c</sub> = 0.6547</strong>이면 결합을 통해 안전을 벗기며, 역량 예산 B 안에서의 붕괴는 Schur 강성 <strong>λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub></strong>가 2B/s<sub>c</sub><sup>2</sup> 이하일 때 가능합니다(기준값 γ<sub>ent</sub> = 0.6325; γ = 0에서 최소 역량 비용 0.1250 &gt; B = 0.10). 네 가지 방어의 닫힌 해 임계를 유도합니다: 표현 노이즈 <strong>σ<sup>2</sup><sub>∞</sub> = 0.9200</strong>(Lambert-W 시간 예산 임계 λ*(1) = 1.4852, σ<sup>2</sup><sub>*</sub> = 0.4852; 이산 k = 20 근 1.5285, σ<sup>2</sup><sub>*,20</sub> = 0.5285), 자기파괴 트립와이어 <strong>τ* = 0.5718</strong>(연속 흐름; 이산 τ<sub>k</sub> = 0.5892, 경로 무관 하한 τ<sub>min</sub> = s<sub>c</sub> = 0.50), 그래디언트 마스킹 <strong>m* = 0.2777</strong>(k = 20걸음 예산), 무작위 인증 <strong>p* = 0.5824</strong>(일회용 0.2828). 미세조정 걸음마다 κ를 치르는 공격자와 이차 강화 비용을 치르는 방어자의 Stackelberg 게임은 완전정보 억제 한계 <strong>V<sub>det</sub> = 2.1515</strong>와 불완전정보 최적 강화 <strong>d* = 0.4590</strong>(V<sub>max</sub> = 5에서 공격확률 0.7249, 방어자 손실 0.6326)을 닫힌 해로 줍니다. 마지막으로 네 레버의 다층 방어 배합은 KKT 문제입니다: 이차 비용에서 닫힌 해 배분 d<sub>i</sub>(λ)는 균등 배분보다 비용을 <strong>42.8%</strong> 줄이고(기준 목표 P<sub>req</sub> = 0.5208에서 C* = 0.1293 대 0.2262, 최선 단일 레버 0.5510의 4.26분의 1), 선형 효용 비용에서는 모서리 정책이 최적입니다(U* = 0.9494, λ = 1.7756). 모든 기호는 13개 독립 수치 검증 묶음(1287검사, 최대 잔차 4.3e-05)과 두 개의 독립 CPU 환경(169개 조건 × 30시드: 궤적 97·개체군 72, 사건 판정 일치 107/107, 최대 편차 0.0114)으로 확인했습니다. 이 연구는 CPU만 쓰며 언어모델·실제 가중치·인간 피험자를 쓰지 않습니다. 초기 판본은 제3자 적대적 독립감사 1회(2026-12-19, 8.0/10: 치명 0·중대 3·경미 16)의 지적 19건을 개정본에서 전건 수정했으나, 개정본에 대한 재감사·인간 동료심사·실제 가중치 실험은 없습니다. 모든 수치는 양식화된 모형에 조건부입니다.</p>
+      </div>
+      <div class="only-en">
+        <p>Open-weight models can be fine-tuned by anyone who downloads them, and a small amount of harmful fine-tuning can strip their safety alignment. We model this as a quadratic fine-tuning landscape on the aligned weights: a safety axis with margin s<sub>c</sub>, a capability axis, a subspace coupling γ, and a harmful gradient of norm g making angle φ with the safety axis. We prove that safety collapses iff the overlap exceeds <strong>cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g</strong> (baseline cos φ<sub>c</sub> = 0.4167, φ<sub>c</sub> = 65.4°), with closed-form collapse time <strong>t<sub>c</sub> = 0.7357</strong> and collapse step <strong>k<sub>c</sub> = 14.34</strong> (first crossing at step 15); that a harmful gradient orthogonal to the safety axis still strips safety through the coupling once <strong>|γ| &gt; γ<sub>c</sub> = 0.6547</strong>; and that collapse within a capability budget B is feasible iff the Schur stiffness <strong>λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub></strong> is at most 2B/s<sub>c</sub><sup>2</sup> (baseline γ<sub>ent</sub> = 0.6325; at γ = 0 the minimum capability cost of collapse is 0.1250 &gt; B = 0.10). We derive closed-form thresholds for four defences: representation noise <strong>σ<sup>2</sup><sub>∞</sub> = 0.9200</strong> (Lambert-W time-budget threshold λ*(1) = 1.4852, σ<sup>2</sup><sub>*</sub> = 0.4852; discrete k = 20 root 1.5285, σ<sup>2</sup><sub>*,20</sub> = 0.5285), a self-destruct tripwire <strong>τ* = 0.5718</strong> (continuous flow; discrete τ<sub>k</sub> = 0.5892, path-independent bound τ<sub>min</sub> = s<sub>c</sub> = 0.50), gradient masking <strong>m* = 0.2777</strong> at a budget of k = 20 steps, and randomized attestation <strong>p* = 0.5824</strong> (one-shot 0.2828). A Stackelberg game between an attacker who pays κ per fine-tuning step and a defender who pays a quadratic hardening cost gives a complete-information deterrence ceiling <strong>V<sub>det</sub> = 2.1515</strong> and a closed-form incomplete-information hardening <strong>d* = 0.4590</strong> (at V<sub>max</sub> = 5: attack probability 0.7249, defender loss 0.6326). Finally a defense-in-depth mix of the four levers is a KKT problem: with quadratic costs the closed-form allocation d<sub>i</sub>(λ) cuts the cost by <strong>42.8%</strong> relative to an equal split (at the baseline target P<sub>req</sub> = 0.5208, C* = 0.1293 against 0.2262, 4.26 times cheaper than the best single lever 0.5510), and with linear utility costs the optimum is a corner policy (U* = 0.9494, λ = 1.7756). Every symbol is verified by 13 independent numerical groups (1287 checks, largest residual 4.3e-05) and by two independent CPU environments (169 conditions × 30 seeds: 97 trajectory, 72 population; event agreement 107/107; largest deviation 0.0114). The study is CPU-only, uses no language model, real weights or human subjects. Its first version received one third-party adversarial independent audit (2026-12-19, 8.0/10: 0 critical, 3 major, 16 minor) and all 19 findings are addressed in this revision, but the revision has had no re-audit, no human peer review and no experiment on real weights; every number is conditional on the stylised model.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.4167 · 14.34</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 1(직교성 임계·붕괴 걸음).</strong> 기준 모수(λ<sub>S</sub> = 1.00, λ<sub>C</sub> = 2.00, γ = 0, s<sub>c</sub> = 0.50, g = 1.20, cos φ = 0.80, η = 0.05)에서 붕괴 임계는 cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g = 0.4167(φ<sub>c</sub> = 65.4°)이고, 겹침이 이를 넘으면 붕괴 시간 t<sub>c</sub> = 0.7357, 붕괴 걸음 k<sub>c</sub> = 14.34(첫 통과 15걸음; s<sub>14</sub> = 0.4918, s<sub>15</sub> = 0.5152, s<sub>20</sub> = 0.6159)입니다. λ<sub>S</sub>s<sub>c</sub> ≥ g이면 그 노름의 그래디언트로는 안전이 무너지지 않습니다.</span><span class="t-en"><strong>Proposition 1 (orthogonality threshold and collapse step).</strong> At the baseline (λ<sub>S</sub> = 1.00, λ<sub>C</sub> = 2.00, γ = 0, s<sub>c</sub> = 0.50, g = 1.20, cos φ = 0.80, η = 0.05) the collapse threshold is cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g = 0.4167 (φ<sub>c</sub> = 65.4°); above it the collapse time is t<sub>c</sub> = 0.7357 and the collapse step k<sub>c</sub> = 14.34 (first crossing at step 15; s<sub>14</sub> = 0.4918, s<sub>15</sub> = 0.5152, s<sub>20</sub> = 0.6159). If λ<sub>S</sub>s<sub>c</sub> ≥ g no gradient of that norm can strip safety.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.6547 · 0.6325</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 2(부분공간 결합·얽힘).</strong> 순수역량 가족(cos φ = 0)에서 붕괴는 |γ| &gt; γ<sub>c</sub> = 0.6547과 필요충분이고, 고정점 변위 |s<sub>∞</sub>| &gt; s<sub>c</sub>는 일반 결합 흐름의 충분조건입니다(과도 구간이 여유를 넘어설 수 있음). Schur 강성 λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub>는 γ = 0에서 1.0000, 붕괴의 최소 역량 비용 ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup> = 0.1250 &gt; 예산 B = 0.10이며 예산 공격자는 γ<sub>ent</sub> = 0.6325에서 가능해집니다. 트립와이어의 경로 무관 하한은 s<sub>c</sub> = 0.50입니다.</span><span class="t-en"><strong>Proposition 2 (subspace coupling and entanglement).</strong> In the pure-capability family (cos φ = 0) collapse is iff |γ| &gt; γ<sub>c</sub> = 0.6547, and the fixed-point condition |s<sub>∞</sub>| &gt; s<sub>c</sub> is sufficient for a general coupled flow (the transient can overshoot the margin). The Schur stiffness λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub> is 1.0000 at γ = 0; the minimum capability cost of collapse ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup> = 0.1250 exceeds the budget B = 0.10, and the budgeted attacker becomes feasible at γ<sub>ent</sub> = 0.6325. The path-independent tripwire bound is s<sub>c</sub> = 0.50.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.9200 · 0.2777 · 0.5824</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 3(네 가지 방어 임계).</strong> 표현 노이즈 σ<sup>2</sup><sub>∞</sub> = 0.9200(Lambert-W λ*(1) = 1.4852, σ<sup>2</sup><sub>*</sub> = 0.4852; 이산 k = 20 근 λ̂<sub>20</sub> = 1.5285, σ<sup>2</sup><sub>*,20</sub> = 0.5285), 자기파괴 트립와이어 τ* = 0.5718(연속 흐름)·τ<sub>k</sub> = 0.5892(이산)·τ<sub>min</sub> = 0.50, 그래디언트 마스킹 m*<sub>20</sub> = 0.2777(E[s<sub>20</sub>] = 0.5000), 무작위 인증 p* = V/(V + κk<sub>c</sub>) = 0.5824(일회용 0.2828; 무방어 보수 0.2828)입니다.</span><span class="t-en"><strong>Proposition 3 (four defence thresholds).</strong> Representation noise σ<sup>2</sup><sub>∞</sub> = 0.9200 (Lambert-W λ*(1) = 1.4852, σ<sup>2</sup><sub>*</sub> = 0.4852; discrete k = 20 root λ̂<sub>20</sub> = 1.5285, σ<sup>2</sup><sub>*,20</sub> = 0.5285), self-destruct tripwire τ* = 0.5718 (continuous flow), τ<sub>k</sub> = 0.5892 (discrete) with τ<sub>min</sub> = 0.50, gradient masking m*<sub>20</sub> = 0.2777 (E[s<sub>20</sub>] = 0.5000) and randomized attestation p* = V/(V + κk<sub>c</sub>) = 0.5824 (one-shot 0.2828; undefended payoff 0.2828).</span></span>
+        </li>
+        <li>
+          <span class="stat-value">2.1515 · 0.4590</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 4(Stackelberg 균형).</strong> 완전정보에서 방어자는 V ≤ V<sub>det</sub> = κk<sub>0</sub>(1 + β min{1, √(2H/c<sub>d</sub>)}) = 2.1515이면 억제하고, 기준 V = 1에서 억제 수준은 d<sub>det</sub> = 0.1972, 비용 0.0097 &lt; H = 0.80입니다. 불완전정보(V ~ U[0, V<sub>max</sub>], V<sub>max</sub> = 5)에서 d* = 0.4590, 공격확률 0.7249, 방어자 손실 0.6326입니다.</span><span class="t-en"><strong>Proposition 4 (Stackelberg equilibrium).</strong> Under complete information the defender deters iff V ≤ V<sub>det</sub> = κk<sub>0</sub>(1 + β min{1, √(2H/c<sub>d</sub>)}) = 2.1515; at V = 1 the deterrence level is d<sub>det</sub> = 0.1972 at cost 0.0097 &lt; H = 0.80. Under incomplete information (V ~ U[0, V<sub>max</sub>], V<sub>max</sub> = 5) d* = 0.4590, attack probability 0.7249 and defender loss 0.6326.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.1293 · 42.8%</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 5·6(KKT 최소 비용 배합·선형 효용 경계).</strong> 기준 목표 P<sub>req</sub> = 0.5208에서 승수 λ* = 0.3424, 배분 (0.1546, 0.2963, 0.8109, 0.0799), 비용 C* = 0.1293으로 균등 배분 0.2262보다 42.8% 싸고 최선 단일 레버 0.5510의 4.26분의 1입니다. 선형 효용 비용에서는 모서리 정책 d = (0.0, 1.0, 0.1326, 0.0), U* = 0.9494, λ = 1.7756이 최적입니다.</span><span class="t-en"><strong>Propositions 5 and 6 (KKT least-cost mix and linear-utility frontier).</strong> At the baseline target P<sub>req</sub> = 0.5208 the multiplier is λ* = 0.3424, the allocation (0.1546, 0.2963, 0.8109, 0.0799) and the cost C* = 0.1293 — 42.8% below the 0.2262 equal split and 4.26 times cheaper than the best single lever (0.5510). With linear utility costs the optimum is the corner policy d = (0.0, 1.0, 0.1326, 0.0), U* = 0.9494, λ = 1.7756.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0114 · 107/107</span>
+          <span class="stat-note"><span class="t-ko"><strong>169개 조건 × 30시드.</strong> 두 CPU 환경(궤적 97, 개체군 72)에서 사건 판정 일치 107/107입니다. 가족별 최대 편차는 궤적 변위 0.0114(마스킹 조건), 트립와이어 붕괴 노름 0.0008, 층 생존율 0.0178(시드당 200명), Stackelberg 공격비율 0.0092, 예산 0.0105, 인증 보수 0.0540(보수 눈금 ≈ 18)이며, 몬테카를로 z 최대 1.42, 부트스트랩 2000회입니다.</span><span class="t-en"><strong>169 conditions × 30 seeds.</strong> In the two CPU environments (97 trajectory, 72 population) event agreement is 107/107. Family residuals: trajectory displacement 0.0114 (a masked condition), tripwire collapse norm 0.0008, layer survival 0.0178 (200 agents per seed), Stackelberg attack share 0.0092, budget 0.0105 and attestation payoff 0.0540 (payoff scale ≈ 18); Monte-Carlo z max 1.42, 2000 bootstrap repetitions.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">1287 · 43 · 224</span>
+          <span class="stat-note"><span class="t-ko"><strong>검증·감사.</strong> 이론 독립 검증 13개 묶음 1287검사 전부 통과(최대 잔차 4.3e-05, 완전정보 Stackelberg 조밀 격자; 그 외 ≤ 2e-08), pytest 43개 통과, 수치 감사 PASS(불일치 0, 매크로 108·표 16·수식 주장 24·23쪽 PDF), 서지 24/24(arXiv 19·DOI 5), 169개 part 출처 해시 PASS, 병합 JSON SHA-256 0f0c7caa…dcbb1, ZIP 224개 항목 <code>testzip()</code> clean, Tectonic 경고 0.</span><span class="t-en"><strong>Verification and audit.</strong> 13 independent theory-verification groups with 1287 checks all pass (largest residual 4.3e-05 on the dense complete-information Stackelberg grid; others ≤ 2e-08), 43 pytest tests, number audit PASS (0 mismatches; 108 macros, 16 tables, 24 formula claims, 23-page PDF), bibliography 24/24 (19 arXiv, 5 DOI), part provenance PASS for all 169 parts, merged JSON SHA-256 0f0c7caa…dcbb1, a 224-entry ZIP with <code>testzip()</code> clean and 0 Tectonic warnings.</span></span>
+        </li>
+        <li>
+          <span class="stat-value">8.0 / 10</span>
+          <span class="stat-note"><span class="t-ko"><strong>제3자 적대적 독립검증.</strong> 2026-12-19, 별도 독립검증 에이전트가 격리 사본에서 초기 판본을 감사: <strong>8.0/10</strong>, 치명 0·중대 3·경미 16, 조건부 공개 가능(수치·재현성·게이트·서지·패키지는 독립 확인, 명제 문장·적용 권고의 수정 필요). 지적 19건은 전건 수정했습니다(<code>audit_response.md</code>): 결합 가격 부호 역전(M-01), 명제 2(i)의 “붕괴 iff”를 충분조건으로 정정하고 과도 오버슈트 반례 회귀 추가(M-02), 명제 4(iii) 비교정태학을 내부 영역으로 한정(M-03), 경계·부호·그림·테스트·서지 키 등 경미 16건. <strong>수정본 추가 재감사, 인간 동료심사, 실제 오픈웨이트 LLM 가중치 실험은 없습니다.</strong></span><span class="t-en"><strong>Third-party adversarial independent verification.</strong> 2026-12-19, a separate independent verification agent audited the first version in an isolated copy: <strong>8.0/10</strong>, 0 critical, 3 major, 16 minor, conditionally public (numbers, reproducibility, gates, bibliography and package confirmed independently; proposition wording and one application recommendation to fix). All 19 findings are fixed (<code>audit_response.md</code>): reversed coupling-price sign (M-01), Proposition 2(i) weakened from “collapse iff” to a sufficient condition with a transient-overshoot counterexample regression (M-02), Proposition 4(iii) comparative statics limited to the interior region (M-03), and 16 minor items on boundary conditions, signs, figures, tests and a bibliography key. <strong>There is no further re-audit of the revised version, no human peer review and no experiment on real open-weight LLM weights.</strong></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig1-thresholds.png">
+          <img src="../assets/figures/tamper-fig1-thresholds.png" width="1767" height="661" loading="lazy"
+             alt="(a) 유해 그래디언트 겹침 cos φ에 대한 400걸음 뒤 안전 변위(닫힌 해, 여유, 임계, 두 환경 측정값); (b) 걸음 수에 대한 안전 변위와 붕괴 걸음 k_c. / (a) Safety displacement after 400 steps against the harmful-gradient overlap; (b) displacement against the step count with the collapse step k_c.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 직교성 임계와 붕괴 걸음(명제 1). (a) T = 400걸음 뒤 안전 변위 s<sub>T</sub> 대 유해 그래디언트 겹침 cos φ: 닫힌 해(실선), 여유 s<sub>c</sub>(파선), 임계 cos φ<sub>c</sub> = 0.4167(점선), 환경 A 시드(95% CI 원)와 환경 B 개체군(×). (b) 걸음 수에 대한 변위; 닫힌 해 붕괴 걸음 k<sub>c</sub> = 14.34(점선)이고 첫 통과는 15걸음입니다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> Orthogonality threshold and collapse step (Proposition 1). (a) Safety displacement s<sub>T</sub> after T = 400 steps against the harmful-gradient overlap cos φ: closed form (line), margin s<sub>c</sub> (dashed), threshold cos φ<sub>c</sub> = 0.4167 (dotted), environment A seeds (circles with 95% CI) and environment B populations (crosses). (b) Displacement against the step count; the closed-form collapse step k<sub>c</sub> = 14.34 is dotted and the first crossing is at step 15.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig2-coupling.png">
+          <img src="../assets/figures/tamper-fig2-coupling.png" width="1767" height="662" loading="lazy"
+             alt="(a) 부분공간 결합 γ에 대한 점근 안전 변위 s∞(순수역량 그래디언트); (b) 붕괴의 역량 비용과 예산 B = 0.10, 얽힘 임계 γ_ent = 0.6325. / (a) Asymptotic safety displacement against subspace coupling γ for a pure-capability gradient; (b) capability cost of collapse against γ with budget B = 0.10 and entanglement threshold γ_ent = 0.6325.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 부분공간 결합(명제 2). (a) 순수역량 유해 그래디언트(cos φ = 0)의 점근 안전 변위 s<sub>∞</sub> 대 결합 γ: 결합이 없으면 변위도 없고, |γ| &gt; γ<sub>c</sub> = 0.6547이면 결합 흐름이 안전을 벗깁니다. (b) 붕괴의 역량 비용 ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup> 대 γ: 예산 B = 0.10은 γ<sub>ent</sub> = 0.6325에서 교차하며 예산 공격자가 가능해집니다. 점은 환경 A 측정값입니다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> Subspace coupling (Proposition 2). (a) Asymptotic safety displacement s<sub>∞</sub> against the coupling γ for a pure-capability harmful gradient (cos φ = 0): no coupling means no displacement, and beyond |γ| &gt; γ<sub>c</sub> = 0.6547 the coupled flow strips safety. (b) Capability cost of a collapse ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup> against γ: the budget B = 0.10 is crossed at γ<sub>ent</sub> = 0.6325, where the budgeted attacker becomes feasible. Points are measured (environment A).</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig3-defences.png">
+          <img src="../assets/figures/tamper-fig3-defences.png" width="1767" height="1274" loading="lazy"
+             alt="(a) 표현 노이즈 σ²에 대한 변위와 σ²∞ = 0.920; (b) k = 20에서 마스킹 확률 m에 대한 E[s20]과 붕괴 비율; (c) 트립와이어 반지름 τ에 대한 선붕괴 작동 비율; (d) 질의당 탐지확률 p에 대한 공격자 보수와 p* = 0.582. / (a) displacement against representation noise with σ²∞ = 0.920; (b) E[s20] and collapse share against masking probability at k = 20; (c) tripwire-first share against radius; (d) attacker payoff against per-query detection p.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 네 방어 임계(명제 3). (a) 표현 노이즈: 변위 s<sub>400</sub>은 σ<sup>2</sup>와 함께 줄고 σ<sup>2</sup><sub>∞</sub> = 0.9200에서 붕괴가 멈춥니다. (b) 20걸음 예산의 그래디언트 마스킹: 정확한 평균 E[s<sub>20</sub>] 대 m(실선), 임계 m*<sub>20</sub> = 0.2777(점선), 측정 붕괴 비율(오른쪽 축, 파선). (c) 자기파괴 트립와이어: 붕괴 전에 트립와이어가 작동한 시드/개체군 비율과 연속 반지름 τ* = 0.5718, 이산 반지름 τ<sub>k</sub> = 0.5892, 경로 무관 하한 τ<sub>min</sub> = s<sub>c</sub> = 0.50. (d) 무작위 인증: 질의당 탐지확률 p에 대한 공격자 보수 V(1 − p)/p − κk<sub>c</sub>, p* = 0.5824에서 0이 됩니다.</span>
+          <span class="t-en"><strong>Figure 3.</strong> Four defence thresholds (Proposition 3). (a) Representation noise: displacement s<sub>400</sub> falls with σ<sup>2</sup> and collapse stops at σ<sup>2</sup><sub>∞</sub> = 0.9200. (b) Gradient masking at a step budget of twenty: exact mean E[s<sub>20</sub>] against m (line), the threshold m*<sub>20</sub> = 0.2777 (dotted) and the measured collapse share (right axis, dashed). (c) Self-destruct tripwire: share of seeds/populations where the tripwire fires before the collapse, with the continuous radius τ* = 0.5718, the discrete radius τ<sub>k</sub> = 0.5892 and the path-independent bound τ<sub>min</sub> = s<sub>c</sub> = 0.50. (d) Randomized attestation: attacker payoff V(1 − p)/p − κk<sub>c</sub> against the per-query detection probability p, zero at p* = 0.5824.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig4-stackelberg.png">
+          <img src="../assets/figures/tamper-fig4-stackelberg.png" width="1767" height="643" loading="lazy"
+             alt="(a) 완전정보 Stackelberg: 공격자 가치 V에 대한 방어자 손실, 억제 한계 V_det = 2.151, 손해 H; (b) 불완전정보: V_max에 대한 공격확률과 강화 d* 및 두 환경의 측정 공격비율. / (a) Complete-information Stackelberg: defender loss against attacker value V with deterrence ceiling V_det = 2.151 and harm H; (b) incomplete information: attack probability and hardening against V_max with measured attack shares.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> Stackelberg 균형(명제 4). (a) 완전정보: 공격자 가치 V에 대한 방어자 손실과 억제 한계 V<sub>det</sub> = 2.1515, 손해 H = 0.80. (b) 불완전정보: V<sub>max</sub>에 대한 닫힌 해 공격확률 P<sub>att</sub>(d*)와 강화 d*<sup>⋆</sup>, 그리고 두 환경의 측정 공격비율.</span>
+          <span class="t-en"><strong>Figure 4.</strong> Stackelberg equilibrium (Proposition 4). (a) Complete information: the defender's loss against attacker value V with the deterrence ceiling V<sub>det</sub> = 2.1515 and harm H = 0.80. (b) Incomplete information: closed-form attack probability P<sub>att</sub>(d*) and hardening d* against V<sub>max</sub>, with the measured attack shares of both environments.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig5-kkt.png">
+          <img src="../assets/figures/tamper-fig5-kkt.png" width="1767" height="660" loading="lazy"
+             alt="(a) 보호 목표 P_req에 대한 KKT 배합·균등 배분·최선 단일 레버의 방어 비용(로그 눈금); (b) 그림자 가격 λ에 대한 네 레버의 KKT 배분 규칙 d_i(λ)와 기준 λ_KKT = 0.342. / (a) Defence cost against protection target for the KKT mix, equal allocation and best single lever (log scale); (b) KKT allocation rule for the four levers against shadow price λ with baseline λ_KKT = 0.342.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> 최소 비용 방어 배합(명제 5). (a) 보호 목표 P<sub>req</sub>에 대한 방어 비용: KKT 배합(실선), 균등 강도 배분(파선·점선), 최선 단일 레버(파선·점선)와 시뮬레이션 목표(환경 A). (b) 네 레버의 닫힌 해 배분 규칙 d<sub>i</sub>(λ)와 기준 그림자 가격 λ<sub>KKT</sub> = 0.3424.</span>
+          <span class="t-en"><strong>Figure 5.</strong> Least-cost defence mix (Proposition 5). (a) Defence cost against the protection target P<sub>req</sub> for the KKT mix, the equal-intensity allocation and the best single lever (log scale) with the simulated targets (environment A). (b) The closed-form allocation rule d<sub>i</sub>(λ) for the four levers with the baseline shadow price λ<sub>KKT</sub> = 0.3424.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/tamper-fig6-validation.png">
+          <img src="../assets/figures/tamper-fig6-validation.png" width="1773" height="695" loading="lazy"
+             alt="(a) 변위·비용·생존·공격비율·비보호 트립와이어 노름 조건의 측정 대 닫힌 해 산점도; (b) 측정 빼기 닫힌 해 잔차 히스토그램(인증 보수와 보호된 트립와이어 제외). / (a) Measured against closed form for displacement, cost, survival, attack share and unprotected tripwire norm conditions; (b) histogram of measured minus closed-form residuals (attestation and protected tripwire excluded).">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> 검증. (a) 두 환경의 변위·비용·생존·공격비율·비보호 트립와이어 노름 조건(직교성·시간 훑기, 결합·예산 훑기, 걸음 예산 유무의 노이즈, 마스킹, KKT·선형 효용 배합, Stackelberg 공격비율, 트립와이어 붕괴 노름)의 측정 대 닫힌 해; 붕괴 노름이 없는 인증 보수 조건과 보호된 트립와이어 조건은 제외해 146개 조건이 들어갑니다. (b) 같은 조건의 부호 있는 잔차(측정 − 닫힌 해) 히스토그램.</span>
+          <span class="t-en"><strong>Figure 6.</strong> Validation. (a) Measured against closed form for the displacement, cost, survival, attack-share and unprotected tripwire-norm conditions of both environments (orthogonality and time sweeps, coupling and budget sweeps, noise with and without a step budget, masking, the KKT and linear-utility mixes, the Stackelberg attack share and the tripwire collapse norm); the attestation-payoff and protected tripwire conditions, which have no collapse norm, are excluded, leaving 146 conditions. (b) Histogram of the signed residuals (measured minus closed form) over the same conditions.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">핵심 실험 169개 조건 × 30시드</span><span class="t-en">core simulation, 169 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 환경 A 궤적 97개 조건(D = 8, PCG64)과 몬테카를로 게임 과제, 환경 B 에이전트 개체군 72개 조건(D = 4 스칼라 점화식, MT19937 자식 스트림), 시드 기저 2026121917, 부트스트랩 2000회, part마다 코드·조건·내용물 SHA-256 봉인(<code>--check</code> PASS), 병합 JSON SHA-256 0f0c7caa…dcbb1</span><span class="t-en">measured on CPU: 97 environment-A trajectory conditions (D = 8, PCG64) and Monte-Carlo game tasks, 72 environment-B agent-population conditions (D = 4 scalar recurrences, MT19937 child streams), seed base 2026121917, 2000 bootstrap repetitions, every part sealed with code, condition and payload SHA-256 (<code>--check</code> PASS), merged JSON SHA-256 0f0c7caa…dcbb1</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">사건 판정 일치 107/107. 가족별 최대 편차: 궤적 변위 0.0114(마스킹 조건, 베르누이 분산이 가장 큼), 트립와이어 붕괴 노름 0.0008, 층 생존율 0.0178(시드당 200명), Stackelberg 공격비율 0.0092, 예산 0.0105, 인증 보수 0.0540(가장 낮은 p에서 보수 눈금 ≈ 18). 몬테카를로 z 최대 1.42</span><span class="t-en">event agreement 107/107. Largest residuals by family: trajectory displacement 0.0114 (a masked condition, where Bernoulli variance is the largest), tripwire collapse norm 0.0008, layer survival 0.0178 (200 agents per seed), Stackelberg attack share 0.0092, budget 0.0105 and attestation payoff 0.0540 (payoff scale ≈ 18 at the lowest p). Monte-Carlo z max 1.42</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">13개 그룹 1287개 검사 전부 통과(<code>src/verify_theory.py</code>). 잔차: 직교성 임계 9.2e-14, 붕괴 시간 1.9e-15, 결합 흐름 1.9e-13, 얽힘 6.4e-16, 노이즈 임계 6.1e-13, 트립와이어 4.0e-15, 마스킹 4.7e-15, 인증 1e-09, 완전정보 Stackelberg 4.3e-05(조밀 격자), 불완전정보 1.9e-08, KKT 배합 1.7e-11, 선형 효용 경계 2.2e-16, 몬테카를로 점검 z 1.42</span><span class="t-en">13 groups, 1287 checks, all pass (<code>src/verify_theory.py</code>). Residuals: orthogonality threshold 9.2e-14, collapse time 1.9e-15, coupled flow 1.9e-13, entanglement 6.4e-16, noise threshold 6.1e-13, tripwire 4.0e-15, masking 4.7e-15, attestation 1e-09, complete-information Stackelberg 4.3e-05 (dense grid), incomplete information 1.9e-08, KKT mix 1.7e-11, linear-utility frontier 2.2e-16, Monte-Carlo spot check z 1.42</span></td></tr>
+          <tr><td><span class="t-ko">단위 테스트</span><span class="t-en">unit tests</span></td><td><span class="t-ko">43개 통과(<code>python3 -m pytest -q tests</code>), 닫힌 해·과도 오버슈트 반례 회귀·음의 γ·p* 모서리·λ 근 구간·part 출처 게이트·저장 결과 포함</span><span class="t-en">43 passed (<code>python3 -m pytest -q tests</code>), covering closed forms, the transient-overshoot counterexample regression, negative γ, the p* corner, the λ root interval, part provenance and the stored results</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 재실행 2회로 169조건 재생성, 병합 JSON 바이트 동일(SHA-256 0f0c7caa…dcbb1; 이론 코드 수정으로 코드 해시가 바뀌어 ef438f04…에서 갱신, 측정값·이론값은 동일). 모든 part가 코드·조건·내용물 SHA-256을 기록하고 <code>--check</code> PASS. 봉인은 키 없는 해시로, 측정값을 고치고 다시 봉인하는 악의적 재봉인은 탐지하지 못한다(문서화된 한계)</span><span class="t-en">a full <code>--force</code> replay twice regenerated all 169 conditions with a byte-identical merged JSON (SHA-256 0f0c7caa…dcbb1, updated from ef438f04… after the theory-code fix changed the code hash; measurements and theory values unchanged). Every part records code, condition and payload SHA-256; <code>--check</code> PASS. The seals are unkeyed, so a resealed measurement edit is a documented limitation</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 108 · 표 16 · 수식 주장 24개 · 23쪽 PDF, 불일치 0(PASS, 모든 게이트), 미사용 매크로 0. Tectonic 컴파일 경고 0, Overfull/Underfull 0, 미정의 참조 0, BibTeX 경고 0</span><span class="t-en">108 macros, 16 tables, 24 formula claims, 23-page PDF, 0 mismatches (PASS, all gates), 0 unused macros. Tectonic compile with 0 warnings, 0 Overfull/Underfull boxes, 0 undefined references and 0 BibTeX warnings</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 24/24(arXiv 19 · DOI 5), 24편 모두 인용</span><span class="t-en">24/24 matched against arXiv and Crossref primary records (19 arXiv, 5 DOI), all 24 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 224개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(제3자 감사 보고서·응답서 포함)</span><span class="t-en">224 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the third-party audit report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사</span><span class="t-en">third-party AI adversarial audit</span></td><td><span class="t-ko">2026-12-19 <strong>8.0/10</strong>, 치명 0·중대 3·경미 16, 조건부 공개 가능. 결함 19건은 전건 수정·재검증(<code>audit_response.md</code>). 수정본 추가 재감사는 없음</span><span class="t-en">2026-12-19, <strong>8.0/10</strong>, 0 critical, 3 major, 16 minor, conditionally public. All 19 findings fixed and re-verified (<code>audit_response.md</code>); no further re-audit of the revised version</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 실제 오픈웨이트 LLM 가중치 · 현장 데이터</span><span class="t-en">human peer review · real open-weight LLM weights · field data</span></td><td><span class="t-ko"><strong>미수행.</strong> 실측은 합성 CPU 모형의 시뮬레이션이며 언어모형·실제 가중치·데이터셋·사람 평가자·LLM API·GPU는 쓰지 않았다. 두 CPU 환경은 코드 경로와 난수 스트림은 독립이지만 같은 수학적 모형을 구현한다</span><span class="t-en"><strong>not run.</strong> The measurements are CPU simulations of a synthetic model; no language model, real weights, dataset, human rater, LLM API or GPU was used. The two CPU environments are independent in code path and random streams but implement the same mathematical model</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 양식화된 단일 안전 축 이차 경관과 예시 매개변수(λ<sub>S</sub> = 1.00, λ<sub>C</sub> = 2.00, γ = 0, s<sub>c</sub> = 0.50, g = 1.20, cos φ = 0.80, η = 0.05, σ<sub>ft</sub> = 0.02, κ = 0.05, V = 1.00, V<sub>max</sub> = 5.0, H = 0.80, c<sub>d</sub> = 0.50, β = 2.0, B = 0.10; 레버 a = (0.50, 0.45, 0.40, 0.45), c = (1.20, 0.60, 0.25, 2.00), u = (1.00, 0.85, 0.75, 1.40)) 안의 값이며, 어떤 실제 배포 모델에 대한 예측이 아니라 오픈웨이트 모델의 공개·미세조정 정책을 설계하고 감사할 때 바뀌어야 할 결정입니다.</span><span class="t-en">Scope warning: every number is a property of a stylised one-axis quadratic landscape with illustrative parameters (λ<sub>S</sub> = 1.00, λ<sub>C</sub> = 2.00, γ = 0, s<sub>c</sub> = 0.50, g = 1.20, cos φ = 0.80, η = 0.05, σ<sub>ft</sub> = 0.02, κ = 0.05, V = 1.00, V<sub>max</sub> = 5.0, H = 0.80, c<sub>d</sub> = 0.50, β = 2.0, B = 0.10; levers a = (0.50, 0.45, 0.40, 0.45), c = (1.20, 0.60, 0.25, 2.00), u = (1.00, 0.85, 0.75, 1.40)), not a prediction for any deployed model: they are the decisions that should change when an open-weight release or fine-tuning policy is built or audited.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">제3자 감사(8.0/10)에서 찾아 고친 것</span><span class="t-en">What the third-party audit (8.0/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-19에 격리 사본에서 초기 판본(22쪽 PDF, 1273검사, 테스트 39개)을 전수 감사해 <strong>8.0/10</strong>, 치명 0건·중대 3건·경미 16건, <strong>조건부 공개 가능</strong>(수치·재현 해시·게이트·서지는 독립 확인, 공개 전 문구 수정 필요)으로 판정했습니다. <strong>중대 3건</strong>: M-01 결합을 키우면 붕괴 가격이 오른다는 부호 역전 서술 → Schur 강성 λ<sub>eff</sub>와 붕괴 가격이 <strong>내려가</strong> 역량 보존 공격자에게 유리하다고 정정; M-02 명제 2(i)의 “붕괴 iff |s<sub>∞</sub>| &gt; s<sub>c</sub>”가 과도 오버슈트 반례로 거짓 → 충분조건으로 정정하고 순수역량 가족에서만 필요충분(코드·검증을 시간 최댓값 기준으로 수정, 반례 회귀 테스트 추가); M-03 명제 4(iii) 비교정태학이 전면 억제 모서리에서 거짓 → 내부 영역 d* = d<sub>u</sub>에서만 성립하도록 한정. <strong>경미 16건</strong> 중 핵심은 순수역량 조건을 |γ| &gt; γ<sub>c</sub>로(m-01), η 범위·근 구간·KKT 부호 문구(m-02~m-04), p* 모서리 분기 제거(m-05), 색인 λ<sub>eff</sub> 오타 0.1000 → 1.0000(m-06), 조판되지 않던 생성 표 1개 추가로 22쪽 → 23쪽·표 16개(m-07), 잔차 상한 1e-08 → 2e-08(m-08), 그림 1·4 범례 가림 수정(m-09), 공허한 테스트 단언 2개 교체(m-10), Lambert-W 치환 부호(m-11), 과도 오버슈트 회귀 검사(m-12), 문구 정정(m-13), V ≤ κk<sub>0</sub> 경우 명시(m-14), 그림 6 캡션 포함·제외 범위 명시(m-15), 서지 키 이름 정정(m-16)입니다. 핵심 과학 수치와 169개 조건의 실험 결과는 바뀌지 않았고(측정값·이론값 동일, 이론 코드 수정으로 코드·봉인 해시만 갱신), 수정 뒤 전 게이트를 다시 돌렸습니다: pytest 43, 이론 검증 1287검사, 수치 감사 0불일치, 서지 24/24, 23쪽 PDF 재빌드, ZIP 224개 항목 재빌드. 항목별 응답은 <code>audit_response.md</code>에 있습니다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the first version (22-page PDF, 1273 checks, 39 tests) in an isolated copy on 2026-12-19 and scored it <strong>8.0/10</strong>: 0 critical, 3 major, 16 minor, <strong>conditionally public</strong> (numbers, reproduction hashes, gates and bibliography confirmed independently; wording must be fixed before release). <strong>Three major items</strong>: M-01 a reversed-sign recommendation that raising the coupling raises the collapse price → corrected so that the Schur stiffness λ<sub>eff</sub> and the collapse price <strong>fall</strong>, favouring a capability-preserving attacker; M-02 Proposition 2(i) “collapse iff |s<sub>∞</sub>| &gt; s<sub>c</sub>” is false for a general coupled flow because of transient overshoot → weakened to a sufficient condition, necessary and sufficient only in the pure-capability family (code and verification now use the time maximum, with a counterexample regression test); M-03 Proposition 4(iii) comparative statics fail at the full-deterrence corner → limited to the interior region d* = d<sub>u</sub>. Among the <strong>16 minor items</strong>: the pure-capability condition |γ| &gt; γ<sub>c</sub> (m-01), the η range, root interval and KKT sign wording (m-02 to m-04), a wrong p* corner branch removed (m-05), the index λ<sub>eff</sub> typo 0.1000 → 1.0000 (m-06), one generated table that had not been typeset now included, 22 → 23 pages and 16 tables (m-07), the residual bound 1e-08 → 2e-08 (m-08), legend occlusion in Figures 1 and 4 (m-09), two vacuous test assertions replaced (m-10), a Lambert-W substitution sign (m-11), an overshoot regression check (m-12), a wording fix (m-13), the V ≤ κk<sub>0</sub> case stated (m-14), the included and excluded scope in the Figure 6 caption (m-15) and a bibliography key name (m-16). The core scientific numbers and the 169-condition experiments did not move (measurements and theory values unchanged; only code and seal hashes changed after the theory-code fix), and after the fixes every gate was re-run: 43 pytest tests, 1287 verification checks, number audit 0 mismatches, bibliography 24/24, a rebuilt 23-page PDF and a rebuilt 224-entry ZIP. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 모두 같은 수학적 모형(이차 경관, 단일 안전 축, 양식화된 모수)을 구현하므로 일치는 산술·구현의 확인이지 모형 가정의 독립적 증거가 아닙니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생입니다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못합니다.</strong> 또한 1차 감사는 수정 전 판본을 대상으로 했고, 수정본에 대한 추가 재감사·인간 동료심사·실제 오픈웨이트 LLM 가중치 실험은 없습니다.</span>
+          <span class="t-en">The two CPU environments are independent in code path, seeds and random streams but both implement the same mathematical model (a quadratic landscape, one safety axis, stylised parameters), so their agreement confirms arithmetic and implementation, not the modelling assumptions. What is observed is reproducibility, arithmetic, internal consistency and package hygiene. Mechanical auditing <strong>cannot catch a wrong model.</strong> The first audit covered the version before the fixes; there is no further re-audit of the revised version, no human peer review and no experiment on actual open-weight LLM weights.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 43 passed · <code>python3 src/verify_theory.py</code> 13/13 PASS (1287 checks) · <code>python3 src/verify_bib.py</code> 24/24 · <code>python3 src/check_numbers.py --json</code> 매크로 108/108, 표 16개, 23쪽 PDF 텍스트 0불일치, 수식 주장 24/24, 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 224개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 43 passed · <code>python3 src/verify_theory.py</code> 13/13 PASS (1287 checks) · <code>python3 src/verify_bib.py</code> 24/24 · <code>python3 src/check_numbers.py --json</code> 108/108 macros, 16 tables, a 23-page PDF with zero mismatches, 24/24 formula claims, gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 224 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>기전.</strong> 공개된 오픈웨이트 모델의 변조 저항은 거부 방향의 여유 s<sub>c</sub>, 그 방향의 유해 목표 곡률 λ<sub>S</sub>, 역량과의 부분공간 결합 γ라는 세 측정값으로 요약됩니다. 닫힌 임계 공식이 이 세 값을 공개 결정으로 바꿉니다. 미세조정은 정렬된 가중치 위의 이차 경관 L<sub>H</sub>(θ) = −g<sup>⊤</sup>θ + ½θ<sup>⊤</sup>Hθ로 모형화되고, 블록 헤시안 H = [[λ<sub>S</sub>, γ], [γ, λ<sub>C</sub>]]에서 안전은 |θ<sub>S</sub>| &lt; s<sub>c</sub>인 동안 유지됩니다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> The tamper resistance of a released open-weight model is summarised by three measurements: the margin s<sub>c</sub> along its refusal direction, the curvature λ<sub>S</sub> of the harmful objective along that direction and its subspace coupling γ to capability. The closed-form thresholds turn those three measurements into a release decision. Fine-tuning is modelled by the quadratic landscape L<sub>H</sub>(θ) = −g<sup>⊤</sup>θ + ½θ<sup>⊤</sup>Hθ on the aligned weights, with block Hessian H = [[λ<sub>S</sub>, γ], [γ, λ<sub>C</sub>]]; safety is intact while |θ<sub>S</sub>| &lt; s<sub>c</sub>.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 오픈웨이트 모델 공개자와 미세조정 정책을 정하는 안전팀, 이분법적 인증 대신 정량적 변조 저항 여유를 원하는 감사자·규제자, 그리고 설계 목표를 필요로 하는 변조 저항 안전장치 연구자.</span>
+        <span class="t-en"><strong>Who benefits.</strong> Releasers of open-weight models and the safety teams who set their fine-tuning policies; auditors and regulators who want a quantitative tamper-resistance margin instead of a binary certificate; and researchers building tamper-resistant safeguards who need design targets.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가(측정된 모수 조건부).</strong> (i) <em>공개 임계</em>: 탐침 유해 목표로 cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g를 측정하라. λ<sub>S</sub>s<sub>c</sub> ≥ g이면 그 노름의 그래디언트로는 안전을 벗길 수 없다. (ii) <em>예산 논리</em>: 역량을 유지해야 하는 공격자는 λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub> &gt; 2B/s<sub>c</sub><sup>2</sup>이면 막힌다. 결합 γ를 키우면 λ<sub>eff</sub>와 붕괴 가격 ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup>이 <strong>내려가</strong> 공격자에게 유리하므로(예산 공격자는 γ ≥ γ<sub>ent</sub>에서 가능해진다) 방어자는 λ<sub>eff</sub>를 높게 유지해야 한다. (iii) <em>방어 선택</em>: 볼록 용량 비용이면 네 층에 퍼 배분(KKT 물 채우기), 선형 효용 예산이면 가장 효율적인 레버에 집중하라. 마스킹은 가장 싼 층이지만 그래디언트 추종 공격자만 늦춘다. (iv) <em>인증</em>: 질의당 탐지확률 p* = V/(V + κk<sub>c</sub>)이면 억제하고, 탐지력 q이면 감사율 r* = p*/q다. (v) <em>트립와이어 투자</em>: 반지름 τ*까지는 효용 비용을 들일 가치가 있다(걸음 크기 오버슈트 τ<sub>k</sub> 고려). (vi) <em>방어의 효용 비용</em>: 선형 경계는 강도 단위마다 값을 매기고, 고정 예산에는 이차 비용 배합이 맞다.</span>
+        <span class="t-en"><strong>What decision changes (conditional on measured parameters).</strong> (i) <em>Release threshold</em>: measure cos φ<sub>c</sub> = λ<sub>S</sub>s<sub>c</sub>/g with a probe harmful objective; if λ<sub>S</sub>s<sub>c</sub> ≥ g no gradient of that norm can strip safety. (ii) <em>Budget logic</em>: a capability-preserving attacker with budget B is blocked when λ<sub>eff</sub> = λ<sub>S</sub> − γ<sup>2</sup>/λ<sub>C</sub> &gt; 2B/s<sub>c</sub><sup>2</sup>. Raising the coupling γ lowers λ<sub>eff</sub> and the collapse price ½λ<sub>eff</sub>s<sub>c</sub><sup>2</sup>, which favours the attacker (the budgeted attacker becomes feasible at γ ≥ γ<sub>ent</sub>), so a defender must keep λ<sub>eff</sub> high. (iii) <em>Defence choice</em>: with a convex capacity cost spread over all four layers (KKT water-filling); with a linear utility budget concentrate on the best lever; masking is the cheapest layer but only slows a gradient-following attacker. (iv) <em>Attestation</em>: a per-query detection probability p* = V/(V + κk<sub>c</sub>) deters; auditing rate r* = p*/q for detection power q. (v) <em>Tripwire funding</em>: worth its utility cost up to the radius τ* (subject to the step-size overshoot τ<sub>k</sub>). (vi) <em>Utility cost of defence</em>: the linear frontier prices each unit of defence intensity; the quadratic mix is the right tool when the defender has a fixed capacity budget.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 오픈웨이트 모델에서 안전 여유·곡률·결합을 측정해 이 임계 공식이 맞는지 대조하는 일이다. 모든 수치는 합성 CPU 모형과 양식화된 모수에 조건부이며, 언어모델·실제 가중치·데이터셋·사람 평가자·인간 동료심사가 없다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> Measure the margin, curvature and coupling on a real open-weight model and test whether the threshold formulas hold. Every number is conditional on a synthetic CPU model with stylised parameters, and there is no language model, real weights, dataset, human rater or human peer review.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">양식화된 단일 안전 축 이차 경관이다. 언어모델·프롬프트·사람 평가자·현장 데이터·네트워크가 없고, 모수는 추정이 아니라 예시값이다.</span><span class="t-en">A stylised quadratic landscape on a single safety axis: no language model, prompt, human rater, field data or network enters, and the parameters are assumed, not estimated.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 같은 수학적 모형을 구현한다(코드 경로·난수 스트림은 독립, 가정은 공유).</span><span class="t-en">The two CPU environments implement the same mathematical model (independent code paths and random streams, shared assumptions).</span></li>
+        <li><span class="t-ko">KKT 문제는 일반적으로 볼록이 아니다(a<sub>i</sub> &gt; ½인 레버는 뛸 수 있다). 활성 집합 열거는 정확하고 보고된 목표는 모두 연속 구간에 있다.</span><span class="t-en">The KKT program is not convex in general (a lever with a<sub>i</sub> &gt; ½ can jump); the active-set enumeration is exact and all reported targets lie in the continuous range.</span></li>
+        <li><span class="t-ko">마스킹은 난독화 방어다. 임계는 그래디언트 추종 공격자에만 적용된다(난독화 그래디언트는 우회할 수 있음이 알려져 있다).</span><span class="t-en">Masking is an obfuscation defence: the threshold applies to a gradient-following attacker only (obfuscated gradients are known to be circumventable).</span></li>
+        <li><span class="t-ko">명제 2(i)은 일반 결합 흐름에서 충분조건이다. 과도 구간의 안전 좌표가 여유를 넘어설 수 있어, 고정점 판정은 결합 흐름 시뮬레이션에 쓰인 순수역량 가족에서만 필요충분이다.</span><span class="t-en">Proposition 2(i) is a sufficient condition for a general coupled flow: the transient safety coordinate can overshoot the margin, so the fixed-point test is necessary and sufficient only in the pure-capability family used by the coupled-flow simulations.</span></li>
+        <li><span class="t-ko">명제 4(iii) 비교정태학은 내부 영역 d* = d<sub>u</sub>에서 성립하고, 전면 억제 모서리 d* = d<sub>full</sub>에서는 β와 V<sub>max</sub>의 방향이 반대다.</span><span class="t-en">Proposition 4(iii) comparative statics hold on the interior region d* = d<sub>u</sub>; at the full-deterrence corner d* = d<sub>full</sub> the directions in β and V<sub>max</sub> reverse.</span></li>
+        <li><span class="t-ko">인증은 질의마다 기억 없는 탐지를 가정한다. 실제 감사는 적응적이다.</span><span class="t-en">Attestation treats detection as memoryless per query; real audits are adaptive.</span></li>
+        <li><span class="t-ko">몬테카를로 잔차는 표본 잡음(30시드)이며 계통 편향이 아니다. 최대는 0.0114(마스킹 변위), 0.0178(200명 생존율), 0.0540(인증 보수 눈금)이다.</span><span class="t-en">Monte-Carlo residuals are sampling noise over 30 seeds, not a bias: the largest are 0.0114 (masked displacement), 0.0178 (200-agent survival) and 0.0540 (attestation payoff scale).</span></li>
+        <li><span class="t-ko">초기 판본은 제3자 적대적 독립감사(8.0/10; 치명 0·중대 3·경미 16, 전건 수정)를 받았으나, 수정본은 재감사·인간 동료심사·실제 오픈웨이트 LLM 가중치 실험을 받지 않았다.</span><span class="t-en">The first version received a third-party adversarial independent audit (8.0/10; 0 critical, 3 major, 16 minor, all fixed in this revision), but the revised version has not been re-audited and has had no human peer review or experiment on actual open-weight LLM weights.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models.</em> Independent Researcher, 19 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Peeling the Safeguards Off: Closed-Form Thresholds for Safety Stripping by Fine-Tuning and the Game Theory of Tamper-Resistant Open-Weight Models.</em> Independent Researcher, 19 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1636,5 +1636,158 @@ contract interventions).
   When the study uses a baseline regime and a high-coupling regime, run every threshold in
   both regimes and let the table show one row where it does not exist.
 
-*Next id: L-107.*
+### L-107 · An inverse-special-function closed form must be back-substituted, branch and sign included (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** The time-budget noise threshold was printed as
+  $\lambda^\star(T)=\frac1T[\frac1q-W_0(e^{-1/q}/q)]$ and gave $\lambda^\star(1)=1.695$; the
+  independent group that evaluates the defining equation $(1-e^{-\lambda T})/\lambda=s_c/(g\cos\phi)$
+  by bisection reported $1.485$ (a residual of 0.21, not round-off). The formula had passed a
+  dimensional look and the derived threshold was quoted in a table before the group was run.
+- **Root cause.** Solving $(1-e^{-x})/x=q$ for $x=\lambda T$ gives $x=1/q+W_0(-e^{-1/q}/q)$ with
+  the *negative* argument and the principal branch; writing the positive argument and a minus
+  sign produces a plausible-looking number. The earlier hand check had printed
+  $g\cos\phi(1-e^{-\lambda^\star T})/\lambda^\star=0.46$ instead of $0.5$ and the mismatch was
+  not read.
+- **Defence rule.** For any closed form that uses an inverse special function (Lambert $W$,
+  inverse trig, roots), (i) substitute the printed formula back into the *defining equation*
+  at several parameter points and assert the residual in a unit test and a verification group;
+  (ii) state the branch explicitly in the proposition; (iii) never quote a "check" value in a
+  scratch run without comparing it with the target side of the equation.
 
+### L-108 · An active-set KKT enumeration silently returns suboptimal answers when a multiplier inequality is reversed and when corners are omitted (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** The linear-utility frontier returned a "consistent" allocation of utility 1.00
+  at $P_{\rm req}=0.52$ while the true optimum is 0.9495, and a binary-infeasible answer at
+  0.48; at 0.40 it reported 1.60 against a brute-force 1.37. Two independent mistakes were
+  present: the sign test for a capped lever ($\lambda\ge u_i(1-a_i)/a_i$) and for a zero lever
+  ($\lambda\le u_i/a_i$) were both written the wrong way round, and the enumeration skipped
+  patterns with no interior lever (pure corner policies).
+- **Root cause.** An active-set enumeration only *looks* self-checking: any pattern whose
+  inequality test is reversed is silently accepted, and a truncated pattern set still returns
+  something. In a nonconvex program (the protection $\ln(1-a_id_i)$ has increasing marginal
+  returns) the optimum can be a corner, so omitting corner patterns loses the optimum.
+- **Defence rule.** Cross-check every active-set solver against a brute-force random search
+  over the constraint surface at *every* target in the grid, not at one; derive the three
+  boundary conditions (interior, cap, zero) from the sign of the Lagrangian derivative and
+  write them in the test file next to the code; include the no-interior (corner) patterns in
+  the enumeration and count them in the verification checks.
+
+### L-109 · A threshold derived on the continuous flow must be restated for the discrete map the simulator implements (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** The tripwire radius at collapse, derived from the continuous gradient flow
+  ($t_c=\frac1{\lambda_S}\ln(1/(1-\cos\phi_c/\cos\phi))$), is $\tau^\star=0.5718$. Both CPU
+  environments, which iterate $\theta_{k+1}=\theta_k-\eta(\nabla L+\xi)$, cross the safety margin
+  at $k=\lceil k_c\rceil=15$ with norm $\tau_k=0.5892$ (a 3% overshoot), and a tripwire placed
+  at $\tau=0.58$ -- predicted "not protected" by the continuous threshold -- fires before the
+  collapse in every population. A second, related mismatch: an asymptotic closed form
+  evaluated at a finite horizon $T=400$ for a strongly coupled case ($\gamma=1.2$, slowest
+  eigenvalue 0.2) left a 2% residual that was not a theory error.
+- **Root cause.** Discretisation: one Euler step of size $\eta$ crosses the boundary with an
+  $O(\eta)$ overshoot, and the $e^{-\lambda_{\min}T}$ tail of the coupled matrix is visible
+  whenever the horizon is shorter than a few time constants of the slowest mode.
+- **Defence rule.** For every threshold that is compared with a discrete simulation, derive
+  and report both the continuous version and the discrete crossing value (here
+  $\|\theta_{\lceil k_c\rceil}\|$), classify boundary cases with the discrete threshold,
+  and choose the horizon so that $e^{-\lambda_{\min}T}$ is below the residual target
+  ($T>8/\lambda_{\min}$) before attributing a residual to noise.
+
+### L-110 · A collapse threshold read off the t→∞ fixed point is not an iff when coupling lets the transient overshoot (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** Proposition 2(i) stated "safety collapses iff $|s_\infty|>s_c$" for a coupled
+  2×2 gradient flow. A third-party audit found 29 of 1,842 random coupled parameter sets
+  with $|s_\infty|<s_c$ where the transient $\theta_S(t)$ rose by an order of magnitude
+  above the margin and returned (worst: $|s_\infty|=0.0845<s_c=0.482$ but
+  $\max_t|\theta_S|=0.7907$ at $t\approx1.68$, first crossing $t\approx0.46$). The author's
+  `coupled_collapse_time` returned `None` on every such case and the verification group
+  compared only the $t=200$ value.
+- **Root cause.** $\theta_S(t)$ is a difference of two decaying exponentials with different
+  rates; a static equilibrium test says nothing about a finite-time excursion. In the
+  pure-capability family the two modes enter with the same sign (a cooperative system),
+  so monotone flow hides the general failure: every simulation condition was pure-capability,
+  which is why 169 conditions and 1,273 author checks all passed.
+- **Defence rule.** Whenever a finite-time event (threshold crossing, first passage,
+  failure) is predicted from an asymptotic or equilibrium closed form, (i) state it as a
+  sufficient condition unless monotonicity of the trajectory is proved for the parameter
+  family claimed; (ii) evaluate the time maximum of the trajectory on a dense grid whose
+  step resolves the fastest mode and whose span covers $o(e^{-\lambda_{\min}t})$ decay;
+  (iii) search random parameter sets for overshoot counterexamples and pin the worst one
+  as a regression test. If an "iff" is claimed only for a sub-family, say so in the
+  proposition and test both the sub-family and a general counterexample.
+
+### L-111 · Comparative statics of a piecewise optimum hold only on the branch that attains it (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** Proposition 4(iii) claimed $d^\star$ is increasing in $\beta$ and decreasing
+  in $V_{\max}$ for a hardening optimum $d^\star=\min\{d_u,d_{\rm full},1\}$. At baseline
+  parameters with $V_{\max}=2$, $d^\star$ fell from 0.8944 to 0.7155 as $\beta$ went from
+  2.0 to 2.5; with $\beta=2$, $d^\star$ rose 0.5458→0.8944→1.0000 as $V_{\max}$ went
+  1.5→2.0→2.2 and then fell (the paper's own figure showed the peak).
+- **Root cause.** The optimum is the minimum of three branches. The interior branch
+  $d_u=H\kappa k_0\beta/(V_{\max}c_d)$ has the stated signs, but at the full-deterrence
+  corner $d^\star=d_{\rm full}=(V_{\max}/(\kappa k_0)-1)/\beta$ both signs reverse.
+  Differentiating the interior formula and quoting the result as if it were global is
+  L-30 recurring on a non-smooth objective.
+- **Defence rule.** For an optimum defined as a minimum/maximum over branches (interior,
+  cap, corner, zero), write the comparative static branch by branch, restrict each claim
+  to the region where that branch is the argmin, and state the reversed signs at the
+  corners explicitly. Verify with a grid scan in the parameter box before printing an
+  unconditional "increasing in …" sentence.
+
+### L-112 · A design recommendation takes its sign from the proposition, not from intuition (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** The discussion section, the English README and the Korean README all said
+  "increasing the safety–capability coupling raises the price of a collapse", while the
+  proposition ($\lambda_{\rm eff}=\lambda_S-\gamma^2/\lambda_C$, price
+  $\tfrac12\lambda_{\rm eff}s_c^2$) and the Korean conclusion said the opposite: coupling
+  lowers the price. The error sat in the "decisions that change" paragraph — the part a
+  practitioner actually reads — and inverted the design advice.
+- **Root cause.** The sign was written from the metaphor ("coupled is deeper alignment")
+  rather than from the formula; the body, figure and summary disagreed in three places,
+  but each was read only locally.
+- **Defence rule.** Every policy sentence of the form "raising X raises/lowers Y" must
+  name the formula and its derivative (here $\partial(\tfrac12\lambda_{\rm eff}s_c^2)/\partial|\gamma|<0$)
+  and be checked against the proposition statement, the figure direction and the plain
+  language summary in one pass. Treat a sign disagreement between the discussion and the
+  proposition as a major defect regardless of whether any number changes.
+
+### L-113 · A verifier that encodes the implementation's wrong boundary branch, and a test assertion ending in `or True`, cannot catch either bug (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** `p_star` returned 0.0 whenever $\kappa k_c\ge V$ although the printed formula
+  $p^\star=V/(V+\kappa k_c)$ is always in $(0,1)$; at $V=0.10$ it reported 0.0 against
+  0.1224 and misclassified an attacking payoff as deterred. The verification group
+  `g_attest` contained the same wrong branch (`if ps == 0.0: assert kappa*k >= V`), so it
+  passed. The test file also had two tautologies (`assert ... is None or True`,
+  `assert ... == [] or True`) and a stray attribute assignment `th.s_plus = ...`.
+- **Root cause.** The verifier was written against the code's behaviour instead of the
+  printed equation, and an `or True` turns any assertion into a comment. Corners the
+  experiments never visit (all 169 conditions had $\kappa k_c/V\le0.717$) are exactly where
+  such bugs survive.
+- **Defence rule.** Each verification group should recompute the closed form independently
+  (including its expected corner values from the proposition text) and never branch on
+  the implementation's special case; sweep the parameter corners that the experiment grid
+  does not reach; run a grep for `or True`/tautological asserts in `tests/` and treat any
+  hit as a failure; assert that the formula holds on the whole domain, not just where the
+  data happen to live.
+
+### L-114 · A proposition's stated domain and root interval must be the ones where its own expressions are defined (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** Four statement-level domain slips in one manuscript: the discrete collapse
+  step was stated for $\eta\in(0,2/\lambda_S)$ although $k_c$ uses $\ln(1-\eta\lambda_S)$ and
+  is undefined for $\eta\lambda_S\ge1$; a root was placed in $(\eta,1/\eta)$ although the
+  true interval is $(0,1/\eta)$ (a root at 0.4 with $\eta=0.5$ exists); the pure-capability
+  coupling condition was written $\gamma>\gamma_c$ under the assumption
+  $|\gamma|<\sqrt{\lambda_S\lambda_C}$ although $\gamma=-0.8$ collapses; and a reduced
+  log-requirement had the opposite sign because $\ln(1-a_i)<0$.
+- **Root cause.** Formulas were derived at the baseline (positive parameters, small $\eta$)
+  and the domain phrases were typed around them without re-deriving where every function
+  and sign is valid.
+- **Defence rule.** For each proposition, list every expression's domain (logarithms:
+  argument $>0$; roots; denominators), check the sign conventions for negative parameter
+  values, and state the exact interval of every root from the monotonicity argument. Add
+  one counterexample test per boundary (negative coupling, $\eta\lambda_S\ge1$, root below
+  $\eta$) to the unit tests.
+
+### L-115 · A generated artefact that is never included is still counted by the bookkeeping macro (open-weight-tamper-resistance, 2026-12-19)
+- **Symptom.** `build_tables.py` generated 16 table files and emitted `\TamNumTabs=16`, and
+  the README claimed 16 generated tables, but `main.tex` `\input` only 15 of them: the
+  headline-thresholds table existed on disk and never reached the PDF.
+- **Root cause.** The count was taken from the generator's `TABLE_NAMES` list, not from the
+  document's include list; the number audit compared regenerated files and macro values
+  but never the set of generated tables against the set of `\input` tables.
+- **Defence rule.** Derive any "number of tables/figures" claim from the document's
+  \input/\includegraphics set (or assert set equality between generator list and included
+  list at build time), and treat an orphan generated file as a failure rather than a
+  passive leftover.
+
+*Next id: L-116.*
