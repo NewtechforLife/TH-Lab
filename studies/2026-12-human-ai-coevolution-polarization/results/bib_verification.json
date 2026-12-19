@@ -1,0 +1,488 @@
+{
+ "checked": "2026-12-19",
+ "entries": {
+  "huszar2021algorithmic": {
+   "doi": "10.1073/pnas.2025334119",
+   "title": "Algorithmic amplification of politics on Twitter",
+   "authors": [
+    "Ferenc Huszár",
+    "Sofia Ira Ktena",
+    "Conor O’Brien",
+    "Luca Belli",
+    "Andrew Schlaikjer",
+    "Moritz Hardt"
+   ],
+   "year": 2021,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "huszar2021algorithmic",
+   "match": true
+  },
+  "bakshy2015exposure": {
+   "doi": "10.1126/science.aaa1160",
+   "title": "Exposure to ideologically diverse news and opinion on Facebook",
+   "authors": [
+    "Eytan Bakshy",
+    "Solomon Messing",
+    "Lada A. Adamic"
+   ],
+   "year": 2015,
+   "source": "crossref",
+   "container": "Science",
+   "bib_key": "bakshy2015exposure",
+   "match": true
+  },
+  "cinelli2021echo": {
+   "doi": "10.1073/pnas.2023301118",
+   "title": "The echo chamber effect on social media",
+   "authors": [
+    "Matteo Cinelli",
+    "Gianmarco De Francisci Morales",
+    "Alessandro Galeazzi",
+    "Walter Quattrociocchi",
+    "Michele Starnini"
+   ],
+   "year": 2021,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "cinelli2021echo",
+   "match": true
+  },
+  "bail2018exposure": {
+   "doi": "10.1073/pnas.1804840115",
+   "title": "Exposure to opposing views on social media can increase political polarization",
+   "authors": [
+    "Christopher A. Bail",
+    "Lisa P. Argyle",
+    "Taylor W. Brown",
+    "John P. Bumpus",
+    "Haohan Chen",
+    "M. B. Fallin Hunzaker",
+    "Jaemin Lee",
+    "Marcus Mann",
+    "Friedolin Merhout",
+    "Alexander Volfovsky"
+   ],
+   "year": 2018,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "bail2018exposure",
+   "match": true
+  },
+  "dandekar2013biased": {
+   "doi": "10.1073/pnas.1217220110",
+   "title": "Biased assimilation, homophily, and the dynamics of polarization",
+   "authors": [
+    "Pranav Dandekar",
+    "Ashish Goel",
+    "David T. Lee"
+   ],
+   "year": 2013,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "dandekar2013biased",
+   "match": true
+  },
+  "degroot1974reaching": {
+   "doi": "10.1080/01621459.1974.10480137",
+   "title": "Reaching a Consensus",
+   "authors": [
+    "Morris H. Degroot"
+   ],
+   "year": 1974,
+   "source": "crossref",
+   "container": "Journal of the American Statistical Association",
+   "bib_key": "degroot1974reaching",
+   "match": true
+  },
+  "friedkin1990social": {
+   "doi": "10.1080/0022250X.1990.9990069",
+   "title": "Social influence and opinions",
+   "authors": [
+    "Noah E. Friedkin",
+    "Eugene C. Johnsen"
+   ],
+   "year": 1990,
+   "source": "crossref",
+   "container": "The Journal of Mathematical Sociology",
+   "bib_key": "friedkin1990social",
+   "match": true
+  },
+  "scheffer2001catastrophic": {
+   "doi": "10.1038/35098000",
+   "title": "Catastrophic shifts in ecosystems",
+   "authors": [
+    "Marten Scheffer",
+    "Steve Carpenter",
+    "Jonathan A. Foley",
+    "Carl Folke",
+    "Brian Walker"
+   ],
+   "year": 2001,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "scheffer2001catastrophic",
+   "match": true
+  },
+  "scheffer2009earlywarning": {
+   "doi": "10.1038/nature08227",
+   "title": "Early-warning signals for critical transitions",
+   "authors": [
+    "Marten Scheffer",
+    "Jordi Bascompte",
+    "William A. Brock",
+    "Victor Brovkin",
+    "Stephen R. Carpenter",
+    "Vasilis Dakos",
+    "Hermann Held",
+    "Egbert H. van Nes",
+    "Max Rietkerk",
+    "George Sugihara"
+   ],
+   "year": 2009,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "scheffer2009earlywarning",
+   "match": true
+  },
+  "centola2018experimental": {
+   "doi": "10.1126/science.aas8827",
+   "title": "Experimental evidence for tipping points in social convention",
+   "authors": [
+    "Damon Centola",
+    "Joshua Becker",
+    "Devon Brackbill",
+    "Andrea Baronchelli"
+   ],
+   "year": 2018,
+   "source": "crossref",
+   "container": "Science",
+   "bib_key": "centola2018experimental",
+   "match": true
+  },
+  "shumailov2024ai": {
+   "doi": "10.1038/s41586-024-07566-y",
+   "title": "AI models collapse when trained on recursively generated data",
+   "authors": [
+    "Ilia Shumailov",
+    "Zakhar Shumaylov",
+    "Yiren Zhao",
+    "Nicolas Papernot",
+    "Ross Anderson",
+    "Yarin Gal"
+   ],
+   "year": 2024,
+   "source": "crossref",
+   "container": "Nature",
+   "bib_key": "shumailov2024ai",
+   "match": true
+  },
+  "costello2024durably": {
+   "doi": "10.1126/science.adq1814",
+   "title": "Durably reducing conspiracy beliefs through dialogues with AI",
+   "authors": [
+    "Thomas H. Costello",
+    "Gordon Pennycook",
+    "David G. Rand"
+   ],
+   "year": 2024,
+   "source": "crossref",
+   "container": "Science",
+   "bib_key": "costello2024durably",
+   "match": true
+  },
+  "tornberg2022how": {
+   "doi": "10.1073/pnas.2207159119",
+   "title": "How digital media drive affective polarization through partisan sorting",
+   "authors": [
+    "Petter Törnberg"
+   ],
+   "year": 2022,
+   "source": "crossref",
+   "container": "Proceedings of the National Academy of Sciences",
+   "bib_key": "tornberg2022how",
+   "match": true
+  },
+  "guess2023how": {
+   "doi": "10.1126/science.abp9364",
+   "title": "How do social media feed algorithms affect attitudes and behavior in an election campaign?",
+   "authors": [
+    "Andrew M. Guess",
+    "Neil Malhotra",
+    "Jennifer Pan",
+    "Pablo Barberá",
+    "Hunt Allcott",
+    "Taylor Brown",
+    "Adriana Crespo-Tenorio",
+    "Drew Dimmery",
+    "Deen Freelon",
+    "Matthew Gentzkow",
+    "Sandra González-Bailón",
+    "Edward Kennedy",
+    "Young Mie Kim",
+    "David Lazer",
+    "Devra Moehler",
+    "Brendan Nyhan",
+    "Carlos Velasco Rivera",
+    "Jaime Settle",
+    "Daniel Robert Thomas",
+    "Emily Thorson",
+    "Rebekah Tromble",
+    "Arjun Wilkins",
+    "Magdalena Wojcieszak",
+    "Beixian Xiong",
+    "Chad Kiewiet de Jonge",
+    "Annie Franco",
+    "Winter Mason",
+    "Natalie Jomini Stroud",
+    "Joshua A. Tucker"
+   ],
+   "year": 2023,
+   "source": "crossref",
+   "container": "Science",
+   "bib_key": "guess2023how",
+   "match": true
+  },
+  "geschke2018triple": {
+   "doi": "10.1111/bjso.12286",
+   "title": "The triple‐filter bubble: Using agent‐based modelling to test a meta‐theoretical framework for the emergence of filter bubbles and echo chambers",
+   "authors": [
+    "Daniel Geschke",
+    "Jan Lorenz",
+    "Peter Holtz"
+   ],
+   "year": 2018,
+   "source": "crossref",
+   "container": "British Journal of Social Psychology",
+   "bib_key": "geschke2018triple",
+   "match": true
+  },
+  "nickerson1998confirmation": {
+   "doi": "10.1037/1089-2680.2.2.175",
+   "title": "Confirmation Bias: A Ubiquitous Phenomenon in Many Guises",
+   "authors": [
+    "Raymond S. Nickerson"
+   ],
+   "year": 1998,
+   "source": "crossref",
+   "container": "Review of General Psychology",
+   "bib_key": "nickerson1998confirmation",
+   "match": true
+  },
+  "lord1979biased": {
+   "doi": "10.1037/0022-3514.37.11.2098",
+   "title": "Biased assimilation and attitude polarization: The effects of prior theories on subsequently considered evidence.",
+   "authors": [
+    "Charles G. Lord",
+    "Lee Ross",
+    "Mark R. Lepper"
+   ],
+   "year": 1979,
+   "source": "crossref",
+   "container": "Journal of Personality and Social Psychology",
+   "bib_key": "lord1979biased",
+   "match": true
+  },
+  "allcott2020welfare": {
+   "doi": "10.1257/aer.20190658",
+   "title": "The Welfare Effects of Social Media",
+   "authors": [
+    "Hunt Allcott",
+    "Luca Braghieri",
+    "Sarah Eichmeyer",
+    "Matthew Gentzkow"
+   ],
+   "year": 2020,
+   "source": "crossref",
+   "container": "American Economic Review",
+   "bib_key": "allcott2020welfare",
+   "match": true
+  },
+  "zhao2017men": {
+   "doi": "10.18653/v1/D17-1323",
+   "title": "Men Also Like Shopping: Reducing Gender Bias Amplification using\n            Corpus-level Constraints",
+   "authors": [
+    "Jieyu Zhao",
+    "Tianlu Wang",
+    "Mark Yatskar",
+    "Vicente Ordonez",
+    "Kai-Wei Chang"
+   ],
+   "year": 2017,
+   "source": "crossref",
+   "container": "Proceedings of the 2017 Conference on Empirical Methods in Natural\n          Language Processing",
+   "bib_key": "zhao2017men",
+   "match": true
+  },
+  "fleder2009blockbuster": {
+   "doi": "10.1287/mnsc.1080.0974",
+   "title": "Blockbuster Culture's Next Rise or Fall: The Impact of Recommender Systems on Sales Diversity",
+   "authors": [
+    "Daniel Fleder",
+    "Kartik Hosanagar"
+   ],
+   "year": 2009,
+   "source": "crossref",
+   "container": "Management Science",
+   "bib_key": "fleder2009blockbuster",
+   "match": true
+  },
+  "nguyen2014exploring": {
+   "doi": "10.1145/2566486.2568012",
+   "title": "Exploring the filter bubble",
+   "authors": [
+    "Tien T. Nguyen",
+    "Pik-Mai Hui",
+    "F. Maxwell Harper",
+    "Loren Terveen",
+    "Joseph A. Konstan"
+   ],
+   "year": 2014,
+   "source": "crossref",
+   "container": "Proceedings of the 23rd international conference on World wide web",
+   "bib_key": "nguyen2014exploring",
+   "match": true
+  },
+  "flaxman2016filter": {
+   "doi": "10.1093/poq/nfw006",
+   "title": "Filter Bubbles, Echo Chambers, and Online News Consumption",
+   "authors": [
+    "Seth Flaxman",
+    "Sharad Goel",
+    "Justin M. Rao"
+   ],
+   "year": 2016,
+   "source": "crossref",
+   "container": "Public Opinion Quarterly",
+   "bib_key": "flaxman2016filter",
+   "match": true
+  },
+  "jiang2019degenerate": {
+   "doi": "10.1145/3306618.3314288",
+   "title": "Degenerate Feedback Loops in Recommender Systems",
+   "authors": [
+    "Ray Jiang",
+    "Silvia Chiappa",
+    "Tor Lattimore",
+    "András György",
+    "Pushmeet Kohli"
+   ],
+   "year": 2019,
+   "source": "crossref",
+   "container": "Proceedings of the 2019 AAAI/ACM Conference on AI, Ethics, and Society",
+   "bib_key": "jiang2019degenerate",
+   "match": true
+  },
+  "chaney2017algorithmic": {
+   "id": "1710.11214",
+   "arxiv_id_full": "1710.11214v2",
+   "title": "How Algorithmic Confounding in Recommendation Systems Increases Homogeneity and Decreases Utility",
+   "authors": [
+    "Allison J. B. Chaney",
+    "Brandon M. Stewart",
+    "Barbara E. Engelhardt"
+   ],
+   "published": "2017-10-30",
+   "source": "arxiv",
+   "bib_key": "chaney2017algorithmic",
+   "match": true
+  },
+  "sharma2023towards": {
+   "id": "2310.13548",
+   "arxiv_id_full": "2310.13548v4",
+   "title": "Towards Understanding Sycophancy in Language Models",
+   "authors": [
+    "Mrinank Sharma",
+    "Meg Tong",
+    "Tomasz Korbak",
+    "David Duvenaud",
+    "Amanda Askell",
+    "Samuel R. Bowman",
+    "Newton Cheng",
+    "Esin Durmus",
+    "Zac Hatfield-Dodds",
+    "Scott R. Johnston",
+    "Shauna Kravec",
+    "Timothy Maxwell",
+    "Sam McCandlish",
+    "Kamal Ndousse",
+    "Oliver Rausch",
+    "Nicholas Schiefer",
+    "Da Yan",
+    "Miranda Zhang",
+    "Ethan Perez"
+   ],
+   "published": "2023-10-20",
+   "source": "arxiv",
+   "bib_key": "sharma2023towards",
+   "match": true
+  }
+ },
+ "errors": [],
+ "n_entries": 25,
+ "n_matched": 25,
+ "n_arxiv": 2,
+ "n_doi": 23,
+ "n_cited": 25,
+ "uncited_entries": [],
+ "cited_missing_from_bib": [],
+ "verdict": "PASS",
+ "cited_keys": [
+  "allcott2020welfare",
+  "bail2018exposure",
+  "bakshy2015exposure",
+  "centola2018experimental",
+  "chaney2017algorithmic",
+  "cinelli2021echo",
+  "costello2024durably",
+  "dandekar2013biased",
+  "degroot1974reaching",
+  "flaxman2016filter",
+  "fleder2009blockbuster",
+  "friedkin1990social",
+  "geschke2018triple",
+  "guess2023how",
+  "huszar2021algorithmic",
+  "jiang2019degenerate",
+  "lord1979biased",
+  "nguyen2014exploring",
+  "nickerson1998confirmation",
+  "scheffer2001catastrophic",
+  "scheffer2009earlywarning",
+  "sharma2023towards",
+  "shumailov2024ai",
+  "tornberg2022how",
+  "zhao2017men"
+ ],
+ "bib_keys": [
+  "allcott2020welfare",
+  "bail2018exposure",
+  "bakshy2015exposure",
+  "centola2018experimental",
+  "chaney2017algorithmic",
+  "cinelli2021echo",
+  "costello2024durably",
+  "dandekar2013biased",
+  "degroot1974reaching",
+  "flaxman2016filter",
+  "fleder2009blockbuster",
+  "friedkin1990social",
+  "geschke2018triple",
+  "guess2023how",
+  "huszar2021algorithmic",
+  "jiang2019degenerate",
+  "lord1979biased",
+  "nguyen2014exploring",
+  "nickerson1998confirmation",
+  "scheffer2001catastrophic",
+  "scheffer2009earlywarning",
+  "sharma2023towards",
+  "shumailov2024ai",
+  "tornberg2022how",
+  "zhao2017men"
+ ],
+ "inputs": {
+  "refs_bib_sha256": "6118400df8a7abce1998edf3724c196a579f3297a46dbede3825edbd95f24e09",
+  "main_tex_sha256": "08edc80bea7bc05d9abb86e2a4b36f6678f68838de69aea3f4f8cb05b1a0fa6c"
+ }
+}

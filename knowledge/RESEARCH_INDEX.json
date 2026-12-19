@@ -2689,6 +2689,185 @@
     "studies/2026-12-instruction-hierarchy-pareto/instruction_hierarchy_pareto_package.zip"
    ],
    "updated": "2026-12-19"
+  },
+  {
+   "id": "S16",
+   "study_group": "2026-12-human-ai-coevolution-polarization",
+   "title": "Echoes that learn: bias amplification, polarization lock-in thresholds and intervention in human–AI co-evolution",
+   "title_ko": "배우는 메아리: 인간–AI 공진화의 편향 증폭·양극화 고착 임계와 개입 — 닫힌 해 이론과 이중 CPU 시뮬레이션",
+   "folder": "studies/2026-12-human-ai-coevolution-polarization/",
+   "landing_page": "studies/2026-12-human-ai-coevolution-polarization/README.md",
+   "pdf": "studies/2026-12-human-ai-coevolution-polarization/latex/main.pdf",
+   "package": "studies/2026-12-human-ai-coevolution-polarization/human_ai_coevolution_polarization_package.zip",
+   "question": "When users' beliefs and an AI recommender co-evolve in a feedback loop, what coupling gain makes the moderate consensus unstable, when does engagement amplification turn the bifurcation into a hysteresis-locked polarized state, and how strong must diversity injection, exposure balancing, confidence decay and echo-chamber blocking be — singly, combined and at least cost — to break the lock-in?",
+   "method": "Closed-form bifurcation theory of a symmetric two-camp mean field: m = tanh(c0 m + c2 m^3) with linear loop gain c0 = beta(1-c) + delta(1-d) nu0 - eta - e chi and engagement gain c2 = delta(1-d)(1-b) nu2. Propositions 1-6: pitchfork line R_c = 1 with susceptibility 1/(1-c0) and tricritical field law m = (h/(1/3-c2))^{1/3}; supercritical for c2 < 1/3, subcritical for c2 > 1/3 with tricritical point (1,1/3); parametric fold curve c0^sn(x) = (3/2) artanh(x)/x - 1/(2(1-x^2)), c2^sn(x) = (1/(2x^2))(1/(1-x^2) - artanh(x)/x) with locked-in state iff c0 > c0^sn(c2) and hysteresis window 1 - c0^sn(c2); escape thresholds (shock Delta_esc = x_hi - x_lo and constant-field tipping h_tip from the local maximum of artanh(m) - c0 m - c2 m^3); single-lever onset (e_on, c_on, d_on; none for b) and lock-in removal thresholds (d*, e*, c*, b*); combined boundary c0(theta) = c0^sn(c2(theta)) with the straight line chi e + beta c >= c0 - c0^sn(c2) for the two linear levers and downward closure; KKT water-filling mixture theta_i = 1 - (lambda c_i/m_i)^{1/(m_i-1)} of a saturating session diversity D = sum_i [1-(1-theta_i)^{m_i}] with dD*/dB = lambda. Two independent CPU environments: A stochastic mean-field trajectories (161 conditions, 1600 turns per seed) and B agent-based two-camp population (49 conditions, 800 agents per camp, 700 turns per seed); 210 conditions x 30 seeds, per-part code/condition/payload SHA-256 provenance, 11 independent verification groups (2412 checks), 18 statement-level formula claims, 106 macros and 10 generated tables, 45 unit-test functions, 25 references verified against arXiv/Crossref. One third-party adversarial audit was performed (2026-12-19, 8.5/10: 0 critical, 1 major, 16 minor) and every finding is fixed (audit_response.md); no further re-audit of the revised version and no human peer review were performed.",
+   "status": "measured",
+   "key_numbers": [
+    {
+     "label": "baseline gains and tricritical point",
+     "value": "c0 = 0.94, c2 = 0.72; tricritical (c0,c2) = (1, 1/3)",
+     "grade": "A"
+    },
+    {
+     "label": "susceptibility (bias amplification)",
+     "value": "1/(1-c0): 5.0 at c0=0.80, 10.0 at 0.90, 16.7 at the baseline; measured 4.99 and 9.69 at h=0.01",
+     "grade": "A"
+    },
+    {
+     "label": "fold curve and hysteresis window",
+     "value": "c0^sn(c2=0.72) = 0.8861; window width 0.1139; fold amplitude x_sn = 0.6927; c2^sn(c0=0.94) = 0.5967",
+     "grade": "A"
+    },
+    {
+     "label": "locked-in branch and separatrix",
+     "value": "x_hi = 0.8346, x_lo = 0.4157",
+     "grade": "A"
+    },
+    {
+     "label": "escape thresholds",
+     "value": "shock Delta_esc = 0.4189; tipping field h_tip = 0.00923 with a jump x_hi/h_tip = 90.4",
+     "grade": "A"
+    },
+    {
+     "label": "single-lever lock-in removal thresholds",
+     "value": "d* = 0.0616, c* = 0.1078, e* = 0.1347, b* = 0.1713 (ordering d* < c* < e* < b*)",
+     "grade": "A"
+    },
+    {
+     "label": "onset thresholds at the high-coupling regime (c0 = 1.04)",
+     "value": "d_on = 0.0741, e_on = 0.1000, c_on = 0.0667; echo-chamber blocking has no onset threshold",
+     "grade": "A"
+    },
+    {
+     "label": "combined linear boundary",
+     "value": "chi e + beta c >= c0 - c0^sn(c2) = 0.0539 at the baseline; 18 simulated pairs (36 mixes) straddling the d/e, d/b, c/b and e/c boundaries, all classified correctly",
+     "grade": "A"
+    },
+    {
+     "label": "KKT cost-diversity optimum at B = 0.5",
+     "value": "theta = (0.3227, 0.4930, 0.7523, 0.1921), lambda = 2.753, D* = 3.3164 vs 3.1499 equal split (5.3%) and 1.00 for a single lever",
+     "grade": "A"
+    },
+    {
+     "label": "KKT small-budget active set",
+     "value": "B = 0.05: theta_D = theta_B = 0, theta_E = 0.2963, theta_C = 0.0803, D* = 0.9815, lambda = 10.219",
+     "grade": "A"
+    },
+    {
+     "label": "conditions, seeds and simulation size",
+     "value": "210 conditions (161 mean-field, 49 agent-based) x 30 seeds; 4.8M simulated sessions in the KKT sweep",
+     "grade": "A"
+    },
+    {
+     "label": "measured vs closed form",
+     "value": "locked-branch max abs deviation 0.0023 (A 0.0016, B 0.0023); neutral-state max 0.0157 (noise floor, largest just below the pitchfork line); bootstrap coverage of the closed form 72/108 locked pairs, 0/89 exact-zero predictions",
+     "grade": "A"
+    },
+    {
+     "label": "sign-consistent residual (systematic, not seed noise)",
+     "value": "locked branch: -2.4e-4 in environment A (73% negative), -6.5e-4 in environment B (100% negative); neutral noise floor 0.0030 (A) and 0.0004 (B)",
+     "grade": "A"
+    },
+    {
+     "label": "independent numerical verification",
+     "value": "11 groups, 2412 checks, all pass; fold 4.0e-7, branch 4.2e-15, shock 1.4e-15, tipping 1.3e-6, KKT 2.0e-10, MC spot 1.25 SE",
+     "grade": "A"
+    },
+    {
+     "label": "deterministic replay",
+     "value": "--force re-run of all 210 conditions; merged JSON byte-identical on re-merge, SHA-256 6c43767dd0cf31664e4f16957bc187e8542ef420d8d5490d3641eb7df076c946",
+     "grade": "A"
+    },
+    {
+     "label": "third-party adversarial audit / human peer review",
+     "value": "one third-party adversarial audit performed 2026-12-19: 8.5/10 (0 critical, 1 major, 16 minor), all findings fixed (audit_response.md); no further re-audit of the revised version and no human peer review",
+     "grade": "A"
+    },
+    {
+     "label": "manuscript",
+     "value": "22-page PDF, 10 generated tables, 6 figures; 106 macros; 18 formula claims",
+     "grade": "A"
+    },
+    {
+     "label": "verification residuals after audit fixes",
+     "value": "11 groups, 2412 checks; hysteresis_loop 4.04e-4 (step 1e-4; noisy upward sweep lights within 0.01 of c0=1), pitchfork_scaling 1.91e-4 (h<=1e-6)",
+     "grade": "A"
+    }
+   ],
+   "limitations": [
+    "Stylised symmetric two-camp mean field with scalar alignment and one-parameter interventions; no language model, field data, human subject or network structure.",
+    "Both CPU environments implement the same mathematical model (independent code paths and streams, not independent assumptions); environment B uses a homogeneous population.",
+    "All simulations use an instant AI (gamma = 1); the lagged-AI statement covers only the neutral stability boundary and is not simulated.",
+    "The stochastic environments show a sign-consistent downward bias on locked branches (-2.4e-4 in A, -6.5e-4 in B) and a positive noise floor in the neutral state (up to 0.0157), so bootstrap intervals from seed scatter under-cover the deterministic closed form.",
+    "The cost-diversity model assumes linear costs, saturating session diversity and independent levers; costs and slot counts are illustrative.",
+    "One third-party adversarial audit was performed (8.5/10) and all its findings are fixed; no further re-audit of the revised version and no human peer review have been performed."
+   ],
+   "validation": {
+    "measured": [
+     "closed-form theory (Propositions 1-6) proved in the appendix and re-derived by 11 independent verification groups (2412 checks: brute-force fixed-point iteration from 25 starts, bisection on the map, stability sweeps, direct hysteresis/shock/field-tipping experiments, 400 random intervention mixes, random feasible search and coordinate ascent over the budget simplex, Monte-Carlo spot check 1.25 SE)",
+     "environment A (stochastic mean-field, 161 conditions x 30 seeds) and environment B (agent-based two-camp population, 49 conditions x 30 seeds); locked-branch max abs deviation 0.0023; neutral-state max 0.0157",
+     "part provenance: all 210 parts carry code_sha256, condition_sha256 and part_sha256; condition hash re-derived from the part's own hyper/theory/seed; --check and --merge refuse stale or edited parts; tamper tests included; merged JSON SHA-256 6c43767d...76c946, byte-identical on re-merge",
+     "number audit PASS with 0 mismatches (106 macros, 10 generated tables, 18 formula claims, bibliography gate bound to refs.bib/main.tex hashes, part-provenance gate)",
+     "bibliography: 25 entries (2 arXiv eprints, 23 DOI), 25 matched to arXiv/Crossref, 25 cited",
+     "unit tests: 45 test functions, 45 passed",
+     "third-party adversarial audit by an independent agent (2026-12-19, isolated copy): 8.5/10, 0 critical, 1 major, 16 minor; all findings fixed (audit_response.md)"
+    ],
+    "not_run": [
+     "re-audit of the revised version after the audit fixes",
+     "human peer review or outside adversarial review",
+     "real language model, field data or human subjects",
+     "simulation of a lagged AI (gamma < 1); only the neutral stability boundary is proved for general gamma"
+    ],
+    "estimate": [
+     "all model parameters (beta, delta, nu0, nu2, eta, chi) are stylised assumptions, not estimates from a deployment",
+     "KKT cost and slot parameters (c_i, m_i) are illustrative"
+    ]
+   },
+   "open_gaps": [
+    "estimate the two gains c0 and c2 from logged recommender interactions (stance sensitivity to prior, recommendation and cross-cutting content; engagement as a function of alignment) and test the predicted fold location",
+    "multi-camp and network-structured co-evolution (more than two camps, degree heterogeneity, within-camp opinion spread) instead of a symmetric mean field",
+    "a lagged or incrementally retrained AI (gamma < 1, delayed retraining) where the fold and the second bifurcation may move",
+    "interventions with explicit cost-quality tradeoffs and heterogeneous users (a distribution of beta and nu0), which would smooth the fold into a gradual takeover",
+    "a field or lab trial of the water-filling diversity allocation and of the fold-calibrated intervention rule",
+    "re-audit of the revised version and human peer review"
+   ],
+   "artefacts": [
+    "studies/2026-12-human-ai-coevolution-polarization/README.md",
+    "studies/2026-12-human-ai-coevolution-polarization/README.ko.md",
+    "studies/2026-12-human-ai-coevolution-polarization/AUDIT_CHECKLIST.md",
+    "studies/2026-12-human-ai-coevolution-polarization/audit_response.md",
+    "studies/2026-12-human-ai-coevolution-polarization/independent_verification_report.md",
+    "studies/2026-12-human-ai-coevolution-polarization/manuscript_kr.md",
+    "studies/2026-12-human-ai-coevolution-polarization/requirements.txt",
+    "studies/2026-12-human-ai-coevolution-polarization/latex/main.tex",
+    "studies/2026-12-human-ai-coevolution-polarization/latex/main.pdf",
+    "studies/2026-12-human-ai-coevolution-polarization/latex/macros.tex",
+    "studies/2026-12-human-ai-coevolution-polarization/latex/refs.bib",
+    "studies/2026-12-human-ai-coevolution-polarization/src/theory.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/env_meanfield.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/env_abm.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/experiments.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/verify_theory.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/formula_claims.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/build_tables.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/check_numbers.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/verify_bib.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/make_figures.py",
+    "studies/2026-12-human-ai-coevolution-polarization/src/build_package.py",
+    "studies/2026-12-human-ai-coevolution-polarization/results/hac_results.json",
+    "studies/2026-12-human-ai-coevolution-polarization/results/theory_verification.json",
+    "studies/2026-12-human-ai-coevolution-polarization/results/bib_verification.json",
+    "studies/2026-12-human-ai-coevolution-polarization/results/macro_claims.json",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig1_pitchfork.png",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig2_hysteresis.png",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig3_thresholds.png",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig4_escape.png",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig5_kkt.png",
+    "studies/2026-12-human-ai-coevolution-polarization/figures/fig6_validation.png",
+    "studies/2026-12-human-ai-coevolution-polarization/tests/test_coevolution.py",
+    "studies/2026-12-human-ai-coevolution-polarization/human_ai_coevolution_polarization_package.zip"
+   ],
+   "updated": "2026-12-19"
   }
  ]
 }

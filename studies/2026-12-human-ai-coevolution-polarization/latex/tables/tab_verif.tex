@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+verification group & checks & max residual \\
+\midrule
+fixed\_point\_branches & 65 & 4.16e-15 \\
+pitchfork\_scaling & 22 & 1.91e-04 \\
+fold\_curve & 39 & 4.00e-07 \\
+linear\_stability & 31 & 6.66e-16 \\
+hysteresis\_loop & 6 & 4.04e-04 \\
+escape\_shock & 21 & 1.44e-15 \\
+tipping\_field & 16 & 1.33e-06 \\
+intervention\_thresholds & 40 & 2.82e-08 \\
+combined\_thresholds & 2013 & 0.00e+00 \\
+kkt\_diversity & 154 & 2.02e-10 \\
+monte\_carlo\_spot & 5 & 1.25e+00 \\
+\bottomrule
+\end{tabular}
+\caption{Independent numerical verification of the closed forms ($\texttt{src/verify\_theory.py}$). Every group re-derives its claim by a route that does not call the closed form under test: brute-force fixed-point iteration from 25 starts, bisection on the map, sweeps of the stability condition, direct simulation of hysteresis, shock and field-tipping experiments, random search over the intervention box and over the budget simplex, and a Monte-Carlo spot check (its residual is in standard errors).}\label{tab:verif}
+\end{table}

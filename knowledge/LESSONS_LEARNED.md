@@ -745,6 +745,12 @@ contract interventions).
   explicitly (a prose-number check that strips math and macro arguments and requires every
   remaining literal to equal an emitted macro value). A check that is always true is worse
   than no check, because it is reported as evidence.
+- **Extension (human-ai-coevolution-polarization, 2026-12-19).** The same trap recurred in a
+  direct simulation: the upward hysteresis sweep started from $m=0$ exactly, so the map stayed
+  at 0 for every $c_0$ and the "lights up only at $c_0=1$" assertion could never fire. A
+  simulation-based check must inject the perturbation or noise that makes the phenomenon
+  possible (here a $10^{-3}$ noise floor, 1200 iterations per step) and assert both the
+  positive event (lights within 0.01 of 1) and the null control (exact $m=0$ stays at 0).
 
 ---
 
@@ -1029,6 +1035,14 @@ contract interventions).
   claim, not decoration**: the abstract said "no third-party adversarial audit" while an audit
   report sat in the folder, and the same abstract quoted a collapse cost belonging to a different
   operating point than the one in the sentence.
+- **Extension (human-ai-coevolution-polarization, 2026-12-19).** A third-party audit caught a
+  hand-written Korean-summary status line that still carried the previous run's counts
+  (2369 checks, 44 test functions, an older SHA-256) after the last re-run had moved them to
+  2412 / 45 / the current hash — the paper was right because its numbers are macros, the
+  summary was stale because its numbers were typed. The same audit also found one raw LaTeX
+  macro leaked into the Markdown summary. Before any release or audit hand-off, grep every
+  hand-written summary for the current macro values (counts, hash prefix, residual list) and
+  for `\` macro fragments, not only for the phrases of the validation table.
 
 ### L-68 · Noise larger than the basin depth moved an "engaged" simulation across the fold (hitl-fatigue-automation-bias, 2026-12-18)
 - **Symptom.** Environment 1 at $\lambda=38$/h (basin boundary $x_{\rm tip}=0.89$, start $x_0=0.95$)
@@ -1575,5 +1589,52 @@ contract interventions).
   positive at most once — g crosses c_rho from *above*; state the direction explicitly in
   both the proposition and its proof.)
 
-*Next id: L-105.*
+### L-105 · A noisy simulator's residual on a stable branch has a sign, and a bootstrap interval over seeds cannot contain the bias (human-ai-coevolution-polarization, 2026-12-19)
+- **Symptom.** The closed forms are deterministic, the simulations are stochastic, and the
+  residual "measured minus closed form" on locked branches was negative in 73% of the
+  mean-field conditions (-2.4e-4 mean) and in 100% of the agent-based conditions
+  (-6.5e-4 mean), while the neutral-state prediction of exactly 0 sat below a positive
+  noise floor in every case (mean 0.0030, largest 0.0157 near the pitchfork line). The
+  first draft reported a single "bootstrap coverage" figure (77 of 202 pairs, 38%) with no
+  explanation, which reads either as a broken simulator or as a broken theory, and the
+  percentile intervals over 30 seeds were too narrow to contain either effect.
+- **Root cause.** Seed scatter measures sampling variance only. A finite-noise stationary
+  mean sits *off* the noiseless fixed point by an amount proportional to the noise variance
+  (and, in a finite population, by a Jensen term from the nonlinearity), which is a bias,
+  not scatter: averaging more seeds shrinks the interval around the biased value and makes
+  the interval report *worse*, not better. The exactly-zero prediction is the worst case,
+  because no interval around a strictly positive mean can contain it.
+- **Defence rule.** Before quoting any coverage percentage, split the residual by branch
+  and count its sign (L-88 gives the sign test; this extends it to a deterministic-target
+  setting): report the mean signed residual and the fraction of negative residuals per
+  environment, report the noise floor of the null prediction separately from the
+  locked-branch bias, and state in one sentence that bootstrap intervals from seed scatter
+  measure sampling variance and not bias. Emit the two coverage figures (locked pairs,
+  exact-zero pairs) as separate macros instead of one pooled number, so a reader cannot
+  mistake a pooled 38% for a claim about the whole validation.
+
+### L-106 · A piecewise-defined "threshold" must be tested where its own branch changes, not only where the answer changes sign (human-ai-coevolution-polarization, 2026-12-19)
+- **Symptom.** Three threshold statements were right in the interior and wrong or empty at
+  their edges, and only a probe outside the swept box exposed them: (a) the echo-chamber
+  threshold b* was reported by inverting the fold curve for any baseline, although for
+  c0 >= 1 no b can reach the fold (the fold lies below 1) and the threshold does not
+  exist; (b) the diversity threshold d* was bracketed by bisection over [0,1] without
+  first checking that d = 1 removes the lock-in, so a `None` result could be returned as
+  if a root existed; (c) the onset thresholds (e_on, c_on, d_on) are defined only when the
+  baseline gain exceeds one, and computing them at the baseline (c0 = 0.94) silently
+  produced a negative strength that a macro printed as a plausible number. In each case
+  the closed form was algebraically correct for the regime it was derived in.
+- **Root cause.** A threshold is a defined quantity only inside the regime where the
+  equation it solves has a solution in the allowed range. The experiment grids were built
+  around the baseline, which lies *inside* every regime, so the boundary cases were never
+  visited, and the emitter had no notion of "this quantity does not exist here" other than
+  producing a number anyway.
+- **Defence rule.** For every threshold state its existence condition (which parameter
+  range, which gain inequality) next to the formula, return an explicit `None` outside it,
+  and pin both sides with a test that asserts the `None` branch as well as the value
+  (here: `lockin_threshold(HIGH, "b") is None`, `onset_threshold(BASE, "e") is None`).
+  When the study uses a baseline regime and a high-coupling regime, run every threshold in
+  both regimes and let the table show one row where it does not exist.
+
+*Next id: L-107.*
 

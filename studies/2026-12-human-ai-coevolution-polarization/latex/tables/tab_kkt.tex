@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{cccccccccc}
+\toprule
+$B$ & $\lambda$ & $\theta_D$ & $\theta_E$ & $\theta_C$ & $\theta_B$ & $D^\star$ & $D_{\rm equal}$ & meas. $D$ [95\% CI] & closed form \\
+\midrule
+0.05 & 10.219 & 0.000 & 0.296 & 0.080 & 0.000 & 0.9815 & 0.7262 & 0.9819 [0.9806, 0.9832] & 0.9815 \\
+0.10 & 7.760 & 0.000 & 0.343 & 0.302 & 0.006 & 1.4257 & 1.2742 & 1.4257 [1.4244, 1.4270] & 1.4257 \\
+0.20 & 5.660 & 0.029 & 0.393 & 0.491 & 0.067 & 2.0818 & 2.0208 & 2.0833 [2.0813, 2.0852] & 2.0818 \\
+0.30 & 4.570 & 0.127 & 0.425 & 0.589 & 0.106 & 2.5923 & 2.5067 & 2.5934 [2.5917, 2.5951] & 2.5923 \\
+0.50 & 2.753 & 0.323 & 0.493 & 0.752 & 0.192 & 3.3164 & 3.1499 & 3.3179 [3.3162, 3.3197] & 3.3164 \\
+0.75 & 1.173 & 0.558 & 0.590 & 0.894 & 0.319 & 3.7911 & 3.5779 & 3.7902 [3.7893, 3.7911] & 3.7911 \\
+1.00 & 0.320 & 0.769 & 0.704 & 0.971 & 0.475 & 3.9636 & 3.7872 & 3.9632 [3.9627, 3.9638] & 3.9636 \\
+1.30 & 0.014 & 0.952 & 0.865 & 0.999 & 0.720 & 3.9994 & 3.9240 & 3.9995 [3.9994, 3.9995] & 3.9994 \\
+\bottomrule
+\end{tabular}
+\caption{KKT cost--diversity budget sweep (baseline costs and slot counts; environment A session simulation, \HacNumSess{} sessions per seed, 30 seeds). $\theta$ is the optimal intervention mix for budget $B$, $\lambda$ the multiplier, $D^\star$ the closed-form total diversity and $D_{\rm equal}$ the diversity of an equal budget split. At $B=\HacKktSmallB$ the active set is reduced (\HacKktZeroTechno{} on $\theta_D$, \HacKktZeroThetaB{} on $\theta_B$).}\label{tab:kkt}
+\end{table}

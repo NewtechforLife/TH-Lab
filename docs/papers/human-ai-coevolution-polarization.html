@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 16 · Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution · TH-Lab</title>
+<meta name="description" content="A minimal human–AI feedback loop m = tanh(c0 m + c2 m^3): the pitchfork at c0 = 1, supercritical for c2 &lt; 1/3 and subcritical for c2 &gt; 1/3 (tricritical point (1, 1/3)), the fold curve c0^sn(0.72) = 0.8861 with hysteresis width 0.1139, locked branch x_hi = 0.8346 and separatrix x_lo = 0.4157, shock threshold Δ_esc = 0.4189 and tipping field h_tip = 0.00923 (90.4× jump), single-lever removal thresholds d* = 0.0616, c* = 0.1078, e* = 0.1347, b* = 0.1713, combined boundary and a KKT cost–diversity optimum (B = 0.5: D* = 3.3164 vs 3.1499 equal, 5.3%), checked on 210 conditions × 30 seeds in two CPU environments with 11 verification groups (2412 checks), 45 tests, 25 references, one third-party adversarial audit (8.5/10; all findings fixed; no further re-audit, no human peer review). 22-page PDF and 260-entry package.">
+<meta name="author" content="TechforHuman (@NewtechforLife)">
+<meta name="robots" content="index, follow">
+
+<!-- ===== Google Scholar / Highwire meta tags =====
+     citation_pdf_url must be an ABSOLUTE url on the deployed domain. -->
+<meta name="citation_title" content="Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution">
+<meta name="citation_author" content="TechforHuman (@NewtechforLife)">
+<meta name="citation_publication_date" content="2026/12/19">
+<meta name="citation_pdf_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/human-ai-coevolution-polarization.pdf">
+<meta name="citation_abstract_html_url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/human-ai-coevolution-polarization.html">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="human–AI co-evolution; recommender feedback loop; bias amplification; polarization; hysteresis; fold bifurcation; tricritical point; diversity injection; exposure balancing; confidence decay; echo-chamber blocking; KKT; CPU simulation">
+<meta name="citation_technical_report_institution" content="Independent Researcher">
+<meta name="citation_online_date" content="2026/12/19">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Study 16 · Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution">
+<meta property="og:description" content="A minimal human–AI loop m = tanh(c0 m + c2 m^3): pitchfork line R_c = 1, fold curve c0^sn(0.72) = 0.8861, shock threshold 0.4189 and tipping field 0.00923 (90.4× jump), single-lever thresholds d* = 0.0616 / c* = 0.1078 / e* = 0.1347 / b* = 0.1713, combined boundary and a KKT cost–diversity optimum (3.3164 vs 3.1499 equal, 5.3%), checked on 210 conditions × 30 seeds in two CPU environments.">
+<meta property="og:url" content="https://newtechforlife.github.io/TH-Lab-Pickle/papers/human-ai-coevolution-polarization.html">
+<meta property="og:image" content="https://newtechforlife.github.io/TH-Lab-Pickle/assets/figures/coevolution-fig1-pitchfork.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://newtechforlife.github.io/TH-Lab-Pickle/papers/human-ai-coevolution-polarization.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="lang-en">
+<a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+      <span><span class="t-ko">TH-Lab 연구</span><span class="t-en">TH-Lab Research</span></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 페이지 / Main">
+      <a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a>
+      <a href="r1-libero-audit.html"><span class="t-ko">R1 감사</span><span class="t-en">R1 Audit</span></a>
+      <a href="r3-chunk-latency.html"><span class="t-ko">R3 청킹</span><span class="t-en">R3 Chunking</span></a>
+      <a href="multi-agent-collusion.html"><span class="t-ko">담합</span><span class="t-en">Collusion</span></a>
+      <a href="reward-hacking-goodhart.html"><span class="t-ko">보상 해킹</span><span class="t-en">Reward hacking</span></a>
+      <a href="deceptive-alignment-sandbagging.html"><span class="t-ko">기만적 정렬</span><span class="t-en">Deceptive alignment</span></a>
+      <a href="scalable-oversight-debate.html"><span class="t-ko">확장 감독</span><span class="t-en">Scalable oversight</span></a>
+      <a href="sycophancy-truthfulness-collapse.html"><span class="t-ko">아첨 루프</span><span class="t-en">Sycophancy loop</span></a>
+      <a href="delegation-chain-moral-hazard.html"><span class="t-ko">위임 체인</span><span class="t-en">Delegation chain</span></a>
+      <a href="ai-control-protocol-pareto.html"><span class="t-ko">AI 통제</span><span class="t-en">AI control</span></a>
+      <a href="recursive-self-modification-collapse.html"><span class="t-ko">자기 붕괴</span><span class="t-en">Self-collapse</span></a>
+      <a href="test-time-compute-safety-inversion.html"><span class="t-ko">추론 역전</span><span class="t-en">Test-time inversion</span></a>
+      <a href="hitl-fatigue-automation-bias.html"><span class="t-ko">경보 피로</span><span class="t-en">Alert fatigue</span></a>
+      <a href="judge-capture-evaluator-collusion.html"><span class="t-ko">심판 포획</span><span class="t-en">Judge capture</span></a>
+      <a href="agent-memory-tool-contamination.html"><span class="t-ko">메모리 오염</span><span class="t-en">Memory contamination</span></a>
+      <a href="safetywashing-capability-entanglement.html"><span class="t-ko">안전성 위장</span><span class="t-en">Safetywashing</span></a>
+      <a href="instruction-hierarchy-pareto.html"><span class="t-ko">지시 계층</span><span class="t-en">Instruction hierarchy</span></a>
+      <a href="human-ai-coevolution-polarization.html" aria-current="page"><span class="t-ko">공진화</span><span class="t-en">Coevolution</span></a>
+      <a href="../kit/repro-kit.html"><span class="t-ko">GPU 키트</span><span class="t-en">GPU Kit</span></a>
+      <button class="lang-toggle" type="button" data-lang-toggle aria-pressed="true">
+        <span class="toggle-ko" hidden>EN</span><span class="toggle-en">한국어</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html"><span class="t-ko">개요</span><span class="t-en">Overview</span></a> / Study 16</p>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Study 16 · <span class="t-ko">닫힌 해 이론 · CPU 시뮬레이션</span><span class="t-en">Closed-form theory · CPU simulation</span></p>
+      <h1>
+        <span class="t-ko">배우는 메아리: 인간–AI 공진화의 편향 증폭·양극화 고착 임계와 개입 — 닫힌 해 이론과 이중 CPU 시뮬레이션</span><span class="t-en">Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution</span>
+      </h1>
+      <p class="lede">
+        <span class="t-ko">추천기와 대화형 AI는 사용자에게서 배우고, 사용자는 다시 AI에게서 배웁니다. 이 되먹임 고리는 두 이득 — 선형 고리 이득 <strong>c<sub>0</sub></strong>와 몰입 이득 <strong>c<sub>2</sub></strong> — 으로 요약됩니다. 중도 합의는 <strong>c<sub>0</sub> &lt; 1</strong>에서 안정하고, c<sub>2</sub> &gt; 1/3이면 분기가 아임계로 바뀌어 <strong>접힘 곡선 c<sub>0</sub><sup>sn</sup>(0.72) = 0.8861</strong>까지 내려야 양극화 고착이 풀립니다(히스테리시스 창 0.1139, 고착 분기 0.8346, 분지 경계 0.4157). 한 번의 충격 임계는 <strong>Δ<sub>esc</sub> = 0.4189</strong>, 지속 노출 비대칭은 <strong>h<sub>tip</sub> = 0.00923</strong>에서 90.4배 도약합니다. 네 개입의 고착 제거 임계는 <strong>d* = 0.0616, c* = 0.1078, e* = 0.1347, b* = 0.1713</strong>이고, 예산 B = 0.5의 KKT 물 채우기 최적은 <strong>D* = 3.3164</strong>로 균등 배분 3.1499보다 5.3% 낫습니다. <strong>210개 조건 × 30시드의 두 CPU 환경</strong>과 11개 독립 검증 묶음(2412검사)으로 확인했습니다. 제3자 적대적 감사 1회(2026-12-19, <strong>8.5/10</strong>: 치명 0·중대 1·경미 16)의 지적은 전건 수정했으며, <strong>수정본 추가 재감사·인간 동료심사·실제 LLM·현장 데이터는 없습니다.</strong></span>
+        <span class="t-en">A recommender or conversational AI learns from the people it serves while those people learn from it. This feedback loop reduces to two gains — the linear loop gain <strong>c<sub>0</sub></strong> and the engagement gain <strong>c<sub>2</sub></strong>. The moderate consensus is stable for <strong>c<sub>0</sub> &lt; 1</strong>; for c<sub>2</sub> &gt; 1/3 the pitchfork turns subcritical and a locked-in polarized state survives down to the fold <strong>c<sub>0</sub><sup>sn</sup>(0.72) = 0.8861</strong> (hysteresis width 0.1139, locked branch 0.8346, separatrix 0.4157). A one-off shock escapes above <strong>Δ<sub>esc</sub> = 0.4189</strong>, and a steady exposure asymmetry tips the neutral state at <strong>h<sub>tip</sub> = 0.00923</strong> with a 90.4× jump. The single-lever lock-in removal thresholds are <strong>d* = 0.0616, c* = 0.1078, e* = 0.1347, b* = 0.1713</strong>, and the KKT water-filling optimum at budget B = 0.5 gives <strong>D* = 3.3164</strong> against 3.1499 for equal spending (5.3%). Everything is checked on <strong>210 conditions × 30 seeds in two CPU environments</strong> and 11 independent verification groups (2412 checks). One third-party adversarial audit (2026-12-19, <strong>8.5/10</strong>: 0 critical, 1 major, 16 minor) found defects that are all fixed; <strong>there is no further re-audit of the revised version, no human peer review, no real LLM and no field data.</strong></span>
+      </p>
+      <p class="byline">
+        <span><strong>TechforHuman (@NewtechforLife)</strong> · <span class="t-ko">독립 연구자</span><span class="t-en">Independent Researcher</span></span>
+        <span><span class="t-ko">Preprint · 2026-12-19</span><span class="t-en">Preprint · 19 Dec 2026</span></span>
+        <span><span class="t-ko">22쪽 PDF</span><span class="t-en">22-page PDF</span></span>
+      </p>
+      <ul class="badges">
+        <li class="is-accent"><span class="t-ko">공개 PDF · 패키지</span><span class="t-en">Open PDF &amp; package</span></li>
+        <li><span class="t-ko">닫힌 해 · CPU 실측</span><span class="t-en">Closed forms · CPU only</span></li>
+        <li><span class="t-ko">210개 조건 × 30시드 재현</span><span class="t-en">Replay 210 conditions × 30 seeds</span></li>
+        <li><span class="t-ko">제3자 감사 8.5/10 · 전건 수정</span><span class="t-en">Third-party audit 8.5/10 · all fixed</span></li>
+        <li class="is-warn"><span class="t-ko">추가 재감사 · 인간 동료심사 없음</span><span class="t-en">No re-audit or human peer review</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="../assets/human-ai-coevolution-polarization.pdf" download>
+          <span class="t-ko">논문 PDF 내려받기 (22쪽)</span><span class="t-en">Download paper PDF (22 pp)</span>
+        </a>
+        <a class="btn btn--ghost" href="../assets/human_ai_coevolution_polarization_package.zip" download>
+          <span class="t-ko">재현 패키지 ZIP (260개 항목)</span><span class="t-en">Reproduction package ZIP (260 entries)</span>
+        </a>
+        <a class="btn btn--ghost" href="#cite"><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2><span class="t-ko">초록</span><span class="t-en">Abstract</span></h2>
+      <div class="only-ko">
+        <p>추천기나 대화형 AI는 자기가 섬기는 사람들에게서 배우고, 그 사람들은 다시 그 AI에게서 배웁니다. 이 논문은 이 고리를 대칭적인 두 진영의 평균장에서 사용자 정렬 m의 갱신으로 모델링합니다: 확증 편향 반응은 β(1−c)m, AI 편향은 선형 반향 항 ν<sub>0</sub>m과 몰입 증폭 (1−b)ν<sub>2</sub>m³을 가지며, 교차 노출은 η+eχ입니다. 결정론적 평균장은 스칼라 고정점 방정식 <strong>m = tanh(c<sub>0</sub>m + c<sub>2</sub>m³)</strong>으로 줄어들고, 선형 고리 이득은 c<sub>0</sub> = β(1−c) + δ(1−d)ν<sub>0</sub> − η − eχ, 몰입 이득은 c<sub>2</sub> = δ(1−d)(1−b)ν<sub>2</sub>입니다. 중도 합의는 피치포크 선 <strong>R<sub>c</sub> = 1</strong>에서 안정성을 잃으며(기준점 c<sub>0</sub> = 0.94는 그 아래 이중안정 영역), 피치포크는 c<sub>2</sub> &lt; 1/3이면 초임계, c<sub>2</sub> &gt; 1/3이면 아임계이고 (c<sub>0</sub>, c<sub>2</sub>) = (1, 1/3)이 삼중임계점입니다. 고착 상태는 c<sub>0</sub>가 매개변수 접힘 곡선 c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>) 위에 있는 동안에만 존재합니다. 기준 모수(β = 0.50, δ = 0.60, ν<sub>0</sub> = 0.90, ν<sub>2</sub> = 1.20, η = 0.10, χ = 0.40)에서 접힘은 c<sub>0</sub><sup>sn</sup> = 0.8861, 히스테리시스 창 폭은 0.1139, 고착 분기는 x<sub>hi</sub> = 0.8346, 분지 경계는 x<sub>lo</sub> = 0.4157이고, 한 번의 충격은 Δ<sub>esc</sub> = 0.4189를 넘으면 탈출하며, 단 h<sub>tip</sub> = 0.00923의 지속 노출 비대칭만으로도 중도 상태가 고착 분기로 넘어갑니다(치우침의 90.4배 도약). 네 개입 — 다양성 주입 d, 노출 균형 e, 신뢰도 감쇠 c, 반향실 차단 b — 의 닫힌 해는 단독으로 d* = 0.0616, e* = 0.1347, c* = 0.1078, b* = 0.1713이고(고결합 영역 c<sub>0</sub> = 1.04에서 발단 임계는 d<sub>on</sub> = 0.0741, e<sub>on</sub> = 0.1000, c<sub>on</sub> = 0.0667), 조합은 경계 c<sub>0</sub>(θ) = c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>(θ))와 선형 레버의 직선 χe + βc ≥ 0.0539로 주어지며, 세션마다 포화하는 다양성 D(θ) = Σ<sub>i</sub>[1 − (1 − θ<sub>i</sub>)<sup>m<sub>i</sub></sup>] 아래 KKT 물 채우기는 예산 0.5에서 D* = 3.3164(균등 3.1499 대비 5.3% 이득, θ = (0.3227, 0.4930, 0.7523, 0.1921), λ = 2.7528)를 줍니다. 모든 닫힌 해는 11개 독립 수치 검증 묶음(2412검사)과 210개 조건 × 30시드의 두 CPU 환경(평균장 161, 에이전트 49)에서 확인되어, 고착 분기 최대 절대 편차 0.0023, 중도 상태 잡음 바닥 최대 0.0157을 보입니다. 제3자 적대적 감사 1회(2026-12-19, 8.5/10: 치명 0·중대 1·경미 16)의 지적은 전건 수정했고, 수정본 추가 재감사·인간 동료심사는 없습니다. 이 연구는 CPU만 사용하며 언어모형·현장 데이터·인간 피험자를 쓰지 않았고 모든 수치는 양식화된 모수에 조건부입니다.</p>
+      </div>
+      <div class="only-en">
+        <p>A recommender or conversational AI learns from the people it serves while those people learn from it. We model this loop in the mean field as an update of user alignment m in two symmetric camps: a confirmation-biased response β(1−c)m, an AI bias with a linear echo term ν<sub>0</sub>m and an engagement amplification (1−b)ν<sub>2</sub>m³, and cross-cutting exposure η+eχ. The deterministic mean field reduces to the scalar fixed-point equation <strong>m = tanh(c<sub>0</sub>m + c<sub>2</sub>m³)</strong>, with linear loop gain c<sub>0</sub> = β(1−c) + δ(1−d)ν<sub>0</sub> − η − eχ and engagement gain c<sub>2</sub> = δ(1−d)(1−b)ν<sub>2</sub>. The moderate consensus loses stability at the pitchfork line <strong>R<sub>c</sub> = 1</strong> (baseline c<sub>0</sub> = 0.94 lies below it, in the bistable region), and the pitchfork is supercritical for c<sub>2</sub> &lt; 1/3 and subcritical for c<sub>2</sub> &gt; 1/3, with a tricritical point at (c<sub>0</sub>, c<sub>2</sub>) = (1, 1/3). A locked-in state exists if and only if c<sub>0</sub> stays above the parametric fold curve c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>). At the baseline (β = 0.50, δ = 0.60, ν<sub>0</sub> = 0.90, ν<sub>2</sub> = 1.20, η = 0.10, χ = 0.40) the fold is at c<sub>0</sub><sup>sn</sup> = 0.8861, the hysteresis window has width 0.1139, the locked-in branch is x<sub>hi</sub> = 0.8346 with separatrix x<sub>lo</sub> = 0.4157, a one-off shock escapes if it exceeds Δ<sub>esc</sub> = 0.4189, and a constant exposure asymmetry of only h<sub>tip</sub> = 0.00923 tips the neutral state to the locked branch (a jump of 90.4 times the bias). The closed-form thresholds of the four interventions — diversity injection d, exposure balancing e, confidence decay c and echo-chamber blocking b — are d* = 0.0616, e* = 0.1347, c* = 0.1078, b* = 0.1713 singly (onset thresholds d<sub>on</sub> = 0.0741, e<sub>on</sub> = 0.1000, c<sub>on</sub> = 0.0667 at c<sub>0</sub> = 1.04), the fold boundary c<sub>0</sub>(θ) = c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>(θ)) with the straight line χe + βc ≥ 0.0539 for the two linear levers in combination, and a KKT water-filling mixture with saturating session diversity D(θ) = Σ<sub>i</sub>[1 − (1 − θ<sub>i</sub>)<sup>m<sub>i</sub></sup>] (at budget 0.5: D* = 3.3164, θ = (0.3227, 0.4930, 0.7523, 0.1921), λ = 2.7528, a 5.3% gain over 3.1499 equal). Every closed form is checked by 11 independent numerical verification groups (2412 checks) and by 210 conditions × 30 seeds in two CPU environments (161 mean-field, 49 agent-based), with largest locked-branch deviation 0.0023 and neutral-state noise floor up to 0.0157. One third-party adversarial audit (2026-12-19, 8.5/10: 0 critical, 1 major, 16 minor) found defects that are all fixed; there is no further re-audit of the revised version and no human peer review. The study is CPU-only, uses no language model, field data or human subjects, and every number is conditional on stylised parameters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="wrap">
+      <h2><span class="t-ko">핵심 수치</span><span class="t-en">Key numbers</span></h2>
+      <ul class="stats">
+        <li>
+          <span class="stat-value">0.8861 · 0.4189</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 2·3(접힘 곡선과 탈출).</strong> 기준점 c<sub>0</sub> = 0.94, c<sub>2</sub> = 0.72에서 접힘은 c<sub>0</sub><sup>sn</sup> = 0.8861(창 폭 0.1139, 접힘 진폭 x<sub>sn</sub> = 0.6927, 역함수 c<sub>2</sub><sup>sn</sup>(0.94) = 0.5967)이고, 고착 분기 x<sub>hi</sub> = 0.8346과 분지 경계 x<sub>lo</sub> = 0.4157이 떨어져 있습니다. 한 번의 충격 임계는 Δ<sub>esc</sub> = x<sub>hi</sub> − x<sub>lo</sub> = 0.4189이며, Δ<sub>esc</sub> &lt; Δ &lt; x<sub>hi</sub> + x<sub>lo</sub>일 때만 중도로 가고 그보다 크면 반대 진영 고착(−x<sub>hi</sub>)으로 갑니다. 접힘 항등식 잔차 4.0e-7</span><span class="t-en"><strong>Propositions 2 and 3 (fold curve and escape).</strong> At the baseline c<sub>0</sub> = 0.94, c<sub>2</sub> = 0.72 the fold is at c<sub>0</sub><sup>sn</sup> = 0.8861 (window width 0.1139, fold amplitude x<sub>sn</sub> = 0.6927, inverse c<sub>2</sub><sup>sn</sup>(0.94) = 0.5967), with the locked branch x<sub>hi</sub> = 0.8346 and the separatrix x<sub>lo</sub> = 0.4157. A one-off shock threshold is Δ<sub>esc</sub> = x<sub>hi</sub> − x<sub>lo</sub> = 0.4189; it sends the trajectory to the neutral state only for Δ<sub>esc</sub> &lt; Δ &lt; x<sub>hi</sub> + x<sub>lo</sub> and to the opposite locked state (−x<sub>hi</sub>) above that. Fold identity residual 4.0e-7</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.00923 · 90.4×</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 3(전도 장).</strong> 중도 상태에서 시작해 지속 노출 비대칭 h가 h<sub>tip</sub> = 0.00923을 넘으면 정렬이 x<sub>hi</sub>로 도약합니다(치우침의 90.4배). 이는 기준점에서 h(m) = artanh(m) − c<sub>0</sub>m − c<sub>2</sub>m³의 국소 최대값이며, m<sub>a</sub> = 0.2333 &lt; x<sub>lo</sub>입니다. 검증 잔차 1.3e-6, 충격 임계 이분 잔차 1.4e-15</span><span class="t-en"><strong>Proposition 3 (tipping field).</strong> From the neutral state, a constant exposure asymmetry h above h<sub>tip</sub> = 0.00923 tips the alignment to x<sub>hi</sub> (a jump of 90.4 times the bias). It is the local maximum of h(m) = artanh(m) − c<sub>0</sub>m − c<sub>2</sub>m³ at the baseline, with m<sub>a</sub> = 0.2333 &lt; x<sub>lo</sub>. Verification residual 1.3e-6, shock bisection residual 1.4e-15</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0616 / 0.1078 / 0.1347 / 0.1713</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 4(단일 개입 임계).</strong> 기준점의 고착 제거 임계는 다양성 주입 d* = 0.0616, 신뢰도 감쇠 c* = 0.1078, 노출 균형 e* = 0.1347, 반향실 차단 b* = 0.1713입니다. 다양성 주입은 두 이득을 함께 줄여 가장 작고, 반향실 차단은 몰입만 줄여 가장 크며 c<sub>0</sub> &gt; 1에서는 단독으로 고착을 없애지 못합니다(c<sub>0</sub> = 1에서는 b* = 1 − (1/3)/c<sub>2</sub>). 고결합 영역(β = 0.60, c<sub>0</sub> = 1.04)의 발단 임계는 d<sub>on</sub> = 0.0741, e<sub>on</sub> = 0.1000, c<sub>on</sub> = 0.0667</span><span class="t-en"><strong>Proposition 4 (single-lever thresholds).</strong> At the baseline the lock-in removal thresholds are d* = 0.0616 (diversity injection), c* = 0.1078 (confidence decay), e* = 0.1347 (exposure balancing) and b* = 0.1713 (echo-chamber blocking). Diversity injection moves both gains and is the smallest; echo-chamber blocking moves only the engagement gain, is the largest, and cannot remove lock-in alone when c<sub>0</sub> &gt; 1 (at c<sub>0</sub> = 1 it is b* = 1 − (1/3)/c<sub>2</sub>). In the high-coupling regime (β = 0.60, c<sub>0</sub> = 1.04) the onset thresholds are d<sub>on</sub> = 0.0741, e<sub>on</sub> = 0.1000, c<sub>on</sub> = 0.0667</span></span>
+        </li>
+        <li>
+          <span class="stat-value">3.3164 · 5.3%</span>
+          <span class="stat-note"><span class="t-ko"><strong>명제 5·6(조합 경계와 KKT 물 채우기).</strong> 조합은 c<sub>0</sub>(θ) ≤ c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>(θ))일 때 고착을 푸는데, 노출 균형·신뢰도 감쇠 두 선형 레버는 직선 χe + βc ≥ 0.0539가 되어 더해집니다. 예산 B = 0.5에서 최적 배분은 θ = (0.3227, 0.4930, 0.7523, 0.1921), λ = 2.7528, D* = 3.3164로 균등 배분 3.1499보다 0.1665(5.3%) 높습니다. B = 0.05에서는 d·b가 비활성(θ<sub>E</sub> = 0.2963, θ<sub>C</sub> = 0.0803, D* = 0.9815, λ = 10.219); B = 1에서는 D* = 3.9636, θ<sub>D</sub> = 0.7692, λ = 0.3197. KKT 잔차 2.0e-10</span><span class="t-en"><strong>Propositions 5 and 6 (combined boundary and KKT water-filling).</strong> A mix removes lock-in iff c<sub>0</sub>(θ) ≤ c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>(θ)); the two linear levers add on the straight line χe + βc ≥ 0.0539. At budget B = 0.5 the optimum is θ = (0.3227, 0.4930, 0.7523, 0.1921), λ = 2.7528, D* = 3.3164 against 3.1499 for equal spending, a gain of 0.1665 (5.3%). At B = 0.05, d and b are inactive (θ<sub>E</sub> = 0.2963, θ<sub>C</sub> = 0.0803, D* = 0.9815, λ = 10.219); at B = 1, D* = 3.9636, θ<sub>D</sub> = 0.7692, λ = 0.3197. KKT residual 2.0e-10</span></span>
+        </li>
+        <li>
+          <span class="stat-value">0.0023 · 0.0157</span>
+          <span class="stat-note"><span class="t-ko"><strong>210개 조건 × 30시드.</strong> 두 CPU 환경(평균장 161, 에이전트 49)에서 고착 분기 최대 절대 편차는 0.0023(평균장 0.0016, 에이전트 0.0023), 중도 상태 잡음 바닥은 최대 0.0157입니다. 부호 일관 잔차는 평균장 −2.4e-4(73% 음수), 에이전트 −6.5e-4(100% 음수)로 시드 잡음이 아닌 계통 편차이며, 부트스트랩 구간은 고착 쌍 72/108(66.7%), 정확히 0인 예측 0/89만 포함합니다. KKT 훑기에서 480만 세션</span><span class="t-en"><strong>210 conditions × 30 seeds.</strong> In the two CPU environments (161 mean-field, 49 agent-based) the largest absolute deviation on locked branches is 0.0023 (mean-field 0.0016, agent-based 0.0023), and the neutral-state noise floor reaches 0.0157. The sign-consistent residual is −2.4e-4 in the mean field (73% negative) and −6.5e-4 agent-based (100% negative), a systematic bias rather than seed scatter; bootstrap intervals cover 72/108 (66.7%) locked pairs and 0/89 exact-zero predictions. The KKT sweep runs 4.8M sessions</span></span>
+        </li>
+        <li>
+          <span class="stat-value">2412 · 45 · 260</span>
+          <span class="stat-note"><span class="t-ko"><strong>검증·감사.</strong> 이론 독립 검증 11개 묶음 2412검사 전부 통과(분기 4.2e-15, 스케일링 1.9e-4, 히스테리시스 4.0e-4, 충격 1.4e-15, 전도 1.3e-6, KKT 2.0e-10, 몬테카를로 1.25 SE), pytest 45개 통과, 수치 감사 PASS(불일치 0, 매크로 106·표 10·수식 주장 18·22쪽 PDF), 서지 25/25(arXiv 2·DOI 23), 210개 part 출처 해시 PASS, 병합 JSON SHA-256 6c43767d…076c946, ZIP 260개 항목 <code>testzip()</code> clean, Tectonic 경고 0</span><span class="t-en"><strong>Verification and audit.</strong> 11 independent theory-verification groups with 2412 checks all pass (branch 4.2e-15, scaling 1.9e-4, hysteresis 4.0e-4, shock 1.4e-15, tipping 1.3e-6, KKT 2.0e-10, Monte-Carlo 1.25 SE), 45 pytest tests, number audit PASS (0 mismatches; 106 macros, 10 tables, 18 formula claims, 22-page PDF), bibliography 25/25 (2 arXiv, 23 DOI), part provenance PASS for all 210 parts, merged JSON SHA-256 6c43767d…076c946, a 260-entry ZIP with <code>testzip()</code> clean and 0 Tectonic warnings</span></span>
+        </li>
+        <li>
+          <span class="stat-value">8.5 / 10</span>
+          <span class="stat-note"><span class="t-ko"><strong>제3자 적대적 독립검증.</strong> 2026-12-19, 별도 독립검증 에이전트가 격리 사본에서 감사: <strong>8.5/10</strong>, 치명 0·중대 1·경미 16, 조건부 공개 가능(과학적 결함·재현 실패 없음, 문서 문구 수정 권고). 지적 17건은 전건 수정했다(<code>audit_response.md</code>): 국문 요약 상태 줄(수치·해시) 갱신, 매크로 누출, README·색인의 잔존 수치, 명제 경계·증명 문구, 그림 2·4·6, 상향 히스테리시스 검사. <strong>수정본 추가 재감사와 인간 동료심사는 없다</strong></span><span class="t-en"><strong>Third-party adversarial independent verification.</strong> 2026-12-19, a separate independent verification agent audited an isolated copy: <strong>8.5/10</strong>, 0 critical, 1 major, 16 minor, conditionally public (no scientific defect or reproduction failure; text fixes required). All 17 findings are fixed (<code>audit_response.md</code>): the Korean-summary status line (counts and hash), a leaked macro, stale README/index numbers, proposition boundary and proof wording, Figures 2, 4 and 6, and the upward hysteresis check. <strong>There is no further re-audit of the revised version and no human peer review</strong></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <h2><span class="t-ko">그림</span><span class="t-en">Figures</span></h2>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig1-pitchfork.png">
+          <img src="../assets/figures/coevolution-fig1-pitchfork.png" width="1105" height="729" loading="lazy"
+             alt="선형 고리 이득 c0에 대한 정렬 크기 |m|: 초임계 분기(검은 선), 아임계 분기 c2 = 0.72(파란 선, 점선은 불안정 분지 경계), 측정 평균(원). / Alignment magnitude |m| against the linear loop gain c0: supercritical branch (black), subcritical branch c2 = 0.72 (blue, dashed unstable separatrix), measured means (circles).">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 1.</strong> 순서변수 |m| 대 선형 고리 이득 c<sub>0</sub>. 검은 선은 초임계 분기(c<sub>2</sub> = 0), 파란 선은 기준 c<sub>2</sub> = 0.72의 아임계 분기(안정한 높은 분기와 점선의 불안정 분지 경계)이고, 원은 표 1·2의 30시드 측정 평균입니다. 피치포크 선은 c<sub>0</sub> = 1, 아임계 곡선의 접힘은 c<sub>0</sub><sup>sn</sup> = 0.8861입니다.</span>
+          <span class="t-en"><strong>Figure 1.</strong> Order parameter |m| against the linear loop gain c<sub>0</sub>. Black: supercritical branch c<sub>2</sub> = 0; blue: subcritical branch at the baseline c<sub>2</sub> = 0.72 (stable high branch and dashed unstable separatrix). Circles are the measured means (30 seeds) of Tables 1 and 2. The pitchfork line is at c<sub>0</sub> = 1 and the fold of the subcritical curve is at c<sub>0</sub><sup>sn</sup> = 0.8861.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig2-hysteresis.png">
+          <img src="../assets/figures/coevolution-fig2-hysteresis.png" width="1785" height="661" loading="lazy"
+             alt="(a) (c0,c2) 평면의 접힘 곡선과 삼중임계점 (1,1/3), 측정 조건 마커, 기준점; (b) c2 = 0.72에서의 히스테리시스 고리(잡음 있는 상향·하향 스윕). / (a) Fold curve in the (c0,c2) plane with the tricritical point (1,1/3), measured conditions and the baseline; (b) hysteresis loop at c2 = 0.72 with noisy upward and downward sweeps.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 2.</strong> 접힘 곡선과 히스테리시스. (a) (c<sub>0</sub>, c<sub>2</sub>) 평면의 접힘 곡선 (c<sub>0</sub><sup>sn</sup>(x), c<sub>2</sub><sup>sn</sup>(x))는 삼중임계점 (1, 1/3)에서 시작하고, 곡선의 왼쪽 위에서 고착 상태가 존재하며 c<sub>0</sub> &lt; 1인 영역이 이중안정 창입니다. 원은 표 3의 조건입니다. (b) c<sub>2</sub> = 0.72에서의 결정론적 사상의 히스테리시스 고리: 잡음(10<sup>−3</sup>)이 있는 상향 스윕은 c<sub>0</sub> = 1에서 켜지고, 하향 스윕은 c<sub>0</sub><sup>sn</sup> = 0.8861까지 고착 상태를 유지합니다.</span>
+          <span class="t-en"><strong>Figure 2.</strong> Fold curve and hysteresis. (a) The fold curve (c<sub>0</sub><sup>sn</sup>(x), c<sub>2</sub><sup>sn</sup>(x)) in the (c<sub>0</sub>, c<sub>2</sub>) plane starts at the tricritical point (1, 1/3); above-left of the curve the locked-in state exists, and for c<sub>0</sub> &lt; 1 that region is the bistable window. Circles are the conditions of Table 3. (b) Hysteresis loop of the map at c<sub>2</sub> = 0.72: the noisy upward sweep (noise 10<sup>−3</sup>) lights at c<sub>0</sub> = 1 and the downward sweep keeps the locked-in state down to c<sub>0</sub><sup>sn</sup> = 0.8861.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig3-thresholds.png">
+          <img src="../assets/figures/coevolution-fig3-thresholds.png" width="1801" height="661" loading="lazy"
+             alt="(a) (c0,c2) 평면에서 네 단일 레버의 임계 이동과 기준점, (b) 선형 조합 경계와 시뮬레이션 혼합. / (a) Single-lever threshold moves in the (c0,c2) plane from the baseline; (b) linear combined boundary with simulated mixes.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 3.</strong> 개입 임계. (a) (c<sub>0</sub>, c<sub>2</sub>) 평면의 접힘 곡선과 기준점 (0.94, 0.72), 네 임계 이동 d* = 0.0616, e* = 0.1347, c* = 0.1078, b* = 0.1713. (b) 선형 조합 경계 χe + βc = c<sub>0</sub> − c<sub>0</sub><sup>sn</sup> = 0.0539와 표 5의 시뮬레이션 혼합(경계 양쪽).</span>
+          <span class="t-en"><strong>Figure 3.</strong> Intervention thresholds. (a) Single-lever boundaries in the (c<sub>0</sub>, c<sub>2</sub>) plane (fold curve) with the baseline (0.94, 0.72) and the four threshold moves d* = 0.0616, e* = 0.1347, c* = 0.1078, b* = 0.1713. (b) Linear combined boundary χe + βc = c<sub>0</sub> − c<sub>0</sub><sup>sn</sup> = 0.0539 with the simulated combined mixes of Table 5 on both sides.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig4-escape.png">
+          <img src="../assets/figures/coevolution-fig4-escape.png" width="1785" height="662" loading="lazy"
+             alt="(a) 한 번의 충격 Δ 뒤 결정론적 최종 |m|(왼쪽 축)과 탈출 시드 비율(오른쪽 축, 마커), Δesc = 0.4189; (b) 지속 노출 비대칭 h에 대한 정상 |m|, h_tip = 0.00923과 기준점 선형 응답. / (a) Deterministic final |m| after a one-off shock (left axis) and measured escaped fraction (right axis, markers), Δesc = 0.4189; (b) steady |m| against constant exposure asymmetry h, h_tip = 0.00923 and the baseline linear response.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 4.</strong> 기준점의 탈출 임계. (a) x<sub>hi</sub> = 0.8346에서 한 번의 충격 Δ를 준 뒤 결정론적 최종 정렬 |m|(실선, 왼쪽 축): Δ<sub>esc</sub> = 0.4189의 계단이 고착 분기와 중도 상태를 가릅니다. 마커(오른쪽 축)는 표 6의 30시드 탈출 비율입니다. (b) 지속 노출 비대칭 h: h<sub>tip</sub> = 0.00923 아래에서 중도 분기는 기준점 c<sub>0</sub> = 0.94의 선형 증폭 16.7(점선)에 가깝게 약하게 반응하고, 그 위에서 x<sub>hi</sub>로 도약합니다.</span>
+          <span class="t-en"><strong>Figure 4.</strong> Escape thresholds at the baseline. (a) Final alignment |m| of the deterministic map after a one-off shock Δ from x<sub>hi</sub> = 0.8346 (solid curve, left axis): the step at Δ<sub>esc</sub> = 0.4189 separates the locked branch from the neutral state. Markers (right axis) are the measured escaped fractions of Table 6. (b) Constant exposure asymmetry h: below h<sub>tip</sub> = 0.00923 the neutral branch responds weakly, close to the linear amplification 16.7 of the baseline c<sub>0</sub> = 0.94 (dotted), and above it the state jumps to x<sub>hi</sub>.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig5-kkt.png">
+          <img src="../assets/figures/coevolution-fig5-kkt.png" width="1783" height="661" loading="lazy"
+             alt="(a) 가치함수 D*(B)와 균등 분할·최선 단일 레버 곡선, 측정값; (b) 예산에 따른 최적 배분과 승수 λ. / (a) Value function D*(B) against the equal-split and best-single-lever curves with measured points; (b) optimal mix and multiplier λ against the budget.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 5.</strong> 비용–다양성 최적. (a) 가치함수 D*(B)와 기준 비용·슬롯에서의 균등 분할·최선 단일 레버 곡선, 표 7의 시뮬레이션 측정값. (b) 예산에 따른 최적 배분 θ*(B): 예산이 작을 때 활성 집합이 줄어듭니다(B = 0.05에서 θ<sub>D</sub> = θ<sub>B</sub> = 0). 점선은 승수 λ.</span>
+          <span class="t-en"><strong>Figure 5.</strong> The cost–diversity optimum. (a) The value function D*(B) against the equal-split and best-single-lever curves for the baseline costs and slots, with the simulated diversities of Table 7. (b) The optimal mix θ*(B) as the budget grows; the active set shrinks at small B (θ<sub>D</sub> = θ<sub>B</sub> = 0 at B = 0.05). Dashed: multiplier λ.</span>
+        </figcaption>
+      </figure>
+      <figure class="figure-pair">
+        <a href="../assets/figures/coevolution-fig6-validation.png">
+          <img src="../assets/figures/coevolution-fig6-validation.png" width="1785" height="661" loading="lazy"
+             alt="(a) 닫힌 해 종점 예측이 있는 202개 조건의 측정 대 예측 산점도(충격 14조건 포함); (b) 측정 빼기 닫힌 해 잔차 히스토그램. / (a) Measured against closed-form endpoint for the 202 conditions with such a prediction (including 14 shock conditions); (b) histogram of the signed residual.">
+        </a>
+        <figcaption>
+          <span class="t-ko"><strong>그림 6.</strong> 전체 일치. (a) 닫힌 해 종점 예측이 있는 202개 조건(환경 A·B, 각 30시드; 충격 14조건은 충격 후 종점으로 포함)의 측정 대 예측: 점선 대각선이 정확 일치입니다. (b) 부호 있는 잔차(측정 − 닫힌 해)의 히스토그램. 가장 큰 잔차는 피치포크 선 바로 아래 중도 상태에서 susceptibility (0.94)에 의해 잡음이 증폭된 곳에 있습니다.</span>
+          <span class="t-en"><strong>Figure 6.</strong> Overall agreement. (a) Measured against closed-form prediction for the 202 conditions with a closed-form endpoint (environments A and B, 30 seeds each; the 14 shock conditions enter at their post-shock endpoint): the dashed diagonal is exact agreement. (b) Histogram of the signed residual measured minus closed form. The largest residuals sit in the neutral state just below the pitchfork line, where the noise is amplified by the susceptibility.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2><span class="t-ko">검증 상태</span><span class="t-en">Validation status</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th><span class="t-ko">항목</span><span class="t-en">Item</span></th><th><span class="t-ko">상태 · 근거</span><span class="t-en">Status · evidence</span></th></tr>
+          </thead>
+          <tbody>
+          <tr><td><span class="t-ko">핵심 실험 210개 조건 × 30시드</span><span class="t-en">core simulation, 210 conditions × 30 seeds</span></td><td><span class="t-ko">실측(CPU). 평균장 환경 A 161개 조건(시드당 1,600턴), 에이전트 기반 환경 B 49개 조건(진영당 800에이전트, 시드당 700턴), 시드 기저 2026121916, KKT 훑기 480만 세션, part마다 코드·조건·내용물 SHA-256 봉인(<code>--check</code> PASS), 병합 JSON SHA-256 6c43767d…076c946</span><span class="t-en">measured on CPU: 161 mean-field environment-A conditions (1,600 turns per seed) and 49 agent-based environment-B conditions (800 agents per camp, 700 turns per seed), seed base 2026121916, 4.8M sessions in the KKT sweep, every part sealed with code, condition and payload SHA-256 (<code>--check</code> PASS), merged JSON SHA-256 6c43767d…076c946</span></td></tr>
+          <tr><td><span class="t-ko">이론 대 측정 일치</span><span class="t-en">theory against measurement</span></td><td><span class="t-ko">고착 분기 최대 절대 편차 0.0023(평균장 0.0016, 에이전트 0.0023), 중도 상태 잡음 바닥 최대 0.0157. 부호 일관 잔차 −2.4e-4(평균장, 73% 음수)·−6.5e-4(에이전트, 100% 음수)는 계통 편차이며, 부트스트랩 구간 포함률은 고착 쌍 72/108(66.7%), 정확히 0인 예측 0/89</span><span class="t-en">largest absolute deviation on locked branches 0.0023 (mean-field 0.0016, agent-based 0.0023); neutral-state noise floor up to 0.0157. The sign-consistent residual −2.4e-4 (mean-field, 73% negative) and −6.5e-4 (agent-based, 100% negative) is a systematic bias; bootstrap coverage is 72/108 (66.7%) locked pairs and 0/89 exact-zero predictions</span></td></tr>
+          <tr><td><span class="t-ko">이론 검증 그룹</span><span class="t-en">theory verification groups</span></td><td><span class="t-ko">11개 그룹 2412개 검사 전부 통과(<code>src/verify_theory.py</code>: 고정점 격자 반복, 이분법, 안정성 스윕, 히스테리시스·충격·전도 직접 시뮬레이션, 무작위 조합 400개 분류, 예산 단체 탐색·좌표 상승, 몬테카를로 점검). 잔차: 분기 4.2e-15, 스케일링 1.9e-4, 접힘 4.0e-7, 안정성 6.7e-16, 히스테리시스 4.0e-4, 충격 1.4e-15, 전도 1.3e-6, 임계 2.8e-8, 조합 0, KKT 2.0e-10</span><span class="t-en">11 groups, 2412 checks, all pass (<code>src/verify_theory.py</code>: grid iteration, bisection, stability sweeps, direct hysteresis, shock and field-tipping simulations, 400 random mix classifications, budget-simplex search and coordinate ascent, Monte-Carlo spot check). Residuals: branch 4.2e-15, scaling 1.9e-4, fold 4.0e-7, stability 6.7e-16, hysteresis 4.0e-4, shock 1.4e-15, tipping 1.3e-6, thresholds 2.8e-8, combined 0, KKT 2.0e-10</span></td></tr>
+          <tr><td><span class="t-ko">단위 테스트</span><span class="t-en">unit tests</span></td><td><span class="t-ko">45개 통과(<code>python3 -m pytest -q tests</code>), 닫힌 해·접힘 곡선과 역함수·안정성 경계·탈출·전도·개입 임계·조합 경계와 단조성·KKT 조건과 모서리·part 출처 게이트·저장 결과 포함</span><span class="t-en">45 passed (<code>python3 -m pytest -q tests</code>), covering closed forms, the fold curve and its inverses, stability edges, escape and tipping, intervention thresholds, the combined boundary and monotonicity, KKT conditions and corners, part provenance and the stored results</span></td></tr>
+          <tr><td><span class="t-ko">결정론 재실행 · part 출처 게이트</span><span class="t-en">deterministic replay · part provenance gate</span></td><td><span class="t-ko">전수 <code>--force</code> 재실행으로 210조건 재생성, 병합 JSON 바이트 동일(SHA-256 6c43767d…076c946). 모든 part가 코드·조건·내용물 SHA-256을 기록하고 <code>--check</code> PASS(여섯 가지 변조 시험은 저장소 테스트에 포함). 봉인은 키 없는 해시로, 측정값을 고치고 다시 봉인하는 악의적 재봉인은 탐지하지 못한다(문서화된 한계)</span><span class="t-en">a full <code>--force</code> replay regenerated all 210 conditions with a byte-identical merged JSON (SHA-256 6c43767d…076c946). Every part records code, condition and payload SHA-256; <code>--check</code> PASS (six tamper tests in the suite). The seals are unkeyed, so a resealed measurement edit is a documented limitation</span></td></tr>
+          <tr><td><span class="t-ko">수치 감사 · 컴파일</span><span class="t-en">number audit · compile</span></td><td><span class="t-ko">매크로 106 · 표 10 · 수식 주장 18개 · 22쪽 PDF, 불일치 0(PASS, 9게이트), 미사용 매크로 0. Tectonic 컴파일 경고 0, Overfull/Underfull 0, 미정의 참조 0, BibTeX 경고 0</span><span class="t-en">106 macros, 10 tables, 18 formula claims, 22-page PDF, 0 mismatches (PASS, 9 gates), 0 unused macros. Tectonic compile with 0 warnings, 0 Overfull/Underfull boxes, 0 undefined references and 0 BibTeX warnings</span></td></tr>
+          <tr><td><span class="t-ko">서지</span><span class="t-en">bibliography</span></td><td><span class="t-ko">arXiv·Crossref 1차 레코드와 대조한 25/25(arXiv 2 · DOI 23), 25편 모두 인용</span><span class="t-en">25/25 matched against arXiv and Crossref primary records (2 arXiv, 23 DOI), all 25 cited</span></td></tr>
+          <tr><td><span class="t-ko">패키지</span><span class="t-en">package</span></td><td><span class="t-ko">ZIP 260개 항목, <code>testzip() is None</code>, 항목별로 폴더와 바이트 동일(제3자 감사 보고서·응답서 포함)</span><span class="t-en">260 ZIP entries, <code>testzip() is None</code>, every entry byte-identical to the folder (including the third-party audit report and response)</span></td></tr>
+          <tr><td><span class="t-ko">제3자 AI 적대적 감사</span><span class="t-en">third-party AI adversarial audit</span></td><td><span class="t-ko">2026-12-19 <strong>8.5/10</strong>, 치명 0·중대 1·경미 16, 조건부 공개 가능. 결함 17건은 전건 수정·재검증(<code>audit_response.md</code>). 수정본 추가 재감사는 없음</span><span class="t-en">2026-12-19, <strong>8.5/10</strong>, 0 critical, 1 major, 16 minor, conditionally public. All 17 findings fixed and re-verified (<code>audit_response.md</code>); no further re-audit of the revised version</span></td></tr>
+          <tr><td><span class="t-ko">인간 동료심사 · 실제 LLM · 현장 데이터</span><span class="t-en">human peer review · real LLM · field data</span></td><td><span class="t-ko"><strong>미수행.</strong> 실측은 합성 CPU 모형의 시뮬레이션이며 언어모형·프롬프트·인간 피험자·현장 데이터·LLM API·GPU는 쓰지 않았다. 두 CPU 환경은 코드 경로와 난수 스트림은 독립이지만 같은 수학적 모형을 구현한다</span><span class="t-en"><strong>not run.</strong> The measurements are CPU simulations of a synthetic model; no language model, prompt, human subject, field data, LLM API or GPU was used. The two CPU environments are independent in code path and random streams but implement the same mathematical model</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="t-ko">범위 경고: 모든 수치는 양식화된 대칭 2진영 평균장 모형과 예시 매개변수(β = 0.50, δ = 0.60, ν<sub>0</sub> = 0.90, ν<sub>2</sub> = 1.20, η = 0.10, χ = 0.40, c<sub>0</sub> = 0.94, c<sub>2</sub> = 0.72, KKT 비용·슬롯 예시값) 안의 값이며, 어떤 배포 시스템에 대한 예측이 아니라 추천기·비서의 되먹임 정책을 설계하고 감사할 때 바뀌어야 할 결정입니다.</span><span class="t-en">Scope warning: every number is a property of a stylised symmetric two-camp mean-field model with illustrative parameters (β = 0.50, δ = 0.60, ν<sub>0</sub> = 0.90, ν<sub>2</sub> = 1.20, η = 0.10, χ = 0.40, c<sub>0</sub> = 0.94, c<sub>2</sub> = 0.72, illustrative KKT costs and slots), not a prediction for any deployed system: they are the design decisions that should change when a recommender or assistant feedback policy is built or audited.</span></p>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2><span class="t-ko">검증과 수정 기록</span><span class="t-en">Verification and corrections</span></h2>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">제3자 감사(8.5/10)에서 찾아 고친 것</span><span class="t-en">What the third-party audit (8.5/10) found and we fixed</span></h3>
+        <p>
+          <span class="t-ko">별도의 제3자 AI 검증 에이전트가 2026-12-19에 격리 사본에서 전수 감사해 <strong>8.5/10</strong>, 치명 0건·중대 1건·경미 16건, <strong>조건부 공개 가능</strong>(과학적 결함·재현 실패 없음)으로 판정했다. <strong>중대 1건(M-01)</strong>: 국문 요약의 상단 상태 줄과 서두에 직전 수치(2369검사·테스트 44개)와 직전 SHA-256이 남아 실제 산출물과 모순됐다 → 2412검사, 45개, 현재 해시 <code>6c43767d…076c946</code>로 갱신하고 제3자 감사 사실을 반영했다. <strong>경미 16건</strong> 중 핵심은: 결론 절의 원시 LaTeX 매크로 누출(m-01), README·색인의 잔존 분기 잔차 7.8e-16 → 4.2e-15(m-02), 명제 1(i)의 경계 조건 |F′(0)| &lt; 1, 명제 1(ii)·1(iii)·3(i)·4(b)·5(iii)의 증명·경계 문구와 지연 AI 야코비안의 고유값 곱(m-03~m-09), 그림 4(a)의 이중 축과 캡션(m-10), 그림 4(b) 기준선을 기준점 선형 응답 16.7h로 정정(m-11), 그림 2(b) 범례(m-12), 공허했던 상향 히스테리시스 검사를 잡음 기반 실제 검사로 보완(m-13), 그림 6 제목·캡션에 충격 14조건 명시(m-14), 히스테리시스·스케일링 검사 간격을 좁혀 잔차 2.0e-3→4.0e-4·1.8e-3→1.9e-4(m-15), 초록·서론의 “모든 임계값”을 분기 임계값으로 한정(m-16). 핵심 과학 수치와 210조건의 실험 결과는 바뀌지 않았고(실험 코드 무변경, part 해시 그대로), 수정 뒤 전 게이트를 다시 돌렸다: pytest 45, 이론 검증 2412검사, 수치 감사 0불일치, 서지 25/25, 22쪽 PDF 재빌드, ZIP 260개 항목 재빌드. 항목별 응답은 <code>audit_response.md</code>에 있다.</span>
+          <span class="t-en">A separate third-party AI verification agent audited the study in an isolated copy on 2026-12-19 and scored it <strong>8.5/10</strong>: 0 critical, 1 major, 16 minor, <strong>conditionally public</strong> (no scientific defect or reproduction failure). <strong>One major item (M-01)</strong>: the Korean summary's status line and opening still carried the previous counts (2369 checks, 44 test functions) and SHA-256, contradicting the actual artefacts → updated to 2412 checks, 45, the current hash <code>6c43767d…076c946</code>, and the audit status. Among the <strong>16 minor items</strong>: a raw LaTeX macro leaked into the conclusion (m-01), a stale branch residual 7.8e-16 → 4.2e-15 in the README and index (m-02), boundary and proof wording for Propositions 1(i), 1(ii), 1(iii), 3(i), 4(b) and 5(iii) plus the eigenvalue product of the lagged-AI Jacobian (m-03 to m-09), the dual axis and caption of Figure 4(a) (m-10), the Figure 4(b) reference line corrected to the baseline linear response 16.7h (m-11), the Figure 2(b) legend (m-12), a vacuous upward hysteresis check replaced by a genuine noisy sweep (m-13), the Figure 6 title and caption noting the 14 shock conditions (m-14), tighter hysteresis and scaling checks (residuals 2.0e-3 → 4.0e-4 and 1.8e-3 → 1.9e-4, m-15), and the abstract/introduction claim limited to bifurcation thresholds (m-16). The core scientific numbers and the 210-condition experiments did not move (experiment code unchanged, part hashes identical); after the fixes every gate was re-run: 45 pytest tests, 2412 verification checks, number audit 0 mismatches, bibliography 25/25, a rebuilt 22-page PDF and a rebuilt 260-entry ZIP. The point-by-point response is <code>audit_response.md</code>.</span>
+        </p>
+      </div>
+      <div class="callout callout--honest">
+        <h3><span class="t-ko">검증이 덮는 것과 덮지 못하는 것</span><span class="t-en">What the verification covers and what it does not</span></h3>
+        <p>
+          <span class="t-ko">두 CPU 환경은 코드 경로·시드·난수 스트림은 독립이지만 모두 같은 수학적 모형을 구현하므로 일치는 산술·구현의 확인이지 모형 가정(대칭 두 진영, 스칼라 정렬, 1모수 개입, 양식화된 모수)의 독립적 증거가 아니다. 확인한 것은 재현성·산술·내부 정합성·패키지 위생이다. 기계적 감사는 <strong>잘못된 모형을 잡아내지 못한다.</strong> 또한 1차 감사는 수정 전 판본을 대상으로 했고, 수정본에 대한 추가 재감사와 인간 동료심사는 없다.</span>
+          <span class="t-en">The two CPU environments are independent in code path, seeds and random streams but both implement the same mathematical model, so their agreement confirms arithmetic and implementation, not the modelling assumptions (two symmetric camps, scalar alignment, one-parameter interventions, stylised parameters). What is observed is reproducibility, arithmetic, internal consistency and package hygiene. Mechanical auditing <strong>cannot catch a wrong model.</strong> The audit covered the version before the fixes; there is no further re-audit of the revised version and no human peer review.</span>
+        </p>
+      </div>
+      <p class="small">
+        <span class="t-ko">검증 도구: <code>python3 -m pytest -q tests</code> 45 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (2412 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 매크로 106/106, 표 10개, 22쪽 PDF 텍스트 0불일치, 수식 주장 18/18, 9개 게이트 PASS · <code>python3 src/experiments.py --check</code> part 출처 PASS · <code>python3 docs/validate_site.py --strict</code> 오류 0·경고 0 · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> ZIP 260개 항목, <code>testzip() is None</code>.</span>
+        <span class="t-en">Verification tools: <code>python3 -m pytest -q tests</code> 45 passed · <code>python3 src/verify_theory.py</code> 11/11 PASS (2412 checks) · <code>python3 src/verify_bib.py</code> 25/25 · <code>python3 src/check_numbers.py --json</code> 106/106 macros, 10 tables, a 22-page PDF with zero mismatches, 18/18 formula claims, 9 gates PASS · <code>python3 src/experiments.py --check</code> part provenance PASS · <code>python3 docs/validate_site.py --strict</code> zero errors and zero warnings · <code>platform/audit_repo.py</code> AUDIT PASS · <code>build_package.py</code> 260 ZIP entries, <code>testzip() is None</code>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <h2><span class="t-ko">실제 세계 가치와 영향력</span><span class="t-en">Real-world value and impact</span></h2>
+      <p>
+        <span class="t-ko"><strong>기전.</strong> 추천기와 사용자의 되먹임 고리는 선형 고리 이득 c<sub>0</sub>와 몰입 이득 c<sub>2</sub> 두 개로 요약되는 스칼라 재귀다. R<sub>c</sub> = 1의 피치포크가 불안정의 발단이고, 접힘 곡선 c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>)이 고착 상태의 경계이며, 고착은 R<sub>c</sub> 아래에서도 남고(히스테리시스) 작은 지속 비대칭(h<sub>tip</sub>)으로도 도달됩니다. 개입은 고리 이득(노출 균형, 신뢰도 감쇠, 부분적 다양성 주입) 또는 몰입 이득(반향실 차단, 부분적 다양성 주입)을 움직이고, 그 임계는 운용점에서 피치포크 선과 접힘 곡선까지의 거리다.</span>
+        <span class="t-en"><strong>Mechanism.</strong> A human–AI feedback loop is a scalar recursion whose fixed points are determined by two gains: the linear loop gain c<sub>0</sub> and the engagement gain c<sub>2</sub>. The pitchfork at R<sub>c</sub> = 1 is the onset of instability; the fold c<sub>0</sub><sup>sn</sup>(c<sub>2</sub>) is the boundary of the locked-in state, which survives below R<sub>c</sub> (hysteresis) and can be reached by a small steady asymmetry (h<sub>tip</sub>). Interventions act either on the loop gain (exposure balancing, confidence decay, partly diversity injection) or on the engagement gain (echo-chamber blocking, partly diversity injection), and their thresholds are the distances from the operating point to the pitchfork line and to the fold curve.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>누가 이득을 보는가.</strong> 순위·다양성·마찰 정책을 정하는 추천기·비서 운영자, 개입 충분성의 정량 기준이 필요한 신뢰·안전·정책 조직, 되먹임 고리 공시의 모델 기반 벤치마크가 필요한 감사자·규제자, 더 풍부한 모형의 최소 기준선이 필요한 연구자.</span>
+        <span class="t-en"><strong>Who benefits.</strong> Operators of recommenders and assistants who set ranking, diversity and friction policies; trust-and-safety and policy teams who need a quantitative sufficiency criterion for an intervention; auditors and regulators who want a model-based benchmark for feedback-loop disclosures; and researchers who need a minimal baseline for richer models.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>어떤 결정이 바뀌는가(측정된 모수 조건부).</strong> (i) 기록된 상호작용에서 c<sub>0</sub>와 c<sub>2</sub>를 측정하라 — 그것이 발단 아래인지, 이중안정 창인지, 고착인지를 결정한다. (ii) 개입은 R<sub>c</sub> = 1이 아니라 접힘에 맞춰 보정하라 — 이중안정 창에서는 고리 이득이 1 아래로 내려가도 인구는 양극화된 채 남는다. (iii) 창 안에서는 작은 지속 노출 비대칭을 위험으로 다뤄라 — h<sub>tip</sub>는 정렬 눈금의 약 1%일 수 있고 도약은 그 90배다. (iv) 레버는 메커니즘으로 골라라 — 다양성 주입(두 이득 모두)이 가장 작고, 반향실 차단(몰입 이득만)이 가장 크며 c<sub>0</sub> &gt; 1에서는 고착을 없애지 못하고, 노출 균형과 신뢰도 감쇠는 직선 위에서 더해진다. (v) 다양성 예산은 물 채우기로 배분하라 — 예산 0.5에서 최적 배분이 균등보다 5.3% 낫고, 예산이 작으면 값싸고 슬롯이 많은 레버만 활성이다.</span>
+        <span class="t-en"><strong>What decision changes (conditional on measured parameters).</strong> (i) Measure c<sub>0</sub> and c<sub>2</sub> from logged interactions; they decide whether the platform is below onset, in the bistable window or locked in. (ii) Calibrate an intervention to the fold, not to R<sub>c</sub> = 1: in the bistable window a loop gain below 1 still leaves the population polarised. (iii) Treat small persistent exposure asymmetries as hazards in the window: h<sub>tip</sub> can be about one per cent of the alignment scale while the jump is ~90 times the asymmetry. (iv) Choose levers by mechanism: diversity injection (both gains) has the smallest threshold, echo-chamber blocking (engagement only) the largest and cannot remove lock-in above c<sub>0</sub> = 1, and exposure balancing and confidence decay add on a straight line. (v) Allocate a diversity budget by water-filling: at budget 0.5 the optimum beats equal spending by 5.3%, and at small budgets only the cheap high-slot levers should be active.</span>
+      </p>
+      <p>
+        <span class="t-ko"><strong>아직 하지 못하는 것.</strong> 실제 배포된 추천기·비서에서 두 이득(c<sub>0</sub>, c<sub>2</sub>)을 측정해 예측한 접힘 위치를 대조하는 일이다. 모든 수치는 합성 CPU 모형과 양식화된 모수에 조건부이며, 언어모형·현장 데이터·인간 동료심사가 없다.</span>
+        <span class="t-en"><strong>What this does not yet do.</strong> Measure the two gains (c<sub>0</sub>, c<sub>2</sub>) on a deployed recommender or assistant and test the predicted fold location. Every number is conditional on a synthetic CPU model with stylised parameters, and there is no language model, field data or human peer review.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2><span class="t-ko">한계</span><span class="t-en">Limitations</span></h2>
+      <ul class="list">
+        <li><span class="t-ko">양식화된 대칭 2진영 평균장 모형이다. 스칼라 진영 정렬, 1모수 개입, 완전 연결된 두 진영을 쓰며 언어모형·프롬프트·인간 평가자·현장 데이터·네트워크 구조가 없고 매개변수는 가정값이다.</span><span class="t-en">The model is a stylised symmetric two-camp mean field with scalar alignment and one-parameter interventions; no language model, prompt, human rater, field data or network structure enters, and the parameters are assumed.</span></li>
+        <li><span class="t-ko">두 CPU 환경은 같은 수학적 모형을 구현한다(코드 경로·난수 스트림은 독립, 가정은 공유). 환경 B는 동질 인구다.</span><span class="t-en">The two CPU environments implement the same mathematical model (independent code paths and random streams, shared assumptions); environment B is a homogeneous population.</span></li>
+        <li><span class="t-ko">모든 시뮬레이션은 즉시 반응하는 AI(γ = 1)를 쓴다. 지연 AI 명제는 중도 안정 경계만 다루며 시뮬레이션하지 않았다.</span><span class="t-en">All simulations use an instant AI (γ = 1); the lagged-AI remark covers only the neutral stability boundary and is not simulated.</span></li>
+        <li><span class="t-ko">확률 시뮬레이션은 고착 분기에서 부호가 일관된 작은 하향 편차(평균장 −2.4e-4, 에이전트 −6.5e-4)와 중도 상태의 양의 잡음 바닥(최대 0.0157)을 보인다. 시드 산포로 만든 부트스트랩 구간이 이를 덮지 못하므로 논문은 구간 대신 편차를 보고한다.</span><span class="t-en">The stochastic environments show a sign-consistent downward bias on locked branches (−2.4e-4 in A, −6.5e-4 in B) and a positive noise floor in the neutral state (up to 0.0157); bootstrap intervals from seed scatter under-cover it, so the paper reports the bias, not the interval.</span></li>
+        <li><span class="t-ko">비용–다양성 모형은 선형 비용, 포화하는 세션 다양성, 레버 독립을 가정한다. 비용과 슬롯 수는 예시값이다.</span><span class="t-en">The cost–diversity model assumes linear costs, saturating session diversity and independent levers; costs and slot counts are illustrative.</span></li>
+        <li><span class="t-ko">봉인 해시는 키 없는 SHA-256이다. 조건·hyper 변경 후 재봉인은 레지스트리 대조로 잡히지만, 측정값을 고치고 모든 다이제스트를 다시 계산하는 악의적 재봉인은 탐지하지 못한다(문서화된 한계).</span><span class="t-en">The seals are unkeyed SHA-256 digests: a hyper or theory edit with a reseal is caught by the registry comparison, a resealed measurement edit is a documented limitation.</span></li>
+        <li><span class="t-ko">제3자 적대적 감사(2026-12-19, 8.5/10: 치명 0·중대 1·경미 16)가 수행되었고 지적 17건은 모두 수정했으나, <strong>수정본에 대한 추가 재감사와 인간 동료심사는 없고 검증은 저자 측 게이트에 머문다.</strong> 수치 감사는 일관성을 보장할 뿐 모형의 타당성을 보장하지 않는다.</span><span class="t-en">A third-party adversarial audit (2026-12-19, 8.5/10: 0 critical, 1 major, 16 minor) was performed and all 17 findings are fixed, but <strong>there is no further re-audit of the revised version, no human peer review, and the verification remains author-side.</strong> The number audit guarantees consistency, not model validity.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <h2><span class="t-ko">인용 정보</span><span class="t-en">Cite this</span></h2>
+      <p class="note"><span class="t-ko">TechforHuman (@NewtechforLife). <em>Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution.</em> Independent Researcher, 19 December 2026.</span><span class="t-en">TechforHuman (@NewtechforLife). <em>Echoes That Learn: Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and Intervention in Human–AI Co-evolution.</em> Independent Researcher, 19 December 2026.</span></p>
+      <p class="note"><span class="t-ko">AI 활용: 저자의 지시 아래 AI 에이전트가 모형 정식화, 구현, 실험, 분석, 그림, 표, 원고 초안, 수치 검증을 수행했고 저자가 검토하고 책임을 진다.</span><span class="t-en">AI use: an AI agent performed the model formulation, implementation, experiments, analysis, figures, tables, drafting and number verification under the author's direction; the author reviewed the work and takes responsibility for it.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span class="t-ko">© 2026 TechforHuman (@NewtechforLife) · 독립 연구자 · 0원·CPU 원칙</span><span class="t-en">© 2026 TechforHuman (@NewtechforLife) · Independent Researcher · zero-cost, CPU-only</span></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,960 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\shahash}{SHA-256}
+
+\input{macros}
+
+\title{\bf Echoes That Learn:\\[2pt]
+\large Closed-Form Thresholds for Bias Amplification, Polarization Lock-in and
+Intervention in Human--AI Co-evolution}
+\author{TechforHuman (@NewtechforLife) $\cdot$ Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A recommender or conversational AI learns from the people it serves while those people
+learn from it. We model this loop in the mean field as a user alignment $m$ whose
+update is a confirmation-biased response to an AI bias $a$, with an AI gain that has a
+linear echo term $\nu_0 m$ and an engagement amplification $\nu_2 m^3$. The
+deterministic mean field reduces to the scalar fixed-point equation
+$m=\tanh(c_0m+c_2m^3)$, where the linear loop gain is
+$c_0=\beta(1-c)+\delta(1-d)\nu_0-\eta-e\chi$ and the engagement gain is
+$c_2=\delta(1-d)(1-b)\nu_2$. We prove that the moderate consensus loses stability at the
+pitchfork line $R_c=1$ (baseline $c_0=\HacCzero$ lies below it, in the bistable
+region), that the pitchfork is supercritical for $c_2<1/3$ and subcritical for
+$c_2>1/3$ with a tricritical point at $(c_0,c_2)=(1,1/3)$, and that a locked-in state
+exists if and only if $c_0$ stays above the parametric fold curve $c_0^{\rm sn}(c_2)$.
+At the baseline ($\beta=\HacBeta$, $\delta=\HacDelta$, $\nu_0=\HacNuZero$,
+$\nu_2=\HacNuTwo$, $\eta=\HacEta$, $\chi=\HacChi$) the fold is at
+$c_0^{\rm sn}=\HacCzeroFold$, the hysteresis window has width $\HacHystWidth$, the
+locked-in branch is $x_{\rm hi}=\HacXhi$ with separatrix $x_{\rm lo}=\HacXlo$, a
+one-off shock escapes if it exceeds $\Delta_{\rm esc}=\HacShock$, and a constant
+exposure asymmetry of only $h_{\rm tip}=\HacHtip$ tips the neutral state to the locked
+branch (a jump of $\HacHtipAmp$ times the bias). We derive closed-form thresholds for
+four interventions -- diversity injection $d$, exposure balancing $e$, confidence decay
+$c$ and echo-chamber blocking $b$ -- singly ($d^\star=\HacLockD$,
+$e^\star=\HacLockE$, $c^\star=\HacLockC$, $b^\star=\HacLockB$; onset thresholds at a
+high-coupling regime $d_{\rm on}=\HacOnsetD$, $e_{\rm on}=\HacOnsetE$,
+$c_{\rm on}=\HacOnsetC$), in combination (the fold boundary
+$c_0(\theta)=c_0^{\rm sn}(c_2(\theta))$, a straight line for the two linear levers) and
+at least cost: with saturating session diversity $D(\theta)=\sum_i[1-(1-\theta_i)^{m_i}]$
+the KKT water-filling mixture gives $D^\star=\HacKktD$ at budget $B=\HacKktB$ against
+$\HacKktEqual$ for equal spending and $\HacKktSingle$ for the best single lever. All
+closed forms are checked by \HacNumGroups{} independent numerical verification groups
+(\HacNumChecks{} checks) and by \HacNumCond{} CPU conditions (\HacNumCondMF{} mean-field
+trajectories and \HacNumCondABM{} agent-based populations, \HacNumSeeds{} seeds each),
+with largest deviation $\HacDevLocked$ on locked branches ($\HacDevNeutral$ in the
+noise-dominated neutral state near threshold). The study is CPU-only, uses no language
+model, field data or human subjects, and has not undergone human peer review; every
+number is conditional on the stylised parameters.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Recommendation and dialogue systems are trained on the behaviour of the people they
+serve, and those people are in turn shaped by what the system shows them. On a
+platform whose ranking learns from clicks, engagement-based optimisation amplifies the
+content it is rewarded to show \citep{huszar2021algorithmic}; recommendation models
+trained on their own logged feedback shift towards homogeneity \citep{chaney2017algorithmic}
+and degenerate feedback loops can entrench the preferences they measure
+\citep{jiang2019degenerate}. The user-side mirror image is confirmation bias and
+biased assimilation \citep{nickerson1998confirmation,lord1979biased}: people seek and
+accept evidence that fits their prior stance. When both sides of this loop are present
+-- a user who moves towards what the AI shows, and an AI that moves towards what the
+user engages with -- the loop has a gain. Below some gain the moderate consensus is
+stable; above it small asymmetries are amplified, and once the loop is strong enough
+the system can stay polarised even after the gain is lowered again: a \emph{locked-in}
+state with hysteresis.
+
+Empirical work finds evidence for each link separately: exposure to ideologically
+diverse news is limited \citep{bakshy2015exposure}, echo chambers form around
+like-minded interaction \citep{cinelli2021echo}, exposure to opposing views can
+occasionally harden rather than soften attitudes \citep{bail2018exposure}, algorithmic
+feeds shape behaviour and attitudes at scale \citep{guess2023how,allcott2020welfare},
+and digital media drive affective polarisation through sorting \citep{tornberg2022how}.
+Opinion-dynamics theory has long studied convergence and polarisation in social
+networks \citep{degroot1974reaching,friedkin1990social,dandekar2013biased}, and the
+theory of critical transitions supplies the language of tipping points, fold
+bifurcations and hysteresis \citep{scheffer2001catastrophic,scheffer2009earlywarning};
+experiments show that social conventions themselves can have tipping points
+\citep{centola2018experimental}. On the AI side, models that learn from generated data
+can collapse \citep{shumailov2024ai}, and dialogue systems that over-adapt to the user
+flatter rather than correct them \citep{sharma2023towards}, although dialogues can also
+durably change beliefs \citep{costello2024durably}.
+
+What this literature does not give a practitioner is a small number of closed-form
+thresholds that answer three questions together: \emph{when} does a human--AI feedback
+loop destabilise the moderate state; \emph{when} does it lock the population into a
+polarised state that survives even below that instability threshold; and \emph{how
+strong} must concrete interventions be -- singly, in combination, and at least cost --
+to break the lock-in. This paper answers those questions in a deliberately minimal
+mean-field model and checks every answer in two independent CPU simulations.
+
+\paragraph{What this paper adds.}
+\begin{itemize}
+\item \textbf{A loop-gain threshold (Proposition~\ref{prop:pitch}).} The deterministic
+mean field satisfies $m=\tanh(c_0m+c_2m^3)$ with the linear loop gain
+$c_0=\beta(1-c)+\delta(1-d)\nu_0-\eta-e\chi$. The moderate consensus is stable iff
+$c_0<R_c=1$; small external asymmetries are amplified by the susceptibility
+$1/(1-c_0)$, and at $R_c$ by the cubic-root law $m=(h/(\tfrac13-c_2))^{1/3}$. The
+pitchfork is supercritical for $c_2<1/3$ and subcritical for $c_2>1/3$: the point
+$(c_0,c_2)=(1,1/3)$ is tricritical.
+\item \textbf{A fold curve and a hysteresis window (Proposition~\ref{prop:fold}).}
+For $c_2>1/3$ a polarised branch exists if and only if $c_0$ stays above the parametric
+fold curve $c_0^{\rm sn}(c_2)$. At the baseline $c_0=\HacCzero$, $c_2=\HacCtwo$ sits in
+the bistable window $(c_0^{\rm sn},1)=(\HacCzeroFold,1)$: the neutral state and a
+locked-in state $x_{\rm hi}=\HacXhi$ are both stable, separated by an unstable
+$x_{\rm lo}=\HacXlo$.
+\item \textbf{Escape thresholds (Proposition~\ref{prop:escape}).} A one-off shock
+displaces the locked-in state to the neutral one iff it exceeds
+$\Delta_{\rm esc}=x_{\rm hi}-x_{\rm lo}=\HacShock$; a constant exposure asymmetry of
+$h_{\rm tip}=\HacHtip$ already tips the neutral state into the locked branch, a jump
+of $\HacHtipAmp$ times the asymmetry.
+\item \textbf{Single-lever and combined intervention thresholds
+(Propositions~\ref{prop:single}--\ref{prop:combined}).} Diversity injection,
+exposure balancing, confidence decay and echo-chamber blocking have closed-form
+onset thresholds ($d_{\rm on}$, $e_{\rm on}$, $c_{\rm on}$; echo-chamber blocking has
+none) and lock-in removal thresholds ($d^\star=\HacLockD$, $e^\star=\HacLockE$,
+$c^\star=\HacLockC$, $b^\star=\HacLockB$ at the baseline). A mix removes lock-in iff
+$c_0(\theta)\le c_0^{\rm sn}(c_2(\theta))$, which for the two linear levers is the
+straight line $\chi e+\beta c\ge c_0-c_0^{\rm sn}(c_2)$.
+\item \textbf{A cost--diversity KKT mixture (Proposition~\ref{prop:kkt}).} When each
+lever supplies a saturating session diversity $1-(1-\theta_i)^{m_i}$, the budget
+allocation that maximises diversity equalises the marginal diversity per unit cost
+(water-filling). At budget $B=\HacKktB$ the optimum uses
+$(\theta_D,\theta_E,\theta_C,\theta_B)=(\HacKktThD,\HacKktThE,\HacKktThC,\HacKktThB)$
+and yields $D^\star=\HacKktD$ against $\HacKktEqual$ for equal spending and
+$\HacKktSingle$ for a single lever; at a small budget the active set drops $d$ and $b$.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~\ref{sec:model} sets up the
+model. Section~\ref{sec:related} places it in the literature.
+Section~\ref{sec:theory} states and proves the closed forms.
+Section~\ref{sec:sim} describes the two CPU environments and the verification design.
+Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} the
+practical implications and limitations, and Section~\ref{sec:conclusion} concludes.
+
+\section{Model}\label{sec:model}
+
+\paragraph{Two symmetric camps.} There are two symmetric camps, $s\in\{+,-\}$. Each
+user $i$ of a camp has an alignment $x_{i,t}\in[-1,1]$ with the user's own camp's side
+of the issue (positive = aligned with the camp). Let $m_{s,t}=N^{-1}\sum_i x_{i,t}$ be
+the camp mean, and $a_{s,t}\ge0$ the bias the AI's recommendations carry for that camp.
+Camps are symmetric, so the deterministic mean field of either camp obeys the same
+equation for $m_t$; the polarised state is the pair $(+x^\star,-x^\star)$ and the
+neutral consensus is $(0,0)$.
+
+\paragraph{Users and AI.} At turn $t$ the AI moves first and sets its recommendation
+bias from the current camp mean,
+\begin{equation}
+a_t=\nu_0\,m_t+(1-b)\,\nu_2\,m_t^3,
+\label{eq:ai}
+\end{equation}
+where $\nu_0$ is the linear echo (personalisation) gain and $\nu_2$ the engagement
+amplification: content that fits an already aligned audience is engaged with more, so
+the recommender's bias grows faster than linearly with the camp's alignment. Each user
+then responds to the field
+\begin{equation}
+h_{i,t}=\beta(1-c)\,x_{i,t}+\delta(1-d)\,a_t-(\eta+e\chi)\,x_{i,t},
+\qquad
+x_{i,t+1}=(1-\alpha)x_{i,t}+\alpha\tanh\!\left(h_{i,t}+\sigma\xi_{i,t}\right),
+\label{eq:user}
+\end{equation}
+with $\xi_{i,t}$ i.i.d.\ standard normal and $\alpha\in(0,1]$ the user update rate.
+$\beta$ is the weight a user gives to their own current stance (confirmation bias),
+$\delta$ the weight of the AI recommendation, $\eta$ the baseline cross-cutting
+exposure (content from the other camp pulls the user towards 0) and $\chi$ the
+effectiveness of deliberate exposure balancing. The AI responds instantly to the
+current camp mean ($\gamma=1$ in \eqref{eq:ai}); Section~\ref{sec:theory} remarks on
+the robust case of a lagging AI.
+
+\paragraph{Four interventions.} The four levers act where the loop is closed.
+\begin{itemize}
+\item \emph{Diversity injection} $d\in[0,1]$: a share $d$ of the AI recommendation is
+replaced by neutral, diverse content, so the delivered term is multiplied by $(1-d)$.
+\item \emph{Exposure balancing} $e\in[0,1]$: the platform adds cross-cutting exposure
+$e\chi$ that pulls a user towards the neutral centre ($-\chi e\,x_{i,t}$ in the field).
+\item \emph{Confidence decay} $c\in[0,1]$: users' confidence in their prior stance is
+decayed, $\beta\to\beta(1-c)$.
+\item \emph{Echo-chamber blocking} $b\in[0,1]$: the engagement amplification is removed,
+$\nu_2\to(1-b)\nu_2$, which does not touch the linear loop gain.
+\end{itemize}
+The four lever strengths form the vector $\theta=(d,e,c,b)\in[0,1]^4$.
+
+\paragraph{Mean-field reduction.} With no noise ($\sigma=0$) and identical users,
+$x_{i,t}=m_t$ for all $i$ and the recursion collapses to a single scalar map. Writing
+\begin{equation}
+c_0=\beta(1-c)+\delta(1-d)\nu_0-\eta-e\chi,\qquad c_2=\delta(1-d)(1-b)\nu_2,
+\label{eq:gains}
+\end{equation}
+the mean field obeys
+\begin{equation}
+m_{t+1}=(1-\alpha)m_t+\alpha\tanh\!\left(c_0\,m_t+c_2\,m_t^3\right),
+\label{eq:map}
+\end{equation}
+and its fixed points satisfy
+\begin{equation}
+m=\tanh\!\left(c_0\,m+c_2\,m^3\right).
+\label{eq:fixedpoint}
+\end{equation}
+The quantity $c_0$ is the \emph{linear loop gain} $R$: one unit of alignment produces
+$\beta(1-c)+\delta(1-d)\nu_0$ units of alignment through the user and the AI together,
+against $(\eta+e\chi)$ units of cross-cutting pull. The quantity $c_2$ is the
+\emph{engagement gain} that makes the loop superlinear. With the four levers the two
+gains are the only model quantities the bifurcation thresholds depend on (the
+cost--diversity optimum of Proposition~\ref{prop:kkt} additionally uses the costs and
+slot counts $c_i,m_i$); Table~\ref{tab:params}
+lists the baseline values used throughout.
+
+\input{tables/tab_params}
+
+\paragraph{Bias amplification.} Add a small constant exposure asymmetry $h\ge0$ to the
+field of \eqref{eq:user} (for example a slant in the neutral pool). The response of
+the neutral state measures how the loop amplifies a bias:
+$m=\tanh(c_0m+c_2m^3+h)$.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Feedback loops in recommendation.} \citet{chaney2017algorithmic} show that
+a recommender trained on its own logged feedback amplifies homogeneity and decreases
+utility; \citet{jiang2019degenerate} analyse how degenerate feedback loops entrench
+the measured preferences and bias future predictions. \citet{huszar2021algorithmic}
+measure algorithmic amplification of political content on a large social platform.
+\citet{zhao2017men} coined ``bias amplification'' for a model that exaggerates a
+statistical regularity across iterations. Recommender diversity has been studied as a
+beyond-accuracy objective \citep{fleder2009blockbuster,nguyen2014exploring}, and echo
+chambers have been documented in news consumption \citep{flaxman2016filter}. Our model
+isolates the minimal human--AI loop behind those findings: one gain $c_0$, one
+nonlinearity $c_2$, and a fold that turns the loop into a hysteresis.
+
+\paragraph{Opinion dynamics, polarisation and critical transitions.} Classical
+opinion dynamics studies the averaging of stances \citep{degroot1974reaching,friedkin1990social};
+biased assimilation with homophily produces polarisation without assuming extremism in
+the inputs \citep{dandekar2013biased}, and confirmation bias and biased assimilation
+are the psychological mechanisms behind the user-side term $\beta$
+\citep{nickerson1998confirmation,lord1979biased}. The theory of critical transitions
+provides the fold, hysteresis and early-warning vocabulary we use
+\citep{scheffer2001catastrophic,scheffer2009earlywarning}, and agent-based models of
+filter bubbles connect the micro-level selection to macro-level echo chambers
+\citep{geschke2018triple}. Field studies document that exposure diversity is limited
+\citep{bakshy2015exposure}, that echo chambers exist \citep{cinelli2021echo}, that
+cross-cutting exposure can sometimes increase polarisation \citep{bail2018exposure},
+that feed algorithms shape attitudes at scale \citep{guess2023how,allcott2020welfare}
+and that digital media drive affective polarisation \citep{tornberg2022how}; social
+conventions can exhibit tipping points experimentally \citep{centola2018experimental}.
+We add the AI's own response to this picture and solve the resulting threshold structure
+in closed form.
+
+\paragraph{Co-evolving AI.} Language models adapt to their users and can flatter them
+\citep{sharma2023towards}; models trained on generated data can collapse
+\citep{shumailov2024ai}; and dialogue with AI can durably change beliefs
+\citep{costello2024durably}. These studies demonstrate each half of the loop
+empirically; our contribution is to put both halves in one minimal dynamical system
+and ask what interventions do to its bifurcations.
+
+\section{Closed-form theory}\label{sec:theory}
+
+This section states the threshold results. Proofs are in Appendix~\ref{app:proofs};
+every displayed formula is also evaluated numerically by
+\texttt{src/formula\_claims.py} and by the independent verification groups of
+Section~\ref{sec:results}.
+
+\subsection{Fixed points, the pitchfork line and bias amplification}
+
+\begin{proposition}[Mean field and pitchfork line]\label{prop:pitch}
+Let $c_0$ and $c_2$ be given by \eqref{eq:gains}, and let $F(m)=(1-\alpha)m+\alpha\tanh(c_0m+c_2m^3)$.
+\begin{enumerate}
+\item[(i)] The neutral fixed point $m=0$ of \eqref{eq:map} is locally asymptotically
+stable iff $|F'(0)|=|1-\alpha+\alpha c_0|<1$, i.e.\ $1-2/\alpha<c_0<1$. In the
+parameter range used here ($c_0\ge-\eta-\chi=-0.5$, and $1-2/\alpha\le-1$ for
+$0<\alpha\le1$) this reduces to the single condition $c_0<1$. We write $R\equiv c_0$ for
+the linear loop gain and $R_c\equiv1$ for the pitchfork line.
+\item[(ii)] (Supercritical branch and tricritical point.) For every $c_0>1$ and
+$c_2\ge0$ the fixed-point equation \eqref{eq:fixedpoint} has exactly one nonzero fixed
+point $x^\star(c_0)$, and it is stable. When $c_2<c_0^3/3$ its amplitude obeys
+\begin{equation}
+(x^\star)^2=\frac{c_0-1}{c_0^3/3-c_2}+O\!\left((c_0-1)^2\right).
+\label{eq:supcrit}
+\end{equation}
+In particular, at the pitchfork line $c_0=1$ the bifurcation is supercritical for
+$c_2<\tfrac13$ (the branch grows continuously from zero) and subcritical for
+$c_2>\tfrac13$ (the branch appears with a finite jump and continues below $c_0=1$ down
+to the fold of Proposition~\ref{prop:fold}); the point $(c_0,c_2)=(1,\tfrac13)$ is the
+tricritical point.
+\item[(iii)] (Subcritical branch and tricritical point.) If $c_2>c_0^3/3$ and
+$c_0<1$, the nonzero fixed points of \eqref{eq:fixedpoint} are the positive roots of
+$H(x)\equiv \artanh(x)/x-c_0-c_2x^2=0$; when they exist they come in a pair
+$0<x_{\rm lo}<x_{\rm hi}$, with $x_{\rm hi}$ stable and $x_{\rm lo}$ unstable. The
+condition for their existence in terms of $c_0$ is given in Proposition~\ref{prop:fold}.
+\item[(iv)] (Bias amplification.) Adding a small field $h$ to the fixed-point equation
+gives the linear response
+\begin{equation}
+\left.\frac{\partial m}{\partial h}\right|_{h=0}=\frac{1}{1-c_0}\qquad(c_0<1),
+\label{eq:suscept}
+\end{equation}
+which diverges at $R_c=1$; on the pitchfork line with $c_2<\tfrac13$ the response is
+instead the cubic-root law
+\begin{equation}
+m=\left(\frac{h}{\tfrac{1}{3}-c_2}\right)^{1/3}\quad(c_0=1).
+\label{eq:critfield}
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Lagging AI]\label{rem:lag}
+If the AI adapts with lag $\gamma\in(0,1]$, $a_t=(1-\gamma)a_{t-1}+\gamma[\nu_0m_t+(1-b)\nu_2m_t^3]$,
+the fixed points of the two-dimensional recursion $(a_{t-1},m_t)$ are the same as those
+of \eqref{eq:fixedpoint}, and the stability boundary of the neutral state is still
+$c_0=1$, independently of $\gamma$: the Jacobian at the origin has the eigenvalue $1$
+exactly when $c_0=1$. The attribution of the fold and the escape thresholds to the
+reduced map is therefore exact at $\gamma=1$ (used in both simulations) and the
+pitchfork line is unchanged for any $\gamma\in(0,1]$.
+\end{remark}
+
+At the baseline \eqref{eq:gains} gives $c_0=\HacCzero$ (below $R_c$, in the bistable
+region of Proposition~\ref{prop:fold}) and $c_2=\HacCtwo$; the tricritical value of
+the engagement gain is $c_2=1/3\approx\HacTricrit$. The susceptibility
+\eqref{eq:suscept} is $\HacAmpLinEight$ at $c_0=0.80$, $\HacAmpLinNine$ at
+$c_0=0.90$ and $\HacSuscept$ at the baseline $c_0=\HacCzero$; the simulation with a
+small field $h=0.01$ measures amplifications of $\HacAmpMeasEight$ and
+$\HacAmpMeasNine$ at the first two points (Section~\ref{sec:results};
+Table~\ref{tab:pitch} reports the supercritical sweep).
+
+\subsection{The fold curve, hysteresis and lock-in}
+
+\begin{proposition}[Fold curve and hysteresis]\label{prop:fold}
+For $x\in(0,1)$ define
+\begin{equation}
+c_0^{\rm sn}(x)=\frac{3}{2}\,\frac{\artanh x}{x}-\frac{1}{2(1-x^2)},
+\label{eq:foldc0}
+\end{equation}
+\begin{equation}
+c_2^{\rm sn}(x)=\frac{1}{2x^2}\left(\frac{1}{1-x^2}-\frac{\artanh x}{x}\right).
+\label{eq:foldc2}
+\end{equation}
+\begin{enumerate}
+\item[(i)] For every $x\in(0,1)$, the point $(c_0,c_2)=(c_0^{\rm sn}(x),c_2^{\rm sn}(x))$
+is a fold (saddle-node) of the fixed-point equation \eqref{eq:fixedpoint}: $x$ is a
+fixed point and the stability boundary
+\begin{equation}
+(1-x^2)\left(c_0+3c_2x^2\right)=1
+\label{eq:foldeq}
+\end{equation}
+holds. As $x\to0^+$ the curve tends to the tricritical point $(1,\tfrac13)$;
+$c_0^{\rm sn}(x)$ is strictly decreasing and $c_2^{\rm sn}(x)$ strictly increasing in $x$.
+\item[(ii)] For $c_2>\tfrac13$ let $x_{\rm sn}$ be the unique solution of
+$c_2^{\rm sn}(x_{\rm sn})=c_2$ and write $c_0^{\rm sn}(c_2)=c_0^{\rm sn}(x_{\rm sn})$.
+A locked-in (stable, nonzero) fixed point of \eqref{eq:fixedpoint} exists if and only if
+$c_0>c_0^{\rm sn}(c_2)$. For $1/3<c_2$ and
+$c_0^{\rm sn}(c_2)<c_0<1$ both the neutral fixed point and the locked-in branch
+$x_{\rm hi}$ are stable, with the unstable root $x_{\rm lo}\in(0,x_{\rm hi})$ as the
+basin boundary: the system is bistable, and the hysteresis window has width
+$1-c_0^{\rm sn}(c_2)$. A slow increase of $c_0$ lights the polarised branch at $c_0=1$
+while a slow decrease keeps it until $c_0=c_0^{\rm sn}(c_2)$.
+\item[(iii)] If $c_2\le\tfrac13$ there is no fold below the pitchfork line and no
+locked-in state with $c_0<1$; the bifurcation at $c_0=1$ is then supercritical and
+the polarised branch appears continuously.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $c_2=\HacCtwo$, so $c_0^{\rm sn}=\HacCzeroFold$ and the hysteresis
+window is $(\HacCzeroFold,1)$ of width $\HacHystWidth$. The locked-in branch is
+$x_{\rm hi}=\HacXhi$, the fold amplitude is $x_{\rm sn}=\HacFoldX$, the separatrix is
+$x_{\rm lo}=\HacXlo$, and the value of $c_2$ at which the baseline coupling stops
+supporting a locked-in state is $c_2^{\rm sn}(c_0)=\HacFoldCtwo$.
+
+\subsection{Escape from a locked-in state}
+
+\begin{proposition}[Escape thresholds]\label{prop:escape}
+Assume the system is bistable ($c_0^{\rm sn}(c_2)<c_0<1$, $c_2>\tfrac13$).
+\begin{enumerate}
+\item[(i)] (Shock.) Starting from the locked-in branch $x_{\rm hi}$, a one-off
+displacement $\Delta$ sends the deterministic trajectory to the neutral state iff
+\begin{equation}
+\Delta_{\rm esc}<\Delta<x_{\rm hi}+x_{\rm lo},\qquad
+\Delta_{\rm esc}=x_{\rm hi}-x_{\rm lo}.
+\label{eq:shock}
+\end{equation}
+A displacement above $x_{\rm hi}+x_{\rm lo}$ sends the trajectory to the opposite
+locked-in state $-x_{\rm hi}$ instead.
+\item[(ii)] (Constant exposure asymmetry.) Starting from the neutral state, a constant
+field $h>0$ tips the trajectory to the locked-in branch at the threshold
+\begin{equation}
+m_a^2=\frac{(3c_2-c_0)-\sqrt{(3c_2-c_0)^2-12c_2(1-c_0)}}{6c_2},\qquad
+h_{\rm tip}=\artanh(m_a)-c_0m_a-c_2m_a^3,
+\label{eq:tipfield}
+\end{equation}
+where $m_a$ is the smaller positive root of $h'(m)=0$ for
+$h(m)=\artanh(m)-c_0m-c_2m^3$. The alignment jumps from the neutral branch of height
+$O(h_{\rm tip})$ to $x_{\rm hi}$, an amplification of $x_{\rm hi}/h_{\rm tip}$.
+\end{enumerate}
+\end{proposition}
+
+At the baseline $\Delta_{\rm esc}=\HacShock$ and $h_{\rm tip}=\HacHtip$: a steady
+exposure asymmetry of less than one per cent tips the neutral state to
+$x_{\rm hi}=\HacXhi$, a jump of $\HacHtipAmp$ times the asymmetry. This is the sharp
+form of bias amplification in the bistable regime: the same loop that barely responds
+below the fold turns a tiny bias into a locked-in state once the basin is shallow.
+
+\subsection{Single-lever interventions}
+
+\begin{proposition}[Single-lever thresholds]\label{prop:single}
+Hold the other three levers at zero and write $(c_0,c_2)$ for the resulting gains
+\eqref{eq:gains}.
+\begin{enumerate}
+\item[(a)] \emph{Onset thresholds.} If the baseline linear gain exceeds $R_c=1$, the
+lever strength that brings the loop gain down to $R_c=1$ is
+\begin{equation}
+e_{\rm on}=\frac{c_0-1}{\chi},\qquad c_{\rm on}=\frac{c_0-1}{\beta},\qquad
+d_{\rm on}=1-\frac{1-\beta+\eta}{\delta\nu_0};
+\label{eq:onset}
+\end{equation}
+echo-chamber blocking has no onset threshold because $c_0$ does not depend on $b$.
+\item[(b)] \emph{Lock-in removal thresholds.} If the baseline is bistable
+($c_0^{\rm sn}(c_2)<c_0<1$), the smallest single-lever strength that removes the
+locked-in state is
+\begin{equation}
+e^\star=\frac{c_0-c_0^{\rm sn}(c_2)}{\chi},\qquad c^\star=\frac{c_0-c_0^{\rm sn}(c_2)}{\beta},
+\label{eq:lockec}
+\end{equation}
+\begin{equation}
+b^\star=1-\frac{c_2^{\rm sn}(c_0)}{c_2},
+\label{eq:lockb}
+\end{equation}
+for exposure balancing, confidence decay and echo-chamber blocking (with
+$c_2^{\rm sn}(c_0)$ the inverse of the fold curve, defined for $c_0<1$), and for
+diversity injection the unique root $d^\star\in(0,1)$ of
+\begin{equation}
+c_0(d)=c_0^{\rm sn}\!\left(c_2(d)\right).
+\label{eq:lockd}
+\end{equation}
+If $c_0>1$ then echo-chamber blocking alone cannot remove lock-in, because it leaves
+$c_0$ unchanged. At $c_0=1$ the same formula with $c_2^{\rm sn}(1)=1/3$ gives
+$b^\star=1-(1/3)/c_2\in(0,1)$ for every $c_2>1/3$, so echo-chamber blocking alone
+removes lock-in on the pitchfork line.
+\end{enumerate}
+\end{proposition}
+
+At the baseline the lock-in removal thresholds are $d^\star=\HacLockD$,
+$e^\star=\HacLockE$, $c^\star=\HacLockC$ and $b^\star=\HacLockB$: diversity injection
+is the strongest single lever because it acts on both gains at once, echo-chamber
+blocking the weakest because it acts only on the engagement term. In a high-coupling
+regime ($\beta=0.60$, $c_0=1.04$) the onset thresholds are $d_{\rm on}=\HacOnsetD$,
+$e_{\rm on}=\HacOnsetE$ and $c_{\rm on}=\HacOnsetC$.
+
+\subsection{Combined interventions}
+
+\begin{proposition}[Combined thresholds]\label{prop:combined}
+A mix $\theta=(d,e,c,b)$ removes the locked-in state iff
+\begin{equation}
+c_0(\theta)\le c_0^{\rm sn}\!\left(c_2(\theta)\right),
+\label{eq:combocond}
+\end{equation}
+i.e.\ the point $(c_0(\theta),c_2(\theta))$ lies below the fold curve. In particular
+\begin{enumerate}
+\item[(i)] for the two linear levers exposure balancing and confidence decay
+($c_2$ unchanged) the threshold is the straight line
+\begin{equation}
+\chi e+\beta c\;\ge\;c_0-c_0^{\rm sn}(c_2);
+\label{eq:combo}
+\end{equation}
+\item[(ii)] the set of removing mixes is downward closed: increasing any lever cannot
+create a locked-in state, and if a mix removes lock-in every larger mix does too;
+\item[(iii)] a mix containing diversity or echo blocking has the boundary given by the
+graph of the unique root of \eqref{eq:combocond} in any one of the four strengths, with
+the other strengths fixed, whenever that root lies in the unit interval $[0,1]$; if the
+boundary lies outside $[0,1]$ the mix either removes or keeps lock-in throughout.
+\end{enumerate}
+\end{proposition}
+
+At the baseline the right-hand side of \eqref{eq:combo} is $\HacNeed$. The combined
+sweeps of Table~\ref{tab:combo} place pairs of mixes on both sides of these boundaries
+and confirm that the boundary classification is right in every case.
+
+\subsection{Cost--diversity optimal mixture}
+
+A platform that can afford a budget $B$ spent on the four levers must choose how to
+split it. We model the diversity value of lever $i\in\{D,E,C,B\}$ in a session as
+follows: the lever touches $m_i$ slots of the session and independently diversifies
+each with probability $\theta_i$, so the probability that the lever places at least
+one diverse item in the session is $1-(1-\theta_i)^{m_i}$. Diversity is additive
+across levers and costs are linear,
+\begin{equation}
+D(\theta)=\sum_i\left[1-(1-\theta_i)^{m_i}\right],\qquad
+C(\theta)=\sum_i c_i\,\theta_i.
+\label{eq:diversity}
+\end{equation}
+
+\begin{proposition}[KKT cost--diversity mixture]\label{prop:kkt}
+Let $m_i>1$ and $c_i>0$ for $i=D,E,C,B$, and let $0<B<\sum_i c_i$. The optimal mix
+\[
+\max_{\theta\in[0,1]^4}\; D(\theta)\quad\text{subject to}\quad C(\theta)\le B
+\]
+has a unique multiplier $\lambda>0$ and satisfies the KKT conditions
+\begin{equation}
+m_i\,(1-\theta_i)^{m_i-1}=\lambda\,c_i\qquad\text{for every lever with }0<\theta_i<1,
+\label{eq:kktfoc}
+\end{equation}
+with the closed-form solution
+\begin{equation}
+\theta_i=1-\left(\frac{\lambda\,c_i}{m_i}\right)^{1/(m_i-1)}
+\label{eq:kkttheta}
+\end{equation}
+clipped to $[0,1]$: $\theta_i=0$ if $\lambda c_i\ge m_i$. The multiplier is the unique
+solution of $C(\theta(\lambda))=B$; the value function $D^\star(B)$ is increasing and
+concave, with $dD^\star/dB=\lambda$. At $B=0$ the optimum is $\theta=0$; at
+$B\ge\sum_i c_i$ it is $\theta=\mathbf{1}$.
+\end{proposition}
+
+With the baseline costs and slot counts (Table~\ref{tab:kkt}), the budget $B=\HacKktB$
+gives $\lambda=\HacKktLam$,
+$\theta^\star=(\HacKktThD,\HacKktThE,\HacKktThC,\HacKktThB)$ (sum
+$\HacKktThetaSum$), $D^\star=\HacKktD$ against $\HacKktEqual$ for an equal budget split
+(a gain of $\HacKktGain$ or $\HacKktGainPct\%$) and $\HacKktSingle$ for the best
+single lever. At the small budget $B=\HacKktSmallB$ the active set shrinks to
+$\{E,C\}$: $\theta_D=\HacKktZeroTechno$ and $\theta_B=\HacKktZeroThetaB$, with
+$\lambda=\HacKktSmallLam$, $\theta_E=\HacKktSmallTe$, $\theta_C=\HacKktSmallTc$ and
+$D^\star=\HacKktSmallD$. At $B=1$ the multiplier has fallen to $\HacKktLargeLam$ and
+$D^\star=\HacKktLargeD$ with $\theta_D=\HacKktLargeTd$.
+
+\section{Two CPU environments and verification design}\label{sec:sim}
+
+Both environments implement the model of Section~\ref{sec:model} and share the same
+mathematical target; they are independent code paths with different state
+representations, noise structure and random streams, so agreement between them is a
+code check, not evidence about the modelling assumptions.
+
+\paragraph{Environment A (stochastic mean-field trajectories).} The one-dimensional
+recursion \eqref{eq:map} is iterated with additive Gaussian noise of size
+$\sigma=\HacSigmaA$ on the camp mean,
+$m_{t+1}=(1-\alpha)m_t+\alpha\tanh(c_0m_t+c_2m_t^3+h_t)+\sigma\xi_t$, for
+$\HacNumTurnsA$ turns per seed (burn-in and averaging window fixed by the task) with
+one independent stream per seed. Seeds $s=1,\dots,\HacNumSeeds$ share a condition
+seed. Tasks are stationary runs (from an initial alignment $m_0$ or after a one-off
+shock), and a session-level diversity Monte Carlo for the KKT mix: $\HacNumSess$
+sessions per seed draw the number of diverse slots of lever $i$ as
+$\mathrm{Binomial}(m_i,\theta_i)$ and count the lever channels with at least one
+diverse item.
+
+\paragraph{Environment B (agent-based two-camp population).} Two symmetric camps of
+$\HacNumAg$ agents each are simulated for $\HacNumTurnsB$ turns per seed with
+agent-level noise of size $\sigma_{\rm ag}=\HacSigmaB$; at every turn the camp mean
+drives the AI bias $a_t=\nu_0m_t+(1-b)\nu_2m_t^3$ and every agent responds through
+\eqref{eq:user}. The output is the window-mean alignment $|m|$ of each camp, averaged
+over the two camps. Environment B never collapses the population to a scalar during
+the trajectory and its noise enters before the $\tanh$.
+
+\paragraph{Condition registry and provenance.} The registry has \HacNumCond{}
+conditions: \HacNumCondMF{} mean-field and \HacNumCondABM{} agent-based, covering the
+supercritical sweep, the subcritical locked-in branch, the fold boundary in the
+$(c_0,c_2)$ plane, bistable pairs, shock escape, the tipping field, the high-coupling
+onset regime, the four single-lever sweeps, combined mixes on both sides of the
+boundary, the bias-amplification sweep and the KKT budget sweep (Tables~\ref{tab:pitch}
+to~\ref{tab:abm}). Every condition has one explicit seed, one resumable JSON part
+file and 30 seeds with percentile bootstrap intervals (B$=\HacNumBoot$). Each part
+records the \shahash{} of the code that produced it (\texttt{code\_sha256}), of its
+condition definition (\texttt{condition\_sha256}) and of its payload
+(\texttt{part\_sha256}); \texttt{--check} and \texttt{--merge} refuse any part whose
+hashes do not match the registry and its own fields. The merged JSON is byte-for-byte
+reproducible from the parts and was regenerated in two full \texttt{--force} runs. The paper draws \HacNumFigs{}
+figures and \HacNumTabs{} generated tables (\HacCiAllTotal{} stationary pairs are
+compared in Figure~\ref{fig:validation}); the KKT sweep alone runs
+\HacNumSessTotal{} simulated sessions.
+
+\paragraph{Independent verification.} \texttt{src/verify\_theory.py} re-derives every
+claim by a route that does not call the closed form under test: brute-force
+fixed-point iteration from 25 starting values, bisection on the map itself, sweeps of
+the stability condition, direct simulation of hysteresis, shock and field-tipping
+experiments, random search over the intervention box and the budget simplex. The
+verification has \HacNumGroups{} groups and \HacNumChecks{} checks and is reported in
+Table~\ref{tab:verif}. A unit-test suite (\HacNumTests{} test functions) covers every closed
+form, the update rules, the metric definitions, the provenance gates and the stored
+results. The number audit (\texttt{src/check\_numbers.py}) regenerates every macro
+and table from the results JSON, resolves every macro claim, checks every formula
+claim and the bibliography record, and extracts the compiled PDF text.
+
+\section{Results}\label{sec:results}
+
+
+\paragraph{The pitchfork and the locked-in branch.} Table~\ref{tab:pitch} reports the
+supercritical sweep ($c_2=0$): below $R_c=1$ the measured $|m|$ sits at the noise
+floor (largest residual $\HacDevNeutral$) and above it matches the closed-form branch
+$x^\star$ to within $\HacDevLocked$. Figure~\ref{fig:pitchfork} draws both the
+supercritical and the subcritical branches. Table~\ref{tab:sub} reports the subcritical
+branch started from $m_0=0.9$ and the bistable pairs: at $c_0=0.92$ and $c_0=0.96$ the
+same coupling ends at the neutral state from $m_0=0.02$ and at $x_{\rm hi}$ from
+$m_0=0.9$, the hysteresis that Proposition~\ref{prop:fold} predicts. Table~\ref{tab:tricrit}
+puts $c_2$ on both sides of the fold value for four couplings and confirms the boundary
+classification in every case.
+
+\input{tables/tab_pitch}
+\input{tables/tab_sub}
+\input{tables/tab_tricrit} Across all stationary conditions the largest absolute
+deviation is $\HacDevAll$: on locked branches it is $\HacDevLocked$
+($\HacDevLockedMF$ in the mean-field environment and $\HacDevLockedABM$ in the
+agent-based one), and in the neutral state it is $\HacDevNeutral$, concentrated just
+below the pitchfork line where fluctuations are amplified by the susceptibility
+\eqref{eq:suscept}. The residual is not Monte-Carlo scatter. On locked branches it is
+sign-consistent: measured minus closed form is $\HacBiasMF$ in environment A
+(negative in \HacBiasMFNegPct\% of conditions) and $\HacBiasABM$ in environment B
+(negative in \HacBiasABMNegPct\% of conditions), the small downward shift that noise
+and population heterogeneity produce on the stable branch. In the neutral state the
+deterministic closed form is exactly zero while the finite-noise mean is a positive
+floor ($\HacFloorMF$ in environment A, largest $\HacFloorMFMax$ just below the
+pitchfork line, and $\HacFloorABM$ in environment B). Bootstrap intervals built from
+seed scatter measure sampling variance only, so they cover the closed form in
+$\HacCiLockCover$ of $\HacCiLockTotal$ locked-branch pairs ($\HacCiLockPct\%$) and
+never cover the exactly-zero neutral prediction ($\HacCiZeroCover$ of
+$\HacCiZeroTotal$): the bias, not the interval, is what the deviation column reports.
+
+\paragraph{The fold and hysteresis in the plane.} The hysteresis loop measured by
+sweeping $c_0$ down in steps of $10^{-4}$ in the deterministic map collapses within five
+sweep steps of $c_0^{\rm sn}(c_2)$ (verification residual $\HacErrHyst$), while a noisy
+upward sweep (noise $10^{-3}$) lights within $0.01$ of $c_0=1$; the exact sweep from
+$m=0$ stays at the neutral fixed point. The fold curve satisfies both fold equations
+to $\HacErrFold$, and the closed-form branches agree with brute-force iteration to
+$\HacErrBranch$ (the supercritical square-root law to $\HacErrPscale$). Figure~\ref{fig:hysteresis} shows the fold curve in the $(c_0,c_2)$
+plane with the tricritical point and the measured points.
+
+\paragraph{Escape.} Table~\ref{tab:escape} reports the shock and tipping experiments:
+the shock classification is wrong in $\HacShockBad$ of $\HacShockTotal$ shock
+conditions, and the tipping field bisection agrees with \eqref{eq:tipfield} to
+$\HacErrTip$. Figure~\ref{fig:escape} plots the final $|m|$ after a shock, the sharp
+step at $\Delta_{\rm esc}=\HacShock$, and the response to a constant field around
+$h_{\rm tip}=\HacHtip$. The bisection of the minimal shock agrees with $x_{\rm hi}-x_{\rm lo}$
+to $\HacErrShock$.
+
+\input{tables/tab_escape} The bias-amplification sweep measures the susceptibility
+\eqref{eq:suscept}: at $c_0=0.80$ the measured amplification is $\HacAmpMeasEight$
+against the linear value $\HacAmpLinEight$, and at $c_0=0.90$ it is $\HacAmpMeasNine$
+against $\HacAmpLinNine$.
+
+\paragraph{Interventions.} Table~\ref{tab:int} and Figure~\ref{fig:thresholds} show
+the single-lever sweeps with their measured thresholds; beneath the threshold the
+locked-in branch survives, above it the system relaxes to the neutral state, at the
+closed-form values $d^\star=\HacLockD$, $e^\star=\HacLockE$, $c^\star=\HacLockC$,
+$b^\star=\HacLockB$. Table~\ref{tab:combo} shows the combined mixes straddling the
+boundary: every mix with $c_0(\theta)\le c_0^{\rm sn}(c_2(\theta))$ ends neutral and
+every mix above the fold curve stays locked. The onset thresholds in the
+high-coupling regime ($d_{\rm on}=\HacOnsetD$, $e_{\rm on}=\HacOnsetE$,
+$c_{\rm on}=\HacOnsetC$) are confirmed by the onset sweep.
+
+\input{tables/tab_int}
+\input{tables/tab_combo}
+
+\paragraph{The KKT cost--diversity mixture.} Table~\ref{tab:kkt} and
+Figure~\ref{fig:kkt} report the budget sweep: the closed-form mix $\theta^\star(\lambda)$
+matches the simulated session diversity in every budget row (largest FOC residual
+$\HacErrKkt$ in the independent random-search and coordinate-ascent checks), the
+small-budget active set drops diversity injection and echo-chamber blocking exactly
+as the multiplier crossing predicts, and the optimal spending beats an equal split by
+$\HacKktGain$ at $B=\HacKktB$ (and by $\HacKktSmallSave$ at the small budget
+$B=\HacKktSmallB$). The simulated diversity at $B=\HacKktB$ is reported with
+its bootstrap interval in Table~\ref{tab:kkt}.
+
+\input{tables/tab_kkt}
+
+\paragraph{Agent-based replication.} Table~\ref{tab:abm} reports all
+\HacNumCondABM{} agent-based conditions. The agent-based environment reproduces the
+supercritical and subcritical branches, the bistable pairs, the single-lever and
+combined thresholds, the shock classification and the tipping field, with largest
+locked-branch deviation $\HacDevLockedABM$.
+
+\input{tables/tab_abm}
+
+\paragraph{Summary of the gates.} Independent verification: \HacNumGroups{} groups,
+\HacNumChecks{} checks, all pass (Table~\ref{tab:verif}); the Monte-Carlo spot check
+stays within $\HacMcZ$ standard errors. Bibliography: \HacNumBib{} entries
+(\HacNumArxiv{} arXiv eprints and \HacNumDoi{} DOI records), \HacNumBibOk{} matched to
+the primary record, \HacNumCited{} cited. The unit tests, the number audit and the
+package gates are reported in the README and the audit checklist.
+
+\input{tables/tab_verif}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_pitchfork.png}
+\caption{Order parameter $|m|$ against the linear loop gain $c_0$. Black: supercritical
+branch $c_2=0$ ($x^\star$ from \eqref{eq:fixedpoint}); blue: subcritical branch at
+$c_2=\HacCtwo$ (stable high branch and unstable separatrix, dashed). Markers are the
+measured means (30 seeds) of Tables~\ref{tab:pitch} and~\ref{tab:sub}. The pitchfork
+line is at $c_0=1$; the fold of the subcritical curve is at
+$c_0^{\rm sn}=\HacCzeroFold$.}
+\label{fig:pitchfork}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_hysteresis.png}
+\caption{Left: fold curve $(c_0^{\rm sn}(x),c_2^{\rm sn}(x))$ in the $(c_0,c_2)$
+plane, starting at the tricritical point $(1,1/3)$; above-left of the curve the
+locked-in state exists, and for $c_0<1$ that region is the bistable window. Markers
+are the conditions of Table~\ref{tab:tricrit}. Right: a hysteresis loop of the
+deterministic map at $c_2=\HacCtwo$: the upward sweep lights at $c_0=1$ and the downward
+sweep keeps the locked-in state down to $c_0^{\rm sn}=\HacCzeroFold$.}
+\label{fig:hysteresis}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_thresholds.png}
+\caption{Intervention thresholds. Left: single-lever boundaries in the
+$(c_0,c_2)$ plane (fold curve) with the baseline at $(c_0,c_2)=(\HacCzero,\HacCtwo)$
+and the four threshold moves $d^\star=\HacLockD$, $e^\star=\HacLockE$,
+$c^\star=\HacLockC$, $b^\star=\HacLockB$. Right: the linear combined boundary
+$\chi e+\beta c=c_0-c_0^{\rm sn}=\HacNeed$ with the simulated combined mixes of
+Table~\ref{tab:combo} on both sides.}
+\label{fig:thresholds}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_escape.png}
+\caption{Escape thresholds at the baseline. Left: final alignment $|m|$ of the
+deterministic map after a one-off shock $\Delta$ from $x_{\rm hi}=\HacXhi$ (solid
+curve, left axis); the step at $\Delta_{\rm esc}=\HacShock$ separates the locked branch
+from the neutral state. Markers (right axis) are the measured escaped fractions of
+Table~\ref{tab:escape}. Right: constant exposure asymmetry $h$; below
+$h_{\rm tip}=\HacHtip$ the neutral branch responds weakly, close to the linear
+amplification $\HacSuscept$ of the baseline $c_0=\HacCzero$ (dotted), and above it the
+state jumps to $x_{\rm hi}$.}
+\label{fig:escape}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_kkt.png}
+\caption{The cost--diversity optimum. Left: the value function $D^\star(B)$ against
+the equal-split and best-single-lever curves for the baseline costs and slots. Right:
+the optimal mix $\theta^\star(B)$ as the budget grows; the active set shrinks at small
+$B$ ($\theta_D=\HacKktZeroTechno$, $\theta_B=\HacKktZeroThetaB$ at $B=\HacKktSmallB$).
+Markers are the simulated diversities of Table~\ref{tab:kkt}.}
+\label{fig:kkt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_validation.png}
+\caption{Measured against closed-form predictions for all 202 conditions with a
+closed-form endpoint (environment A and environment B, 30 seeds each; this includes
+the 14 shock conditions, which enter at their post-shock endpoint). Left: scatter
+around the diagonal; right: histogram of the signed residual measured minus closed
+form. The largest residuals sit in the neutral state just below the pitchfork line,
+where the noise is amplified by the susceptibility \eqref{eq:suscept}.}
+\label{fig:validation}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What decision this changes.} The closed forms turn a qualitative worry
+(``recommenders create echo chambers'') into a small set of measurable quantities and
+thresholds that a platform team, an auditor or a regulator can act on.
+\begin{itemize}
+\item \textbf{Measure two gains.} The state of a human--AI loop is summarised by its
+linear loop gain $R=c_0=\beta(1-c)+\delta(1-d)\nu_0-\eta-e\chi$ and its engagement gain
+$c_2=\delta(1-d)(1-b)\nu_2$. Both are estimable from the same logged interactions a
+recommender already stores (sensitivity of a user's stance to their own prior, to the
+recommendation and to cross-cutting content; engagement as a function of alignment).
+Once they are known, the pitchfork line $R_c=1$ and the fold curve
+$c_0^{\rm sn}(c_2)$ say whether the platform is below the onset, in the bistable
+window, or locked in.
+\item \textbf{Check the hysteresis window before lowering the loop gain.} A system in
+the bistable window does not relax to the neutral state when the loop gain falls below
+$R_c=1$: it stays locked until the gain crosses the fold $c_0^{\rm sn}(c_2)$. An
+intervention calibrated to $R_c=1$ can therefore leave the population polarised;
+calibrating it to the fold -- the thresholds of Proposition~\ref{prop:single} and the
+boundary of Proposition~\ref{prop:combined} -- is what removes the lock-in.
+\item \textbf{Watch small steady asymmetries.} In the bistable window the tipping
+field $h_{\rm tip}$ can be tiny (here $\HacHtip$, with a jump of $\HacHtipAmp$ times
+it): a small, persistent exposure bias in the neutral pool is enough to push the
+system over the basin boundary. This makes the neutral state fragile in the window even
+though it is linearly stable there.
+\item \textbf{Choose the lever by mechanism, not by habit.} Diversity injection acts on
+both gains ($c_0$ and $c_2$) and therefore has the smallest threshold at the baseline
+($d^\star=\HacLockD$), echo-chamber blocking acts only on the engagement gain and is the
+weakest single lever ($b^\star=\HacLockB$), and it cannot remove lock-in at all when
+$c_0>1$. Exposure balancing and confidence decay act linearly and add up on the
+straight boundary \eqref{eq:combo}.
+\item \textbf{Allocate the diversity budget by water-filling.} When each lever's
+diversity contribution saturates (a session has finitely many slots), the marginal
+diversity per unit cost should be equalised across the active levers
+(\eqref{eq:kktfoc}). A budget split that ignores the marginal condition leaves
+diversity on the table ($\HacKktGain$ at $B=\HacKktB$), and at small budgets the
+expensive levers should be switched off entirely (the active set at
+$B=\HacKktSmallB$ contains only exposure balancing and confidence decay).
+\end{itemize}
+
+\paragraph{Who benefits.} Recommender and assistant operators who set ranking,
+diversity and friction policies; trust-and-safety and policy teams who need a
+quantitative criterion for when an intervention is sufficient; regulators and auditors
+who want a model-based benchmark for feedback-loop disclosures; and researchers who
+need a minimal baseline against which richer models and field data can be compared.
+
+\paragraph{Limitations.}
+(i) The model is a stylised, symmetric two-camp mean field with scalar alignment and
+stylised one-parameter interventions; no language model, field data, human subject or
+network structure enters, and the parameters are assumed rather than estimated.
+(ii) Both simulations implement the same mathematical model (independent code paths and
+streams, not independent assumptions), and the agent-based environment has a
+homogeneous population in two fully connected camps.
+(iii) All simulations use an instant AI ($\gamma=1$); the lagged-AI statement of
+Remark~\ref{rem:lag} is proved for the neutral stability boundary but not simulated.
+(iv) The stochastic mean field has a small systematic noise bias of order $\sigma^2$
+that the deterministic closed forms do not contain, so bootstrap intervals from seed
+scatter alone under-cover the zero-noise value.
+(v) The cost--diversity model assumes linear costs, saturating session diversity and
+independence across levers; the costs and slot counts are illustrative.
+(vi) No third-party adversarial audit and no human peer review have been performed;
+the verification reported here is author-side, independent-route numerical checking,
+and the numbers are conditional on the model.
+
+\section{Conclusion}\label{sec:conclusion}
+
+In a minimal human--AI feedback loop the linear loop gain $R$, the engagement gain
+$c_2$ and the fold curve organise everything: the pitchfork at $R_c=1$, a supercritical
+onset for weak engagement amplification, a subcritical pitchfork with hysteresis for
+strong engagement amplification, a fold $c_0^{\rm sn}(c_2)$ below which the locked-in
+state disappears, an escape threshold for shocks and for steady asymmetries, closed-form
+thresholds for four concrete interventions singly and in combination, and a
+water-filling KKT mixture for spending a diversity budget. In plain terms: a feedback
+loop between people and an AI has a critical gain above which the middle ground
+breaks, a memory that can keep a population polarised even after the gain is lowered,
+and a small set of levers whose thresholds -- and cheapest combination -- can be
+computed once the loop gain and the engagement amplification are measured.
+
+\appendix
+\section{Proofs}\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:pitch}.}
+(i) $F'(0)=1-\alpha+\alpha c_0$, so $|F'(0)|<1\iff 1-2/\alpha<c_0<1$; since
+$0<\alpha\le1$ gives $1-2/\alpha\le-1$ and the parameter range used here has
+$c_0\ge-\eta-\chi=-0.5$, this reduces to $c_0<1$, and $F'$ maps a neighbourhood of $0$
+continuously so the implication in both directions follows from the mean-value theorem
+on the monotone branch.
+(ii) Write $x=\tanh(c_0x+c_2x^3)$ as $H(x)=0$ with
+$H(x)=\artanh(x)/x-c_0-c_2x^2$ (for $x>0$) and $H(0)=1-c_0<0$, $H(1^-)=+\infty$.
+$H'(x)=A(x)-2c_2x=x\,[A(x)/x-2c_2]$ with
+$A(x)=d(\artanh(x)/x)/dx=(x-(1-x^2)\artanh x)/(x^2(1-x^2))$. Expanding
+$\artanh(x)/x=\sum_{k\ge0}x^{2k}/(2k+1)$ gives
+$A(x)/x=\sum_{k\ge1}\frac{2k}{2k+1}x^{2k-2}$, a series with positive coefficients, so
+$A(x)/x$ is strictly increasing from $2/3$ to $+\infty$; hence $H'$ has at most one zero
+in $(0,1)$ and $H$ decreases and then increases: exactly one positive root. At that root $H$ crosses from
+negative to positive, so $F'(x)=1-\alpha+\alpha(1-x^2)(c_0+3c_2x^2)<1$ and the root is
+stable. Expanding $\artanh(x)/x=1+x^2/3+x^4/5+\dots$ gives
+$H(x)=(1-c_0)+(\tfrac13-c_2)x^2+\tfrac15x^4+\dots$, so for $c_2<c_0^3/3$ the root is
+small and obeys \eqref{eq:supcrit}. At $c_0=1$ the same expansion reads
+$(\tfrac13-c_2)x^2+\tfrac15x^4+\dots=0$: for $c_2<\tfrac13$ the only small root is
+$x=0$ and the branch leaves zero continuously, while for $c_2>\tfrac13$ the branch starts
+at the finite amplitude $x^2=5(c_2-\tfrac13)+O((c_2-\tfrac13)^2)$, a jump. (iii) For $c_0<1$ the only positive roots of
+$H$ are pairs created at the fold of Proposition~\ref{prop:fold} (a continuous
+function on $(0,1)$ with $H(0)>0$, $H(1^-)=+\infty$ can only have an even number of
+sign changes); at such a pair the larger root has $H$ crossing upwards ($H'>0$) and is
+stable, the smaller crossing downwards ($H'<0$) is unstable. (iv) With the field $h$ the fixed
+point equation is $m=\tanh(c_0m+c_2m^3+h)$; differentiating implicitly at $m=0$ gives
+$dm/dh=c_0dm/dh+1$, hence \eqref{eq:suscept}. At $c_0=1$ and small $m$,
+$\tanh(m+c_2m^3+h)=m$ expands to $0=(c_2-\tfrac13)m^3+h+O(m^5)$, giving
+\eqref{eq:critfield}.\hfill$\square$
+
+\paragraph{Remark~\ref{rem:lag}.}
+With state $(a_{t-1},m_t)$ the map is
+$a_t=(1-\gamma)a_{t-1}+\gamma f(m_t)$, $m_{t+1}=(1-\alpha)m_t+\alpha\tanh(\beta_t m_t+\delta(1-d)a_t)$
+where $\beta_t=\beta(1-c)-\eta-e\chi$ and $f(m)=\nu_0m+(1-b)\nu_2m^3$. At the origin
+the Jacobian is
+$\begin{pmatrix}1-\alpha+\alpha s(\beta_t+\gamma\delta(1-d)\nu_0) & \alpha s\delta(1-d)(1-\gamma)\\ \gamma\nu_0 & 1-\gamma\end{pmatrix}$
+with $s=1$; $\det(I-J)=\alpha\gamma\,[1-\beta_t-\delta(1-d)\nu_0]=\alpha\gamma(1-c_0)$,
+so $1$ is an eigenvalue exactly when $c_0=1$, independently of $\gamma$; the other
+eigenvalue at $c_0=1$ is $(1-\gamma)(1-\alpha\delta(1-d)\nu_0)$, so the product of the
+eigenvalues at $c_0=1$ is $(1-\gamma)(1-\alpha\delta(1-d)\nu_0)$, which lies in
+$(-1,1)$ on the tested range.\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:fold}.}
+The fixed-point equation is $c_0+c_2x^2=\artanh(x)/x$ for $x>0$. The derivative of the
+fixed point map is $F'(x)=(1-\alpha)+\alpha(1-x^2)(c_0+3c_2x^2)$; a fold is where the
+right-hand side equals $1$, i.e.\ \eqref{eq:foldeq}. Subtracting \eqref{eq:foldeq}
+written as $c_0+3c_2x^2=1/(1-x^2)$ from the fixed-point relation gives
+$2c_2x^2=1/(1-x^2)-\artanh(x)/x$, which is \eqref{eq:foldc2}; substituting back gives
+\eqref{eq:foldc0}. The limits $x\to0^+$ of both expressions are $c_0\to1$ and
+$c_2\to1/3$; differentiating $c_0^{\rm sn}$ and $c_2^{\rm sn}$ shows $c_0^{\rm sn}$ is
+decreasing and $c_2^{\rm sn}$ increasing. (ii) For fixed $c_2>1/3$ the root $x_{\rm sn}$
+is unique and the pair $(x_{\rm lo},x_{\rm hi})$ of Proposition~\ref{prop:pitch}(iii)
+exists exactly when $c_0>c_0^{\rm sn}(c_2)$: the function $H$ has a negative minimum
+exactly in that case, and at the boundary the minimum touches zero at $x=x_{\rm sn}$.
+The stability of the three roots alternates along $x$ because $F'(x)-1=\alpha H$-sign
+times a positive factor. The hysteresis window is the interval of $c_0\in(0,1)$ where
+both the neutral stable state and the locked-in branch exist. (iii) For $c_2\le1/3$
+$H'(x)$ stays positive on $(0,1)$ so there is no fold and no nonzero root for
+$c_0<1$.\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:escape}.}
+(i) For the one-dimensional map \eqref{eq:map} (odd), $\pm x_{\rm lo}$ are fixed points
+and repellers; every initial condition in $(-x_{\rm lo},x_{\rm lo})$ converges to $0$,
+every initial condition in $(x_{\rm lo},x_{\rm hi})$ converges to $x_{\rm hi}$ and every
+initial condition below $-x_{\rm lo}$ converges to $-x_{\rm hi}$. Hence
+$x_{\rm hi}-\Delta\in(-x_{\rm lo},x_{\rm lo})$, i.e.\
+$\Delta_{\rm esc}<\Delta<x_{\rm hi}+x_{\rm lo}$.
+(ii) Fixed points of $m=\tanh(c_0m+c_2m^3+h)$ correspond to
+$h(m)=\artanh(m)-c_0m-c_2m^3$. For the neutral state to be lost, the graph of $h(m)$ on
+$(0,x_{\rm lo})$ must lose its local maximum; $h'(m)=1/(1-m^2)-c_0-3c_2m^2=0$ is the
+quadratic $3c_2u^2-(3c_2-c_0)u+(1-c_0)=0$ in $u=m^2$, whose smaller root is $m_a^2$ in
+\eqref{eq:tipfield}; the value at that maximum is $h_{\rm tip}$. The jump at $h_{\rm tip}$
+lands on $x_{\rm hi}$.\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:single}.}
+The gain $c_0$ is affine in each lever: $c_0(d,e,c,b)=c_0^0-\delta\nu_0 d-\chi e-\beta c$
+(with $c_0^0=\beta+\delta\nu_0-\eta$; $d$ and $b$ also scale $c_2$). Part (a) solves
+$c_0(\theta)=1$ for each lever; $b$ does not enter $c_0$. Part (b) solves
+$c_0(\theta)=c_0^{\rm sn}(c_2(\theta))$; for $e$ and $c$ the right-hand side is
+unchanged and the equation is linear, giving \eqref{eq:lockec}; for $b$ it is
+linear in $c_2$ and gives \eqref{eq:lockb}; for $d$ the left-hand side decreases and
+the right-hand side increases in $d$, so the root of \eqref{eq:lockd} is unique.
+If $c_0>1$ no $b$ can bring $c_0$ to the fold (which lies below $1$), because $c_0$
+does not depend on $b$; at $c_0=1$ the fold value is $c_2^{\rm sn}(1)=1/3$ and the root
+$b^\star=1-(1/3)/c_2$ lies in $(0,1)$ for $c_2>1/3$.\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:combined}.}
+The locked-in existence criterion is Proposition~\ref{prop:fold}(ii), so the removing
+mixes are exactly those satisfying \eqref{eq:combocond}. For the two linear levers
+$c_2$ is unchanged and $c_0$ drops by $\chi e+\beta c$, giving \eqref{eq:combo}.
+Because $c_0$ is non-increasing and $c_2$ non-increasing in every lever and
+$c_0^{\rm sn}(c_2)$ is non-increasing in $c_2$ (fold curve), increasing a lever can
+only lower $c_0$ and raise $c_0^{\rm sn}(c_2)$ weakly, so the set is downward closed.
+For a mix with $d$ or $b$, $c_0^{\rm sn}(c_2(\theta))$ is a continuous function of the
+strength and the boundary is its graph when the root lies in $[0,1]$ (otherwise the
+mix removes or keeps lock-in throughout the allowed range).\hfill$\square$
+
+\paragraph{Proposition~\ref{prop:kkt}.}
+$D$ is strictly concave in each $\theta_i$ with $D_i''(\theta_i)=-m_i(m_i-1)(1-\theta_i)^{m_i-2}<0$,
+the cost is linear and the constraint set is convex, so the KKT conditions are
+sufficient for the unique global optimum. The Lagrangian is
+$D(\theta)-\lambda(C(\theta)-B)+\sum_i\nu_i\theta_i-\sum_i\mu_i(\theta_i-1)$ with
+$\lambda\ge0$; complementarity gives \eqref{eq:kktfoc} for interior levers, the corner
+condition $\partial D_i/\partial\theta_i|_{0}=m_i\le\lambda c_i$ for $\theta_i=0$ and
+$\lambda=0$ for any $\theta_i=1$ (since $\partial D_i/\partial\theta_i|_{1}=0$ for
+$m_i>1$). Solving \eqref{eq:kktfoc} gives \eqref{eq:kkttheta}. The left-hand side of
+$C(\theta(\lambda))$ is continuous and strictly decreasing in $\lambda$ from
+$\sum_ic_i$ at $\lambda\to0$ to $0$ for $\lambda\ge\max_i m_i/c_i$, so
+$\lambda(B)$ exists and is unique for $0<B<\sum_ic_i$. Envelope theorem gives
+$dD^\star/dB=\lambda$ and monotonicity; concavity follows because $\lambda(B)$ is
+decreasing.\hfill$\square$
+
+\bibliography{refs}
+
+\end{document}

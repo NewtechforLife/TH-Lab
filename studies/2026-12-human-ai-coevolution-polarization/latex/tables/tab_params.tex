@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+parameter & value & meaning \\
+\midrule
+$\beta$ & \HacBeta & confirmation-bias weight of a user's own stance \\
+$\alpha$ & \HacAlpha & per-turn user update rate \\
+$\delta$ & \HacDelta & weight of the AI recommendation in the user field \\
+$\nu_0$ & \HacNuZero & linear personalisation (echo) gain of the AI \\
+$\nu_2$ & \HacNuTwo & engagement amplification (cubic) gain of the AI \\
+$\eta$ & \HacEta & baseline cross-cutting exposure \\
+$\chi$ & \HacChi & effect of one unit of exposure balancing \\
+$\gamma$ & \HacGamma & AI adaptation rate (1 = instant) \\
+$R = c_0$ & \HacCzero & baseline linear loop gain $\beta+\delta\nu_0-\eta$ \\
+$c_2$ & \HacCtwo & baseline engagement amplification $\delta\nu_2$ \\
+\bottomrule
+\end{tabular}
+\caption{Baseline parameters of the co-evolution model (all dimensionless). The loop gain $R=c_0$ has its pitchfork threshold at $R_c=1$; the engagement gain $c_2$ governs subcriticality. Interventions are defined in Section~\ref{sec:model} and start at zero.}\label{tab:params}
+\end{table}
